@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { PiedDePage } from "@/composants/gabarit/pied-de-page";
 import { NavigationApplication } from "@/navigation/navigation-application";
 import { compteursNavigation } from "@/serveur/compteurs-navigation";
-import { recoitNotifications } from "@/navigation/config";
 import { chargerMoi, optionsApi } from "@/serveur/donnees";
 import { profilAffiche } from "@/serveur/profil";
 
@@ -36,13 +35,11 @@ export default async function DispositionEspace({ children }: { children: ReactN
     );
   }
   // Pastille de la cloche au premier affichage ; sans réponse de l'API, la cloche reste sans pastille.
-  // Seuls les profils qui reçoivent des notifications ont la cloche (US-07.2, US-04.17).
+  // Tous les profils ont la cloche (US-07.2, lot 6-bis R2).
   const [nonLues, compteurs] = await Promise.all([
-    !recoitNotifications(moi)
-      ? 0
-      : compterNotificationsNonLues(await optionsApi())
-          .then((r) => r.data.nombre)
-          .catch(() => 0),
+    compterNotificationsNonLues(await optionsApi())
+      .then((r) => r.data.nombre)
+      .catch(() => 0),
     compteursNavigation(moi).catch(() => ({})),
   ]);
   return (

@@ -45,8 +45,8 @@ describe("centre de notifications (US-07.2)", () => {
       />,
     );
     const liens = screen.getAllByRole("link");
-    expect(liens[0]).toHaveAttribute("href", "/notifications/1/ouvrir?demande=42");
-    expect(liens[1]).toHaveAttribute("href", "/notifications/2/ouvrir");
+    expect(liens[0]).toHaveAttribute("href", "/notifications/1/ouvrir?vers=%2Fdemandes%2F42");
+    expect(liens[1]).toHaveAttribute("href", "/notifications/2/ouvrir?vers=%2Fnotifications");
     // Non lue : annoncée en texte (jamais la couleur seule), titre en gras.
     expect(liens[0]).toHaveAccessibleName("Non lue : Demande déposée · DEM-2026-000123");
     expect(liens[0]).toHaveClass("font-semibold");
@@ -98,7 +98,9 @@ describe("centre de notifications (US-07.2)", () => {
 
   it("résume un message à son premier paragraphe", () => {
     expect(resume("Premier.\n\nSecond.")).toBe("Premier.");
-    expect(adresseOuverture({ id: 7, demandeId: 9 })).toBe("/notifications/7/ouvrir?demande=9");
+    expect(adresseOuverture({ id: 7, demandeId: 9, modele: "DEMANDE_DEPOSEE" })).toBe(
+      "/notifications/7/ouvrir?vers=%2Fdemandes%2F9",
+    );
   });
 
   it("la cloche annonce le nombre de non lues et l'affiche en pastille (9+ au-delà de 9)", async () => {
@@ -150,7 +152,7 @@ describe("centre de notifications (US-07.2)", () => {
     expect(cloche).toHaveAttribute("aria-expanded", "true");
     const panneau = await screen.findByRole("region", { name: "Notifications" });
     const nonLue = await screen.findByRole("link", { name: /Non lue : Frais à payer/ });
-    expect(nonLue).toHaveAttribute("href", "/notifications/4/ouvrir?demande=9");
+    expect(nonLue).toHaveAttribute("href", "/notifications/4/ouvrir?vers=%2Fdemandes%2F9");
     expect(panneau).toContainElement(
       screen.getByRole("link", { name: "Voir toutes les notifications" }),
     );

@@ -2,7 +2,6 @@ import type { PaiementDto } from "@emine/api-client";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
-import { recoitNotifications } from "@/navigation/config";
 import { BoutonProposerRemboursement } from "./proposer-remboursement";
 import { plafondRemboursement } from "./statut";
 
@@ -81,13 +80,5 @@ describe("proposer un remboursement (R7, US-04.13)", () => {
     expect(
       await screen.findByText("Proposition RMB-2026-000002 envoyée au Directeur."),
     ).toBeVisible();
-  });
-});
-
-describe("cloche des notifications (US-04.17)", () => {
-  it("l'usager et le Responsable fiscal l'ont, pas les autres agents", () => {
-    expect(recoitNotifications({ interne: false, permissions: ["DEPOSER"] })).toBe(true);
-    expect(recoitNotifications({ interne: true, permissions: ["ENCAISSER"] })).toBe(true);
-    expect(recoitNotifications({ interne: true, permissions: ["SIGNER"] })).toBe(false);
   });
 });

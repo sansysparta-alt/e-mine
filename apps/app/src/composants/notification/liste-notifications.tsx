@@ -12,12 +12,14 @@ import {
 import { CreditCard, FilePlus2 } from "@emine/ui/icones";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { cibleNotification } from "./cible";
 
-/** Adresse d'ouverture : marque la notification comme lue puis ouvre le dossier concerné. */
-export function adresseOuverture(n: Pick<NotificationDto, "id" | "demandeId">): string {
-  return n.demandeId == null
-    ? `/notifications/${n.id}/ouvrir`
-    : `/notifications/${n.id}/ouvrir?demande=${n.demandeId}`;
+/**
+ * Adresse d'ouverture : marque la notification comme lue puis ouvre l'écran qui la concerne pour
+ * le profil (remboursements du Responsable fiscal, demande, ou centre de notifications).
+ */
+export function adresseOuverture(n: Pick<NotificationDto, "id" | "demandeId" | "modele">): string {
+  return `/notifications/${n.id}/ouvrir?vers=${encodeURIComponent(cibleNotification(n))}`;
 }
 
 /** Premier paragraphe du message : la ligne reste courte, le dossier donne le détail. */
