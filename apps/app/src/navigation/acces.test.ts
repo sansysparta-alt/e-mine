@@ -27,11 +27,11 @@ describe("accès aux écrans selon la navigation", () => {
     expect(cheminAutorise("/journal-audit/7", ministre)).toBe(false);
   });
 
-  it("réserve la nouvelle demande aux déposants et les notifications aux usagers externes", () => {
+  it("réserve la nouvelle demande aux déposants ; notifications pour tous (lot 6-bis, R2)", () => {
     expect(cheminAutorise("/demandes/nouvelle", investisseur)).toBe(true);
     expect(cheminAutorise("/demandes/nouvelle", guichet)).toBe(false);
     expect(cheminAutorise("/notifications", investisseur)).toBe(true);
-    expect(cheminAutorise("/notifications", guichet)).toBe(false);
+    expect(cheminAutorise("/notifications", guichet)).toBe(true);
   });
 
   it("laisse à l'écran les adresses hors du menu ou sans restriction", () => {

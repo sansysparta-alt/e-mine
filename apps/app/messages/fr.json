@@ -1430,7 +1430,8 @@
       "titre": "Aucune notification",
       "description": "Chaque étape de vos dossiers vous sera signalée ici ; les plus importantes aussi par e-mail ou par SMS.",
       "toutLu": "Vous avez tout lu",
-      "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche."
+      "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche.",
+      "descriptionAgent": "Les événements qui vous concernent (décisions sur vos propositions, dossiers à suivre) apparaîtront ici et sur la cloche."
     },
     "cloche": {
       "sansNonLues": "Notifications",
@@ -1451,7 +1452,8 @@
     "actions": {
       "payerDroits": "Payer les droits",
       "completer": "Compléter le dossier"
-    }
+    },
+    "descriptionAgent": "Les événements qui attendent votre attention, comme les décisions sur vos propositions. Chaque notification ouvre l’écran concerné."
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",
