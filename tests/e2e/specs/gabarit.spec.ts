@@ -67,9 +67,9 @@ test("la recherche globale ne propose que les écrans du profil", async ({ brows
   await (await ouvrirRecherche(admin)).fill("journal");
   await admin.getByRole("option", { name: /Journal d’audit/ }).click();
   await expect(admin).toHaveURL(/\/journal-audit$/);
-  // Les agents ne reçoivent pas de notification : ni cloche, ni centre de notifications.
-  await expect(admin.getByRole("button", { name: /^Notifications/ })).toHaveCount(0);
-  expect((await admin.goto("/notifications"))?.status()).toBe(404);
+  // Lot 6-bis, R2 : cloche et centre de notifications pour tous les profils, agents compris.
+  await expect(admin.getByRole("button", { name: /^Notifications/ })).toHaveCount(1);
+  expect((await admin.goto("/notifications"))?.status()).toBe(200);
 });
 
 test("l'investisseur retrouve ses paiements et reçus, puis ses documents délivrés", async ({
