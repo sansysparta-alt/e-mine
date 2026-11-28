@@ -119,7 +119,7 @@ describe("décision rendue et file des décisions", () => {
     decisionMotif: "Le périmètre chevauche un titre.",
     decisionRenduLe: "2026-11-21T10:00:00Z",
     decisionAuteur: "Ibrahima Soumah",
-    decisionAuteurProfil: "Ministre / Secrétaire Général",
+    decisionAuteurProfil: "Ministre",
   };
 
   it("montre le sens, la date, le signataire et le motif, sans dépendre de la couleur", () => {

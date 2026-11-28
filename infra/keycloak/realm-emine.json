@@ -58,11 +58,11 @@
       },
       {
         "name": "DIRECTEUR",
-        "description": "Profil 07 — Directeur Général / National"
+        "description": "Profil 07 — Directeur national des Mines"
       },
       {
         "name": "MINISTRE",
-        "description": "Profil 08 — Ministre / Secrétaire Général"
+        "description": "Profil 08 — Ministre"
       },
       {
         "name": "INVESTISSEUR",
@@ -95,6 +95,10 @@
       {
         "name": "WEBMASTER",
         "description": "Profil 16 — Webmaster"
+      },
+      {
+        "name": "SECRETAIRE_GENERAL",
+        "description": "Profil 17 — Secrétaire général"
       }
     ]
   },
@@ -141,6 +145,30 @@
     }
   ],
   "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000017",
+      "username": "s.toure@e-mine.test",
+      "email": "s.toure@e-mine.test",
+      "emailVerified": true,
+      "firstName": "Saran",
+      "lastName": "Touré",
+      "enabled": true,
+      "attributes": {
+        "locale": [
+          "fr"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SECRETAIRE_GENERAL"
+      ]
+    },
     {
       "id": "00000000-0000-4000-8000-000000000009",
       "username": "f.bangoura@horizon-invest.test",

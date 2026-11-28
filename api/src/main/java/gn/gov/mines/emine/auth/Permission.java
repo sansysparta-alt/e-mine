@@ -22,7 +22,9 @@ public enum Permission {
   /** Valider ou refuser un remboursement proposé (Directeur, V34, décision V1-13). */
   VALIDER_REMBOURSEMENT,
   /** Signaler un document délivré à son signataire (Brigade anti-fraude, V39). */
-  SIGNALER;
+  SIGNALER,
+  /** Consulter tous les dossiers sans agir sur eux (Secrétaire général, V40). */
+  CONSULTER;
 
   /** Préfixe des autorités Spring Security issues de la matrice. */
   public static final String PREFIXE = "PERM_";

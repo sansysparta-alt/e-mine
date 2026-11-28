@@ -56,7 +56,7 @@ class AdministrationTest extends TestIntegration {
     assertThat(t.path("comptes").path("actifs").asLong()).isPositive();
     List<String> profils = new ArrayList<>();
     t.path("profils").forEach(p -> profils.add(p.path("code").asString()));
-    assertThat(profils).hasSize(16).startsWith("ADMIN_TECH");
+    assertThat(profils).hasSize(17).startsWith("ADMIN_TECH");
     List<String> services = new ArrayList<>();
     t.path("services").forEach(s -> services.add(s.path("cle").asString()));
     assertThat(services).containsExactly("base", "authentification", "stockage", "messagerie");

@@ -80,6 +80,8 @@ export type VueTableauDeBordProps = {
   nom: string;
   profilLibelle: string;
   profil: ProfilTableau;
+  /** Le profil signe (sinon, Secrétaire général : il consulte les dossiers, R10). */
+  signataire?: boolean;
   /** Demandes récentes (les siennes pour un usager), la plus récente d'abord. */
   demandes?: DemandeDto[];
   /** Libellé de chaque document du catalogue, par code. */
@@ -162,6 +164,7 @@ export function VueTableauDeBord({
   aValider,
   remboursementsAValider = 0,
   signalementsADecider = 0,
+  signataire = true,
   indisponible = false,
 }: VueTableauDeBordProps) {
   const t = useTranslations("tableauDeBord");
@@ -419,14 +422,26 @@ export function VueTableauDeBord({
             {/* Six cartes sur trois colonnes : ce qui attend le décideur, puis le respect des
                 délais du catalogue (US-05.6) et l'activité de la période. */}
             <GrilleChiffres colonnes={3} periode={t(`periodes.${periode}`)}>
-              <CarteChiffre
-                libelle={t("pilotage.aTraiter")}
-                periode={aCeJour}
-                valeur={aTraiterTotal}
-                precision={t("pilotage.aTraiterPrecision")}
-                icone={Stamp}
-                href="/a-traiter"
-              />
+              {signataire ? (
+                <CarteChiffre
+                  libelle={t("pilotage.aTraiter")}
+                  periode={aCeJour}
+                  valeur={aTraiterTotal}
+                  precision={t("pilotage.aTraiterPrecision")}
+                  icone={Stamp}
+                  href="/a-traiter"
+                />
+              ) : (
+                // Secrétaire général (R10) : il consulte sans signer ; les dossiers en cours.
+                <CarteChiffre
+                  libelle={t("pilotage.enCours")}
+                  periode={aCeJour}
+                  valeur={vues?.vues.find((v) => v.cle === "en-cours")?.nombre ?? 0}
+                  precision={t("pilotage.enCoursPrecision")}
+                  icone={Stamp}
+                  href="/demandes?groupe=en-cours"
+                />
+              )}
               <CarteChiffre
                 libelle={t("pilotage.delivrees")}
                 periode={t(`periodes.${periode}`)}

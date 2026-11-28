@@ -20,7 +20,7 @@ export function libelleDocument(
   return langue === "en" && d.libelleEn ? d.libelleEn : d.libelleFr;
 }
 
-/** Profil, par son code (16 profils, D2) ; repli : le libellé de la base. */
+/** Profil, par son code (17 profils : D2 et R10) ; repli : le libellé de la base. */
 export function libelleProfil(
   code: string | null | undefined,
   repli: string | null | undefined,
@@ -48,8 +48,9 @@ export const CODES_PROFILS: Record<string, string> = {
   "Inspecteur des mines": "INSPECTEUR",
   "Géologue (DNG)": "GEOLOGUE",
   "Responsable fiscal": "FISCAL",
-  "Directeur général / national": "DIRECTEUR",
-  "Ministre / Secrétaire général": "MINISTRE",
+  "Directeur national des Mines": "DIRECTEUR",
+  Ministre: "MINISTRE",
+  "Secrétaire général": "SECRETAIRE_GENERAL",
   "Investisseur extérieur": "INVESTISSEUR",
   "Société minière": "SOCIETE_MINIERE",
   "Communauté locale": "COMMUNAUTE",

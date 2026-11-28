@@ -37,7 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * US-01.6 (partiel V1) : les droits de chaque profil viennent de {@code profil_permission} ; le
- * droit « déposer » est appliqué (PERM-001 sinon) pour chacun des 16 profils ; la base fait foi
+ * droit « déposer » est appliqué (PERM-001 sinon) pour chacun des 17 profils ; la base fait foi
  * face au rôle porté par le jeton.
  */
 @AutoConfigureMockMvc
@@ -76,7 +76,7 @@ class DroitsTest extends TestIntegration {
         comptes.put(profil, kc);
       }
     }
-    assertThat(comptes).hasSize(16);
+    assertThat(comptes).hasSize(17);
   }
 
   List<String> profils() {

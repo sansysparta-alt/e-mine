@@ -46,6 +46,13 @@ describe("configuration unique de la navigation", () => {
     expect(brigade.map((s) => s.cle)).toEqual(["principal", "controle"]);
   });
 
+  it("le Secrétaire général consulte les demandes, sans file « À traiter » (lot 6-bis, R10)", () => {
+    const sg = cles(
+      navigationPour({ permissions: ["CONSULTER", "VERIFIER", "CADASTRE_LECTURE"], interne: true }),
+    );
+    expect(sg).toEqual(["tableauDeBord", "mesDemandes"]);
+  });
+
   it("montre « À traiter » aux agents internes qui instruisent ou signent (correctifs J5)", () => {
     expect(cles(navigationPour({ permissions: ["INSTRUIRE"], interne: true }))).toEqual([
       "tableauDeBord",

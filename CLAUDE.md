@@ -1,6 +1,6 @@
 # CLAUDE.md — e-mine (MINE-GUINÉE 360°)
 
-Plateforme du Ministère des Mines et de la Géologie de Guinée : un **site public** (9 menus) et une **application de gestion** (16 profils, 13 modules) sur **une seule base PostgreSQL**. Cœur : le module **E-DEMANDES** — demander en ligne l'un des 15 documents du Ministère, payer (TrésorPay ou virement), suivre, recevoir un PDF signé avec QR vérifiable publiquement.
+Plateforme du Ministère des Mines et de la Géologie de Guinée : un **site public** (9 menus) et une **application de gestion** (17 profils, 13 modules) sur **une seule base PostgreSQL**. Cœur : le module **E-DEMANDES** — demander en ligne l'un des 15 documents du Ministère, payer (TrésorPay ou virement), suivre, recevoir un PDF signé avec QR vérifiable publiquement.
 
 Langue du projet : **français** (documents, interface, commits, échanges). Interface bilingue FR/EN.
 
@@ -32,7 +32,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 ## Décisions à respecter (demander avant de les remettre en cause)
 
 - **D1** Le schéma fourni est la base du socle et d'E-DEMANDES ; les autres modules ajoutent leurs tables lot par lot.
-- **D2** Les **16 profils** et les **libellés de documents de l'application** font foi (pas ceux du site).
+- **D2** Les **profils** (16 du cahier, 17 depuis le lot 6-bis : Ministre et Secrétaire général séparés, `docs/02` §6) et les **libellés de documents de l'application** font foi (pas ceux du site).
 - **D3** Numéros `DEM-AAAA-NNNNNN`, `PAY-AAAA-NNNNNN`, `REC-AAAA-NNNNNN`.
 - **D4** Le signataire de chaque document est **paramétré dans le catalogue**, jamais codé en dur.
 - **D5** ArcGIS, TrésorPay, HSM et SMS sont **simulés** derrière des ports remplaçables.

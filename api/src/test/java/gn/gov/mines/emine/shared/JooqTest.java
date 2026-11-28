@@ -21,7 +21,7 @@ class JooqTest extends TestIntegration {
 
   @Test
   void lesTablesGenereesSontLisibles() {
-    assertThat(dsl.fetchCount(PROFIL)).isEqualTo(16);
+    assertThat(dsl.fetchCount(PROFIL)).isEqualTo(17);
     assertThat(dsl.select(TYPE_DOCUMENT.CODE).from(TYPE_DOCUMENT).fetch(TYPE_DOCUMENT.CODE))
         .hasSize(15)
         .contains("PEX", "PRE", "COR");
