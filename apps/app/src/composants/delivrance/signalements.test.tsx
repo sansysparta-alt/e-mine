@@ -2,7 +2,8 @@ import type { SignalementDto } from "@emine/api-client";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
-import { ListeSignalements, presentationSignalement, SignalerDocument } from "./signalements";
+import { presentationSignalement } from "./presentation-signalement";
+import { ListeSignalements, SignalerDocument } from "./signalements";
 import { TableauSignalements } from "./tableau-signalements";
 
 const refresh = vi.fn();

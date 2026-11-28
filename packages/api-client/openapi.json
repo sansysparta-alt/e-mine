@@ -2194,6 +2194,50 @@
         }
       }
     },
+    "/api/v1/signalements/mes" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Signalements faits par le profil connecté (Brigade) : en cours (en attente du signataire) ou traités, paginés, avec le nombre de chaque filtre",
+        "operationId" : "listerMesSignalements",
+        "parameters" : [ {
+          "name" : "etat",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "en-cours", "traites" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "taille",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageMesSignalementsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/signalements/a-decider" : {
       "get" : {
         "tags" : [ "Délivrance" ],
@@ -5042,7 +5086,7 @@
         },
         "required" : [ "avisRequis", "code", "delaiJours", "famille", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "piecesRequises", "piecesRequisesEn", "renouvelable", "signataire", "tarifs" ]
       },
-      "PageSignalementsDto" : {
+      "PageMesSignalementsDto" : {
         "type" : "object",
         "properties" : {
           "elements" : {
@@ -5066,9 +5110,17 @@
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "enCours" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "traites" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         },
-        "required" : [ "elements", "page", "taille", "total", "totalPages" ]
+        "required" : [ "elements", "enCours", "page", "taille", "total", "totalPages", "traites" ]
       },
       "SignalementDto" : {
         "type" : "object",
@@ -5116,6 +5168,34 @@
           }
         },
         "required" : [ "aTraiterParMoi", "auteur", "decideLe", "decidePar", "demandeId", "id", "motif", "motifDecision", "numeroDemande", "numeroDocument", "signaleLe", "statut" ]
+      },
+      "PageSignalementsDto" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SignalementDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "elements", "page", "taille", "total", "totalPages" ]
       },
       "CompteursRemboursementsDto" : {
         "type" : "object",

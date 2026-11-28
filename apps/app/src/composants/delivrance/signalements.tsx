@@ -1,10 +1,11 @@
 "use client";
 
 import type { SignalementDto } from "@emine/api-client";
-import { Alerte, BadgeStatut, Bouton, Dialogue, formaterDateHeure, type TonBadge } from "@emine/ui";
+import { Alerte, BadgeStatut, Bouton, Dialogue, formaterDateHeure } from "@emine/ui";
 import { Archive, Ban, Flag } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { presentationSignalement } from "./presentation-signalement";
 import { type ReactNode, useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
@@ -167,18 +168,6 @@ export function SignalerDocument({ demandeId, numero, signaler }: SignalerDocume
       executer={(motif) => signaler(demandeId, motif)}
     />
   );
-}
-
-/** Statut d'un signalement présenté au profil connecté (un seul badge, code couleur commun). */
-export function presentationSignalement(s: Pick<SignalementDto, "statut" | "aTraiterParMoi">): {
-  cle: "aDecider" | "attenteSignataire" | "revoque" | "classe";
-  ton: TonBadge;
-} {
-  if (s.statut === "annule") return { cle: "revoque", ton: "danger" };
-  if (s.statut === "classe") return { cle: "classe", ton: "succes" };
-  return s.aTraiterParMoi
-    ? { cle: "aDecider", ton: "avertissement" }
-    : { cle: "attenteSignataire", ton: "neutre" };
 }
 
 export type ListeSignalementsProps = {

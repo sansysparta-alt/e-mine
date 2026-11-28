@@ -37,6 +37,15 @@ describe("configuration unique de la navigation", () => {
     expect(directeur).not.toContain("aVerifier");
   });
 
+  it("donne à la Brigade le contrôle des documents, sans file ni liste de dossiers (lot 6-bis)", () => {
+    const brigade = navigationPour({
+      permissions: ["VERIFIER", "SIGNALER", "CADASTRE_LECTURE"],
+      interne: true,
+    });
+    expect(cles(brigade)).toEqual(["tableauDeBord", "controleDocuments"]);
+    expect(brigade.map((s) => s.cle)).toEqual(["principal", "controle"]);
+  });
+
   it("montre « À traiter » aux agents internes qui instruisent ou signent (correctifs J5)", () => {
     expect(cles(navigationPour({ permissions: ["INSTRUIRE"], interne: true }))).toEqual([
       "tableauDeBord",

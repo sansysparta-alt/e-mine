@@ -104,6 +104,20 @@ public class ServiceSignalements {
     return signalements.compterADecider();
   }
 
+  /** Signalements faits par le profil connecté (Brigade), en cours ou traités. */
+  @Transactional(readOnly = true)
+  public PageResultat<Signalement> miens(boolean enCours, Pagination pagination) {
+    return signalements.listerMiens(enCours, pagination);
+  }
+
+  /** Nombre de signalements du profil connecté : en cours, traités. */
+  public record CompteursMiens(long enCours, long traites) {}
+
+  @Transactional(readOnly = true)
+  public CompteursMiens compteursMiens() {
+    return new CompteursMiens(signalements.compterMiens(true), signalements.compterMiens(false));
+  }
+
   private UtilisateurConnecte moi() {
     return utilisateurCourant.get().orElseThrow(() -> new ErreurMetier(CodeErreur.AUTH_001));
   }

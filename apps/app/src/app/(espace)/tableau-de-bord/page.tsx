@@ -19,6 +19,7 @@ import {
 } from "@emine/api-client";
 import { EnTetePage, EtatErreur, tailleDePagePour } from "@emine/ui";
 import { VueAdministration } from "@/composants/administration/vue-administration";
+import { VueBrigade } from "@/composants/controle/vue-brigade";
 import { VueFiscal } from "@/composants/encaissement/vue-fiscal";
 import type { Metadata } from "next";
 import { libelleDocument } from "@/composants/referentiels";
@@ -205,7 +206,9 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
   }
 }
 
-type Props = { searchParams: Promise<{ periode?: string }> };
+type Props = {
+  searchParams: Promise<{ periode?: string; etat?: string; page?: string; taille?: string }>;
+};
 
 /** Tableau de bord de l'espace connecté (gabarit du socle), adapté au profil. */
 /** Propositions à valider par le Ministre ; une lecture impossible compte zéro (pas d'alerte). */
@@ -234,9 +237,28 @@ async function propositionsAValider(
 }
 
 export default async function TableauDeBord({ searchParams }: Props) {
-  const demandee = (await searchParams).periode;
+  const parametres = await searchParams;
+  const demandee = parametres.periode;
   const periode = PERIODES.find((p) => p === demandee) ?? "mois";
   const moi = await chargerMoi();
+  // Brigade anti-fraude (lot 6-bis) : recherche de documents et suivi de ses signalements, sans
+  // file de dossiers (elle n'agit jamais sur un dossier).
+  if (moi.interne && moi.permissions.includes("SIGNALER")) {
+    const t = await getTranslations("tableauDeBord");
+    return (
+      <div className="flex flex-col gap-6">
+        <EnTetePage
+          titre={t("bonjour", { prenom: moi.prenom, nom: moi.nom })}
+          description={t("profil", { libelle: await profilAffiche(moi) })}
+        />
+        <VueBrigade
+          etat={parametres.etat === "traites" ? "traites" : "en-cours"}
+          page={Math.max(1, Number.parseInt(parametres.page ?? "1", 10) || 1)}
+          taille={parametres.taille}
+        />
+      </div>
+    );
+  }
   // Administrateur technique (paramétrer, sans instruire ni signer) : vue d'ensemble technique du
   // cahier des charges (comptes, profils, disponibilité, journal), et non une file de dossiers.
   if (

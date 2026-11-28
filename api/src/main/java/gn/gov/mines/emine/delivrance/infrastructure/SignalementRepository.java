@@ -118,6 +118,33 @@ public class SignalementRepository {
     return new PageResultat<>(elements, pagination.page(), pagination.taille(), total);
   }
 
+  /** Signalements faits par l'utilisateur connecté : en cours (ouverts) ou traités (décidés). */
+  public long compterMiens(boolean enCours) {
+    return dsl.fetchCount(DSL.selectOne().from(SIGNALEMENT_DOCUMENT).where(miens(enCours)));
+  }
+
+  public PageResultat<Signalement> listerMiens(boolean enCours, Pagination pagination) {
+    long total = compterMiens(enCours);
+    List<Signalement> elements =
+        select()
+            .where(miens(enCours))
+            .orderBy(
+                enCours
+                    ? SIGNALEMENT_DOCUMENT.CREATED_AT.asc()
+                    : SIGNALEMENT_DOCUMENT.DECIDE_LE.desc())
+            .limit(pagination.taille())
+            .offset(pagination.decalage())
+            .fetch(this::signalement);
+    return new PageResultat<>(elements, pagination.page(), pagination.taille(), total);
+  }
+
+  private static org.jooq.Condition miens(boolean enCours) {
+    var auteur = SIGNALEMENT_DOCUMENT.AUTEUR_ID.eq(Routines.fnCurrentUserId());
+    return enCours
+        ? auteur.and(SIGNALEMENT_DOCUMENT.STATUT.eq("ouvert"))
+        : auteur.and(SIGNALEMENT_DOCUMENT.STATUT.ne("ouvert"));
+  }
+
   private org.jooq.SelectOnConditionStep<Record> select() {
     var auteur = UTILISATEUR.as("auteur_sig");
     var decideur = UTILISATEUR.as("decideur_sig");

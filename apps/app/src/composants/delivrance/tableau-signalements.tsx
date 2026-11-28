@@ -10,7 +10,7 @@ import {
 } from "@emine/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { presentationSignalement } from "./signalements";
+import { presentationSignalement } from "./presentation-signalement";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
