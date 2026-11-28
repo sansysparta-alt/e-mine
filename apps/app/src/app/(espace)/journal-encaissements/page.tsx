@@ -121,7 +121,7 @@ export default async function JournalEncaissements({ searchParams }: Props) {
         </Alerte>
       ) : (
         <>
-          <GrilleChiffres colonnes={3}>
+          <GrilleChiffres colonnes={3} periode={periode}>
             <CarteChiffre
               libelle={t("chiffres.encaisse")}
               periode={periode}

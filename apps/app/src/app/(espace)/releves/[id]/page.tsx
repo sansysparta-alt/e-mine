@@ -76,7 +76,7 @@ export default async function DetailReleve({ params, searchParams }: Props) {
           {t("importeTexte")}
         </Alerte>
       ) : null}
-      <GrilleChiffres colonnes={3}>
+      <GrilleChiffres colonnes={3} periode={t("periode")}>
         <CarteChiffre
           libelle={t("lignes")}
           periode={t("periode")}

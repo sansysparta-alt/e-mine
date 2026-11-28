@@ -146,7 +146,7 @@ describe("tableau de bord du demandeur (correctifs ergonomie)", () => {
     );
   });
 
-  it("donne des chiffres qui s'additionnent, rejetées comprises, chacun avec sa période", () => {
+  it("montre ce qu'il faut faire et les demandes récentes, sans répéter les filtres de la liste", () => {
     enFrancais(
       <VueTableauDeBord
         prenom="Fodé"
@@ -159,23 +159,14 @@ describe("tableau de bord du demandeur (correctifs ergonomie)", () => {
       />,
     );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Bonjour, Fodé Bangoura");
-    const cartes: [RegExp, string, number][] = [
-      [/Toutes mes demandes/, "/demandes", 9],
-      [/À faire/, "/demandes?groupe=a-traiter", 2],
-      [/En cours de traitement/, "/demandes?groupe=en-cours", 3],
-      [/Brouillons/, "/demandes?groupe=brouillons", 1],
-      [/Documents délivrés/, "/demandes?groupe=terminees", 2],
-      [/Demandes rejetées/, "/demandes?groupe=rejetees", 1],
-    ];
-    let somme = 0;
-    for (const [nom, href, valeur] of cartes) {
-      const lien = screen.getByRole("link", { name: nom });
-      expect(lien).toHaveAttribute("href", href);
-      expect(lien).toHaveTextContent("À ce jour");
-      expect(lien).toHaveTextContent(String(valeur));
-      if (href !== "/demandes") somme += valeur;
-    }
-    expect(somme).toBe(9);
+    // Aucune carte ne répète les filtres de « Mes demandes » (lot 6-bis, R7) : le total est donné
+    // une fois, par le lien vers la liste.
+    expect(screen.queryByRole("link", { name: /En cours de traitement/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Demandes rejetées/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Voir toutes mes demandes (9)" })).toHaveAttribute(
+      "href",
+      "/demandes",
+    );
     expect(screen.getByText("Rien à faire de votre côté pour le moment")).toBeVisible();
     expect(screen.getByRole("link", { name: "DEM-2026-000001" })).toHaveAttribute(
       "href",

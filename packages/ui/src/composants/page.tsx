@@ -1,5 +1,5 @@
 import { CircleAlert, Inbox, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 import { cn } from "../cn";
 import { avecReferences } from "../references";
 
@@ -57,13 +57,21 @@ export function CarteChiffre({
   precision,
   icone: Icone,
   href,
-}: CarteChiffreProps) {
+  periodeDuGroupe,
+}: CarteChiffreProps & {
+  /** Période déjà annoncée pour le groupe (posée par `GrilleChiffres`, R7) : lue, pas affichée. */
+  periodeDuGroupe?: string;
+}) {
   const contenu = (
     <>
       <div className="flex items-start justify-between gap-3">
         <p className="flex flex-col">
           <span className="text-sm font-semibold text-texte-doux">{libelle}</span>
-          {periode ? <span className="text-xs text-texte-doux">{periode}</span> : null}
+          {periode ? (
+            <span className={periode === periodeDuGroupe ? "sr-only" : "text-xs text-texte-doux"}>
+              {periode}
+            </span>
+          ) : null}
         </p>
         {Icone ? <Icone aria-hidden="true" className="size-5 shrink-0 text-royal" /> : null}
       </div>
@@ -83,23 +91,42 @@ export function CarteChiffre({
 
 /**
  * Grille responsive de chiffres clés (1 colonne sur mobile, 2 sur tablette, 3 ou 4 sur grand
- * écran) : choisir le nombre de colonnes qui remplit des rangées complètes.
+ * écran) : choisir le nombre de colonnes qui remplit des rangées complètes. `periode` : période
+ * commune aux cartes (« À ce jour »), affichée une seule fois au-dessus du groupe (R7).
  */
 export function GrilleChiffres({
   children,
   colonnes = 4,
+  periode,
 }: {
   children: ReactNode;
   colonnes?: 3 | 4;
+  periode?: string;
 }) {
-  return (
+  const cartes = periode
+    ? Children.map(children, (enfant) =>
+        isValidElement<{ periodeDuGroupe?: string }>(enfant) && enfant.type === CarteChiffre
+          ? cloneElement(enfant, { periodeDuGroupe: periode })
+          : enfant,
+      )
+    : children;
+  const grille = (
     <div
       className={cn(
         "grid grid-cols-1 gap-4 sm:grid-cols-2",
         colonnes === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
       )}
     >
-      {children}
+      {cartes}
+    </div>
+  );
+  if (!periode) return grille;
+  return (
+    <div className="flex flex-col gap-2">
+      <p aria-hidden="true" className="text-sm text-texte-doux">
+        {periode}
+      </p>
+      {grille}
     </div>
   );
 }

@@ -22,14 +22,11 @@ import {
   CircleX,
   Clock,
   CreditCard,
-  FilePen,
-  FileText,
   FolderOpen,
   Hourglass,
   Timer,
   Inbox,
   Play,
-  ListChecks,
   TriangleAlert,
   Stamp,
   Wallet,
@@ -168,7 +165,6 @@ export function VueTableauDeBord({
   indisponible = false,
 }: VueTableauDeBordProps) {
   const t = useTranslations("tableauDeBord");
-  const nombreVue = (cle: string) => vues?.vues.find((v) => v.cle === cle)?.nombre ?? 0;
   const aCeJour = t("periodes.aCeJour");
   const nombreGroupe = (cle: string) => groupes.find((g) => g.cle === cle)?.nombre ?? 0;
   // Délais (US-05.6) : mêmes chiffres que la liste filtrée « Proches du dépassement ».
@@ -278,55 +274,8 @@ export function VueTableauDeBord({
       {profil === "demandeur" ? (
         <>
           <CeQueJeDoisFaire aFaire={aFaire} libelles={libelles} />
-          <section aria-labelledby="mes-chiffres" className="flex flex-col gap-3">
-            <h2 id="mes-chiffres" className="text-xl">
-              {t("chiffres.titreDemandeur")}
-            </h2>
-            <GrilleChiffres colonnes={3}>
-              <CarteChiffre
-                libelle={t("chiffres.toutes")}
-                periode={aCeJour}
-                valeur={vues?.total ?? 0}
-                icone={FileText}
-                href="/demandes"
-              />
-              <CarteChiffre
-                libelle={t("chiffres.aFaire")}
-                periode={aCeJour}
-                valeur={nombreVue("a-traiter")}
-                icone={ListChecks}
-                href="/demandes?groupe=a-traiter"
-              />
-              <CarteChiffre
-                libelle={t("chiffres.enCours")}
-                periode={aCeJour}
-                valeur={nombreVue("en-cours")}
-                icone={Hourglass}
-                href="/demandes?groupe=en-cours"
-              />
-              <CarteChiffre
-                libelle={t("chiffres.brouillons")}
-                periode={aCeJour}
-                valeur={nombreVue("brouillons")}
-                icone={FilePen}
-                href="/demandes?groupe=brouillons"
-              />
-              <CarteChiffre
-                libelle={t("chiffres.delivrees")}
-                periode={aCeJour}
-                valeur={nombreVue("terminees")}
-                icone={CircleCheck}
-                href="/demandes?groupe=terminees"
-              />
-              <CarteChiffre
-                libelle={t("chiffres.rejetees")}
-                periode={aCeJour}
-                valeur={nombreVue("rejetees")}
-                icone={CircleX}
-                href="/demandes?groupe=rejetees"
-              />
-            </GrilleChiffres>
-          </section>
+          {/* Pas de cartes qui répètent les filtres de « Mes demandes » (lot 6-bis, R7) : ce que
+              l'usager doit faire, puis ses demandes récentes et le lien vers toutes. */}
           {/* « Nouvelle demande » : un seul bouton, celui du menu (lot 6-bis, R6). */}
           <DemandesRecentes demandes={demandes} libelles={libelles} total={vues?.total ?? 0} />
         </>
@@ -334,7 +283,7 @@ export function VueTableauDeBord({
 
       {profil === "guichet" && indicateurs ? (
         <>
-          <GrilleChiffres colonnes={3}>
+          <GrilleChiffres colonnes={3} periode={aCeJour}>
             <CarteChiffre
               libelle={t("guichet.aExaminer")}
               periode={aCeJour}
@@ -376,7 +325,7 @@ export function VueTableauDeBord({
 
       {profil === "instruction" && indicateurs ? (
         <>
-          <GrilleChiffres>
+          <GrilleChiffres periode={aCeJour}>
             <CarteChiffre
               libelle={t("instruction.avis")}
               periode={aCeJour}
@@ -469,7 +418,7 @@ export function VueTableauDeBord({
             ) : null}
             {/* Six cartes sur trois colonnes : ce qui attend le décideur, puis le respect des
                 délais du catalogue (US-05.6) et l'activité de la période. */}
-            <GrilleChiffres colonnes={3}>
+            <GrilleChiffres colonnes={3} periode={t(`periodes.${periode}`)}>
               <CarteChiffre
                 libelle={t("pilotage.aTraiter")}
                 periode={aCeJour}

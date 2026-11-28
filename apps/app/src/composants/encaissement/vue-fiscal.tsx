@@ -19,7 +19,7 @@ export function VueFiscal({ indicateurs: i }: { indicateurs: IndicateursEncaisse
         <h2 id="fiscal-a-faire" className="text-xl font-semibold">
           {t("aFaire")}
         </h2>
-        <GrilleChiffres colonnes={4}>
+        <GrilleChiffres colonnes={4} periode={aCeJour}>
           <CarteChiffre
             libelle={t("aVerifier")}
             periode={aCeJour}

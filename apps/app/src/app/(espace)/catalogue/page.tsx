@@ -59,7 +59,7 @@ export default async function Catalogue({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <EnTetePage titre={t("titre")} description={t(`description.${profil}`)} />
 
-      <GrilleChiffres colonnes={3}>
+      <GrilleChiffres colonnes={3} periode={t("chiffres.periode")}>
         <CarteChiffre
           libelle={t("chiffres.documents")}
           periode={t("chiffres.periode")}
