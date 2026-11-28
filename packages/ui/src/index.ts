@@ -43,6 +43,7 @@ export {
   DELAI_RECHERCHE_MS,
 } from "./composants/recherche";
 export {
+  classesActionLigne,
   classesAuDessusDuLien,
   classesLienEtire,
   classesLigneCliquable,

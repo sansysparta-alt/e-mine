@@ -67,10 +67,10 @@ describe("vue d'ensemble de l'administrateur technique", () => {
     afficher();
     const tutelle = screen.getByRole("row", { name: /Organismes sous tutelle/ });
     expect(within(tutelle).getByText("Aucun droit")).toBeVisible();
-    expect(within(tutelle).getByRole("link")).toHaveAttribute(
-      "href",
-      "/utilisateurs?profil=TUTELLE",
-    );
+    // Lien de ligne et « Voir le détail » de la colonne Actions (R8) : même adresse.
+    for (const lien of within(tutelle).getAllByRole("link")) {
+      expect(lien).toHaveAttribute("href", "/utilisateurs?profil=TUTELLE");
+    }
   });
 
   it("les libellés existent en français et en anglais", () => {

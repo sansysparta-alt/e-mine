@@ -78,6 +78,11 @@ export type TableauDonneesProps<T> = {
    * première colonne).
    */
   lienLigne?: (ligne: T) => string;
+  /**
+   * Colonne Actions par défaut (lot 6-bis, R8) : quand le tableau n'en a pas, ajoute « Actions »
+   * avec « Voir le détail » (lien vers l'adresse de la ligne). Libellés dans la langue de l'écran.
+   */
+  voirDetail?: { entete: string; libelle: string };
 };
 
 /**
@@ -88,15 +93,29 @@ export type TableauDonneesProps<T> = {
  */
 export function TableauDonnees<T>({
   legende,
-  colonnes,
+  colonnes: colonnesDemandees,
   lignes,
   cleLigne,
   tri,
   lienTri,
   libellesTri = { croissant: "tri croissant", decroissant: "tri décroissant", trier: "Trier par" },
+  voirDetail,
   Lien = LienParDefaut,
   lienLigne,
 }: TableauDonneesProps<T>) {
+  const colonnes: ColonneTableau<T>[] =
+    voirDetail && lienLigne && !colonnesDemandees.some((c) => c.cle === "actions")
+      ? [
+          ...colonnesDemandees,
+          {
+            cle: "actions",
+            entete: voirDetail.entete,
+            interactive: true,
+            rendu: () => null,
+            voirSiVide: voirDetail.libelle,
+          },
+        ]
+      : colonnesDemandees;
   return (
     // Références insécables (US-11.8) : un tableau plus large que sa colonne défile dans sa carte
     // au lieu de déborder sur le contenu voisin.

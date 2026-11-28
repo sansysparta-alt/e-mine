@@ -91,9 +91,11 @@ export function TableauWorkflows({
 }) {
   const t = useTranslations("workflows");
   const tReferentiels = useTranslations("referentiels");
+  const tCommun = useTranslations("commun");
   const fourchette = useFourchette();
   return (
     <TableauDonnees
+      voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
       legende={legende}
       lignes={lignes}
       cleLigne={(w) => w.code}

@@ -30,8 +30,10 @@ export function TableauJournalEncaissements({
 }) {
   const t = useTranslations("journalEncaissements");
   const tObjet = useTranslations("paiement.objet");
+  const tCommun = useTranslations("commun");
   return (
     <TableauDonnees
+      voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
       legende={t("titre")}
       lignes={lignes}
       cleLigne={(l) => `${l.type}-${l.reference}`}

@@ -1,5 +1,6 @@
 import type { DemandeDto } from "@emine/api-client";
 import {
+  classesActionLigne,
   type ColonneTableau,
   type ComposantLien,
   type SensTri,
@@ -7,6 +8,7 @@ import {
   TexteSurligne,
 } from "@emine/ui";
 import Link from "next/link";
+import { ArrowRight } from "@emine/ui/icones";
 import { useTranslations } from "next-intl";
 import { MentionPassages } from "../travail/mention-passages";
 import { ActionsDemande } from "./actions-demande";
@@ -71,6 +73,7 @@ export function TableauDemandes({
   recherche = "",
 }: TableauDemandesProps) {
   const t = useTranslations("mesDemandes");
+  const tCommun = useTranslations("commun");
   const surligne = (texte: string) => <TexteSurligne texte={texte} recherche={recherche} />;
   const colonnes: ColonneTableau<DemandeDto>[] = [
     {
@@ -148,14 +151,30 @@ export function TableauDemandes({
       />
     ),
   });
-  if (!interne) {
-    colonnes.push({
-      cle: "actions",
-      entete: t("colonnes.actions"),
-      interactive: true,
-      rendu: (d) => <ActionsDemande demande={d} />,
-    });
-  }
+  // Colonne Actions sur toutes les listes (lot 6-bis, R8) : l'agent traite ce qui l'attend, sinon
+  // il voit le détail ; le demandeur a ses actions directes.
+  colonnes.push(
+    interne
+      ? {
+          cle: "actions",
+          entete: t("colonnes.actions"),
+          interactive: true,
+          rendu: (d) =>
+            d.aTraiterParMoi ? (
+              <Link href={lienDemande(d)} className={classesActionLigne}>
+                <ArrowRight aria-hidden="true" className="size-4" />
+                {t("traiter")}
+              </Link>
+            ) : null,
+          voirSiVide: tCommun("voirDetail"),
+        }
+      : {
+          cle: "actions",
+          entete: t("colonnes.actions"),
+          interactive: true,
+          rendu: (d) => <ActionsDemande demande={d} />,
+        },
+  );
   return (
     <TableauDonnees
       legende={legende}

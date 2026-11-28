@@ -28,8 +28,10 @@ export function TableauFiches({
 }) {
   const t = useTranslations("catalogue");
   const tReferentiels = useTranslations("referentiels");
+  const tCommun = useTranslations("commun");
   return (
     <TableauDonnees
+      voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
       legende={legende}
       lignes={lignes}
       cleLigne={(l) => l.code}

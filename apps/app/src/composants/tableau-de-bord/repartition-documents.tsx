@@ -31,6 +31,7 @@ export type RepartitionDocumentsProps = {
  */
 export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionDocumentsProps) {
   const t = useTranslations("tableauDeBord.repartition");
+  const tCommun = useTranslations("commun");
   const nombre = (n: number) => formaterNombre(n);
   const colonnes: ColonneTableau<ParDocumentDto>[] = [
     {
@@ -99,6 +100,7 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
       </div>
       {lignes.length > 0 ? (
         <TableauDonnees
+          voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
           legende={t("titre")}
           lignes={lignes}
           cleLigne={(d) => d.code}

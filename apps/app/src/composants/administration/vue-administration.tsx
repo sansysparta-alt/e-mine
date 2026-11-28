@@ -39,6 +39,7 @@ export function VueAdministration({
   const t = useTranslations("administration");
   const tReferentiels = useTranslations("referentiels");
   const tAudit = useTranslations("audit");
+  const tCommun = useTranslations("commun");
   const anglais = useLocale() === "en";
   /** « Demande déposée », « DEM-2026-000012 », ou « Tarif #3 » (le type d'objet en contexte). */
   const objetOperation = (o: EntreeJournalDto) => {
@@ -185,6 +186,7 @@ export function VueAdministration({
           {t("profils.titre")}
         </h2>
         <TableauDonnees
+          voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
           legende={t("profils.titre")}
           lignes={tableau.profils}
           cleLigne={(p) => p.code}
