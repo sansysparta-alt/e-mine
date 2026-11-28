@@ -161,4 +161,25 @@ describe("remboursements (US-04.10, US-04.18)", () => {
       "/remboursements?statut=demande",
     );
   });
+
+  it("accorde les alertes au singulier (lot 6-bis, R5)", async () => {
+    const { VueTableauDeBord } = await import("../vue-tableau-de-bord");
+    afficher(
+      <VueTableauDeBord
+        prenom="Awa"
+        nom="Test"
+        profilLibelle="Directeur"
+        profil="decideur"
+        remboursementsAValider={1}
+        signalementsADecider={1}
+      />,
+    );
+    expect(screen.getByText("1 signalement à décider")).toBeVisible();
+    expect(
+      screen.getByText(/vous signale un document que vous avez signé\. Il reste valide/),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Voir le signalement" })).toBeVisible();
+    expect(screen.getByText(/^Proposé par le Responsable fiscal/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Voir le remboursement à valider" })).toBeVisible();
+  });
 });

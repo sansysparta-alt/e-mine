@@ -263,12 +263,12 @@ export function VueTableauDeBord({
           nature="avertissement"
           titre={t("remboursementsAValider.titre", { nombre: remboursementsAValider })}
         >
-          <p>{t("remboursementsAValider.texte")}</p>
+          <p>{t("remboursementsAValider.texte", { nombre: remboursementsAValider })}</p>
           <Link
             href="/remboursements?statut=demande"
             className="inline-flex min-h-11 items-center font-semibold text-royal underline"
           >
-            {t("remboursementsAValider.lien")}
+            {t("remboursementsAValider.lien", { nombre: remboursementsAValider })}
           </Link>
         </Alerte>
       ) : null}
@@ -278,12 +278,12 @@ export function VueTableauDeBord({
           nature="avertissement"
           titre={t("signalementsADecider.titre", { nombre: signalementsADecider })}
         >
-          <p>{t("signalementsADecider.texte")}</p>
+          <p>{t("signalementsADecider.texte", { nombre: signalementsADecider })}</p>
           <Link
             href="/signalements"
             className="inline-flex min-h-11 items-center font-semibold text-royal underline"
           >
-            {t("signalementsADecider.lien")}
+            {t("signalementsADecider.lien", { nombre: signalementsADecider })}
           </Link>
         </Alerte>
       ) : null}

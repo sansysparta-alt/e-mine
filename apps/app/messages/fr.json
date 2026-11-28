@@ -109,7 +109,7 @@
       "aExaminer": "À examiner",
       "aExaminerPrecision": "Frais payés, recevabilité à prononcer",
       "proches": "Proches du dépassement",
-      "prochesPrecision": "{pourcent} % du délai du catalogue ou moins restant ({min} jours au moins)"
+      "prochesPrecision": "{pourcent} % du délai du catalogue ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})"
     },
     "pilotage": {
       "titre": "Pilotage",
@@ -201,13 +201,13 @@
     },
     "remboursementsAValider": {
       "titre": "{nombre, plural, one {# remboursement à valider} other {# remboursements à valider}}",
-      "texte": "Proposés par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.",
-      "lien": "Voir les remboursements à valider"
+      "texte": "{nombre, plural, one {Proposé par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.} other {Proposés par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.}}",
+      "lien": "{nombre, plural, one {Voir le remboursement à valider} other {Voir les remboursements à valider}}"
     },
     "signalementsADecider": {
       "titre": "{nombre, plural, one {# signalement à décider} other {# signalements à décider}}",
-      "texte": "La Brigade anti-fraude vous signale des documents que vous avez signés. Ils restent valides tant que vous n’avez pas décidé de les révoquer ou de classer le signalement.",
-      "lien": "Voir les signalements"
+      "texte": "{nombre, plural, one {La Brigade anti-fraude vous signale un document que vous avez signé. Il reste valide tant que vous n’avez pas décidé de le révoquer ou de classer le signalement.} other {La Brigade anti-fraude vous signale des documents que vous avez signés. Ils restent valides tant que vous n’avez pas décidé de les révoquer ou de classer les signalements.}}",
+      "lien": "{nombre, plural, one {Voir le signalement} other {Voir les signalements}}"
     }
   },
   "demande": {
@@ -237,7 +237,7 @@
       "superficie": "Superficie (hectares)",
       "superficieAide": "Nombre positif, deux décimales au plus (exemple : 125,50).",
       "nonPrecise": "Non précisé",
-      "delai": "Délai de traitement : {jours} jours",
+      "delai": "Délai de traitement : {jours, plural, one {# jour} other {# jours}}",
       "frais": "à payer au dépôt : {montant}",
       "gratuit": "aucun frais au dépôt",
       "aPayer": "À payer au dépôt",
