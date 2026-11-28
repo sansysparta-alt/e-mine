@@ -24,7 +24,7 @@
     "demandes": {
       "titre": "Mes demandes",
       "vide": "Vous n'avez encore aucune demande.",
-      "aide": "Déposez une demande en ligne : choisissez le document, joignez vos pièces, puis payez les frais.",
+      "aide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais.",
       "nouvelle": "Nouvelle demande",
       "toutes": "Voir toutes mes demandes ({nombre})"
     },
@@ -516,7 +516,8 @@
       "conseil": "Vérifiez l’orthographe, ou saisissez une partie du numéro (par exemple 000009), le nom du document ou du demandeur. Les accents et les majuscules ne comptent pas.",
       "effacer": "Effacer la recherche",
       "partout": "Chercher dans toutes les demandes"
-    }
+    },
+    "aucuneAide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais."
   },
   "session": {
     "avertissement": {

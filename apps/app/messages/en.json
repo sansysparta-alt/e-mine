@@ -24,7 +24,7 @@
     "demandes": {
       "titre": "My requests",
       "vide": "You have no requests yet.",
-      "aide": "Submit a request online: choose the document, attach your files, then pay the fees.",
+      "aide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees.",
       "nouvelle": "New request",
       "toutes": "See all my requests ({nombre})"
     },
@@ -516,7 +516,8 @@
       "conseil": "Check the spelling, or type part of the number (for example 000009), the document or applicant name. Accents and capitals do not matter.",
       "effacer": "Clear search",
       "partout": "Search all requests"
-    }
+    },
+    "aucuneAide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees."
   },
   "session": {
     "avertissement": {

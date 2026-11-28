@@ -441,7 +441,9 @@ export default async function DetailDemande({ params, searchParams }: Props) {
         demandeId={demande.id}
         document={documentDelivre}
         actions={
-          signalements?.peutAnnuler ? (
+          // Un signalement ouvert se décide dans sa carte (révoquer ou classer) : un seul bouton
+          // « Révoquer » sur l'écran (lot 6-bis, R6).
+          signalements?.peutAnnuler && !signalements.signalements.some((s) => s.aTraiterParMoi) ? (
             <RevoquerDocument
               demandeId={demande.id}
               numero={documentDelivre.numero}

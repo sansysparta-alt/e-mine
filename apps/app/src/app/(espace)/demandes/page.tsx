@@ -2,7 +2,6 @@ import { compterDemandes, compterVues, listerDemandes } from "@emine/api-client"
 import { Alerte, Bouton, EnTetePage, EtatVide, FiltresPastilles } from "@emine/ui";
 import type { Metadata } from "next";
 import { libelleDocument } from "@/composants/referentiels";
-import { Plus } from "@emine/ui/icones";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cleLibelleVue, statutsVisibles } from "@/composants/demande/filtres";
@@ -66,14 +65,6 @@ export default async function MesDemandes({ searchParams }: Props) {
   const langue = await getLocale();
   const libelles = Object.fromEntries(documents.map((d) => [d.code, libelleDocument(d, langue)]));
   const titre = moi.interne ? t("titreInterne") : t("titre");
-  const nouvelle = moi.permissions.includes("DEPOSER") ? (
-    <Bouton asChild>
-      <Link href="/demandes/nouvelle">
-        <Plus aria-hidden="true" className="size-5" />
-        {t("nouvelle")}
-      </Link>
-    </Bouton>
-  ) : null;
 
   // Filtres ouverts depuis une carte du tableau de bord : conservés d'une page, d'un tri ou d'une
   // vue à l'autre, effaçables un à un.
@@ -181,7 +172,6 @@ export default async function MesDemandes({ searchParams }: Props) {
       <EnTetePage
         titre={titre}
         description={moi.interne ? t("descriptionInterne") : t("description")}
-        actions={nouvelle}
       />
       {bandeau}
       <RechercheListe
@@ -250,15 +240,19 @@ export default async function MesDemandes({ searchParams }: Props) {
       ) : resultat.total === 0 ? (
         <EtatVide
           titre={filtre || p.q ? t("aucuneFiltre") : moi.interne ? t("aucuneInterne") : t("aucune")}
-          description={filtre || p.q ? t("aucuneFiltreAide") : undefined}
+          description={
+            filtre || p.q
+              ? t("aucuneFiltreAide")
+              : moi.permissions.includes("DEPOSER")
+                ? t("aucuneAide")
+                : undefined
+          }
           action={
             filtre || p.q ? (
               <Bouton asChild variante="secondaire">
                 <Link href="/demandes">{t("effacerTout")}</Link>
               </Bouton>
-            ) : (
-              nouvelle
-            )
+            ) : undefined
           }
         />
       ) : (

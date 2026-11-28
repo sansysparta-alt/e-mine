@@ -338,24 +338,15 @@ describe("tableau de bord indisponible (revue B)", () => {
   });
 });
 
-describe("droit de déposer (US-01.6)", () => {
-  it("propose une nouvelle demande seulement si le profil peut déposer", () => {
-    const { unmount } = enFrancais(
+describe("un seul bouton « Nouvelle demande » (lot 6-bis, R6)", () => {
+  it("le tableau de bord n'en ajoute pas : celui du menu suffit", () => {
+    enFrancais(
       <VueTableauDeBord
         prenom="Fodé"
         nom="Bangoura"
         profilLibelle="Investisseur"
         profil="demandeur"
-        peutDeposer
       />,
-    );
-    expect(screen.getAllByRole("link", { name: "Nouvelle demande" })[0]).toHaveAttribute(
-      "href",
-      "/demandes/nouvelle",
-    );
-    unmount();
-    enFrancais(
-      <VueTableauDeBord prenom="Aïcha" nom="Camara" profilLibelle="Guichet" profil="guichet" />,
     );
     expect(screen.queryByRole("link", { name: "Nouvelle demande" })).not.toBeInTheDocument();
   });

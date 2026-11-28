@@ -30,7 +30,6 @@ import {
   Inbox,
   Play,
   ListChecks,
-  Plus,
   TriangleAlert,
   Stamp,
   Wallet,
@@ -84,8 +83,6 @@ export type VueTableauDeBordProps = {
   nom: string;
   profilLibelle: string;
   profil: ProfilTableau;
-  /** Droit « déposer » (US-01.6) : affiche l'action de nouvelle demande. */
-  peutDeposer?: boolean;
   /** Demandes récentes (les siennes pour un usager), la plus récente d'abord. */
   demandes?: DemandeDto[];
   /** Libellé de chaque document du catalogue, par code. */
@@ -156,7 +153,6 @@ export function VueTableauDeBord({
   nom,
   profilLibelle,
   profil,
-  peutDeposer = false,
   demandes = [],
   libelles = {},
   aFaire = [],
@@ -172,14 +168,6 @@ export function VueTableauDeBord({
   indisponible = false,
 }: VueTableauDeBordProps) {
   const t = useTranslations("tableauDeBord");
-  const nouvelle = peutDeposer ? (
-    <Bouton asChild>
-      <Link href="/demandes/nouvelle">
-        <Plus aria-hidden="true" className="size-5" />
-        {t("demandes.nouvelle")}
-      </Link>
-    </Bouton>
-  ) : null;
   const nombreVue = (cle: string) => vues?.vues.find((v) => v.cle === cle)?.nombre ?? 0;
   const aCeJour = t("periodes.aCeJour");
   const nombreGroupe = (cle: string) => groupes.find((g) => g.cle === cle)?.nombre ?? 0;
@@ -213,7 +201,6 @@ export function VueTableauDeBord({
       <EnTetePage
         titre={t("bonjour", { prenom, nom })}
         description={t("profil", { libelle: profilLibelle })}
-        actions={nouvelle}
       />
 
       {indisponible ? (
@@ -340,9 +327,8 @@ export function VueTableauDeBord({
               />
             </GrilleChiffres>
           </section>
-          <DemandesRecentes demandes={demandes} libelles={libelles} total={vues?.total ?? 0}>
-            {nouvelle}
-          </DemandesRecentes>
+          {/* « Nouvelle demande » : un seul bouton, celui du menu (lot 6-bis, R6). */}
+          <DemandesRecentes demandes={demandes} libelles={libelles} total={vues?.total ?? 0} />
         </>
       ) : null}
 
