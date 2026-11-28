@@ -409,7 +409,9 @@
         "recu": "Receipt",
         "demande": "Request",
         "actions": "Actions"
-      }
+      },
+      "recuMontant": "{montant} received",
+      "soldePar": "settled by {reference}"
     },
     "motifRejet": "Reason",
     "decision": "Decision",
@@ -634,7 +636,13 @@
       "FRAIS_DOSSIER": "Filing fee",
       "DROITS": "Duties",
       "ATTESTATION": "Certificate (single payment)",
-      "FORMATION": "Training"
+      "FORMATION": "Training",
+      "complement": {
+        "FRAIS_DOSSIER": "Filing fee top-up",
+        "DROITS": "Duties top-up",
+        "ATTESTATION": "Certificate top-up",
+        "FORMATION": "Training top-up"
+      }
     },
     "titreRien": "Payment",
     "rienTitre": "No payment is expected for this request",
@@ -731,6 +739,14 @@
         "payeDroits": {
           "titre": "Payment confirmed",
           "texte": "Thank you. Your fees have been received by the Public Treasury and your receipt is ready. Your document will now be signed; you will be notified as soon as it is available."
+        },
+        "payeComplement": {
+          "titre": "Filing fee fully paid",
+          "texte": "Thank you. The top-up has been received: together with payment {initial}, the filing fee is fully paid and your receipt is ready. The one-stop shop agent can now review your request."
+        },
+        "payeComplementDroits": {
+          "titre": "Duties fully paid",
+          "texte": "Thank you. The top-up has been received: together with payment {initial}, the duties are fully paid and your receipt is ready. Your document will now be signed; you will be notified as soon as it is available."
         }
       }
     },
@@ -2356,7 +2372,11 @@
     },
     "complementDe": "Top-up of payment",
     "dejaRecu": "Already received",
-    "resteAPayer": "Remaining to pay"
+    "resteAPayer": "Remaining to pay",
+    "montantRecu": "Amount received",
+    "soldePar": "Settled by",
+    "soldeParDetail": "(top-up of {montant} by {moyen})",
+    "montantDu": "Amount due"
   },
   "periode": {
     "libelle": "Period",
@@ -2741,7 +2761,8 @@
         "confirmer": "Record and notify the applicant"
       },
       "apercuRefus": "Preview: the tax officer will read this reason"
-    }
+    },
+    "proposeLePar": "Proposed on {date} by {auteur}"
   },
   "journalEncaissements": {
     "titre": "Collections journal",
@@ -2786,7 +2807,8 @@
     "vide": {
       "titre": "No operation in this period",
       "description": "Choose another period or payment method."
-    }
+    },
+    "moyensComplement": "{moyen} {montant} + {moyenComplement} {montantComplement}"
   },
   "paiementRejete": {
     "titre": "Payment {reference} rejected",
@@ -2847,7 +2869,8 @@
     "confirmer": "Propose the refund",
     "enCours": "Sending…",
     "erreur": "The proposal could not be saved",
-    "succes": "Proposal {numero} sent to the Director."
+    "succes": "Proposal {numero} sent to the Director.",
+    "montantAideEngage": "In GNF, at most {plafond} for this request: {engage} already refunded or proposed."
   },
   "controleDocuments": {
     "titre": "Document control",

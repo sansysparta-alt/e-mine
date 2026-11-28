@@ -409,7 +409,9 @@
         "recu": "Reçu",
         "demande": "Demande",
         "actions": "Actions"
-      }
+      },
+      "recuMontant": "{montant} reçus",
+      "soldePar": "soldé par {reference}"
     },
     "motifRejet": "Motif",
     "decision": "Décision",
@@ -634,7 +636,13 @@
       "FRAIS_DOSSIER": "Frais de dossier",
       "DROITS": "Droits",
       "ATTESTATION": "Attestation (paiement unique)",
-      "FORMATION": "Formation"
+      "FORMATION": "Formation",
+      "complement": {
+        "FRAIS_DOSSIER": "Complément des frais de dossier",
+        "DROITS": "Complément des droits",
+        "ATTESTATION": "Complément de l’attestation",
+        "FORMATION": "Complément de la formation"
+      }
     },
     "titreRien": "Paiement",
     "rienTitre": "Aucun paiement n’est attendu pour cette demande",
@@ -731,6 +739,14 @@
         "payeDroits": {
           "titre": "Paiement confirmé",
           "texte": "Merci. Vos droits ont été reçus par le Trésor public et votre reçu est prêt. Votre document va maintenant être signé ; vous serez prévenu dès qu’il sera disponible."
+        },
+        "payeComplement": {
+          "titre": "Frais de dossier entièrement réglés",
+          "texte": "Merci. Le complément a été reçu : avec le paiement {initial}, les frais de dossier sont entièrement réglés et votre reçu est prêt. L’agent du guichet peut maintenant examiner votre demande."
+        },
+        "payeComplementDroits": {
+          "titre": "Droits entièrement réglés",
+          "texte": "Merci. Le complément a été reçu : avec le paiement {initial}, les droits sont entièrement réglés et votre reçu est prêt. Votre document va maintenant être signé ; vous serez prévenu dès qu’il sera disponible."
         }
       }
     },
@@ -2356,7 +2372,11 @@
     },
     "complementDe": "Complément du paiement",
     "dejaRecu": "Déjà reçu",
-    "resteAPayer": "Reste à payer"
+    "resteAPayer": "Reste à payer",
+    "montantRecu": "Montant reçu",
+    "soldePar": "Soldé par",
+    "soldeParDetail": "(complément de {montant} par {moyen})",
+    "montantDu": "Montant dû"
   },
   "periode": {
     "libelle": "Période",
@@ -2741,7 +2761,8 @@
         "confirmer": "Enregistrer et informer le demandeur"
       },
       "apercuRefus": "Aperçu : le Responsable fiscal lira ce motif"
-    }
+    },
+    "proposeLePar": "Proposé le {date} par {auteur}"
   },
   "journalEncaissements": {
     "titre": "Journal des encaissements",
@@ -2786,7 +2807,8 @@
     "vide": {
       "titre": "Aucune opération sur cette période",
       "description": "Choisissez une autre période ou un autre moyen de paiement."
-    }
+    },
+    "moyensComplement": "{moyen} {montant} + {moyenComplement} {montantComplement}"
   },
   "paiementRejete": {
     "titre": "Paiement {reference} rejeté",
@@ -2847,7 +2869,8 @@
     "confirmer": "Proposer le remboursement",
     "enCours": "Envoi…",
     "erreur": "La proposition n’a pas pu être enregistrée",
-    "succes": "Proposition {numero} envoyée au Directeur."
+    "succes": "Proposition {numero} envoyée au Directeur.",
+    "montantAideEngage": "En GNF, au plus {plafond} pour cette demande : {engage} déjà remboursés ou proposés."
   },
   "controleDocuments": {
     "titre": "Contrôle des documents",

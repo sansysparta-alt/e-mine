@@ -136,21 +136,41 @@ public class ServiceRemboursements {
     if (net.length() < 10 || net.length() > 2000) {
       throw champ("explication", "Expliquez le motif en 10 à 2 000 caractères.");
     }
-    long recu = p.montantRecuGnf() == null ? p.montantGnf() : p.montantRecuGnf();
-    long dejaPropose =
-        remboursements.duPaiement(p.id()).stream()
-            .filter(r -> !"refuse".equals(r.statut()))
-            .mapToLong(Remboursement::montantGnf)
-            .sum();
-    long plafond = recu - dejaPropose;
-    if (montantGnf <= 0 || montantGnf > plafond) {
+    Plafond plafond = plafond(p.demandeId());
+    if (montantGnf <= 0 || montantGnf > plafond.restantGnf()) {
       throw champ(
           "montantGnf",
-          plafond <= 0
-              ? "La somme reçue est déjà entièrement proposée au remboursement."
-              : "Le montant doit être compris entre 1 et " + plafond + " GNF.");
+          plafond.restantGnf() <= 0
+              ? "La somme reçue pour cette demande est déjà entièrement remboursée ou proposée."
+              : "Le montant doit être compris entre 1 et "
+                  + gnf(plafond.restantGnf())
+                  + (plafond.engageGnf() > 0
+                      ? " (" + gnf(plafond.engageGnf()) + " déjà remboursés ou proposés)."
+                      : "."));
     }
     return demander(p.id(), AUTRE, montantGnf, null, net);
+  }
+
+  /**
+   * Plafond de remboursement d'une demande (lot 6-bis) : somme reçue sur la demande, moins ce qui
+   * est déjà proposé, validé ou rendu sur l'un de ses paiements.
+   *
+   * @param recuGnf somme reçue sur la demande
+   * @param engageGnf déjà proposé, validé ou remboursé
+   * @param restantGnf ce qui peut encore être proposé
+   */
+  public record Plafond(long recuGnf, long engageGnf, long restantGnf) {}
+
+  @Transactional(readOnly = true)
+  public Plafond plafond(long demandeId) {
+    long recu = paiements.recuSurDemande(demandeId);
+    long engage = remboursements.engageSurDemande(demandeId);
+    return new Plafond(recu, engage, Math.max(0, recu - engage));
+  }
+
+  /** Montant écrit avec des espaces, comme à l'écran (« 4 500 000 GNF », R4). */
+  private static String gnf(long montant) {
+    return String.format(java.util.Locale.FRANCE, "%,d GNF", montant).replace(' ', ' ');
   }
 
   private static ErreurMetier champ(String champ, String message) {

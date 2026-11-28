@@ -130,7 +130,13 @@ export function BoutonProposerRemboursement({
               {t("montant")}
             </label>
             <p id={`${id}-montant-aide`} className="text-sm text-texte-doux">
-              {t("montantAide", { plafond: formaterGnf(plafond) })}
+              {paiement.plafondRemboursement && paiement.plafondRemboursement.engageGnf > 0
+                ? // Lot 6-bis : plafond de la demande, expliqué par ce qui est déjà engagé.
+                  t("montantAideEngage", {
+                    plafond: formaterGnf(plafond),
+                    engage: formaterGnf(paiement.plafondRemboursement.engageGnf),
+                  })
+                : t("montantAide", { plafond: formaterGnf(plafond) })}
             </p>
             <ChampMontant
               id={`${id}-montant`}

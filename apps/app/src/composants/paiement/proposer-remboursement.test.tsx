@@ -40,6 +40,8 @@ const paye: PaiementDto = {
   resteAPayerGnf: null,
   motifComplement: null,
   complementEcheance: null,
+  solde: null,
+  plafondRemboursement: null,
 };
 
 describe("proposer un remboursement (R7, US-04.13)", () => {

@@ -29,6 +29,8 @@ function paiement(partiel: Partial<PaiementDto>): PaiementDto {
     resteAPayerGnf: null,
     motifComplement: null,
     complementEcheance: null,
+    solde: null,
+    plafondRemboursement: null,
     ...partiel,
   };
 }

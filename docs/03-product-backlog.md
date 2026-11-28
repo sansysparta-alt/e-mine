@@ -420,10 +420,18 @@ Demande du porteur : P1 (Brigade, liens de notification), règles générales R1
 | #119 | `fix/6bis-notifications` | P1.2 écran cible des notifications, R2 cloche pour tous | ouverte |
 | #120 | `fix/6bis-regles-socle` | R1, R3 à R7, R9, R11 + CLAUDE.md (contient #118, #119) | ouverte |
 | #121 | `fix/6bis-listes-export` | R8 colonne Actions, export CSV et PDF (contient #120) | ouverte |
-| — | `fix/6bis-profils` | R10 intitulés officiels, Secrétaire général (V40) (contient #121) | en cours |
-| — | `fix/6bis-paiements` | complément, plafond de remboursement par demande, « Proposé par » | à faire |
+| #122 | `fix/6bis-profils` | R10 intitulés officiels, Secrétaire général (V40) (contient #121) | ouverte |
+| #123 | `fix/6bis-paiements` | complément lisible, plafond de remboursement par demande, « Proposé par » (contient #122) | ouverte |
 | — | `fix/6bis-site-connexion` | accueil (en-tête, menu, 4 étapes, pied de page, nombre de documents du catalogue), connexion (« Créer un compte », « Chaque connexion est enregistrée ») | à faire |
 | — | `fix/6bis-tableau-ministre` | évolution mensuelle (Recharts), délai moyen par document, export PDF | à faire |
+
+**Reste à faire (prochaine fenêtre)** :
+- **PR 7 `fix/6bis-site-connexion`** (à créer depuis `fix/6bis-paiements`) :
+  - *Site public* : gabarit commun (`EnTeteOfficiel`, menu Accueil · Catalogue · Vérifier, bouton « Accéder à mon espace » vers `APP_URL`, pied de page avec mentions légales publiques) ; bloc « Comment ça marche » en 4 étapes ; nombre de documents lu dans `listerTypesDocuments` (accueil et catalogue, plus de « 15 » écrit en dur).
+  - *Connexion* : `emineConnexionSecurisee` → « Connexion sécurisée · Chaque connexion est enregistrée ». « Créer un compte » : `registrationAllowed` et `verifyEmail` à `true`, rôle par défaut `INVESTISSEUR`, attribut de profil Keycloak `telephone` (`^\+224[0-9]{9}$`, obligatoire à l'inscription) et son mapper de jeton. Côté API, création de la fiche `utilisateur` à la première connexion **seulement** si e-mail vérifié, rôle `INVESTISSEUR` dans le jeton et aucun compte existant ; `mot_de_passe_hash` comme le seed ; test d'intégration (refus sans e-mail vérifié, sans rôle, ou pour un autre rôle).
+  - Seed : titre du Directeur « Directeur national des Mines » (`db/seed/01-personas.sql`, R10).
+- **PR 8 `fix/6bis-tableau-ministre`** : évolution mensuelle (demandes, délivrances, encaissements) en graphique Recharts (dépendance de la stack, à ajouter à `apps/app`), délai moyen par type de document, export PDF (réutiliser `POST /exports/tableau.pdf` ou un gabarit dédié). L'API a déjà la vue mensuelle des encaissements (V37) et `GET /demandes/indicateurs`.
+- **Fin de lot** : relancer l'E2E sur la dernière branche, compte rendu (ordre de fusion, migrations V39 et V40, recette de 9 étapes, tableau « règle → écrans corrigés »).
 
 **Pour reprendre** : branches empilées (chaque nouvelle part de la précédente) ; fusion dans l'ordre #118 → #119 → #120 → #121 → suivantes. Migrations : V39 (Brigade), V40 (profils). Méthode : les règles portées par le socle (`actualiser`, `avecReferences`, `ChampMontant`, `GrilleChiffres periode`, `TableauDonnees voirDetail`, `BoutonsExport`).
 

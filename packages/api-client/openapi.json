@@ -4221,9 +4221,41 @@
           "complementEcheance" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
+          },
+          "solde" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SoldePaiementDto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "plafondRemboursement" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PlafondRemboursementDto"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "complementDe", "complementEcheance", "coordonnees", "creeLe", "dateExpiration", "datePaiement", "demandeId", "justificatif", "justificatifFichier", "montantGnf", "montantRecuGnf", "motifComplement", "motifRejet", "moyen", "objet", "recuNumero", "reference", "remboursements", "resteAPayerGnf", "statut", "virementDeclareLe" ]
+        "required" : [ "complementDe", "complementEcheance", "coordonnees", "creeLe", "dateExpiration", "datePaiement", "demandeId", "justificatif", "justificatifFichier", "montantGnf", "montantRecuGnf", "motifComplement", "motifRejet", "moyen", "objet", "plafondRemboursement", "recuNumero", "reference", "remboursements", "resteAPayerGnf", "solde", "statut", "virementDeclareLe" ]
+      },
+      "PlafondRemboursementDto" : {
+        "type" : "object",
+        "properties" : {
+          "recuGnf" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "engageGnf" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "restantGnf" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "engageGnf", "recuGnf", "restantGnf" ]
       },
       "RemboursementPaiementDto" : {
         "type" : "object",
@@ -4254,6 +4286,26 @@
           }
         },
         "required" : [ "demandeLe", "executeLe", "montantGnf", "motifRefus", "numero", "referenceOrdre", "statut" ]
+      },
+      "SoldePaiementDto" : {
+        "type" : "object",
+        "properties" : {
+          "recuAvantComplementGnf" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "complementReference" : {
+            "type" : "string"
+          },
+          "complementMoyen" : {
+            "type" : "string"
+          },
+          "complementGnf" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "complementGnf", "complementMoyen", "complementReference", "recuAvantComplementGnf" ]
       },
       "PropositionRemboursementDto" : {
         "type" : "object",
@@ -6322,9 +6374,16 @@
           },
           "payeur" : {
             "type" : [ "string", "null" ]
+          },
+          "complementMoyen" : {
+            "type" : [ "string", "null" ]
+          },
+          "complementGnf" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
           }
         },
-        "required" : [ "codeDocument", "date", "demandeId", "montantGnf", "moyen", "numeroDemande", "objet", "payeur", "piece", "reference", "type" ]
+        "required" : [ "codeDocument", "complementGnf", "complementMoyen", "date", "demandeId", "montantGnf", "moyen", "numeroDemande", "objet", "payeur", "piece", "reference", "type" ]
       },
       "PageJournalEncaissementsDto" : {
         "type" : "object",

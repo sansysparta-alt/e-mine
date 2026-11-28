@@ -155,6 +155,9 @@ class JournalEncaissementsController {
    * @param type {@code encaissement} (montant positif) ou {@code remboursement} (négatif)
    * @param reference {@code PAY-…} ou {@code RMB-…}
    * @param piece reçu {@code REC-…} d'un encaissement, ordre du Trésor d'un remboursement
+   * @param complementMoyen moyen du complément qui a soldé ce paiement (lot 6-bis), sinon {@code
+   *     null} ; le montant de la ligne est le total, payé par {@code moyen} puis par ce moyen
+   * @param complementGnf montant du complément, sinon {@code null}
    */
   record LigneJournalEncaissementsDto(
       String type,
@@ -167,7 +170,9 @@ class JournalEncaissementsController {
       @Schema(nullable = true) Long demandeId,
       @Schema(nullable = true) String numeroDemande,
       String codeDocument,
-      @Schema(nullable = true) String payeur) {
+      @Schema(nullable = true) String payeur,
+      @Schema(nullable = true) String complementMoyen,
+      @Schema(nullable = true) Long complementGnf) {
 
     static LigneJournalEncaissementsDto depuis(JournalEncaissementsRepository.Ligne l) {
       return new LigneJournalEncaissementsDto(
@@ -181,7 +186,9 @@ class JournalEncaissementsController {
           l.demandeId(),
           l.numeroDemande(),
           l.codeDocument(),
-          l.payeur());
+          l.payeur(),
+          l.complementMoyen(),
+          l.complementGnf());
     }
   }
 

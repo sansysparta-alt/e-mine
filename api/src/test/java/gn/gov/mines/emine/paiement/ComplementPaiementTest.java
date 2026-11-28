@@ -114,6 +114,50 @@ class ComplementPaiementTest extends TestIntegration {
     // Une seule recette, celle du paiement initial au montant dû, datée du complément.
     assertThat(lignesJournal("2026-11-20", initial)).isEqualTo(1);
     assertThat(lignesJournal("2026-11-20", complement)).isZero();
+    // Lot 6-bis : l'initial dit ce qu'il a reçu d'abord et par quoi il a été soldé.
+    mvc.perform(get("/api/v1/paiements/" + initial).with(investisseur()))
+        .andExpect(jsonPath("$.solde.recuAvantComplementGnf").value(montantDu - 1_000_000))
+        .andExpect(jsonPath("$.solde.complementReference").value(complement))
+        .andExpect(jsonPath("$.solde.complementMoyen").value("VIREMENT"))
+        .andExpect(jsonPath("$.solde.complementGnf").value(1_000_000))
+        // Le plafond de remboursement n'est donné qu'aux agents.
+        .andExpect(jsonPath("$.plafondRemboursement").doesNotExist());
+    mvc.perform(get("/api/v1/paiements/" + complement).with(investisseur()))
+        .andExpect(jsonPath("$.solde").doesNotExist());
+    // Le journal détaille les deux moyens de la ligne unique.
+    JsonNode ligneJournal = ligneJournal("2026-11-20", initial);
+    assertThat(ligneJournal.path("montantGnf").asLong()).isEqualTo(montantDu);
+    assertThat(ligneJournal.path("complementMoyen").asString()).isEqualTo("VIREMENT");
+    assertThat(ligneJournal.path("complementGnf").asLong()).isEqualTo(1_000_000);
+    // Plafond de remboursement calculé sur la demande, tous paiements confondus.
+    mvc.perform(get("/api/v1/paiements/" + initial).with(fiscal()))
+        .andExpect(jsonPath("$.plafondRemboursement.recuGnf").value(montantDu))
+        .andExpect(jsonPath("$.plafondRemboursement.engageGnf").value(0))
+        .andExpect(jsonPath("$.plafondRemboursement.restantGnf").value(montantDu));
+    mvc.perform(
+            post("/api/v1/paiements/" + initial + "/remboursements")
+                .with(fiscal())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"montantGnf\":500000,\"explication\":\"Trop-perçu constaté au rapprochement.\"}"))
+        .andExpect(status().isCreated());
+    mvc.perform(get("/api/v1/paiements/" + initial).with(fiscal()))
+        .andExpect(jsonPath("$.plafondRemboursement.engageGnf").value(500_000))
+        .andExpect(jsonPath("$.plafondRemboursement.restantGnf").value(montantDu - 500_000));
+    mvc.perform(
+            post("/api/v1/paiements/" + initial + "/remboursements")
+                .with(fiscal())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"montantGnf\":"
+                        + montantDu
+                        + ",\"explication\":\"Au-delà de ce qui reste à rembourser.\"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.details.champs[0].message")
+                .value(
+                    org.hamcrest.Matchers.containsString("500" + "\u00a0000 GNF déjà remboursés")));
+
     // Le complément a son propre reçu.
     mvc.perform(get("/api/v1/paiements/" + complement + "/recu").with(investisseur()))
         .andExpect(status().isOk());
@@ -229,6 +273,23 @@ class ComplementPaiementTest extends TestIntegration {
             .with(fiscal())
             .contentType(MediaType.APPLICATION_JSON)
             .content(corps));
+  }
+
+  private JsonNode ligneJournal(String jour, String reference) throws Exception {
+    JsonNode page =
+        JSON.readTree(
+            mvc.perform(
+                    get("/api/v1/encaissements/journal?taille=100&du=" + jour + "&au=" + jour)
+                        .with(fiscal()))
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    for (JsonNode l : page.path("elements")) {
+      if (reference.equals(l.path("reference").asString())) {
+        return l;
+      }
+    }
+    throw new AssertionError("Ligne absente du journal : " + reference);
   }
 
   private long lignesJournal(String jour, String reference) throws Exception {
