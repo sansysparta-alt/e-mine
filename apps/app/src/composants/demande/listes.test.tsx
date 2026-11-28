@@ -120,13 +120,17 @@ describe("liste des demandes selon le profil (correctifs ergonomie)", () => {
     );
   });
 
-  it("montre à l'agent la colonne Demandeur, sans actions de demandeur", () => {
+  it("montre à l'agent la colonne Demandeur et sa colonne Actions, sans actions de demandeur", () => {
     afficher(
       <TableauDemandes demandes={[lignes[1]!]} libelles={libelles} legende="Demandes" interne />,
     );
     expect(screen.getByRole("columnheader", { name: "Demandeur" })).toBeVisible();
     expect(screen.getByText("Horizon")).toBeVisible();
-    expect(screen.queryByRole("columnheader", { name: "Actions" })).toBeNull();
+    // Colonne Actions sur toutes les listes (lot 6-bis, R8) : « Voir le détail » sans action
+    // attendue de l'agent, jamais les actions du demandeur.
+    expect(screen.getByRole("columnheader", { name: "Actions" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Voir le détail" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Supprimer/ })).toBeNull();
   });
 
   it("signale à l'agent le dossier hors délai, calculé par l'API (revue B)", () => {

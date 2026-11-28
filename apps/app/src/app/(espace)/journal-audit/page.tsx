@@ -14,6 +14,8 @@ import { TableauJournal } from "@/composants/audit/tableau-journal";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { RechercheListe } from "@/composants/liste/recherche-liste";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
+import { BoutonsExport } from "@/composants/liste/boutons-export";
+import { exporterJournal } from "@/serveur/exports";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("audit");
@@ -79,7 +81,21 @@ export default async function JournalAudit({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <EnTetePage titre={t("titre")} description={t("description")} />
+      <EnTetePage
+        titre={t("titre")}
+        description={t("description")}
+        actions={
+          <BoutonsExport
+            titre={t("titre")}
+            charger={exporterJournal.bind(null, {
+              categorie: p.categorie,
+              q: p.q,
+              du: p.du,
+              au: p.au,
+            })}
+          />
+        }
+      />
 
       <RechercheListe
         libelle={t("recherche.libelle")}

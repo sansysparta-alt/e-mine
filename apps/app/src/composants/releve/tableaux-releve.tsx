@@ -35,8 +35,10 @@ export function tonLigneReleve(statut: string, decision?: string | null): TonBad
 /** Relevés importés (US-04.8) : la ligne entière ouvre le relevé et ses résultats. */
 export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
   const t = useTranslations("releves");
+  const tCommun = useTranslations("commun");
   return (
     <TableauDonnees
+      voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
       legende={t("titre")}
       lignes={releves}
       cleLigne={(r) => r.id}
@@ -103,8 +105,10 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
 export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
   const t = useTranslations("releves.ligne");
   const tTitre = useTranslations("releves.detail");
+  const tCommun = useTranslations("commun");
   return (
     <TableauDonnees
+      voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
       legende={tTitre("lignes")}
       lignes={lignes}
       cleLigne={(l) => l.id}

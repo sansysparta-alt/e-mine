@@ -21,6 +21,8 @@ import { presentationSignalement } from "../delivrance/presentation-signalement"
 import { PaginationListe } from "../liste/pagination-liste";
 import { optionsApi } from "@/serveur/donnees";
 import { ScannerQr } from "./scanner-qr";
+import { BoutonsExport } from "../liste/boutons-export";
+import { exporterSignalements } from "@/serveur/exports";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
@@ -129,9 +131,15 @@ export async function VueBrigade({
         </form>
       </Carte>
       <section aria-labelledby="mes-signalements" className="flex flex-col gap-4">
-        <h2 id="mes-signalements" className="text-xl font-semibold text-navy">
-          {t("signalements.titre")}
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="mes-signalements" className="text-xl font-semibold text-navy">
+            {t("signalements.titre")}
+          </h2>
+          <BoutonsExport
+            titre={`${t("signalements.titre")} · ${t(`signalements.etats.${etat}`)}`}
+            charger={exporterSignalements.bind(null, etat)}
+          />
+        </div>
         {!resultat ? (
           <EtatErreur
             titre={t("signalements.indisponible.titre")}

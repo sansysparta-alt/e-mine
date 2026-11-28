@@ -44,6 +44,7 @@ export function TableauJournal({
   const tStatut = useTranslations("statuts");
   const tStatutPaiement = useTranslations("statutsPaiement");
   const tValeurs = useTranslations("audit.valeurs");
+  const tCommun = useTranslations("commun");
   const traductions = {
     statuts: tStatut,
     statutsPaiement: tStatutPaiement,
@@ -77,6 +78,7 @@ export function TableauJournal({
 
   return (
     <TableauDonnees
+      voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
       legende={legende}
       lignes={entrees}
       cleLigne={(e) => e.id}

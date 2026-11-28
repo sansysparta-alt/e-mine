@@ -18,6 +18,8 @@ import {
 } from "@/composants/travail/file-travail";
 import { TableauTravail } from "@/composants/travail/tableau-travail";
 import { appelPage, chargerMoi, chargerReferentiels, optionsApi } from "@/serveur/donnees";
+import { BoutonsExport } from "@/composants/liste/boutons-export";
+import { exporterDemandes } from "@/serveur/exports";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("travail");
@@ -99,7 +101,19 @@ export default async function ATraiter({ searchParams }: Props) {
           )}
         </Alerte>
       ) : null}
-      <EnTetePage titre={t("titre")} description={t("description")} actions={commencer} />
+      <EnTetePage
+        titre={t("titre")}
+        description={t("description")}
+        actions={
+          <div className="flex flex-col items-end gap-3">
+            {commencer}
+            <BoutonsExport
+              titre={t("titre")}
+              charger={exporterDemandes.bind(null, { ...parametresListe(p.groupe), q: p.q })}
+            />
+          </div>
+        }
+      />
       <RechercheListe
         libelle={t("recherche.libelle")}
         valeur={p.q}

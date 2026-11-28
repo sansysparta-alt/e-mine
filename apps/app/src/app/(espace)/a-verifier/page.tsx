@@ -8,6 +8,8 @@ import { getTranslations } from "next-intl/server";
 import { TableauAVerifier } from "@/composants/encaissement/tableau-a-verifier";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
+import { BoutonsExport } from "@/composants/liste/boutons-export";
+import { exporterAVerifier } from "@/serveur/exports";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("aVerifier");
@@ -36,7 +38,11 @@ export default async function AVerifier({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <EnTetePage titre={t("titre")} description={t("description", { nombre: resultat.total })} />
+      <EnTetePage
+        titre={t("titre")}
+        description={t("description", { nombre: resultat.total })}
+        actions={<BoutonsExport titre={t("titre")} charger={exporterAVerifier} />}
+      />
       {resultat.total === 0 && resultat.virementsAttendus > 0 ? (
         // R3 : rien à décider, mais des virements déclarés attendent le prochain relevé.
         <EtatVide

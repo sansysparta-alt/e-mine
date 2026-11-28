@@ -41,9 +41,11 @@ export function TableauTravail({
   recherche = "",
 }: TableauTravailProps) {
   const t = useTranslations("travail");
+  const tCommun = useTranslations("commun");
   const surligne = (texte: string) => <TexteSurligne texte={texte} recherche={recherche} />;
   return (
     <TableauDonnees
+      voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
       legende={legende}
       lignes={demandes}
       cleLigne={(d) => d.id}

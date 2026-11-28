@@ -517,7 +517,9 @@
       "effacer": "Clear search",
       "partout": "Search all requests"
     },
-    "aucuneAide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees."
+    "aucuneAide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees.",
+    "traiter": "Process",
+    "exportRecherche": "Search: {texte}"
   },
   "session": {
     "avertissement": {
@@ -2456,7 +2458,8 @@
     "copier": {
       "libelle": "Copy: {quoi}",
       "fait": "Copied: {quoi}"
-    }
+    },
+    "actions": "Actions"
   },
   "releves": {
     "titre": "Bank statements",
@@ -2910,6 +2913,33 @@
         "titre": "Reports unavailable",
         "description": "Your reports could not be loaded. Try again in a moment."
       }
+    }
+  },
+  "exports": {
+    "libelle": "Export the list",
+    "csv": "Export to CSV",
+    "pdf": "Export to PDF",
+    "enCours": "Preparing…",
+    "echec": "The export could not be prepared. Try again in a moment.",
+    "colonnes": {
+      "demande": "Request",
+      "document": "Document",
+      "statut": "Status",
+      "demandeur": "Applicant",
+      "deposeeLe": "Submitted on",
+      "remboursement": "Refund",
+      "paiement": "Payment",
+      "montant": "Amount",
+      "proposePar": "Proposed by",
+      "proposeLe": "Proposed on",
+      "ordre": "Treasury order",
+      "operation": "Transaction",
+      "date": "Date",
+      "signaleLe": "Reported on",
+      "motif": "Reason",
+      "auteur": "Author",
+      "action": "Action",
+      "objet": "Subject"
     }
   }
 }

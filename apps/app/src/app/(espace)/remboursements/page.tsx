@@ -8,6 +8,8 @@ import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { FILTRES_REMBOURSEMENTS, profilRemboursement } from "@/composants/remboursement/statut";
 import { TableauRemboursements } from "@/composants/remboursement/tableau-remboursements";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
+import { BoutonsExport } from "@/composants/liste/boutons-export";
+import { exporterRemboursements } from "@/serveur/exports";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("remboursements");
@@ -41,7 +43,17 @@ export default async function Remboursements({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <EnTetePage titre={t("titre")} description={t(`description.${profil}`)} />
+      <EnTetePage
+        titre={t("titre")}
+        description={t(`description.${profil}`)}
+        actions={
+          <BoutonsExport
+            titre={t("titre")}
+            filtres={statut ? t(`filtres.${profil}.${statut}`) : undefined}
+            charger={exporterRemboursements.bind(null, statut)}
+          />
+        }
+      />
       {c.tous === 0 ? (
         <EtatVide
           icone={Undo2}

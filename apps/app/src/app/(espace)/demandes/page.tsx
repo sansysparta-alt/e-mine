@@ -12,6 +12,8 @@ import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { PlusDeFiltres } from "@/composants/liste/plus-de-filtres";
 import { RechercheListe } from "@/composants/liste/recherche-liste";
 import { appelPage, chargerMoi, chargerReferentiels, optionsApi } from "@/serveur/donnees";
+import { BoutonsExport } from "@/composants/liste/boutons-export";
+import { exporterDemandes } from "@/serveur/exports";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("mesDemandes");
@@ -172,6 +174,28 @@ export default async function MesDemandes({ searchParams }: Props) {
       <EnTetePage
         titre={titre}
         description={moi.interne ? t("descriptionInterne") : t("description")}
+        actions={
+          moi.interne ? (
+            <BoutonsExport
+              titre={titre}
+              filtres={p.q ? t("exportRecherche", { texte: p.q }) : undefined}
+              charger={exporterDemandes.bind(null, {
+                statut: statutDetail ? [statutDetail] : undefined,
+                vue,
+                enRetard: p.enRetard ? true : undefined,
+                procheDepassement: p.procheDepassement ? true : undefined,
+                traiteParMoi: p.traiteParMoi ? true : undefined,
+                bloque: p.bloque ? true : undefined,
+                periode: p.periode,
+                fraisPayes: p.fraisPayes ? p.fraisPayes === "true" : undefined,
+                typeDocumentCode: p.document,
+                q: p.q,
+                tri: p.tri,
+                sens: p.sens,
+              })}
+            />
+          ) : undefined
+        }
       />
       {bandeau}
       <RechercheListe

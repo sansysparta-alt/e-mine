@@ -1026,6 +1026,36 @@
         }
       }
     },
+    "/api/v1/exports/tableau.pdf" : {
+      "post" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Export PDF d'une liste d'agent : titre, filtres, colonnes et lignes affichés",
+        "operationId" : "exporterTableauPdf",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExportTableauDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/encaissements/paiements/{reference}/decision" : {
       "post" : {
         "tags" : [ "Encaissements" ],
@@ -4388,6 +4418,43 @@
           }
         },
         "required" : [ "motif" ]
+      },
+      "ExportTableauDto" : {
+        "type" : "object",
+        "properties" : {
+          "titre" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "filtres" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "colonnes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 100,
+              "minLength" : 0
+            },
+            "maxItems" : 12,
+            "minItems" : 1
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "maxItems" : 5000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "colonnes", "filtres", "lignes", "titre" ]
       },
       "DecisionEcartDto" : {
         "type" : "object",
