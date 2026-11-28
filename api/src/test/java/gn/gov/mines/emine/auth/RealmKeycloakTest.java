@@ -42,11 +42,11 @@ class RealmKeycloakTest extends TestIntegration {
   }
 
   @Test
-  void lesRolesSontLesCodesDesSeizeProfils() {
+  void lesRolesSontLesCodesDesDixSeptProfils() {
     List<String> roles = new ArrayList<>();
     realm.path("roles").path("realm").forEach(r -> roles.add(r.path("name").asString()));
     List<String> profils = jdbc.queryForList("SELECT code FROM profil", String.class);
-    assertThat(profils).hasSize(16);
+    assertThat(profils).hasSize(17);
     assertThat(roles).containsExactlyInAnyOrderElementsOf(profils);
   }
 

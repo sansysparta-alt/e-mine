@@ -63,7 +63,7 @@ export const NAVIGATION: SectionConfig[] = [
         icone: FileText,
         // Moindre privilège : seuls les profils qui déposent, traitent, encaissent ou auditent les
         // dossiers voient cette rubrique (pas la communauté, la tutelle, l'apprenant, le webmaster).
-        auMoinsUnDroit: ["DEPOSER", "INSTRUIRE", "SIGNER", "ENCAISSER", "PARAMETRER"],
+        auMoinsUnDroit: ["DEPOSER", "INSTRUIRE", "SIGNER", "ENCAISSER", "PARAMETRER", "CONSULTER"],
       },
       // Espace de l'usager (cahier, diapo 29 : « Paiements & reçus », « Documents délivrés »).
       {

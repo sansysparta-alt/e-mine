@@ -42,12 +42,12 @@ describe("référentiels traduits (bilingue FR / EN)", () => {
       "One-stop shop agent (CPDM)",
     );
     expect(libelleProfil("INCONNU", "Libellé de la base", tEn)).toBe("Libellé de la base");
-    // Majuscule au début de chaque titre (« Ministre / Secrétaire général ») et pour les sigles ou
-    // noms propres seulement.
+    // Majuscule au début de chaque titre et pour les sigles ou noms propres seulement (« Mines » :
+    // intitulé officiel, « Directeur national des Mines », R10).
     for (const nom of Object.values(fr.referentiels.profils)) {
       for (const titre of nom.split(" / ")) {
         for (const mot of titre.split(" ").slice(1)) {
-          expect(mot, nom).toMatch(/^[a-zà-ÿ(]|^\(?[A-Z]{2,}\)?$|^Ministère\)$/);
+          expect(mot, nom).toMatch(/^[a-zà-ÿ(]|^\(?[A-Z]{2,}\)?$|^Ministère\)$|^Mines$/);
         }
       }
     }

@@ -25,6 +25,7 @@ SELECT pr.id, o.id, v.nom, v.prenom, v.email, v.tel, v.kc::uuid, false
    ('00000000-0000-4000-8000-000000000004', 'INSPECTEUR',   NULL,            'Barry',    'Fatoumata', 'f.barry@e-mine.test',            '+224620000904'),
    ('00000000-0000-4000-8000-000000000007', 'DIRECTEUR',    NULL,            'Kouyaté',  'Sékou',    's.kouyate@e-mine.test',          '+224620000907'),
    ('00000000-0000-4000-8000-000000000008', 'MINISTRE',     NULL,            'Soumah',   'Ibrahima', 'i.soumah@e-mine.test',           '+224620000908'),
+   ('00000000-0000-4000-8000-000000000017', 'SECRETAIRE_GENERAL', NULL,      'Touré',    'Saran',    's.toure@e-mine.test',            '+224620000917'),
    ('00000000-0000-4000-8000-000000000006', 'FISCAL',       NULL,            'Diallo',   'Mariama',  'm.diallo@e-mine.test',           '+224620000906'),
    ('00000000-0000-4000-8000-000000000010', 'BRIGADE',      NULL,            'Condé',    'Alpha',    'a.conde@e-mine.test',            '+224620000910'),
    ('00000000-0000-4000-8000-000000000001', 'ADMIN_TECH',   NULL,            'Bah',      'Ousmane',  'o.bah@e-mine.test',              '+224620000901')

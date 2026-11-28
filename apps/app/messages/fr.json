@@ -144,7 +144,9 @@
       "dansLeDelaiPrecision": "{dans} sur {total, plural, one {# document délivré} other {# documents délivrés}}",
       "rejetees": "Demandes rejetées",
       "rejeteesPrecision": "Refusées sur la période, sans effet sur le taux de délivrance dans le délai",
-      "dansLeDelaiAucun": "Aucun document délivré sur la période"
+      "dansLeDelaiAucun": "Aucun document délivré sur la période",
+      "enCours": "Demandes en cours",
+      "enCoursPrecision": "Dossiers en traitement au Ministère"
     },
     "repartition": {
       "titre": "Répartition par document",
@@ -1938,8 +1940,8 @@
       "INSPECTEUR": "Inspecteur des mines",
       "GEOLOGUE": "Géologue (DNG)",
       "FISCAL": "Responsable fiscal",
-      "DIRECTEUR": "Directeur général / national",
-      "MINISTRE": "Ministre / Secrétaire général",
+      "DIRECTEUR": "Directeur national des Mines",
+      "MINISTRE": "Ministre",
       "INVESTISSEUR": "Investisseur extérieur",
       "SOCIETE_MINIERE": "Société minière",
       "COMMUNAUTE": "Communauté locale",
@@ -1947,12 +1949,13 @@
       "TUTELLE": "Organismes sous tutelle",
       "BRIGADE": "Brigade anti-fraude",
       "APPRENANT": "Apprenant (cadre du Ministère)",
-      "WEBMASTER": "Webmaster"
+      "WEBMASTER": "Webmaster",
+      "SECRETAIRE_GENERAL": "Secrétaire général"
     },
     "signataires": {
       "ministre": "Ministre",
       "directeurGeneral": "Directeur général",
-      "directeurNational": "Directeur national",
+      "directeurNational": "Directeur national des Mines",
       "chefBne": "Chef du BNE"
     },
     "workflows": {

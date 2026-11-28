@@ -76,9 +76,10 @@ type Donnees = {
  * Profil du tableau de bord, d'après la règle « À traiter » de l'API : le signataire pilote, le
  * guichet suit son rôle, l'usager voit ce qu'il doit faire.
  */
-function profilTableau(interne: boolean, groupes: string[]): ProfilTableau {
+function profilTableau(interne: boolean, groupes: string[], permissions: string[]): ProfilTableau {
   if (!interne) return "demandeur";
-  if (groupes.includes("a-decider")) return "decideur";
+  // Secrétaire général (R10) : pilotage du Ministère, en consultation.
+  if (groupes.includes("a-decider") || permissions.includes("CONSULTER")) return "decideur";
   if (groupes.includes("a-examiner")) return "guichet";
   // US-05.3 : DNM, Géologue, Inspection (avis techniques requis par le catalogue).
   if (groupes.includes("avis-a-rendre")) return "instruction";
@@ -101,6 +102,7 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
     const profil = profilTableau(
       moi.interne,
       compteur.groupes.map((g) => g.cle),
+      moi.permissions,
     );
     const langue = await getLocale();
     const libelles = Object.fromEntries(documents.map((d) => [d.code, libelleDocument(d, langue)]));
@@ -284,6 +286,7 @@ export default async function TableauDeBord({ searchParams }: Props) {
       prenom={moi.prenom}
       nom={moi.nom}
       profilLibelle={await profilAffiche(moi)}
+      signataire={moi.permissions.includes("SIGNER")}
       periode={periode}
       {...donnees}
     />

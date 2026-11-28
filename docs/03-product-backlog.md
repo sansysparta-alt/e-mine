@@ -410,6 +410,23 @@ Réponses du porteur intégrées : US-04.12 (complément sans rejet, recette com
 
 Parts de US-04.13, US-04.15 et US-04.17 non faites au lot 6 : rangées au lot 8 (ci-dessous).
 
+### Lot 6-bis — Corrections de la recette du lot 6 (28/11/2026) — point d'étape pour reprendre
+
+Demande du porteur : P1 (Brigade, liens de notification), règles générales R1 à R11, paiements et remboursements, site public et connexion, tableau de bord du Ministre ; **rien d'autre**, lot 7 sur son accord. Décisions du porteur : Secrétaire général = consultation sans signature (17 profils) ; inscription Keycloak ouverte au seul investisseur, avec vérification de l'e-mail.
+
+| PR | Branche | Contenu | État |
+|---|---|---|---|
+| #118 | `fix/6bis-brigade` | P1.1 Brigade sans INSTRUIRE, garde en base, contrôle des documents (V39) | ouverte |
+| #119 | `fix/6bis-notifications` | P1.2 écran cible des notifications, R2 cloche pour tous | ouverte |
+| #120 | `fix/6bis-regles-socle` | R1, R3 à R7, R9, R11 + CLAUDE.md (contient #118, #119) | ouverte |
+| #121 | `fix/6bis-listes-export` | R8 colonne Actions, export CSV et PDF (contient #120) | ouverte |
+| — | `fix/6bis-profils` | R10 intitulés officiels, Secrétaire général (V40) (contient #121) | en cours |
+| — | `fix/6bis-paiements` | complément, plafond de remboursement par demande, « Proposé par » | à faire |
+| — | `fix/6bis-site-connexion` | accueil (en-tête, menu, 4 étapes, pied de page, nombre de documents du catalogue), connexion (« Créer un compte », « Chaque connexion est enregistrée ») | à faire |
+| — | `fix/6bis-tableau-ministre` | évolution mensuelle (Recharts), délai moyen par document, export PDF | à faire |
+
+**Pour reprendre** : branches empilées (chaque nouvelle part de la précédente) ; fusion dans l'ordre #118 → #119 → #120 → #121 → suivantes. Migrations : V39 (Brigade), V40 (profils). Méthode : les règles portées par le socle (`actualiser`, `avecReferences`, `ChampMontant`, `GrilleChiffres periode`, `TableauDonnees voirDetail`, `BoutonsExport`).
+
 ### Lot 7 — Catalogue réel du Ministère
 
 | ID | Story | Pts | Prio |

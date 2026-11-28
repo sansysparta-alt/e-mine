@@ -144,7 +144,9 @@
       "dansLeDelaiPrecision": "{dans} of {total, plural, one {# document issued} other {# documents issued}}",
       "rejetees": "Rejected requests",
       "rejeteesPrecision": "Refused in the period, with no effect on the on-time issue rate",
-      "dansLeDelaiAucun": "No document issued in the period"
+      "dansLeDelaiAucun": "No document issued in the period",
+      "enCours": "Requests in progress",
+      "enCoursPrecision": "Files being processed at the Ministry"
     },
     "repartition": {
       "titre": "Breakdown by document",
@@ -1938,8 +1940,8 @@
       "INSPECTEUR": "Mines inspector",
       "GEOLOGUE": "Geologist (DNG)",
       "FISCAL": "Tax officer",
-      "DIRECTEUR": "Director General / National Director",
-      "MINISTRE": "Minister / Secretary General",
+      "DIRECTEUR": "National Director of Mines",
+      "MINISTRE": "Minister",
       "INVESTISSEUR": "Foreign investor",
       "SOCIETE_MINIERE": "Mining company",
       "COMMUNAUTE": "Local community",
@@ -1947,12 +1949,13 @@
       "TUTELLE": "Supervised bodies",
       "BRIGADE": "Anti-fraud brigade",
       "APPRENANT": "Trainee (Ministry staff)",
-      "WEBMASTER": "Webmaster"
+      "WEBMASTER": "Webmaster",
+      "SECRETAIRE_GENERAL": "Secretary General"
     },
     "signataires": {
       "ministre": "Minister",
       "directeurGeneral": "Director General",
-      "directeurNational": "National Director",
+      "directeurNational": "National Director of Mines",
       "chefBne": "Head of the BNE"
     },
     "workflows": {
