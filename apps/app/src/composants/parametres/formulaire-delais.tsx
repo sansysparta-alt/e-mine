@@ -14,6 +14,7 @@ import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { erreurMotif } from "../instruction/champ-motif";
 import { aujourdhuiConakry, ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
 import { ChangementsRegleDelais } from "./resume-regle-delais";
+import { actualiser } from "@/composants/actualisation";
 
 export type FormulaireDelaisProps = {
   /** Point de départ : la dernière règle validée (programmée, sinon en vigueur). */
@@ -56,7 +57,7 @@ export function FormulaireDelais({ initial, proposer }: FormulaireDelaisProps) {
       const r = await proposer({ ...v, motif: motif.trim(), dateEffet });
       if (r.ok) {
         router.push(`/parametres?proposee=${r.valeur.version}&regle=delais`);
-        router.refresh();
+        actualiser(router);
       } else {
         setErreur(
           r.erreur.code === "DOC-010"

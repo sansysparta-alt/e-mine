@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { adresseApresAction, type ContexteSerie } from "../travail/file-travail";
+import { actualiser } from "@/composants/actualisation";
 
 export type SignerDelivrerProps = {
   demandeId: number;
@@ -58,7 +59,7 @@ export function SignerDelivrer({
       setErreur(
         resultat.erreur.code === "INDISPONIBLE" ? t("indisponible") : resultat.erreur.message,
       );
-      router.refresh();
+      actualiser(router);
     });
   }
 

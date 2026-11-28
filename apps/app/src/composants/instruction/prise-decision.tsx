@@ -13,6 +13,7 @@ import {
   type ResultatAction as Resultat,
 } from "../travail/file-travail";
 import { ChampMotif, erreurMotif, MOTIF_MAX } from "./champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 export type PriseDecisionProps = {
   demandeId: number;
@@ -98,7 +99,7 @@ export function PriseDecision({
       setErreurApi(
         resultat.erreur.code === "INDISPONIBLE" ? t("indisponible") : resultat.erreur.message,
       );
-      router.refresh();
+      actualiser(router);
     });
   }
 

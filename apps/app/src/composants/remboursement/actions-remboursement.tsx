@@ -17,6 +17,7 @@ import { useId, useState, useTransition } from "react";
 import type { DecisionRemboursement } from "@/serveur/actions-remboursements";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 export type DeciderRemboursement = (
   id: number,
@@ -84,7 +85,7 @@ export function ActionsRemboursement({
         return;
       }
       setChoix(null);
-      router.refresh();
+      actualiser(router);
     });
   }
 

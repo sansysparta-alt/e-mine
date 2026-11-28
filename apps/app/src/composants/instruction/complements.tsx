@@ -11,6 +11,7 @@ import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { SectionPieces } from "../demande/section-pieces";
 import { adresseApresAction, type CleGroupe, type ContexteSerie } from "../travail/file-travail";
 import { ChampMotif, erreurMotif } from "./champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 type Action<T> = Promise<ResultatAction<T>>;
 
@@ -276,7 +277,7 @@ export function ReponseComplement({ demandeId, complement, repondre }: ReponseCo
         return;
       }
       setErreur(resultat.erreur.message);
-      router.refresh();
+      actualiser(router);
     });
   }
 
@@ -363,7 +364,7 @@ export function ComplementSansReponse({
       const r = await relancer(demandeId);
       if (r.ok) return apres("relance");
       setErreurApi(r.erreur.message);
-      router.refresh();
+      actualiser(router);
     });
   }
 
@@ -383,7 +384,7 @@ export function ComplementSansReponse({
       }
       setDialogue(false);
       setErreurApi(r.erreur.message);
-      router.refresh();
+      actualiser(router);
     });
   }
 

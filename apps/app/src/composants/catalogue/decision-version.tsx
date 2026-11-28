@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 export type DecisionVersionProps = {
   code: string;
@@ -86,7 +87,7 @@ export function DecisionVersion({
       if (r.ok) {
         const adresse = adresseApres ?? `/catalogue/${code}`;
         router.push(`${adresse}${adresse.includes("?") ? "&" : "?"}resultat=${choix}`);
-        router.refresh();
+        actualiser(router);
         return;
       }
       const champ = r.erreur.champs.find((c) => c.champ === "motif");
@@ -96,7 +97,7 @@ export function DecisionVersion({
       }
       setChoix(null);
       setErreurApi(r.erreur.code === "INDISPONIBLE" ? t("indisponible") : r.erreur.message);
-      router.refresh();
+      actualiser(router);
     });
   }
 

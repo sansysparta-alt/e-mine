@@ -4,6 +4,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { PiedDePage } from "@/composants/gabarit/pied-de-page";
+import { ActualisationPeriodique } from "@/composants/actualisation";
 import { NavigationApplication } from "@/navigation/navigation-application";
 import { compteursNavigation } from "@/serveur/compteurs-navigation";
 import { chargerMoi, optionsApi } from "@/serveur/donnees";
@@ -51,6 +52,7 @@ export default async function DispositionEspace({ children }: { children: ReactN
       utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}
       profil={{ permissions: moi.permissions, interne: moi.interne }}
     >
+      <ActualisationPeriodique />
       {children}
     </NavigationApplication>
   );

@@ -5,6 +5,7 @@ import { FileUp, Send } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
+import { actualiser } from "@/composants/actualisation";
 
 /** Justificatif : PDF, JPG ou PNG de 5 Mo au plus (l'API refait le contrôle par la signature). */
 export const TAILLE_MAX_JUSTIFICATIF = 5 * 1024 * 1024;
@@ -67,7 +68,7 @@ export function DeclarationVirement({ reference }: { reference: string }) {
         setErreurApi(corps.message ?? t("erreur"));
         return;
       }
-      router.refresh();
+      actualiser(router);
     } catch {
       setErreurApi(t("erreur"));
     } finally {

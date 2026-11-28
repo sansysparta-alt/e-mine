@@ -17,6 +17,7 @@ import { useId, useState, useTransition } from "react";
 import type { DecisionEcart } from "@/serveur/actions-encaissements";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 const ICONES = {
   VALIDER: CircleCheck,
@@ -125,7 +126,7 @@ export function DecisionsEcart({
         return;
       }
       setChoix(null);
-      router.refresh();
+      actualiser(router);
     });
   }
 

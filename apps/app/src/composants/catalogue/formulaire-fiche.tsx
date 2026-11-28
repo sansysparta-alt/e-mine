@@ -15,6 +15,7 @@ import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
+import { actualiser } from "@/composants/actualisation";
 
 /** Bornes communes avec l'API (FicheDocumentController, V18). */
 export const BORNES_FICHE = {
@@ -231,7 +232,7 @@ export function FormulaireFiche({
       } as PropositionDto);
       if (r.ok) {
         router.push(`/catalogue/${code}?proposee=${r.valeur.numero}`);
-        router.refresh();
+        actualiser(router);
         return;
       }
       let surChamp = false;

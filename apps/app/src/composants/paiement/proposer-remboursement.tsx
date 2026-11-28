@@ -17,6 +17,7 @@ import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
 import { plafondRemboursement } from "./statut";
+import { actualiser } from "@/composants/actualisation";
 
 export type ProposerRemboursement = (
   reference: string,
@@ -75,7 +76,7 @@ export function BoutonProposerRemboursement({
       }
       setOuvert(false);
       setMessage(t("succes", { numero: r.valeur.numero }));
-      router.refresh();
+      actualiser(router);
     });
   }
 

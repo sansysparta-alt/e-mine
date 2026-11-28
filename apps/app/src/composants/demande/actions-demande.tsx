@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { supprimerBrouillon } from "@/serveur/actions-demande";
 import { TelechargerDocument } from "../delivrance/telecharger-document";
+import { actualiser } from "@/composants/actualisation";
 
 const classesAction =
   "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold hover:bg-ice";
@@ -89,7 +90,7 @@ export function ActionsDemande({
       const resultat = await supprimerBrouillon(demande.id);
       if (resultat.ok) {
         setConfirmation(false);
-        router.refresh();
+        actualiser(router);
         return;
       }
       setErreur(resultat.erreur.message || t("echec"));

@@ -10,6 +10,7 @@ import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { adresseApresAction, type ContexteSerie } from "../travail/file-travail";
 import { ChampMotif, erreurMotif } from "./champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 /**
  * Avis techniques de la demande (US-05.3) : un par profil requis au catalogue, rendu (sens,
@@ -109,7 +110,7 @@ export function RendreAvis({ demandeId, numero, rendre, serie }: RendreAvisProps
         return;
       }
       setErreurApi(r.erreur.message);
-      router.refresh();
+      actualiser(router);
     });
   }
 

@@ -19,6 +19,7 @@ import {
   type Profil,
   visible,
 } from "./config";
+import { useActualisation } from "@/composants/actualisation";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
@@ -73,8 +74,11 @@ export function NavigationApplication({
         ? libelle(active.cle, active.cleInterne)
         : t("marque");
 
-  // Compteurs du menu : relus à chaque changement de page (un dossier traité sort du compte).
+  // Compteurs du menu : relus à chaque changement de page et à chaque actualisation (action faite,
+  // toutes les 30 s, retour sur l'onglet : lot 6-bis R1) ; un dossier traité sort du compte.
   const [compteurs, setCompteurs] = useState(compteursInitiaux);
+  const [generation, setGeneration] = useState(0);
+  useActualisation(() => setGeneration((g) => g + 1));
   useEffect(() => {
     let actif = true;
     fetch("/api/navigation/compteurs", { cache: "no-store" })
@@ -87,7 +91,7 @@ export function NavigationApplication({
     return () => {
       actif = false;
     };
-  }, [chemin]);
+  }, [chemin, generation]);
 
   // Recherche globale : seulement les écrans que ce profil peut ouvrir.
   const pagesRecherche: PageRecherche[] = [
