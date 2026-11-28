@@ -518,7 +518,8 @@
       "partout": "Chercher dans toutes les demandes"
     },
     "aucuneAide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais.",
-    "traiter": "Traiter"
+    "traiter": "Traiter",
+    "exportRecherche": "Recherche : {texte}"
   },
   "session": {
     "avertissement": {
@@ -2912,6 +2913,33 @@
         "titre": "Signalements indisponibles",
         "description": "Vos signalements n’ont pas pu être chargés. Réessayez dans un instant."
       }
+    }
+  },
+  "exports": {
+    "libelle": "Exporter la liste",
+    "csv": "Exporter en CSV",
+    "pdf": "Exporter en PDF",
+    "enCours": "Préparation…",
+    "echec": "L’export n’a pas pu être préparé. Réessayez dans un instant.",
+    "colonnes": {
+      "demande": "Demande",
+      "document": "Document",
+      "statut": "Statut",
+      "demandeur": "Demandeur",
+      "deposeeLe": "Déposée le",
+      "remboursement": "Remboursement",
+      "paiement": "Paiement",
+      "montant": "Montant",
+      "proposePar": "Proposé par",
+      "proposeLe": "Proposé le",
+      "ordre": "Ordre du Trésor",
+      "operation": "Opération",
+      "date": "Date",
+      "signaleLe": "Signalé le",
+      "motif": "Motif",
+      "auteur": "Auteur",
+      "action": "Action",
+      "objet": "Objet"
     }
   }
 }

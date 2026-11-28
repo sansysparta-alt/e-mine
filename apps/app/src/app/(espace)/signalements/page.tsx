@@ -7,6 +7,8 @@ import { getTranslations } from "next-intl/server";
 import { TableauSignalements } from "@/composants/delivrance/tableau-signalements";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
+import { BoutonsExport } from "@/composants/liste/boutons-export";
+import { exporterSignalements } from "@/serveur/exports";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("signalements");
@@ -35,7 +37,16 @@ export default async function Signalements({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <EnTetePage titre={t("titre")} description={t("description")} />
+      <EnTetePage
+        titre={t("titre")}
+        description={t("description")}
+        actions={
+          <BoutonsExport
+            titre={t("titre")}
+            charger={exporterSignalements.bind(null, "a-decider")}
+          />
+        }
+      />
       {resultat.total === 0 ? (
         <EtatVide icone={Flag} titre={t("vide.titre")} description={t("vide.description")} />
       ) : (
