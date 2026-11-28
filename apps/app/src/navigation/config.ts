@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   Plus,
+  ScanSearch,
   ScrollText,
   SearchCheck,
   Undo2,
@@ -101,6 +102,21 @@ export const NAVIGATION: SectionConfig[] = [
         href: "/signalements",
         icone: Flag,
         permission: "SIGNER",
+        interne: true,
+      },
+    ],
+  },
+  {
+    // Brigade anti-fraude (lot 6-bis) : contrôle des documents délivrés et signalement à leur
+    // signataire, sans jamais agir sur un dossier (droit SIGNALER, V39).
+    cle: "controle",
+    entrees: [
+      {
+        cle: "controleDocuments",
+        module: "delivrance",
+        href: "/controle-documents",
+        icone: ScanSearch,
+        permission: "SIGNALER",
         interne: true,
       },
     ],

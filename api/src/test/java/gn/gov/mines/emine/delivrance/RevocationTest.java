@@ -161,6 +161,60 @@ class RevocationTest extends TestIntegration {
         .andExpect(status().isForbidden());
   }
 
+  /**
+   * Lot 6-bis, P1.1 : la Brigade n'instruit pas. L'API lui refuse les actions d'instruction, sa
+   * file « À traiter » est vide, et elle suit ses propres signalements (en cours, traités).
+   */
+  @Test
+  void laBrigadeNAgitJamaisSurUnDossierEtSuitSesSignalements() throws Exception {
+    long id = documentDelivre();
+    mvc.perform(
+            post("/api/v1/demandes/" + id + "/recevabilite")
+                .with(brigadier())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"recevable\":true}"))
+        .andExpect(status().isForbidden());
+    mvc.perform(get("/api/v1/demandes/a-traiter").with(brigadier()))
+        .andExpect(jsonPath("$.total").value(0));
+    mvc.perform(get("/api/v1/signalements/mes").with(jeton(GUICHET, "GUICHET")))
+        .andExpect(status().isForbidden());
+
+    long enCoursAvant = mesSignalements("en-cours").path("enCours").asLong();
+    signaler(id, "Numéro de document absent du registre.").andExpect(status().isCreated());
+    var enCours = mesSignalements("en-cours");
+    assertThat(enCours.path("enCours").asLong()).isEqualTo(enCoursAvant + 1);
+    assertThat(enCours.path("elements").get(0).path("aTraiterParMoi").asBoolean()).isFalse();
+    long traitesAvant = enCours.path("traites").asLong();
+    decider(premierSignalement(id), "CLASSER", "Document vérifié auprès du registre.", directeur())
+        .andExpect(status().isNoContent());
+    var traites = mesSignalements("traites");
+    assertThat(traites.path("traites").asLong()).isEqualTo(traitesAvant + 1);
+    assertThat(traites.path("enCours").asLong()).isEqualTo(enCoursAvant);
+    assertThat(traites.path("elements").get(0).path("statut").asText()).isEqualTo("classe");
+  }
+
+  /** La base refuse à la Brigade toute modification d'un dossier, même hors de l'API (V39). */
+  @Test
+  void laBaseRefuseALaBrigadeDeModifierUnDossier() throws Exception {
+    long id = documentDelivre();
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
+      try (PreparedStatement session =
+          c.prepareStatement(
+              "SELECT set_config('emine.user_id', id::text, false),"
+                  + " set_config('emine.interne', 'true', false) FROM utilisateur"
+                  + " WHERE keycloak_id = ?::uuid")) {
+        session.setString(1, brigade);
+        session.executeQuery();
+      }
+      try (PreparedStatement maj =
+          c.prepareStatement("UPDATE demande SET updated_at = now() WHERE id = ?")) {
+        maj.setLong(1, id);
+        org.assertj.core.api.Assertions.assertThatThrownBy(maj::executeUpdate)
+            .hasMessageContaining("n'agit pas");
+      }
+    }
+  }
+
   /** La base refuse aussi l'annulation par un autre que le signataire (V35). */
   @Test
   void laBaseRefuseLAnnulationParUnAutreQueLeSignataire() throws Exception {
@@ -170,7 +224,8 @@ class RevocationTest extends TestIntegration {
           c.prepareStatement(
               "SELECT set_config('emine.user_id', id::text, false) FROM utilisateur"
                   + " WHERE keycloak_id = ?::uuid")) {
-        session.setString(1, brigade);
+        // Le Ministre signe, mais pas ce document (autorisation de carrière du Directeur).
+        session.setString(1, MINISTRE);
         session.executeQuery();
       }
       try (PreparedStatement maj =
@@ -351,6 +406,17 @@ class RevocationTest extends TestIntegration {
                 .getContentAsString())
         .path("total")
         .asLong();
+  }
+
+  private tools.jackson.databind.JsonNode mesSignalements(String etat) throws Exception {
+    return tools.jackson.databind.json.JsonMapper.builder()
+        .build()
+        .readTree(
+            mvc.perform(get("/api/v1/signalements/mes?etat=" + etat).with(brigadier()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
   }
 
   private RequestPostProcessor brigadier() {

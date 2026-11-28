@@ -544,7 +544,8 @@
       "demarches": "Démarches",
       "instruction": "Instruction",
       "administration": "Administration",
-      "encaissements": "Encaissements"
+      "encaissements": "Encaissements",
+      "controle": "Contrôle"
     },
     "entrees": {
       "tableauDeBord": "Tableau de bord",
@@ -567,7 +568,8 @@
       "aVerifier": "À vérifier",
       "remboursements": "Remboursements",
       "journalEncaissements": "Journal des encaissements",
-      "signalements": "Signalements"
+      "signalements": "Signalements",
+      "controleDocuments": "Contrôle des documents"
     },
     "compte": {
       "menu": "Menu de l’utilisateur",
@@ -2837,5 +2839,74 @@
     "enCours": "Envoi…",
     "erreur": "La proposition n’a pas pu être enregistrée",
     "succes": "Proposition {numero} envoyée au Directeur."
+  },
+  "controleDocuments": {
+    "titre": "Contrôle des documents",
+    "description": "Retrouvez un document délivré par son numéro, celui de la demande ou son QR, pour le vérifier et, au besoin, le signaler à son signataire.",
+    "titreFiche": "Contrôle d’un document",
+    "titreDocument": "Document {numero}",
+    "descriptionFiche": "Vérifiez le document. En cas de doute, signalez-le à son signataire : lui seul décide de l’annuler.",
+    "document": "Document délivré",
+    "valide": "Valide",
+    "revoque": "Annulé",
+    "controler": "Contrôler",
+    "element": "document",
+    "elements": "documents",
+    "colonnes": {
+      "document": "Document",
+      "validite": "Validité",
+      "demande": "Demande",
+      "date": "Délivré le",
+      "actions": "Actions"
+    },
+    "recherche": {
+      "libelle": "Numéro du document, de la demande ou lien du QR",
+      "exemple": "Ex. DEM-2026-000016",
+      "bouton": "Rechercher"
+    },
+    "rechercheCarte": {
+      "titre": "Rechercher un document"
+    },
+    "invite": {
+      "titre": "Recherchez un document",
+      "description": "Saisissez un numéro, collez le lien du QR ou scannez-le avec la caméra."
+    },
+    "aucunResultat": {
+      "titre": "Aucun document pour « {texte} »",
+      "conseil": "Vérifiez le numéro saisi.",
+      "qr": "Ce QR ne correspond à aucun document délivré : il peut s’agir d’un faux, à signaler à votre hiérarchie."
+    },
+    "scanner": {
+      "action": "Scanner le QR",
+      "titre": "Scanner le QR du document",
+      "consigne": "Placez le QR du document devant la caméra.",
+      "fermer": "Fermer",
+      "cameraRefusee": "La caméra n’est pas accessible. Autorisez-la dans le navigateur, ou collez le lien du QR dans la recherche."
+    },
+    "signalements": {
+      "titre": "Mes signalements",
+      "filtres": "Filtrer mes signalements",
+      "etats": {
+        "en-cours": "En cours",
+        "traites": "Traités"
+      },
+      "colonnes": {
+        "signaleLe": "Signalé le",
+        "motif": "Motif",
+        "statut": "Statut"
+      },
+      "voir": "Voir le document",
+      "element": "signalement",
+      "elements": "signalements",
+      "vide": {
+        "en-cours": "Aucun signalement en cours",
+        "traites": "Aucun signalement traité",
+        "description": "Un document signalé apparaît ici jusqu’à la décision de son signataire."
+      },
+      "indisponible": {
+        "titre": "Signalements indisponibles",
+        "description": "Vos signalements n’ont pas pu être chargés. Réessayez dans un instant."
+      }
+    }
   }
 }

@@ -544,7 +544,8 @@
       "demarches": "Procedures",
       "instruction": "Processing",
       "administration": "Administration",
-      "encaissements": "Collections"
+      "encaissements": "Collections",
+      "controle": "Control"
     },
     "entrees": {
       "tableauDeBord": "Dashboard",
@@ -567,7 +568,8 @@
       "aVerifier": "To check",
       "remboursements": "Refunds",
       "journalEncaissements": "Collections journal",
-      "signalements": "Reports"
+      "signalements": "Reports",
+      "controleDocuments": "Document control"
     },
     "compte": {
       "menu": "User menu",
@@ -2837,5 +2839,74 @@
     "enCours": "Sending…",
     "erreur": "The proposal could not be saved",
     "succes": "Proposal {numero} sent to the Director."
+  },
+  "controleDocuments": {
+    "titre": "Document control",
+    "description": "Find an issued document by its number, the request number or its QR code, to check it and, if needed, report it to its signatory.",
+    "titreFiche": "Document check",
+    "titreDocument": "Document {numero}",
+    "descriptionFiche": "Check the document. If in doubt, report it to its signatory: only they can decide to cancel it.",
+    "document": "Issued document",
+    "valide": "Valid",
+    "revoque": "Cancelled",
+    "controler": "Check",
+    "element": "document",
+    "elements": "documents",
+    "colonnes": {
+      "document": "Document",
+      "validite": "Validity",
+      "demande": "Request",
+      "date": "Issued on",
+      "actions": "Actions"
+    },
+    "recherche": {
+      "libelle": "Document number, request number or QR link",
+      "exemple": "E.g. DEM-2026-000016",
+      "bouton": "Search"
+    },
+    "rechercheCarte": {
+      "titre": "Find a document"
+    },
+    "invite": {
+      "titre": "Search for a document",
+      "description": "Enter a number, paste the QR link or scan it with the camera."
+    },
+    "aucunResultat": {
+      "titre": "No document for “{texte}”",
+      "conseil": "Check the number you entered.",
+      "qr": "This QR code matches no issued document: it may be a forgery, to report to your management."
+    },
+    "scanner": {
+      "action": "Scan QR code",
+      "titre": "Scan the document's QR code",
+      "consigne": "Hold the document's QR code in front of the camera.",
+      "fermer": "Close",
+      "cameraRefusee": "The camera is not available. Allow it in your browser, or paste the QR link into the search."
+    },
+    "signalements": {
+      "titre": "My reports",
+      "filtres": "Filter my reports",
+      "etats": {
+        "en-cours": "In progress",
+        "traites": "Handled"
+      },
+      "colonnes": {
+        "signaleLe": "Reported on",
+        "motif": "Reason",
+        "statut": "Status"
+      },
+      "voir": "View document",
+      "element": "report",
+      "elements": "reports",
+      "vide": {
+        "en-cours": "No report in progress",
+        "traites": "No handled report",
+        "description": "A reported document appears here until its signatory decides."
+      },
+      "indisponible": {
+        "titre": "Reports unavailable",
+        "description": "Your reports could not be loaded. Try again in a moment."
+      }
+    }
   }
 }

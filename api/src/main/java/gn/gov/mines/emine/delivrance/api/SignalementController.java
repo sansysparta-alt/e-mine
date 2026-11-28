@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +49,7 @@ class SignalementController {
 
   @PostMapping("/api/v1/demandes/{id}/document/signalements")
   @ResponseStatus(HttpStatus.CREATED)
+  @PreAuthorize("hasAuthority('PERM_SIGNALER')")
   @Operation(
       operationId = "signalerDocument",
       summary = "La Brigade signale le document à son signataire (sans effet sur le document)")
@@ -79,6 +81,41 @@ class SignalementController {
         p.total(),
         p.totalPages());
   }
+
+  @GetMapping("/api/v1/signalements/mes")
+  @PreAuthorize("hasAuthority('PERM_SIGNALER')")
+  @Operation(
+      operationId = "listerMesSignalements",
+      summary =
+          "Signalements faits par le profil connecté (Brigade) : en cours (en attente du"
+              + " signataire) ou traités, paginés, avec le nombre de chaque filtre")
+  PageMesSignalementsDto mes(
+      @RequestParam(required = false) @Schema(allowableValues = {"en-cours", "traites"})
+          String etat,
+      @RequestParam(required = false) Integer page,
+      @RequestParam(required = false) Integer taille) {
+    boolean enCours = !"traites".equals(etat);
+    var p = service.miens(enCours, Pagination.de(page, taille));
+    var c = service.compteursMiens();
+    return new PageMesSignalementsDto(
+        p.elements().stream().map(s -> SignalementDto.depuis(s, false)).toList(),
+        p.page(),
+        p.taille(),
+        p.total(),
+        p.totalPages(),
+        c.enCours(),
+        c.traites());
+  }
+
+  /** Page des signalements du profil connecté, avec le nombre de chaque filtre. */
+  record PageMesSignalementsDto(
+      List<SignalementDto> elements,
+      int page,
+      int taille,
+      long total,
+      int totalPages,
+      long enCours,
+      long traites) {}
 
   /**
    * Droits du profil connecté sur le document, et ses signalements.
