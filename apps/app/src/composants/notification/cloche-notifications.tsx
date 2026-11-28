@@ -1,7 +1,7 @@
 "use client";
 
 import type { NotificationDto } from "@emine/api-client";
-import { cn, formaterDateHeure } from "@emine/ui";
+import { avecReferences, cn, formaterDateHeure } from "@emine/ui";
 import { Bell } from "@emine/ui/icones";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -167,7 +167,7 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
                       />
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className={cn("text-navy", n.lue ? "font-normal" : "font-semibold")}>
-                          {n.titre}
+                          {avecReferences(n.titre)}
                         </span>
                         <span className="text-sm text-texte-doux">
                           {formaterDateHeure(n.creeLe)}

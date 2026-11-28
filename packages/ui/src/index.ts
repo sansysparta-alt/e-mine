@@ -79,3 +79,4 @@ export {
   type VisualiseurDocumentProps,
 } from "./composants/visualiseur";
 export { correspond, decouper, normaliser, TexteSurligne } from "./texte";
+export { avecReferences, MOTIF_REFERENCE, TexteReferences } from "./references";

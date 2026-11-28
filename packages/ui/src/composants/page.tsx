@@ -1,6 +1,7 @@
 import { CircleAlert, Inbox, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../cn";
+import { avecReferences } from "../references";
 
 /* ---------------------------------------------------------------------------------------------
  * Composants de page du socle : en-tête, chiffres clés, badges de statut, états vide, chargement
@@ -23,8 +24,10 @@ export function EnTetePage({ titre, description, actions, retour }: EnTetePagePr
       {retour ? <div>{retour}</div> : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl">{titre}</h1>
-          {description ? <p className="mt-1 max-w-3xl text-texte-doux">{description}</p> : null}
+          <h1 className="text-2xl sm:text-3xl">{avecReferences(titre)}</h1>
+          {description ? (
+            <p className="mt-1 max-w-3xl text-texte-doux">{avecReferences(description)}</p>
+          ) : null}
         </div>
         {actions ? <div className="flex shrink-0 flex-wrap gap-3">{actions}</div> : null}
       </div>
@@ -113,8 +116,10 @@ export function EtatVide({ titre, description, action, icone: Icone = Inbox }: E
   return (
     <div className="flex flex-col items-center gap-3 rounded-carte border border-dashed border-bordure bg-white px-6 py-10 text-center">
       <Icone aria-hidden="true" className="size-8 text-texte-doux" />
-      <p className="font-semibold text-navy">{titre}</p>
-      {description ? <p className="max-w-md text-texte-doux">{description}</p> : null}
+      <p className="font-semibold text-navy">{avecReferences(titre)}</p>
+      {description ? (
+        <p className="max-w-md text-texte-doux">{avecReferences(description)}</p>
+      ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );

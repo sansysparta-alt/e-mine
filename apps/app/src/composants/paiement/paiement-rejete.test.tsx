@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
 import { ExplicationPaiementRejete, paiementRejeteAExpliquer } from "./paiement-rejete";
 import { presentationStatutPaiement } from "./statut";
+import { texteComplet } from "@/test/texte";
 
 function paiement(partiel: Partial<PaiementDto>): PaiementDto {
   return {
@@ -62,7 +63,7 @@ describe("paiement rejeté et remboursé (US-07.5)", () => {
 
   it("explique le rejet avec son motif, la somme rendue et ce qu'il reste à faire", () => {
     afficher(paiement({ remboursements: [remb("execute")] }), true);
-    expect(screen.getByText("Paiement PAY-2026-000010 rejeté")).toBeVisible();
+    expect(screen.getByText(texteComplet("Paiement PAY-2026-000010 rejeté"))).toBeVisible();
     expect(screen.getByText("Motif : Montant reçu incomplet, à reprendre.")).toBeVisible();
     expect(screen.getByText(/remboursée par le Trésor \(ordre OR-2026-0042\)/)).toBeVisible();
     expect(screen.getByText("Il vous reste à payer les frais de dossier.")).toBeVisible();

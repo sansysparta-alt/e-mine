@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
 import { ChoixMoyen } from "./choix-moyen";
+import { texteComplet } from "@/test/texte";
 
 const moyens: MoyenDto[] = [
   { moyen: "TRESORPAY", disponible: true },
@@ -80,7 +81,9 @@ describe("ChoixMoyen (US-04.2)", () => {
     const bouton = screen.getByRole("button", { name: "Payer 5 000 000 GNF avec TrésorPay" });
     fireEvent.click(bouton);
     await waitFor(() => expect(choisir).toHaveBeenCalledWith(42, "TRESORPAY"));
-    expect(await screen.findByText("Paiement PAY-2026-000001 créé")).toBeInTheDocument();
+    expect(
+      await screen.findByText(texteComplet("Paiement PAY-2026-000001 créé")),
+    ).toBeInTheDocument();
   });
 
   it("annonce les tentatives restantes et la redirection vers TrésorPay", () => {

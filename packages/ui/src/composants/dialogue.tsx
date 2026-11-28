@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { cn } from "../cn";
+import { avecReferences } from "../references";
 
 export type DialogueProps = {
   ouvert: boolean;
@@ -57,7 +58,7 @@ export function Dialogue({
       {ouvert ? (
         <div className="flex flex-col gap-4 p-6">
           <h2 id={idTitre} className="text-xl">
-            {titre}
+            {avecReferences(titre)}
           </h2>
           <div>{children}</div>
           {actions ? <div className="flex flex-wrap justify-end gap-3">{actions}</div> : null}

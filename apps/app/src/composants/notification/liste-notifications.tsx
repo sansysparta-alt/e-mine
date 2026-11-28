@@ -1,5 +1,6 @@
 import type { NotificationDto } from "@emine/api-client";
 import {
+  avecReferences,
   classesAuDessusDuLien,
   classesLienEtire,
   classesLigneCliquable,
@@ -102,9 +103,11 @@ export function ListeNotifications({
                           n.lue ? "font-normal" : "font-semibold",
                         )}
                       >
-                        {n.titre}
+                        {avecReferences(n.titre)}
                       </Link>
-                      <p className="mt-1 line-clamp-2 text-sm text-texte-doux">{resume(n.texte)}</p>
+                      <p className="mt-1 line-clamp-2 text-sm text-texte-doux">
+                        {avecReferences(resume(n.texte))}
+                      </p>
                     </div>
                     {n.action && n.demandeId != null ? (
                       <div className="flex flex-wrap items-center gap-3">
