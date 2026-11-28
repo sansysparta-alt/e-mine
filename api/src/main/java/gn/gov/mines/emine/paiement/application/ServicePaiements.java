@@ -93,6 +93,19 @@ public class ServicePaiements {
         .orElse(o);
   }
 
+  /** Complément payé d'un paiement initial (US-04.12, lot 6-bis), s'il y en a un. */
+  @Transactional(readOnly = true)
+  public java.util.Optional<Paiement> complementPayeDe(Paiement initial) {
+    return initial.complementDe() != null
+        ? java.util.Optional.empty()
+        : paiements.complementPayeDe(initial.id());
+  }
+
+  /** Le profil connecté est un agent (plafond de remboursement affiché aux seuls agents). */
+  public boolean agentConnecte() {
+    return utilisateurCourant.get().map(u -> u.interne()).orElse(false);
+  }
+
   /** Référence d'un paiement initial (complément, US-04.12). */
   @Transactional(readOnly = true)
   public String referenceDe(java.util.UUID id) {

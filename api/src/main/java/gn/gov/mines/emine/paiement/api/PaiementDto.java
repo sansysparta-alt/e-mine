@@ -22,6 +22,10 @@ import java.time.Instant;
  * @param resteAPayerGnf reste à payer d'un paiement en attente de complément (US-04.12)
  * @param motifComplement motif de la demande de complément (US-04.12)
  * @param complementEcheance échéance indicative du complément (US-04.12)
+ * @param solde paiement initial soldé par un complément (lot 6-bis) : somme reçue d'abord,
+ *     référence et moyen du complément ; {@code null} sinon
+ * @param plafondRemboursement plafond de remboursement de la demande, pour un paiement payé lu seul
+ *     par un agent (lot 6-bis) ; {@code null} sinon
  */
 record PaiementDto(
     String reference,
@@ -44,7 +48,32 @@ record PaiementDto(
     @Schema(nullable = true) String complementDe,
     @Schema(nullable = true) Long resteAPayerGnf,
     @Schema(nullable = true) String motifComplement,
-    @Schema(nullable = true) Instant complementEcheance) {
+    @Schema(nullable = true) Instant complementEcheance,
+    @Schema(nullable = true) SoldePaiementDto solde,
+    @Schema(nullable = true) PlafondRemboursementDto plafondRemboursement) {
+
+  /**
+   * Paiement initial soldé par un complément : « 4 000 000 GNF reçus · soldé par PAY-… ».
+   *
+   * @param recuAvantComplementGnf somme reçue par ce paiement avant le complément
+   * @param complementReference référence du complément qui a soldé le paiement
+   * @param complementMoyen moyen du complément ({@code TRESORPAY} ou {@code VIREMENT})
+   * @param complementGnf montant du complément
+   */
+  record SoldePaiementDto(
+      long recuAvantComplementGnf,
+      String complementReference,
+      String complementMoyen,
+      long complementGnf) {}
+
+  /**
+   * Plafond de remboursement d'une demande, tous paiements confondus (lot 6-bis).
+   *
+   * @param recuGnf somme reçue sur la demande
+   * @param engageGnf déjà proposé, validé ou remboursé
+   * @param restantGnf ce qui peut encore être proposé
+   */
+  record PlafondRemboursementDto(long recuGnf, long engageGnf, long restantGnf) {}
 
   /**
    * Remboursement d'un paiement, tel que le demandeur le suit.
@@ -67,7 +96,7 @@ record PaiementDto(
   record CoordonneesVirementDto(String beneficiaire, String banque, String iban, String bic) {}
 
   static PaiementDto depuis(Paiement p, String complementDe) {
-    return depuis(p, complementDe, null, null, null);
+    return depuis(p, complementDe, null, null, null, null, null);
   }
 
   static PaiementDto depuis(
@@ -75,7 +104,9 @@ record PaiementDto(
       String complementDe,
       FichierDto justificatifFichier,
       java.util.List<RemboursementPaiementDto> remboursements,
-      CoordonneesVirementDto coordonnees) {
+      CoordonneesVirementDto coordonnees,
+      SoldePaiementDto solde,
+      PlafondRemboursementDto plafondRemboursement) {
     return new PaiementDto(
         p.reference(),
         p.demandeId(),
@@ -99,6 +130,8 @@ record PaiementDto(
         complementDe,
         p.resteAPayerGnf(),
         p.motifComplement(),
-        p.complementEcheance());
+        p.complementEcheance(),
+        solde,
+        plafondRemboursement);
   }
 }

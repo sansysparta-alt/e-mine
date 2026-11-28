@@ -83,11 +83,32 @@ public class PaiementRepository {
 
   /** Référence du complément payé d'un paiement initial (US-04.12), s'il y en a un. */
   public Optional<String> complementPaye(UUID initial) {
-    return dsl.select(PAIEMENT.REFERENCE)
-        .from(PAIEMENT)
+    return complementPayeDe(initial).map(Paiement::reference);
+  }
+
+  /** Complément payé d'un paiement initial (US-04.12, lot 6-bis), s'il y en a un. */
+  public Optional<Paiement> complementPayeDe(UUID initial) {
+    return dsl.selectFrom(PAIEMENT)
         .where(PAIEMENT.COMPLEMENT_DE.eq(initial))
         .and(PAIEMENT.STATUT.eq(StatutPaiement.paye))
-        .fetchOptional(PAIEMENT.REFERENCE);
+        .fetchOptional(PaiementRepository::versDomaine);
+  }
+
+  /**
+   * Somme reçue sur une demande (lot 6-bis) : paiements payés, complément compris une seule fois
+   * (le paiement initial porte le montant total).
+   */
+  public long recuSurDemande(long demandeId) {
+    Long total =
+        dsl.select(
+                DSL.sum(DSL.coalesce(PAIEMENT.MONTANT_RECU_GNF, PAIEMENT.MONTANT_GNF))
+                    .cast(Long.class))
+            .from(PAIEMENT)
+            .where(PAIEMENT.DEMANDE_ID.eq(demandeId))
+            .and(PAIEMENT.COMPLEMENT_DE.isNull())
+            .and(PAIEMENT.STATUT.eq(StatutPaiement.paye))
+            .fetchOne(0, Long.class);
+    return total == null ? 0 : total;
   }
 
   /** Référence d'un paiement (paiement initial d'un complément), sous la RLS. */

@@ -27,6 +27,8 @@ const initial = {
   resteAPayerGnf: 1_000_000,
   motifComplement: "Il manque une partie des frais.",
   complementEcheance: "2026-12-05T10:00:00Z",
+  solde: null,
+  plafondRemboursement: null,
 } satisfies PaiementDto;
 
 describe("complément attendu, vu par l'usager (US-04.12)", () => {

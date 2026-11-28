@@ -29,6 +29,8 @@ const paye: PaiementDto = {
   resteAPayerGnf: null,
   motifComplement: null,
   complementEcheance: null,
+  solde: null,
+  plafondRemboursement: null,
 };
 const refuse: PaiementDto = {
   ...paye,
@@ -96,5 +98,33 @@ describe("« Paiements & reçus » (historique de l'usager)", () => {
       "/paiements/PAY-2026-000001",
     );
     expect(lignes[0]!.querySelector("mark")).toHaveTextContent("000042");
+  });
+});
+
+describe("complément de paiement (lot 6-bis)", () => {
+  const initial: PaiementDto = {
+    ...paye,
+    reference: "PAY-2026-000026",
+    moyen: "VIREMENT",
+    solde: {
+      recuAvantComplementGnf: 4_000_000,
+      complementReference: "PAY-2026-000027",
+      complementMoyen: "TRESORPAY",
+      complementGnf: 1_000_000,
+    },
+  };
+  const complement: PaiementDto = {
+    ...paye,
+    reference: "PAY-2026-000027",
+    montantGnf: 1_000_000,
+    complementDe: "PAY-2026-000026",
+  };
+
+  it("l'initial dit ce qu'il a reçu et par quoi il est soldé ; le complément dit son objet", () => {
+    afficher(<TableauPaiements paiements={[complement, initial]} />);
+    expect(screen.getByText(/^4\s000\s000\sGNF reçus$/u)).toBeVisible();
+    expect(screen.getByText("soldé par PAY-2026-000027")).toBeVisible();
+    expect(screen.getByText("Complément des frais de dossier")).toBeVisible();
+    expect(screen.queryByText(/^5\s000\s000\sGNF$/u)).toBeNull();
   });
 });

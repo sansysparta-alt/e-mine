@@ -7,6 +7,7 @@ import {
   cn,
   type ComposantLien,
   formaterDate,
+  formaterGnf,
   formaterGnfSigne,
   TableauDonnees,
 } from "@emine/ui";
@@ -85,7 +86,17 @@ export function TableauJournalEncaissements({
           rendu: (l) => (
             <span className="flex flex-col">
               <span>{l.payeur ?? "—"}</span>
-              <span className="text-sm text-texte-doux">{t(`moyens.${l.moyen}`)}</span>
+              <span className="text-sm text-texte-doux">
+                {l.complementMoyen && l.complementGnf != null
+                  ? // Lot 6-bis : soldé par un complément, les deux moyens et leurs montants.
+                    t("moyensComplement", {
+                      moyen: t(`moyens.${l.moyen}`),
+                      montant: formaterGnf(l.montantGnf - l.complementGnf),
+                      moyenComplement: t(`moyens.${l.complementMoyen}`),
+                      montantComplement: formaterGnf(l.complementGnf),
+                    })
+                  : t(`moyens.${l.moyen}`)}
+              </span>
             </span>
           ),
         },

@@ -38,6 +38,8 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
         numeroDemande: "DEM-2026-000001",
         codeDocument: "PEX",
         payeur: "Fodé Bangoura",
+        complementMoyen: null,
+        complementGnf: null,
       },
       {
         type: "remboursement",
@@ -51,6 +53,8 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
         numeroDemande: "DEM-2026-000002",
         codeDocument: "EXC",
         payeur: "Fodé Bangoura",
+        complementMoyen: null,
+        complementGnf: null,
       },
     ];
     afficher(<TableauJournalEncaissements lignes={lignes} />);
@@ -89,5 +93,35 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
     expect(aCeJour.filter((e) => !e.classList.contains("sr-only"))).toHaveLength(1);
     expect(aCeJour.filter((e) => e.classList.contains("sr-only"))).toHaveLength(3);
     expect(screen.getByText("Ce mois-ci (du 01/11/2026 au 30/11/2026)")).toBeVisible();
+  });
+});
+
+describe("détail des moyens d'une ligne soldée par un complément (lot 6-bis)", () => {
+  it("indique les deux moyens et leurs montants", async () => {
+    const { TableauJournalEncaissements } = await import("./tableau-journal-encaissements");
+    afficher(
+      <TableauJournalEncaissements
+        lignes={[
+          {
+            type: "encaissement",
+            date: "2026-11-20T10:00:00Z",
+            reference: "PAY-2026-000026",
+            piece: "REC-2026-000020",
+            montantGnf: 5_000_000,
+            moyen: "VIREMENT",
+            objet: "FRAIS_DOSSIER",
+            demandeId: 19,
+            numeroDemande: "DEM-2026-000019",
+            codeDocument: "PEX",
+            payeur: "Fodé Bangoura",
+            complementMoyen: "TRESORPAY",
+            complementGnf: 1_000_000,
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByText(/^Virement bancaire 4\s000\s000\sGNF \+ TrésorPay 1\s000\s000\sGNF$/u),
+    ).toBeVisible();
   });
 });

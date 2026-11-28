@@ -14,6 +14,7 @@ import { FolderOpen, RotateCcw } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExplicationComplement } from "@/composants/paiement/complement";
+import { libelleObjetPaiement } from "@/composants/paiement/statut";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
@@ -79,7 +80,7 @@ export default async function DetailPaiement({ params }: Props) {
     langue,
     demande.typeDocumentCode,
   );
-  const objet = tObjet.has(paiement.objet) ? tObjet(paiement.objet) : paiement.objet;
+  const objet = libelleObjetPaiement(paiement, tObjet);
   const lienDemande = `/demandes/${paiement.demandeId}`;
   const virement = paiement.moyen === "VIREMENT";
   // Référence de virement dépassée : la base la passe à « expiré » (tâche planifiée), l'écran le
@@ -168,8 +169,36 @@ export default async function DetailPaiement({ params }: Props) {
             </dd>
             <dt className="font-semibold">{t("objet")}</dt>
             <dd>{objet}</dd>
-            <dt className="font-semibold">{t("montant")}</dt>
-            <dd className="tabular-nums">{formaterGnf(paiement.montantGnf, langue)}</dd>
+            {paiement.solde ? (
+              // Lot 6-bis : ce que ce paiement a reçu, et le complément qui l'a soldé.
+              <>
+                <dt className="font-semibold">{t("montantRecu")}</dt>
+                <dd className="tabular-nums">
+                  {formaterGnf(paiement.solde.recuAvantComplementGnf, langue)}
+                </dd>
+                <dt className="font-semibold">{t("soldePar")}</dt>
+                <dd>
+                  <Link
+                    href={`/paiements/${paiement.solde.complementReference}`}
+                    className="font-semibold whitespace-nowrap text-royal tabular-nums underline"
+                  >
+                    {paiement.solde.complementReference}
+                  </Link>{" "}
+                  {t("soldeParDetail", {
+                    montant: formaterGnf(paiement.solde.complementGnf, langue),
+                    moyen:
+                      paiement.solde.complementMoyen === "VIREMENT" ? t("virement") : "TrésorPay",
+                  })}
+                </dd>
+                <dt className="font-semibold">{t("montantDu")}</dt>
+                <dd className="tabular-nums">{formaterGnf(paiement.montantGnf, langue)}</dd>
+              </>
+            ) : (
+              <>
+                <dt className="font-semibold">{t("montant")}</dt>
+                <dd className="tabular-nums">{formaterGnf(paiement.montantGnf, langue)}</dd>
+              </>
+            )}
             <dt className="font-semibold">{t("moyen")}</dt>
             <dd>{virement ? t("virement") : "TrésorPay"}</dd>
             <dt className="font-semibold">{t("reference")}</dt>

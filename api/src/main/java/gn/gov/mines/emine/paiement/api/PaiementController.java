@@ -91,8 +91,21 @@ class PaiementController {
           "Paiements de la demande, du plus récent au plus ancien, avec leurs remboursements"
               + " (US-07.5 : un paiement rejeté dit si la somme reçue a été rendue)")
   List<PaiementDto> lister(@PathVariable long id) {
+    // Plafond de remboursement de la demande (lot 6-bis), donné aux agents sur les paiements payés.
+    PaiementDto.PlafondRemboursementDto plafond = service.agentConnecte() ? plafond(id) : null;
     return service.lister(id).stream()
-        .map(p -> PaiementDto.depuis(p, initial(p), null, remboursementsDe(p), null))
+        .map(
+            p ->
+                PaiementDto.depuis(
+                    p,
+                    initial(p),
+                    null,
+                    remboursementsDe(p),
+                    null,
+                    soldeDe(p),
+                    p.statut() == gn.gov.mines.emine.shared.jooq.enums.StatutPaiement.paye
+                        ? plafond
+                        : null))
         .toList();
   }
 
@@ -237,7 +250,34 @@ class PaiementController {
             .map(f -> new PaiementDto.FichierDto(f.nomFichier(), f.typeMime()))
             .orElse(null),
         remboursementsDe(p),
-        new PaiementDto.CoordonneesVirementDto(c.beneficiaire(), c.banque(), c.iban(), c.bic()));
+        new PaiementDto.CoordonneesVirementDto(c.beneficiaire(), c.banque(), c.iban(), c.bic()),
+        soldeDe(p),
+        p.statut() == gn.gov.mines.emine.shared.jooq.enums.StatutPaiement.paye
+                && service.agentConnecte()
+            ? plafond(p.demandeId())
+            : null);
+  }
+
+  /**
+   * Paiement initial soldé par un complément : ce qu'il a reçu d'abord, et par quoi (lot 6-bis).
+   */
+  private PaiementDto.SoldePaiementDto soldeDe(Paiement p) {
+    return service
+        .complementPayeDe(p)
+        .map(
+            comp ->
+                new PaiementDto.SoldePaiementDto(
+                    (p.montantRecuGnf() == null ? p.montantGnf() : p.montantRecuGnf())
+                        - comp.montantGnf(),
+                    comp.reference(),
+                    comp.moyen().getLiteral(),
+                    comp.montantGnf()))
+        .orElse(null);
+  }
+
+  private PaiementDto.PlafondRemboursementDto plafond(long demandeId) {
+    var pl = remboursements.plafond(demandeId);
+    return new PaiementDto.PlafondRemboursementDto(pl.recuGnf(), pl.engageGnf(), pl.restantGnf());
   }
 
   /** Référence du paiement initial d'un complément (US-04.12), sinon {@code null}. */

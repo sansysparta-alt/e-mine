@@ -56,7 +56,9 @@ public class JournalEncaissementsRepository {
       Long demandeId,
       String numeroDemande,
       String codeDocument,
-      String payeur) {}
+      String payeur,
+      String complementMoyen,
+      Long complementGnf) {}
 
   /** Totaux pour les critères : recettes, frais remboursés, solde, nombre de lignes. */
   public record Totaux(
@@ -135,6 +137,8 @@ public class JournalEncaissementsRepository {
             .and(periode(dateOrdre, c))
             .and(filtres(c));
     Field<String> nomPayeur = DSL.concat(payeur.PRENOM, DSL.inline(" "), payeur.NOM);
+    // Lot 6-bis : un paiement soldé par un complément indique les deux moyens dans son détail.
+    var complement = PAIEMENT.as("complement_journal");
     var lignesEncaissement =
         dsl.select(
                 DSL.inline("encaissement").as("type"),
@@ -147,8 +151,16 @@ public class JournalEncaissementsRepository {
                 DEMANDE.ID.as("demande_id"),
                 DEMANDE.NUMERO.as("numero_demande"),
                 TYPE_DOCUMENT.CODE.as("code_document"),
-                nomPayeur.as("payeur"))
+                nomPayeur.as("payeur"),
+                complement.MOYEN.cast(SQLDataType.VARCHAR).as("complement_moyen"),
+                complement.MONTANT_GNF.as("complement_gnf"))
             .from(PAIEMENT)
+            .leftJoin(complement)
+            .on(
+                complement
+                    .COMPLEMENT_DE
+                    .eq(PAIEMENT.ID)
+                    .and(complement.STATUT.eq(StatutPaiement.paye)))
             .join(DEMANDE)
             .on(DEMANDE.ID.eq(PAIEMENT.DEMANDE_ID))
             .join(TYPE_DOCUMENT)
@@ -168,7 +180,9 @@ public class JournalEncaissementsRepository {
                 DEMANDE.ID.as("demande_id"),
                 DEMANDE.NUMERO.as("numero_demande"),
                 TYPE_DOCUMENT.CODE.as("code_document"),
-                nomPayeur.as("payeur"))
+                nomPayeur.as("payeur"),
+                DSL.inline(null, SQLDataType.VARCHAR).as("complement_moyen"),
+                DSL.inline(null, SQLDataType.BIGINT).as("complement_gnf"))
             .from(REMBOURSEMENT)
             .join(PAIEMENT)
             .on(PAIEMENT.ID.eq(REMBOURSEMENT.PAIEMENT_ID))
@@ -216,7 +230,9 @@ public class JournalEncaissementsRepository {
         r.get("demande_id", Long.class),
         r.get("numero_demande", String.class),
         r.get("code_document", String.class),
-        r.get("payeur", String.class));
+        r.get("payeur", String.class),
+        r.get("complement_moyen", String.class),
+        r.get("complement_gnf", Long.class));
   }
 
   private static long entier(Object valeur) {

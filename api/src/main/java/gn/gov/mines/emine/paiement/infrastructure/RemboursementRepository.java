@@ -146,6 +146,22 @@ public class RemboursementRepository {
         .fetch(RemboursementRepository::remboursement);
   }
 
+  /**
+   * Somme déjà proposée, validée ou rendue sur une demande, tous paiements confondus (un refus
+   * libère la somme) : base du plafond de remboursement (lot 6-bis).
+   */
+  public long engageSurDemande(long demandeId) {
+    Long total =
+        dsl.select(DSL.sum(REMBOURSEMENT.MONTANT_GNF).cast(Long.class))
+            .from(REMBOURSEMENT)
+            .join(PAIEMENT)
+            .on(PAIEMENT.ID.eq(REMBOURSEMENT.PAIEMENT_ID))
+            .where(PAIEMENT.DEMANDE_ID.eq(demandeId))
+            .and(REMBOURSEMENT.STATUT.ne("refuse"))
+            .fetchOne(0, Long.class);
+    return total == null ? 0 : total;
+  }
+
   /** Verrouille un remboursement avant décision ; renvoie son statut et son motif. */
   public Optional<Record> verrouiller(long id) {
     return dsl.select(REMBOURSEMENT.STATUT, REMBOURSEMENT.MOTIF, REMBOURSEMENT.PAIEMENT_ID)

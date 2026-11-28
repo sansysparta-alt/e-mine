@@ -51,7 +51,10 @@ export function TableauRemboursements({
                 {r.numero}
               </span>
               <span className="text-sm text-texte-doux">
-                {t("demandeLe", { date: formaterDate(r.demandeLe) })}
+                {/* Lot 6-bis : qui a proposé, et quand. */}
+                {r.demandePar
+                  ? t("proposeLePar", { date: formaterDate(r.demandeLe), auteur: r.demandePar })
+                  : t("demandeLe", { date: formaterDate(r.demandeLe) })}
               </span>
             </span>
           ),

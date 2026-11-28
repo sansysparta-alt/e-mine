@@ -17,6 +17,7 @@ import { LienRecu } from "./lien-recu";
 import { adresseRecu } from "./recu";
 import { BadgeStatutPaiement } from "./badge-statut-paiement";
 import { plafondRemboursement, type ProfilPaiement } from "./statut";
+import { libelleObjetPaiement } from "./statut";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
@@ -112,15 +113,26 @@ export function TableauPaiements({
         {
           cle: "objet",
           entete: t("colonnes.objet"),
-          rendu: (p) => (tObjet.has(p.objet) ? tObjet(p.objet) : p.objet),
+          rendu: (p) => libelleObjetPaiement(p, tObjet),
         },
         {
           cle: "montant",
           entete: t("colonnes.montant"),
           alignement: "droite",
-          rendu: (p) => (
-            <span className="whitespace-nowrap tabular-nums">{formaterGnf(p.montantGnf)}</span>
-          ),
+          rendu: (p) =>
+            p.solde ? (
+              // Lot 6-bis : ce que ce paiement a reçu, puis le complément qui l'a soldé.
+              <span className="flex flex-col items-end">
+                <span className="whitespace-nowrap tabular-nums">
+                  {t("recuMontant", { montant: formaterGnf(p.solde.recuAvantComplementGnf) })}
+                </span>
+                <span className="text-sm whitespace-nowrap text-texte-doux">
+                  {t("soldePar", { reference: p.solde.complementReference })}
+                </span>
+              </span>
+            ) : (
+              <span className="whitespace-nowrap tabular-nums">{formaterGnf(p.montantGnf)}</span>
+            ),
         },
         {
           cle: "statut",

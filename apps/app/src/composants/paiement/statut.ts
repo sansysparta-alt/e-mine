@@ -1,6 +1,18 @@
 import type { TonBadge } from "@emine/ui";
 
 /**
+ * Objet d'un paiement, dans la langue de l'écran : un complément le dit (« Complément des frais de
+ * dossier », lot 6-bis).
+ */
+export function libelleObjetPaiement(
+  p: { objet: string; complementDe?: string | null },
+  tObjet: { (cle: string): string; has: (cle: string) => boolean },
+): string {
+  if (p.complementDe && tObjet.has(`complement.${p.objet}`)) return tObjet(`complement.${p.objet}`);
+  return tObjet.has(p.objet) ? tObjet(p.objet) : p.objet;
+}
+
+/**
  * Ton du badge de chaque statut **technique** de paiement (journal d'audit, où le statut de la base
  * est affiché tel quel, libellé `statutsPaiement.*`).
  */
@@ -159,8 +171,11 @@ export function plafondRemboursement(p: {
   montantGnf: number;
   montantRecuGnf?: number | null;
   remboursements?: { statut: string; montantGnf: number }[] | null;
+  plafondRemboursement?: { restantGnf: number } | null;
 }): number {
   if (p.statut !== "paye") return 0;
+  // Lot 6-bis : plafond de la demande, tous paiements confondus, calculé par l'API.
+  if (p.plafondRemboursement) return p.plafondRemboursement.restantGnf;
   const recu = p.montantRecuGnf ?? p.montantGnf;
   const deja = (p.remboursements ?? [])
     .filter((r) => r.statut !== "refuse")
