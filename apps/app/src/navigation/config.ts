@@ -230,15 +230,14 @@ export const ACTIONS_PRINCIPALES: EntreeConfig[] = [
 ];
 
 /**
- * Centre de notifications (US-07.2), ouvert par la cloche (« Voir toutes ») : réservé aux usagers
- * externes, seuls destinataires des notifications.
+ * Centre de notifications (US-07.2), ouvert par la cloche (« Voir toutes ») : tous les profils, usagers
+ * et agents (lot 6-bis, R2).
  */
 const NOTIFICATIONS: EntreeConfig = {
   cle: "notifications",
   module: "notification",
   href: "/notifications",
   icone: Bell,
-  interne: false,
 };
 
 /**
@@ -273,14 +272,6 @@ export const PAGES_HORS_MENU: { cle: string; href: string }[] = [
 ];
 
 export type Profil = { permissions: string[]; interne: boolean };
-
-/**
- * Le profil reçoit des notifications, donc a la cloche : l'usager, et parmi les agents le
- * Responsable fiscal (décisions du Directeur sur ses remboursements, US-04.17).
- */
-export function recoitNotifications(profil: Profil): boolean {
-  return !profil.interne || profil.permissions.includes("ENCAISSER");
-}
 
 /** Entrée visible pour ce profil ? */
 export function visible(e: EntreeConfig, profil: Profil): boolean {

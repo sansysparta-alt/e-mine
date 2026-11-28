@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { ECRANS } from "@/navigation/config";
+import { cheminAutorise } from "@/navigation/acces";
+import { cheminInterne, cibleNotification } from "./cible";
+
+describe("écran ouvert par une notification (lot 6-bis, P1.2)", () => {
+  it("le Responsable fiscal ouvre les remboursements du statut annoncé, qu'il peut consulter", () => {
+    const fiscal = { interne: true, permissions: ["ENCAISSER", "VERIFIER"] };
+    const valide = cibleNotification({ modele: "REMBOURSEMENT_VALIDE", demandeId: 19 });
+    expect(valide).toBe("/remboursements?statut=valide");
+    expect(cibleNotification({ modele: "REMBOURSEMENT_REFUSE", demandeId: 19 })).toBe(
+      "/remboursements?statut=refuse",
+    );
+    expect(cheminAutorise("/remboursements", fiscal, ECRANS)).toBe(true);
+    // Le centre de notifications et l'ouverture sont ouverts aux agents (cause de la recette).
+    expect(cheminAutorise("/notifications/104/ouvrir", fiscal, ECRANS)).toBe(true);
+  });
+
+  it("un événement de dossier ouvre la demande ; sans dossier, le centre de notifications", () => {
+    expect(cibleNotification({ modele: "DEMANDE_DEPOSEE", demandeId: 9 })).toBe("/demandes/9");
+    expect(cibleNotification({ modele: "PAIEMENT_CONFIRME", demandeId: null })).toBe(
+      "/notifications",
+    );
+  });
+
+  it("n'accepte qu'un chemin de l'application pour la redirection", () => {
+    expect(cheminInterne("/remboursements?statut=valide")).toBe("/remboursements?statut=valide");
+    expect(cheminInterne("//pirate.test")).toBeNull();
+    expect(cheminInterne("/\\pirate.test")).toBeNull();
+    expect(cheminInterne("/demandes/9\n")).toBeNull();
+    expect(cheminInterne("https://pirate.test")).toBeNull();
+    expect(cheminInterne(null)).toBeNull();
+  });
+});

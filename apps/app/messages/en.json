@@ -1432,7 +1432,8 @@
       "titre": "No notifications",
       "description": "Each step of your files will be shown here; the most important ones also by email or text message.",
       "toutLu": "You are all caught up",
-      "toutLuDescription": "No unread notification. New ones will appear here and on the bell."
+      "toutLuDescription": "No unread notification. New ones will appear here and on the bell.",
+      "descriptionAgent": "Events that concern you (decisions on your proposals, files to follow) will appear here and on the bell."
     },
     "cloche": {
       "sansNonLues": "Notifications",
@@ -1453,7 +1454,8 @@
     "actions": {
       "payerDroits": "Pay the fees",
       "completer": "Complete the file"
-    }
+    },
+    "descriptionAgent": "Events that need your attention, such as decisions on your proposals. Each notification opens the relevant screen."
   },
   "catalogue": {
     "titre": "Catalogue and fees",

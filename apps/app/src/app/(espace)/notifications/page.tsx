@@ -2,7 +2,6 @@ import { listerNotifications } from "@emine/api-client";
 import { EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
 import { BellOff, CheckCheck } from "@emine/ui/icones";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { ListeNotifications } from "@/composants/notification/liste-notifications";
@@ -26,8 +25,8 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string; filtre?: 
 export default async function Notifications({ searchParams }: Props) {
   const p = await searchParams;
   const t = await getTranslations("notifications");
-  // Les agents ne reçoivent pas de notification de dossier.
-  if ((await chargerMoi()).interne) notFound();
+  // Un agent ne reçoit pas les étapes « de ses dossiers » : textes propres à son profil.
+  const agent = (await chargerMoi()).interne;
   const page = Math.max(1, Number.parseInt(p.page ?? "1", 10) || 1);
   const taille = tailleAutorisee(Number.parseInt(p.taille ?? "", 10));
   const nonLues = p.filtre === "non-lues";
@@ -44,12 +43,16 @@ export default async function Notifications({ searchParams }: Props) {
         description={
           resultat.nonLues > 0
             ? t("descriptionNonLues", { nombre: resultat.nonLues })
-            : t("description")
+            : t(agent ? "descriptionAgent" : "description")
         }
         actions={resultat.nonLues > 0 ? <ToutMarquerLu /> : null}
       />
       {resultat.toutes === 0 ? (
-        <EtatVide icone={BellOff} titre={t("vide.titre")} description={t("vide.description")} />
+        <EtatVide
+          icone={BellOff}
+          titre={t("vide.titre")}
+          description={t(agent ? "vide.descriptionAgent" : "vide.description")}
+        />
       ) : (
         <>
           <FiltresPastilles
