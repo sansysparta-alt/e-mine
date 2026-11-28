@@ -360,7 +360,8 @@ describe("tarifs versionnés (US-02.3)", () => {
       ]),
     ).toEqual({ fraisDossierGnf: 5_000_000, droitsGnf: 16_000_000, attestationGnf: null });
     formulaire();
-    expect(screen.getByLabelText(/^Droits/)).toHaveValue("16000000");
+    // Montant affiché avec des espaces (lot 6-bis, R4).
+    expect(screen.getByLabelText(/^Droits/)).toHaveValue("16 000 000");
     expect(screen.queryByLabelText(/Paiement unique/)).toBeNull();
     expect(screen.queryByLabelText(/Entrée en vigueur des tarifs/)).toBeNull();
   });

@@ -5,10 +5,12 @@ import {
   Alerte,
   Bouton,
   classesAuDessusDuLien,
-  classesChamp,
   cn,
+  ChampMontant,
   Dialogue,
   formaterGnf,
+  formaterSaisieMontant,
+  lireSaisieMontant,
 } from "@emine/ui";
 import { Undo2 } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
@@ -43,14 +45,14 @@ export function BoutonProposerRemboursement({
   const router = useRouter();
   const plafond = plafondRemboursement(paiement);
   const [ouvert, setOuvert] = useState(false);
-  const [montant, setMontant] = useState(String(plafond));
+  const [montant, setMontant] = useState(formaterSaisieMontant(String(plafond)));
   const [motif, setMotif] = useState("");
   const [erreurs, setErreurs] = useState<{ montant?: string; motif?: string; api?: string }>({});
   const [message, setMessage] = useState("");
   const [enCours, demarrer] = useTransition();
 
   function confirmer() {
-    const valeur = Number.parseInt(montant.replace(/\D/g, ""), 10);
+    const valeur = lireSaisieMontant(montant) ?? Number.NaN;
     const montantInvalide = !Number.isFinite(valeur) || valeur < 1 || valeur > plafond;
     const probleme = erreurMotif(motif);
     if (montantInvalide || probleme) {
@@ -130,18 +132,15 @@ export function BoutonProposerRemboursement({
             <p id={`${id}-montant-aide`} className="text-sm text-texte-doux">
               {t("montantAide", { plafond: formaterGnf(plafond) })}
             </p>
-            <input
+            <ChampMontant
               id={`${id}-montant`}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
               value={montant}
               onChange={(e) => setMontant(e.target.value)}
               aria-invalid={erreurs.montant ? true : undefined}
               aria-describedby={
                 erreurs.montant ? `${id}-montant-aide ${id}-montant-erreur` : `${id}-montant-aide`
               }
-              className={cn(classesChamp, "max-w-xs tabular-nums")}
+              className="max-w-xs"
             />
             {erreurs.montant ? (
               <p id={`${id}-montant-erreur`} className="font-semibold text-danger">
