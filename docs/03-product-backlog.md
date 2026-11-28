@@ -426,7 +426,7 @@ Demande du porteur : P1 (Brigade, liens de notification), règles générales R1
 | — | `fix/6bis-tableau-ministre` | évolution mensuelle (Recharts), délai moyen par document, export PDF | à faire |
 
 **Reste à faire (prochaine fenêtre)** :
-- **PR 7 `fix/6bis-site-connexion`** (branche créée depuis #123, vide) :
+- **PR 7 `fix/6bis-site-connexion`** (à créer depuis `fix/6bis-paiements`) :
   - *Site public* : gabarit commun (`EnTeteOfficiel`, menu Accueil · Catalogue · Vérifier, bouton « Accéder à mon espace » vers `APP_URL`, pied de page avec mentions légales publiques) ; bloc « Comment ça marche » en 4 étapes ; nombre de documents lu dans `listerTypesDocuments` (accueil et catalogue, plus de « 15 » écrit en dur).
   - *Connexion* : `emineConnexionSecurisee` → « Connexion sécurisée · Chaque connexion est enregistrée ». « Créer un compte » : `registrationAllowed` et `verifyEmail` à `true`, rôle par défaut `INVESTISSEUR`, attribut de profil Keycloak `telephone` (`^\+224[0-9]{9}$`, obligatoire à l'inscription) et son mapper de jeton. Côté API, création de la fiche `utilisateur` à la première connexion **seulement** si e-mail vérifié, rôle `INVESTISSEUR` dans le jeton et aucun compte existant ; `mot_de_passe_hash` comme le seed ; test d'intégration (refus sans e-mail vérifié, sans rôle, ou pour un autre rôle).
   - Seed : titre du Directeur « Directeur national des Mines » (`db/seed/01-personas.sql`, R10).
