@@ -128,7 +128,7 @@
       "delaiAucun": "—",
       "delaiPrecision": "Du paiement des frais à la délivrance, hors pauses",
       "encaissements": "Encaissements",
-      "encaissementsPrecision": "Frais et droits payés",
+      "encaissementsPrecision": "Frais de dossier et droits encaissés sur la période",
       "bloques": {
         "titre": "{nombre, plural, one {# dossier bloqué} other {# dossiers bloqués}}",
         "texte": "Passés au moins 3 fois à la même étape par les agents, à ce jour.",
@@ -143,7 +143,7 @@
       "dansLeDelaiValeur": "{taux} %",
       "dansLeDelaiPrecision": "{dans} sur {total, plural, one {# document délivré} other {# documents délivrés}}",
       "rejetees": "Demandes rejetées",
-      "rejeteesPrecision": "Hors du pourcentage « dans le délai »",
+      "rejeteesPrecision": "Refusées sur la période, sans effet sur le taux de délivrance dans le délai",
       "dansLeDelaiAucun": "Aucun document délivré sur la période"
     },
     "repartition": {
@@ -1346,7 +1346,7 @@
     "demandeur": {
       "aCompleter": "À compléter",
       "fraisAPayer": "Frais à payer",
-      "verification": "En cours de vérification",
+      "verification": "Contrôle du dossier",
       "complementAFournir": "Complément à fournir",
       "instruction": "En cours d’instruction",
       "droitsAPayer": "Droits à payer",
@@ -2435,7 +2435,7 @@
     "attenteConfirmation": "En attente de confirmation",
     "virementAEffectuer": "Virement à effectuer",
     "virementAttendu": "Virement attendu",
-    "enVerification": "En cours de vérification",
+    "enVerification": "Paiement en vérification",
     "attenduSurReleve": "Attendu sur relevé",
     "aVerifier": "À vérifier",
     "paye": "Payé",

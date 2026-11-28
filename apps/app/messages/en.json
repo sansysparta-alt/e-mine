@@ -128,7 +128,7 @@
       "delaiAucun": "—",
       "delaiPrecision": "From payment of the fees to issue, excluding pauses",
       "encaissements": "Collections",
-      "encaissementsPrecision": "Fees and duties paid",
+      "encaissementsPrecision": "Filing fees and duties collected in the period",
       "bloques": {
         "titre": "{nombre, plural, one {# blocked file} other {# blocked files}}",
         "texte": "Skipped at least 3 times at the same step by agents, as of today.",
@@ -143,7 +143,7 @@
       "dansLeDelaiValeur": "{taux}%",
       "dansLeDelaiPrecision": "{dans} of {total, plural, one {# document issued} other {# documents issued}}",
       "rejetees": "Rejected requests",
-      "rejeteesPrecision": "Not included in the on-time percentage",
+      "rejeteesPrecision": "Refused in the period, with no effect on the on-time issue rate",
       "dansLeDelaiAucun": "No document issued in the period"
     },
     "repartition": {
@@ -1346,7 +1346,7 @@
     "demandeur": {
       "aCompleter": "To complete",
       "fraisAPayer": "Fee to pay",
-      "verification": "Being checked",
+      "verification": "File check",
       "complementAFournir": "Documents to provide",
       "instruction": "Under review",
       "droitsAPayer": "Duties to pay",
@@ -2435,7 +2435,7 @@
     "attenteConfirmation": "Awaiting confirmation",
     "virementAEffectuer": "Transfer to make",
     "virementAttendu": "Transfer expected",
-    "enVerification": "Being checked",
+    "enVerification": "Payment being checked",
     "attenduSurReleve": "Expected on statement",
     "aVerifier": "To check",
     "paye": "Paid",
