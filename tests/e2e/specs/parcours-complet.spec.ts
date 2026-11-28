@@ -213,9 +213,14 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await expect(investisseur).toHaveURL(new RegExp(`/demandes/${id}$`));
 
   // 9. La Brigade signale le document à son signataire : il reste authentique (US-06.8).
+  // Lot 6-bis : la Brigade n'ouvre pas le dossier ; elle contrôle le document et le signale.
   const brigade = await connecter(browser, COMPTES.brigade);
-  await brigade.goto(`/demandes/${id}`);
+  expect((await brigade.goto(`/demandes/${id}`))?.status()).toBe(404);
+  await brigade.goto(`/controle-documents?q=${numero}`);
+  await brigade.getByRole("link", { name: "Contrôler" }).first().click();
+  await expect(brigade).toHaveURL(new RegExp(`/controle-documents/${id}$`));
   await expect(brigade.getByRole("button", { name: "Révoquer…" })).toHaveCount(0);
+  await expect(brigade.getByRole("button", { name: /Déclarer recevable/ })).toHaveCount(0);
   await brigade.getByRole("button", { name: "Signaler au signataire…" }).click();
   await brigade
     .getByLabel(/Motif du signalement/)
