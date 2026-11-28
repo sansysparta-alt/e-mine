@@ -1,6 +1,7 @@
 import { CircleAlert, Inbox, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 import { cn } from "../cn";
+import { avecReferences } from "../references";
 
 /* ---------------------------------------------------------------------------------------------
  * Composants de page du socle : en-tête, chiffres clés, badges de statut, états vide, chargement
@@ -23,8 +24,10 @@ export function EnTetePage({ titre, description, actions, retour }: EnTetePagePr
       {retour ? <div>{retour}</div> : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl">{titre}</h1>
-          {description ? <p className="mt-1 max-w-3xl text-texte-doux">{description}</p> : null}
+          <h1 className="text-2xl sm:text-3xl">{avecReferences(titre)}</h1>
+          {description ? (
+            <p className="mt-1 max-w-3xl text-texte-doux">{avecReferences(description)}</p>
+          ) : null}
         </div>
         {actions ? <div className="flex shrink-0 flex-wrap gap-3">{actions}</div> : null}
       </div>
@@ -54,13 +57,21 @@ export function CarteChiffre({
   precision,
   icone: Icone,
   href,
-}: CarteChiffreProps) {
+  periodeDuGroupe,
+}: CarteChiffreProps & {
+  /** Période déjà annoncée pour le groupe (posée par `GrilleChiffres`, R7) : lue, pas affichée. */
+  periodeDuGroupe?: string;
+}) {
   const contenu = (
     <>
       <div className="flex items-start justify-between gap-3">
         <p className="flex flex-col">
           <span className="text-sm font-semibold text-texte-doux">{libelle}</span>
-          {periode ? <span className="text-xs text-texte-doux">{periode}</span> : null}
+          {periode ? (
+            <span className={periode === periodeDuGroupe ? "sr-only" : "text-xs text-texte-doux"}>
+              {periode}
+            </span>
+          ) : null}
         </p>
         {Icone ? <Icone aria-hidden="true" className="size-5 shrink-0 text-royal" /> : null}
       </div>
@@ -80,23 +91,42 @@ export function CarteChiffre({
 
 /**
  * Grille responsive de chiffres clés (1 colonne sur mobile, 2 sur tablette, 3 ou 4 sur grand
- * écran) : choisir le nombre de colonnes qui remplit des rangées complètes.
+ * écran) : choisir le nombre de colonnes qui remplit des rangées complètes. `periode` : période
+ * commune aux cartes (« À ce jour »), affichée une seule fois au-dessus du groupe (R7).
  */
 export function GrilleChiffres({
   children,
   colonnes = 4,
+  periode,
 }: {
   children: ReactNode;
   colonnes?: 3 | 4;
+  periode?: string;
 }) {
-  return (
+  const cartes = periode
+    ? Children.map(children, (enfant) =>
+        isValidElement<{ periodeDuGroupe?: string }>(enfant) && enfant.type === CarteChiffre
+          ? cloneElement(enfant, { periodeDuGroupe: periode })
+          : enfant,
+      )
+    : children;
+  const grille = (
     <div
       className={cn(
         "grid grid-cols-1 gap-4 sm:grid-cols-2",
         colonnes === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
       )}
     >
-      {children}
+      {cartes}
+    </div>
+  );
+  if (!periode) return grille;
+  return (
+    <div className="flex flex-col gap-2">
+      <p aria-hidden="true" className="text-sm text-texte-doux">
+        {periode}
+      </p>
+      {grille}
     </div>
   );
 }
@@ -113,8 +143,10 @@ export function EtatVide({ titre, description, action, icone: Icone = Inbox }: E
   return (
     <div className="flex flex-col items-center gap-3 rounded-carte border border-dashed border-bordure bg-white px-6 py-10 text-center">
       <Icone aria-hidden="true" className="size-8 text-texte-doux" />
-      <p className="font-semibold text-navy">{titre}</p>
-      {description ? <p className="max-w-md text-texte-doux">{description}</p> : null}
+      <p className="font-semibold text-navy">{avecReferences(titre)}</p>
+      {description ? (
+        <p className="max-w-md text-texte-doux">{avecReferences(description)}</p>
+      ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );

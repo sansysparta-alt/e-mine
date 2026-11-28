@@ -24,7 +24,7 @@
     "demandes": {
       "titre": "Mes demandes",
       "vide": "Vous n'avez encore aucune demande.",
-      "aide": "Déposez une demande en ligne : choisissez le document, joignez vos pièces, puis payez les frais.",
+      "aide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais.",
       "nouvelle": "Nouvelle demande",
       "toutes": "Voir toutes mes demandes ({nombre})"
     },
@@ -109,7 +109,7 @@
       "aExaminer": "À examiner",
       "aExaminerPrecision": "Frais payés, recevabilité à prononcer",
       "proches": "Proches du dépassement",
-      "prochesPrecision": "{pourcent} % du délai du catalogue ou moins restant ({min} jours au moins)"
+      "prochesPrecision": "{pourcent} % du délai du catalogue ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})"
     },
     "pilotage": {
       "titre": "Pilotage",
@@ -128,7 +128,7 @@
       "delaiAucun": "—",
       "delaiPrecision": "Du paiement des frais à la délivrance, hors pauses",
       "encaissements": "Encaissements",
-      "encaissementsPrecision": "Frais et droits payés",
+      "encaissementsPrecision": "Frais de dossier et droits encaissés sur la période",
       "bloques": {
         "titre": "{nombre, plural, one {# dossier bloqué} other {# dossiers bloqués}}",
         "texte": "Passés au moins 3 fois à la même étape par les agents, à ce jour.",
@@ -143,7 +143,7 @@
       "dansLeDelaiValeur": "{taux} %",
       "dansLeDelaiPrecision": "{dans} sur {total, plural, one {# document délivré} other {# documents délivrés}}",
       "rejetees": "Demandes rejetées",
-      "rejeteesPrecision": "Hors du pourcentage « dans le délai »",
+      "rejeteesPrecision": "Refusées sur la période, sans effet sur le taux de délivrance dans le délai",
       "dansLeDelaiAucun": "Aucun document délivré sur la période"
     },
     "repartition": {
@@ -201,13 +201,13 @@
     },
     "remboursementsAValider": {
       "titre": "{nombre, plural, one {# remboursement à valider} other {# remboursements à valider}}",
-      "texte": "Proposés par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.",
-      "lien": "Voir les remboursements à valider"
+      "texte": "{nombre, plural, one {Proposé par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.} other {Proposés par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.}}",
+      "lien": "{nombre, plural, one {Voir le remboursement à valider} other {Voir les remboursements à valider}}"
     },
     "signalementsADecider": {
       "titre": "{nombre, plural, one {# signalement à décider} other {# signalements à décider}}",
-      "texte": "La Brigade anti-fraude vous signale des documents que vous avez signés. Ils restent valides tant que vous n’avez pas décidé de les révoquer ou de classer le signalement.",
-      "lien": "Voir les signalements"
+      "texte": "{nombre, plural, one {La Brigade anti-fraude vous signale un document que vous avez signé. Il reste valide tant que vous n’avez pas décidé de le révoquer ou de classer le signalement.} other {La Brigade anti-fraude vous signale des documents que vous avez signés. Ils restent valides tant que vous n’avez pas décidé de les révoquer ou de classer les signalements.}}",
+      "lien": "{nombre, plural, one {Voir le signalement} other {Voir les signalements}}"
     }
   },
   "demande": {
@@ -237,7 +237,7 @@
       "superficie": "Superficie (hectares)",
       "superficieAide": "Nombre positif, deux décimales au plus (exemple : 125,50).",
       "nonPrecise": "Non précisé",
-      "delai": "Délai de traitement : {jours} jours",
+      "delai": "Délai de traitement : {jours, plural, one {# jour} other {# jours}}",
       "frais": "à payer au dépôt : {montant}",
       "gratuit": "aucun frais au dépôt",
       "aPayer": "À payer au dépôt",
@@ -516,7 +516,8 @@
       "conseil": "Vérifiez l’orthographe, ou saisissez une partie du numéro (par exemple 000009), le nom du document ou du demandeur. Les accents et les majuscules ne comptent pas.",
       "effacer": "Effacer la recherche",
       "partout": "Chercher dans toutes les demandes"
-    }
+    },
+    "aucuneAide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais."
   },
   "session": {
     "avertissement": {
@@ -1345,7 +1346,7 @@
     "demandeur": {
       "aCompleter": "À compléter",
       "fraisAPayer": "Frais à payer",
-      "verification": "En cours de vérification",
+      "verification": "Contrôle du dossier",
       "complementAFournir": "Complément à fournir",
       "instruction": "En cours d’instruction",
       "droitsAPayer": "Droits à payer",
@@ -2434,7 +2435,7 @@
     "attenteConfirmation": "En attente de confirmation",
     "virementAEffectuer": "Virement à effectuer",
     "virementAttendu": "Virement attendu",
-    "enVerification": "En cours de vérification",
+    "enVerification": "Paiement en vérification",
     "attenduSurReleve": "Attendu sur relevé",
     "aVerifier": "À vérifier",
     "paye": "Payé",

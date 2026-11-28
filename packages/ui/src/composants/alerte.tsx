@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../cn";
+import { avecReferences } from "../references";
 
 /**
  * Style institutionnel sobre : fond très léger, bordure fine de la même teinte, icône discrète.
@@ -52,8 +53,8 @@ export function Alerte({ nature, titre, children, className }: AlerteProps) {
         className={cn("mt-0.5 size-5 shrink-0", couleur)}
       />
       <div className="min-w-0">
-        <p className="font-semibold">{titre}</p>
-        {children ? <div className="mt-1">{children}</div> : null}
+        <p className="font-semibold">{avecReferences(titre)}</p>
+        {children ? <div className="mt-1">{avecReferences(children)}</div> : null}
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ import {
 } from "../travail/file-travail";
 import { ChampMotif, erreurMotif } from "./champ-motif";
 import { DemandeComplement, type DemandeComplementProps } from "./complements";
+import { actualiser } from "@/composants/actualisation";
 
 export type ExamenRecevabiliteProps = {
   demandeId: number;
@@ -82,7 +83,7 @@ export function ExamenRecevabilite({
       setErreurApi(
         resultat.erreur.code === "INDISPONIBLE" ? t("indisponible") : resultat.erreur.message,
       );
-      router.refresh();
+      actualiser(router);
     });
   }
 

@@ -28,6 +28,18 @@ function existe(cle: string): boolean {
 }
 
 describe("socle : contrôles du code source", () => {
+  it("après une action, la page et le gabarit sont actualisés ensemble (lot 6-bis, R1)", () => {
+    // `actualiser(router)` relit la page ET les pastilles, la cloche, les compteurs ; un
+    // `router.refresh()` seul laisserait le menu en retard. Seul le changement de langue y échappe.
+    const fautifs = SOURCES.filter(
+      ({ chemin, texte }) =>
+        texte.includes("router.refresh()") &&
+        !relatif(chemin).startsWith("composants/session/") &&
+        relatif(chemin) !== "composants/actualisation.ts",
+    ).map(({ chemin }) => relatif(chemin));
+    expect(fautifs).toEqual([]);
+  });
+
   it("chaque texte appelé par une clé écrite en toutes lettres existe dans messages/fr.json", () => {
     const manquants: string[] = [];
     for (const { chemin, texte } of SOURCES) {

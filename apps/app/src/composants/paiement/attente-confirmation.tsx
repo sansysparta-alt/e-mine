@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { actualiser } from "@/composants/actualisation";
 
 /** Intervalle de relecture du statut et durée d'attente affichée (critère : confirmation en 10 s). */
 export const INTERVALLE_MS = 2_000;
@@ -30,7 +31,7 @@ export function AttenteConfirmation({ lienDemande }: { lienDemande: string }) {
         clearInterval(minuterie);
         return;
       }
-      router.refresh();
+      actualiser(router);
     }, INTERVALLE_MS);
     return () => clearInterval(minuterie);
   }, [depasse, router]);
@@ -53,7 +54,7 @@ export function AttenteConfirmation({ lienDemande }: { lienDemande: string }) {
           type="button"
           onClick={() => {
             setDepasse(false);
-            router.refresh();
+            actualiser(router);
           }}
         >
           {t("actualiser")}

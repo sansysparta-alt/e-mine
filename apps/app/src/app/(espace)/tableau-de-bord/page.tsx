@@ -284,7 +284,6 @@ export default async function TableauDeBord({ searchParams }: Props) {
       prenom={moi.prenom}
       nom={moi.nom}
       profilLibelle={await profilAffiche(moi)}
-      peutDeposer={moi.permissions.includes("DEPOSER")}
       periode={periode}
       {...donnees}
     />

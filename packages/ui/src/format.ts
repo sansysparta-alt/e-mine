@@ -137,3 +137,21 @@ export function joursCalendairesDepuis(
 ): number {
   return Math.max(0, Math.round((jourConakry(maintenant) - jourConakry(depuis)) / 86_400_000));
 }
+
+/**
+ * Montant en cours de saisie (socle, lot 6-bis R4) : chiffres groupés par trois avec des espaces
+ * insécables, « 4500000 » → « 4 500 000 ». Tout autre caractère est ignoré ; vide reste vide.
+ */
+export function formaterSaisieMontant(texte: string): string {
+  const chiffres = texte
+    .replace(/\D/g, "")
+    .replace(/^0+(?=\d)/, "")
+    .slice(0, 15);
+  return chiffres.replace(/\B(?=(\d{3})+(?!\d))/g, INSECABLE);
+}
+
+/** Valeur d'un montant saisi (espaces ignorés), ou `null` si le champ ne contient aucun chiffre. */
+export function lireSaisieMontant(texte: string): number | null {
+  const chiffres = texte.replace(/\D/g, "");
+  return chiffres === "" ? null : Number(chiffres);
+}

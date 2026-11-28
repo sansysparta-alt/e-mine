@@ -11,6 +11,7 @@ import {
   formaterGnfSigne,
   joursCalendairesDepuis,
   TableauDonnees,
+  avecReferences,
 } from "@emine/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -53,7 +54,7 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
           rendu: (e) => (
             <span className="flex flex-col">
               <span className="font-semibold text-navy">
-                {e.type === "ligne" ? e.libelle : t("paiementEnLigne")}
+                {e.type === "ligne" ? avecReferences(e.libelle) : t("paiementEnLigne")}
               </span>
               <span className="text-sm text-texte-doux">
                 {t("operationDu", { date: formaterDate(e.dateOperation) })}

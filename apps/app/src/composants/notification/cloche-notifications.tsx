@@ -1,19 +1,19 @@
 "use client";
 
 import type { NotificationDto } from "@emine/api-client";
-import { cn, formaterDateHeure } from "@emine/ui";
+import { avecReferences, cn, formaterDateHeure } from "@emine/ui";
 import { Bell } from "@emine/ui/icones";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { adresseOuverture } from "./liste-notifications";
+import { useActualisation } from "../actualisation";
 
 /** Nombre de notifications du panneau. */
 const TAILLE_PANNEAU = 5;
 
 /** Fréquence de mise à jour du nombre de non lues pendant que la page est ouverte. */
-const INTERVALLE_MS = 60_000;
 
 /** Nombre affiché sur la pastille : au-delà de 9, « 9+ » (le nombre exact est lu en entier). */
 export function pastille(nombre: number): string {
@@ -41,9 +41,13 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
   const bouton = useRef<HTMLButtonElement>(null);
   const idPanneau = useId();
 
+  // Pastille relue à chaque changement de page et à chaque actualisation (action faite, toutes les
+  // 30 s, retour sur l'onglet : lot 6-bis R1).
+  const [generation, setGeneration] = useState(0);
+  useActualisation(() => setGeneration((g) => g + 1));
   useEffect(() => {
     let actif = true;
-    const lire = async () => {
+    void (async () => {
       try {
         const reponse = await fetch("/api/notifications/non-lues", { cache: "no-store" });
         if (!reponse.ok) return;
@@ -52,19 +56,11 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
       } catch {
         // Hors ligne ou API indisponible : la cloche reste utilisable, sans pastille à jour.
       }
-    };
-    void lire();
-    const minuterie = window.setInterval(() => void lire(), INTERVALLE_MS);
-    const auRetour = () => {
-      if (document.visibilityState === "visible") void lire();
-    };
-    document.addEventListener("visibilitychange", auRetour);
+    })();
     return () => {
       actif = false;
-      window.clearInterval(minuterie);
-      document.removeEventListener("visibilitychange", auRetour);
     };
-  }, [chemin]);
+  }, [chemin, generation]);
 
   // Panneau : relu à chaque ouverture ; fermé par Échap (focus rendu à la cloche) ou un clic ailleurs.
   useEffect(() => {
@@ -171,7 +167,7 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
                       />
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className={cn("text-navy", n.lue ? "font-normal" : "font-semibold")}>
-                          {n.titre}
+                          {avecReferences(n.titre)}
                         </span>
                         <span className="text-sm text-texte-doux">
                           {formaterDateHeure(n.creeLe)}

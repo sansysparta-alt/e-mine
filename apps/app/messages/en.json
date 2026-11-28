@@ -24,7 +24,7 @@
     "demandes": {
       "titre": "My requests",
       "vide": "You have no requests yet.",
-      "aide": "Submit a request online: choose the document, attach your files, then pay the fees.",
+      "aide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees.",
       "nouvelle": "New request",
       "toutes": "See all my requests ({nombre})"
     },
@@ -109,7 +109,7 @@
       "aExaminer": "To examine",
       "aExaminerPrecision": "Fees paid, admissibility to decide",
       "proches": "Close to the deadline",
-      "prochesPrecision": "{pourcent}% of the catalogue time limit or less remaining (at least {min} days)"
+      "prochesPrecision": "{pourcent}% of the catalogue time limit or less remaining ({min, plural, one {at least # day} other {at least # days}})"
     },
     "pilotage": {
       "titre": "Steering",
@@ -128,7 +128,7 @@
       "delaiAucun": "—",
       "delaiPrecision": "From payment of the fees to issue, excluding pauses",
       "encaissements": "Collections",
-      "encaissementsPrecision": "Fees and duties paid",
+      "encaissementsPrecision": "Filing fees and duties collected in the period",
       "bloques": {
         "titre": "{nombre, plural, one {# blocked file} other {# blocked files}}",
         "texte": "Skipped at least 3 times at the same step by agents, as of today.",
@@ -143,7 +143,7 @@
       "dansLeDelaiValeur": "{taux}%",
       "dansLeDelaiPrecision": "{dans} of {total, plural, one {# document issued} other {# documents issued}}",
       "rejetees": "Rejected requests",
-      "rejeteesPrecision": "Not included in the on-time percentage",
+      "rejeteesPrecision": "Refused in the period, with no effect on the on-time issue rate",
       "dansLeDelaiAucun": "No document issued in the period"
     },
     "repartition": {
@@ -201,13 +201,13 @@
     },
     "remboursementsAValider": {
       "titre": "{nombre, plural, one {# refund to approve} other {# refunds to approve}}",
-      "texte": "Proposed by the tax officer: the order can be requested from the Treasury only after your approval.",
-      "lien": "See the refunds to approve"
+      "texte": "{nombre, plural, one {Proposed by the Tax officer: the order can only be requested from the Treasury after your approval.} other {Proposed by the Tax officer: the orders can only be requested from the Treasury after your approval.}}",
+      "lien": "{nombre, plural, one {See the refund to approve} other {See the refunds to approve}}"
     },
     "signalementsADecider": {
       "titre": "{nombre, plural, one {# report to decide} other {# reports to decide}}",
-      "texte": "The anti-fraud brigade has reported documents you signed. They remain valid until you decide to revoke them or close the report.",
-      "lien": "See the reports"
+      "texte": "{nombre, plural, one {The anti-fraud brigade has reported a document you signed. It remains valid until you decide to revoke it or close the report.} other {The anti-fraud brigade has reported documents you signed. They remain valid until you decide to revoke them or close the reports.}}",
+      "lien": "{nombre, plural, one {See the report} other {See the reports}}"
     }
   },
   "demande": {
@@ -237,7 +237,7 @@
       "superficie": "Area (hectares)",
       "superficieAide": "Positive number, at most two decimals (example: 125.50).",
       "nonPrecise": "Not specified",
-      "delai": "Processing time: {jours} days",
+      "delai": "Processing time: {jours, plural, one {# day} other {# days}}",
       "frais": "payable on submission: {montant}",
       "gratuit": "no fee on submission",
       "aPayer": "Payable on submission",
@@ -516,7 +516,8 @@
       "conseil": "Check the spelling, or type part of the number (for example 000009), the document or applicant name. Accents and capitals do not matter.",
       "effacer": "Clear search",
       "partout": "Search all requests"
-    }
+    },
+    "aucuneAide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees."
   },
   "session": {
     "avertissement": {
@@ -1345,7 +1346,7 @@
     "demandeur": {
       "aCompleter": "To complete",
       "fraisAPayer": "Fee to pay",
-      "verification": "Being checked",
+      "verification": "File check",
       "complementAFournir": "Documents to provide",
       "instruction": "Under review",
       "droitsAPayer": "Duties to pay",
@@ -2434,7 +2435,7 @@
     "attenteConfirmation": "Awaiting confirmation",
     "virementAEffectuer": "Transfer to make",
     "virementAttendu": "Transfer expected",
-    "enVerification": "Being checked",
+    "enVerification": "Payment being checked",
     "attenduSurReleve": "Expected on statement",
     "aVerifier": "To check",
     "paye": "Paid",

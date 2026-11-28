@@ -6,7 +6,15 @@ import type {
   TarifAVenirDto,
   VersionDto,
 } from "@emine/api-client";
-import { Alerte, Bouton, CaseACocher, Carte, classesChamp } from "@emine/ui";
+import {
+  Alerte,
+  Bouton,
+  CaseACocher,
+  Carte,
+  ChampMontant,
+  classesChamp,
+  formaterSaisieMontant,
+} from "@emine/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +23,7 @@ import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
+import { actualiser } from "@/composants/actualisation";
 
 /** Bornes communes avec l'API (FicheDocumentController, V18). */
 export const BORNES_FICHE = {
@@ -52,9 +61,10 @@ export function lignesPiecesEn(texte: string): string[] {
 }
 
 /** Montant du barème en GNF entiers (vide si le document n'a pas cet objet de paiement). */
+// Saisi avec des espaces (« 4 500 000 », R4) : comparé sans eux.
 const montant = z
   .string()
-  .trim()
+  .transform((v) => v.replace(/\s/g, ""))
   .refine(
     (v) =>
       v === "" || (/^\d{1,13}$/.test(v) && Number(v) > 0 && Number(v) <= BORNES_FICHE.montantMax),
@@ -231,7 +241,7 @@ export function FormulaireFiche({
       } as PropositionDto);
       if (r.ok) {
         router.push(`/catalogue/${code}?proposee=${r.valeur.numero}`);
-        router.refresh();
+        actualiser(router);
         return;
       }
       let surChamp = false;
@@ -437,20 +447,13 @@ export function FormulaireFiche({
           {OBJETS_BAREME.filter((o) => bareme[o.champ] != null).map((o) => (
             <div key={o.champ} className="flex flex-col gap-1">
               {libelle(o.champ)}
-              <div className="flex items-center gap-2">
-                <input
-                  id={o.champ}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  {...register(o.champ)}
-                  aria-invalid={errors[o.champ] ? true : undefined}
-                  aria-describedby={decrit(o.champ)}
-                  className={`${classesChamp} sm:max-w-56`}
-                />
-                <span aria-hidden="true" className="text-texte-doux">
-                  GNF
-                </span>
-              </div>
+              <ChampMontant
+                id={o.champ}
+                {...register(o.champ)}
+                aria-invalid={errors[o.champ] ? true : undefined}
+                aria-describedby={decrit(o.champ)}
+                className="sm:max-w-56"
+              />
               {erreur(o.champ)}
             </div>
           ))}
@@ -521,5 +524,5 @@ export function FormulaireFiche({
 
 /** Montant affiché dans un champ : chiffres seuls, vide s'il n'existe pas. */
 function texteMontant(m: number | null | undefined): string {
-  return m == null ? "" : String(m);
+  return m == null ? "" : formaterSaisieMontant(String(m));
 }

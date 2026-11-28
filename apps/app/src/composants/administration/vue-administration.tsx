@@ -84,7 +84,7 @@ export function VueAdministration({
 
   return (
     <div className="flex flex-col gap-6">
-      <GrilleChiffres>
+      <GrilleChiffres periode={aCeJour}>
         <CarteChiffre
           libelle={t("chiffres.actifs")}
           periode={aCeJour}

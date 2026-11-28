@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
+import { actualiser } from "@/composants/actualisation";
 
 const CANAUX = ["sms", "email", "interne"] as const;
 type Canal = (typeof CANAUX)[number];
@@ -48,7 +49,7 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
       if (r.ok) {
         setLignes(r.valeur);
         setSucces(true);
-        router.refresh();
+        actualiser(router);
       } else {
         setErreur(r.erreur.code === "INDISPONIBLE" ? t("indisponible") : r.erreur.message);
       }

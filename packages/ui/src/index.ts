@@ -14,6 +14,8 @@ export {
   formaterGnf,
   formaterGnfSigne,
   formaterHeure,
+  formaterSaisieMontant,
+  lireSaisieMontant,
   formaterNombre,
   formaterSuperficie,
   type FormesAccord,
@@ -79,3 +81,5 @@ export {
   type VisualiseurDocumentProps,
 } from "./composants/visualiseur";
 export { correspond, decouper, normaliser, TexteSurligne } from "./texte";
+export { avecReferences, MOTIF_REFERENCE, TexteReferences } from "./references";
+export { ChampMontant, type ChampMontantProps } from "./composants/champ-montant";

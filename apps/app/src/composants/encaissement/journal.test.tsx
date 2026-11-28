@@ -84,8 +84,10 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
       "href",
       "/journal-encaissements?du=2026-11-01&au=2026-11-30",
     );
-    // Chaque carte affiche sa période.
-    expect(screen.getAllByText("À ce jour")).toHaveLength(3);
+    // « À ce jour » une seule fois pour le groupe (lot 6-bis, R7), lu sur chaque carte.
+    const aCeJour = screen.getAllByText("À ce jour");
+    expect(aCeJour.filter((e) => !e.classList.contains("sr-only"))).toHaveLength(1);
+    expect(aCeJour.filter((e) => e.classList.contains("sr-only"))).toHaveLength(3);
     expect(screen.getByText("Ce mois-ci (du 01/11/2026 au 30/11/2026)")).toBeVisible();
   });
 });

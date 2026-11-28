@@ -9,6 +9,7 @@ import { presentationSignalement } from "./presentation-signalement";
 import { type ReactNode, useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 type ActionMotifProps = {
   /** Libellé et icône du bouton qui ouvre la boîte de dialogue. */
@@ -58,7 +59,7 @@ function ActionMotif(p: ActionMotifProps) {
         setOuvert(false);
         setMotif("");
         setMessage(p.succes);
-        router.refresh();
+        actualiser(router);
         return;
       }
       const champ = resultat.erreur.champs.find((c) => c.champ === "motif");

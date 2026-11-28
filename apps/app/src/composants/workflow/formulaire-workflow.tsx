@@ -12,6 +12,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { aujourdhuiConakry, ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
+import { actualiser } from "@/composants/actualisation";
 
 /** Bornes communes avec l'API et la base (V20). */
 export const ETAPES_MAX = 12;
@@ -107,7 +108,7 @@ export function FormulaireWorkflow({ code, enVigueur, enregistrer }: FormulaireW
       });
       if (r.ok) {
         router.push(`/workflows/${code}?proposee=${r.valeur.version}`);
-        router.refresh();
+        actualiser(router);
         return;
       }
       setErreurApi(

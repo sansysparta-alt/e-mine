@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { marquerToutesLues } from "@/serveur/actions-notification";
+import { actualiser } from "@/composants/actualisation";
 
 /** « Tout marquer comme lu » : action serveur (BFF), puis la liste et la cloche se mettent à jour. */
 export function ToutMarquerLu() {
@@ -19,7 +20,7 @@ export function ToutMarquerLu() {
       onClick={() =>
         demarrer(async () => {
           await marquerToutesLues();
-          router.refresh();
+          actualiser(router);
         })
       }
     >

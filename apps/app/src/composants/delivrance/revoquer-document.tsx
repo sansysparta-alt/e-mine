@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 export type RevoquerDocumentProps = {
   demandeId: number;
@@ -44,7 +45,7 @@ export function RevoquerDocument({ demandeId, numero, revoquer }: RevoquerDocume
       if (resultat.ok) {
         setOuvert(false);
         setMessage(t("succes", { numero }));
-        router.refresh();
+        actualiser(router);
         return;
       }
       const champ = resultat.erreur.champs.find((c) => c.champ === "motif");

@@ -13,6 +13,7 @@ import {
   dateEffetValide,
 } from "../gouvernance/gouvernance";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
+import { actualiser } from "@/composants/actualisation";
 
 /** La règle en une phrase (règle en vigueur, proposition, historique). */
 export function ResumeRegleRemboursement({ rembourserSiRejet }: { rembourserSiRejet: boolean }) {
@@ -101,7 +102,7 @@ export function FormulaireRegleRemboursement({
         return;
       }
       router.push(`/parametres?proposee=${r.valeur.version}&regle=remboursement`);
-      router.refresh();
+      actualiser(router);
     });
   }
 
