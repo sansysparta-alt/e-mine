@@ -44,7 +44,7 @@ async function cookieSession() {
 
 const pages = [
   { nom: "Accueil du site", url: `${SITE}/` },
-  { nom: "Connexion", url: `${APP}/` },
+  { nom: "Connexion", url: `${APP}/api/auth/login` },
 ];
 if (process.argv.includes("--session")) {
   pages.push({
