@@ -99,3 +99,5 @@ jobs:
             app.log
             tests/e2e/lighthouse/
           retention-days: 7
+          # Rapports Lighthouse dans tests/e2e/lighthouse/**/.lighthouseci (dossiers cachés).
+          include-hidden-files: true
