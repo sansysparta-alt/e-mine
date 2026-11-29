@@ -1,13 +1,17 @@
+import { COOKIE_LANGUE, langueDuNavigateur, langueValide } from "@emine/ui/langues";
+import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
 
 /**
- * V1 : interface en français uniquement (docs/07 §2). Les clés anglaises existent déjà dans
- * messages/en.json ; le choix de la langue arrivera avec le sélecteur (US-00.6).
+ * Langue du site (lot 6-ter, charte I3) : celle choisie par l'usager (en-tête ou pied de page),
+ * gardée dans le cookie commun à l'application ; au premier accès, celle du navigateur ; le
+ * français par défaut.
  */
-export const LANGUE_PAR_DEFAUT = "fr";
-
 export default getRequestConfig(async () => {
-  const locale = LANGUE_PAR_DEFAUT;
+  const choisie = (await cookies()).get(COOKIE_LANGUE)?.value;
+  const locale = choisie
+    ? langueValide(choisie)
+    : langueDuNavigateur((await headers()).get("accept-language"));
   return {
     locale,
     timeZone: "Africa/Conakry",

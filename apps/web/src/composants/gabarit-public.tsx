@@ -1,8 +1,9 @@
-import { Bouton } from "@emine/ui";
-import { LogIn } from "@emine/ui/icones";
+import { BandeNationale, Bouton } from "@emine/ui";
+import { LogIn, Mail } from "@emine/ui/icones";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { ChoixLangue } from "./choix-langue";
 import { EnTeteOfficiel } from "./en-tete-officiel";
 import { LienPied, NavigationPublique } from "./navigation-publique";
 
@@ -12,9 +13,20 @@ export function adresseEspace(): string {
 }
 
 /**
- * Gabarit commun du site public (lot 6 bis) : en-tête officiel texte seul, barre de navigation
- * (Accueil · Catalogue · Vérifier) avec l'accès à l'espace connecté, contenu, pied de page avec
- * les mentions légales. Toutes les pages du site l'utilisent, par le gabarit racine.
+ * Entrée de l'espace connecté : la connexion directement (une redirection de moins que la racine de
+ * l'application) ; une session Keycloak déjà ouverte ramène aussitôt au tableau de bord.
+ */
+export function adresseConnexion(): string {
+  return `${adresseEspace()}/api/auth/login`;
+}
+
+/** Adresse de l'assistance : la même que sur la page de connexion (thème Keycloak). */
+export const ADRESSE_ASSISTANCE = "assistance@e-mine.test";
+
+/**
+ * Gabarit commun du site public (charte I1 à I3, lot 6-ter) : en-tête officiel sur une ligne et
+ * bande aux couleurs nationales ; barre e-mine (menu, choix de langue à côté de « Accéder à mon
+ * espace ») ; contenu ; pied de page commun (liens utiles, assistance, mentions, langue, bande).
  */
 export async function GabaritPublic({ children }: { children: ReactNode }) {
   const t = await getTranslations("gabarit");
@@ -22,8 +34,8 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <EnTeteOfficiel />
       <div className="bg-navy">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
-          <Link href="/" className="order-1 flex min-h-11 items-center gap-3 rounded-lg text-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
+          <Link href="/" className="flex min-h-11 items-center gap-3 rounded-lg text-white">
             <span
               aria-hidden="true"
               className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-or font-titre text-lg font-bold text-navy"
@@ -33,13 +45,17 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
             <span className="font-titre text-lg font-bold">e-mine</span>
             <span className="sr-only">{t("accueilMarqueSuite")}</span>
           </Link>
-          <Bouton asChild variante="secondaire" className="order-2 sm:order-3">
-            <a href={adresseEspace()}>
-              <LogIn aria-hidden="true" className="size-5" />
-              {t("espace")}
-            </a>
-          </Bouton>
-          <div className="order-3 w-full sm:order-2 sm:w-auto sm:flex-1">
+          <div className="flex items-center gap-1 sm:order-3">
+            <ChoixLangue libelle={t("langue")} sombre autreSeule />
+            <Bouton asChild variante="secondaire">
+              <a href={adresseConnexion()}>
+                <LogIn aria-hidden="true" className="size-5" />
+                <span className="sm:hidden">{t("espaceCourt")}</span>
+                <span className="hidden sm:inline">{t("espace")}</span>
+              </a>
+            </Bouton>
+          </div>
+          <div className="w-full sm:order-2 sm:w-auto sm:flex-1">
             <NavigationPublique
               libelle={t("navigation")}
               liens={[
@@ -52,20 +68,64 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
         </div>
       </div>
       <div className="flex-1">{children}</div>
-      <footer className="border-t border-bordure bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 text-sm text-texte-doux sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>{t("pied.ministere")}</p>
-          <nav aria-label={t("pied.libelle")}>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1">
+      <footer className="mt-10 border-t border-bordure bg-white">
+        <BandeNationale />
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:grid-cols-3 sm:px-6">
+          <div className="flex flex-col gap-2">
+            <p className="font-titre text-lg font-bold text-navy">e-mine</p>
+            <p className="text-sm text-texte-doux">{t("pied.ministere")}</p>
+          </div>
+          <nav aria-labelledby="pied-liens" className="flex flex-col gap-1">
+            <h2 id="pied-liens" className="font-texte text-base font-semibold text-navy">
+              {t("pied.liensUtiles")}
+            </h2>
+            <ul className="flex flex-col text-sm">
               <li>
-                <LienPied href="/mentions-legales">{t("pied.mentions")}</LienPied>
+                <LienPied href="/catalogue">{t("menu.catalogue")}</LienPied>
+              </li>
+              <li>
+                <LienPied href="/verifier">{t("menu.verifier")}</LienPied>
+              </li>
+              <li>
+                <LienPied href="/aide">{t("pied.aide")}</LienPied>
               </li>
             </ul>
           </nav>
+          <section aria-labelledby="pied-assistance" className="flex flex-col gap-1">
+            <h2 id="pied-assistance" className="font-texte text-base font-semibold text-navy">
+              {t("pied.assistance.titre")}
+            </h2>
+            <p className="text-sm text-texte-doux">{t("pied.assistance.texte")}</p>
+            <a
+              href={`mailto:${ADRESSE_ASSISTANCE}`}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-royal underline"
+            >
+              <Mail aria-hidden="true" className="size-4" />
+              {ADRESSE_ASSISTANCE}
+            </a>
+          </section>
         </div>
-        <p className="mx-auto max-w-5xl px-4 pb-6 text-sm text-texte-doux sm:px-6">
-          {t("pied.demonstration")}
-        </p>
+        <div className="border-t border-bordure">
+          <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-4 text-sm text-texte-doux sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <nav aria-label={t("pied.libelle")}>
+              <ul className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-4">
+                <li>
+                  <LienPied href="/mentions-legales">{t("pied.mentions")}</LienPied>
+                </li>
+                <li>
+                  <LienPied href="/conditions-utilisation">{t("pied.conditions")}</LienPied>
+                </li>
+                <li>
+                  <LienPied href="/confidentialite">{t("pied.confidentialite")}</LienPied>
+                </li>
+              </ul>
+            </nav>
+            <ChoixLangue libelle={t("langue")} />
+          </div>
+          <p className="mx-auto max-w-5xl px-4 pb-6 text-sm text-texte-doux sm:px-6">
+            {t("pied.demonstration")}
+          </p>
+        </div>
       </footer>
     </div>
   );
