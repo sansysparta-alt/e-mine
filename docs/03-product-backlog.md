@@ -438,14 +438,16 @@ Demande du porteur après la recette du lot 6-bis (9 étapes conformes, #127 et 
 
 | PR | Branche | Contenu | État |
 |---|---|---|---|
-| | `tech/6ter-charte` | charte dans `CLAUDE.md`, tableau de relecture (skill `ecran` § 6), axe et Lighthouse en CI, noms accessibles (logo du site, cloche, recherche) | en cours |
-| | `fix/6ter-site-public` | en-tête compact, bande aux couleurs nationales, langue, « Vérifier un document » sur l'accueil, pied commun, conditions d'utilisation et confidentialité | à faire |
-| | `fix/6ter-inscription-connexion` | inscription par e-mail, ordre des champs, case des conditions, textes du mot de passe et de l'e-mail (lien 24 h) | à faire |
+| #129 | `tech/6ter-charte` | charte dans `CLAUDE.md`, tableau de relecture (skill `ecran` § 6), axe et Lighthouse en CI, noms accessibles (logo du site, cloche, recherche) | PR ouverte (base `main`) |
+| #130 | `fix/6ter-site-public` | en-tête compact, bande aux couleurs nationales, langue (cookie commun avec l'application), « Vérifier un document » sur l'accueil, pied commun, conditions d'utilisation, confidentialité, aide | PR ouverte (empilée sur #129) |
+| #131 | `fix/6ter-inscription-connexion` | inscription par e-mail, ordre des champs, case des conditions, « Choisissez votre mot de passe » (après la vérification de l'e-mail, Keycloak 26), e-mail « Bonjour [prénom] » valable 24 h | PR ouverte (empilée sur #130) |
 | | `fix/6ter-menu-espace` | style unique de page active, info-bulles du menu replié, premier accueil investisseur, profil « Investisseur » (V42), titre de la barre du haut à 375 px | à faire |
 | | `fix/6ter-pilotage-ministre` | PDF « Rapport de pilotage » officiel avec graphiques, mobile, données de démo sur 12 mois | à faire |
 | | `tech/6ter-mesures` | corrections axe et Lighthouse, scores, captures avant/après, relecture de la charte, bilan | à faire |
 
 Captures « avant » prises le 29/11/2026 sur `main` (`tests/e2e/captures/avant/`, hors Git).
+
+**Point d'étape (29/11/2026, fin de la 1re fenêtre)** — pile A terminée : #129 → #130 → #131, à fusionner dans cet ordre. Reprendre par la **pile B**, depuis `main` (indépendante de la pile A) : `fix/6ter-menu-espace`, puis `fix/6ter-pilotage-ministre`, puis `tech/6ter-mesures` (empilée, contient la relecture de la charte, les scores Lighthouse sur builds de production et le bilan). Restes connus : apostrophes droites et sigles (EIES, RCCM) des libellés du catalogue (données de l'API, lot 7). Après fusion de #131 : `pnpm infra:keycloak:reset` et redémarrer `pnpm dev`.
 
 ### Lot 7 — Catalogue réel du Ministère
 
