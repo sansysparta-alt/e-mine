@@ -515,7 +515,7 @@
     "starttls": "false",
     "auth": "false"
   },
-  "registrationEmailAsUsername": true,
+  "registrationEmailAsUsername": false,
   "verifyEmail": true,
   "defaultRole": {
     "name": "default-roles-emine",

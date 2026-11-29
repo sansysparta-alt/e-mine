@@ -155,7 +155,8 @@ class RealmKeycloakTest extends TestIntegration {
   void lInscriptionEstOuverteAuSeulInvestisseurAvecVerificationDeLEmail() {
     assertThat(realm.path("registrationAllowed").asBoolean()).isTrue();
     assertThat(realm.path("verifyEmail").asBoolean()).isTrue();
-    assertThat(realm.path("registrationEmailAsUsername").asBoolean()).isTrue();
+    // Libellé du cahier « Identifiant ou e-mail » conservé : l'e-mail n'est pas l'identifiant imposé.
+    assertThat(realm.path("registrationEmailAsUsername").asBoolean()).isFalse();
     String parDefaut = realm.path("defaultRole").path("name").asString();
     List<String> composites = new ArrayList<>();
     realm
