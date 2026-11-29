@@ -35,32 +35,16 @@ Chaque écran est soigné dès la première version : la recette du porteur du p
 - **Valeurs à recopier** (IBAN, référence de paiement) : `BoutonCopier`.
 - **Anglais** : termes du lexique (`packages/ui/src/lexique.ts`) : request, filing fee, duties, one-stop shop.
 
-## 3. Règles de recette R1 à R11 (lot 6 bis)
+## 3. Charte des écrans
 
-- **R1 Sans recharger** : après une action, `actualiser(router)` (`composants/actualisation.ts`), jamais `router.refresh()` seul ; `ActualisationPeriodique` relit toutes les 30 s, sauf pendant une saisie.
-- **R2 Cloche** pour tous ; une notification ouvre l'écran qui la concerne selon le profil (`cibleNotification`), redirection limitée aux chemins internes ouverts au profil.
-- **R3 Références insécables** (DEM-, PAY-, REC-, RMB-, OR-, numéros de documents) : automatiques dans `EnTetePage`, `Carte`, `Dialogue`, `Alerte`, `EtatVide` ; ailleurs `avecReferences` ou `classesReference`.
-- **R4 Montants** avec espaces, en saisie aussi (`ChampMontant`, `lireSaisieMontant`).
-- **R5 Accords** au singulier partout (ICU `plural` ou `accorder` ; la phrase entière s'accorde).
-- **R6 Un seul bouton par action** sur un écran.
-- **R7 Aucun doublon d'information** sur un écran.
-- **R8 Colonne Actions** et exports (voir § 2).
-- **R9 Chaque montant ou statut s'explique lui-même**, sans jargon ni code.
-- **R10 Intitulés officiels** : « Directeur national des Mines » ; « Ministre » et « Secrétaire général » distincts.
-- **R11 Libellés distincts** pour des étapes distinctes.
+La charte unique (identité, navigation, formulaires, boutons, textes, données, états, listes, qualité mesurée) est dans **`CLAUDE.md`, « Charte des écrans »** : codes I, N, F, B, T, D, S, L, Q, avec les règles de recette R1 à R11 et les exigences d'ergonomie E1 à E10 du porteur. Elle fait foi ; ce fichier n'en garde que la mise en œuvre (§ 1 et 2) et la procédure (§ 5 et 6).
 
-## 4. Exigences d'ergonomie (porteur du projet, 24/11/2026)
+## 4. Exemples de la charte (lot 6-ter)
 
-1. Un seul système de composants ; même élément = même forme, place, libellé ; aucun doublon.
-2. « Où suis-je, que dois-je faire, que se passe-t-il ensuite » ; français correct, sans jargon pour l'usager ; aucune phrase qui ne concerne pas le profil connecté, aucun clic inutile.
-3. États : squelettes, vide utile avec action, erreur expliquée avec solution, succès confirmé ; jamais d'écran blanc ni de message brut de l'API.
-4. Chaque tableau : recherche instantanée, filtres, tri, pagination, compteurs qui suivent les filtres.
-5. WCAG 2.2 AA, cibles de 44 px, clavier ; rien seulement au survol.
-6. Utilisable à 375 px, sans défilement horizontal ni texte coupé.
-7. Page < 2 s, recherche < 300 ms, retour visuel immédiat.
-8. Tout en FR et EN (écrans, messages, e-mails).
-9. Statuts identiques partout ; actions sensibles confirmées ; modifications tracées et soumises au circuit de validation (Ministre : fiches, workflows, délais).
-10. Une exigence du cahier incohérente : proposer mieux, noter dans `docs/02` §6, signaler.
+- **Premier usage** (S3) : l'accueil d'un investisseur sans demande dit bienvenue, donne les premières étapes et le bouton « Déposer ma première demande » ; dès la première demande, l'accueil habituel.
+- **Champ obligatoire** (F1) : « Prénom * » sur une seule ligne ; jamais l'astérisque seul.
+- **Lien secondaire** (B2) : « Retour à la connexion » sous le bouton principal, sans guillemets.
+- **Vide utile** (S2) : « Vous n'avez pas encore de demande » + bouton, et non « Aucun élément ».
 
 ## 5. Avant d'ouvrir la PR d'un écran
 
@@ -69,3 +53,16 @@ Chaque écran est soigné dès la première version : la recette du porteur du p
 3. `pnpm e2e:fumee -g <PROFIL>` si la navigation, un écran partagé ou un droit a changé.
 4. Relire l'écran comme le profil connecté : libellés, un seul badge, chiffres identiques aux autres écrans, états vides et erreurs, prochaine étape claire.
 5. Une remarque de recette qui revient : la classer dans `docs/09-lecons-recette.md` et faire monter sa protection (test, lint) plutôt qu'ajouter une ligne ici.
+
+## 6. Relecture de la charte avant chaque recette
+
+Avant d'envoyer une recette au porteur, **relire soi-même chaque écran créé ou modifié** avec la charte de `CLAUDE.md`, sur les captures 1280 et 375 px (`pnpm recette:captures`, et pour le site, la connexion et l'investisseur : `E2E_CAPTURES=1 E2E_DOSSIER=apres pnpm --filter @emine/e2e exec playwright test vitrine`), puis livrer le tableau :
+
+| Règle | Respectée | Écrans | Remarque |
+|---|---|---|---|
+| I1 En-tête | oui | site (toutes pages), connexion, application | |
+| F1 Astérisque collé | non → corrigé (#PR) | inscription | |
+
+- Une ligne par règle de la charte qui concerne les écrans touchés ; « non » seulement avec la correction faite ou la raison (et la story qui la reprend).
+- Captures avant/après pour chaque écran modifié (dossiers `tests/e2e/captures/avant/` et `apres/`, exclus de Git).
+- La recette n'est envoyée qu'après ce tableau, axe sans violation et les scores Lighthouse (Q1, Q3).

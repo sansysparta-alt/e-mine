@@ -316,14 +316,18 @@ export function RechercheGlobale({
         onClick={ouvrir}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K"
-        aria-label={t("ouvrir")}
         className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border-bordure text-texte-doux hover:bg-ice sm:w-72 sm:justify-start sm:border sm:bg-fond sm:px-3"
       >
         <Search aria-hidden="true" className="size-5 shrink-0 text-navy sm:size-4" />
+        {/* Mobile : icône seule, nom pour les lecteurs d'écran ; ordinateur : le texte visible. */}
+        <span className="sr-only sm:hidden">{t("ouvrir")}</span>
         <span className="hidden flex-1 truncate text-left text-sm sm:block">
           {t("placeholder")}
         </span>
-        <kbd className="hidden rounded border border-bordure bg-white px-1.5 font-sans text-xs sm:block">
+        <kbd
+          aria-hidden="true"
+          className="hidden rounded border border-bordure bg-white px-1.5 font-sans text-xs sm:block"
+        >
           Ctrl K
         </kbd>
       </button>

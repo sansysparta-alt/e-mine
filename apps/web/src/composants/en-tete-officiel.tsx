@@ -1,19 +1,27 @@
+import { BandeNationale } from "@emine/ui";
 import { getTranslations } from "next-intl/server";
 
 /**
- * En-tête officiel de toutes les pages du site public (gabarit `GabaritPublic`) (R6, décision du porteur du 27/11/2026) :
- * texte seul, sans emblème ni logo (règle 3 du dépôt public) — « République de Guinée », la devise
- * nationale, puis le Ministère et la plateforme.
+ * En-tête officiel de toutes les pages du site public (charte I1, lot 6-ter) : « République de
+ * Guinée », la devise et le Ministère sur une ligne (deux à 375 px), puis la bande aux couleurs
+ * nationales, comme sur la page de connexion. Texte seul, sans emblème ni logo (règle 3).
  */
 export async function EnTeteOfficiel() {
   const t = await getTranslations("enTeteOfficiel");
   return (
-    <header className="border-b border-bordure bg-white">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-0.5 px-4 py-4 text-center sm:px-6">
-        <p className="text-base font-bold tracking-wide text-navy uppercase">{t("republique")}</p>
-        <p className="text-sm text-texte-doux italic">{t("devise")}</p>
-        <p className="mt-1 text-sm font-semibold text-navy">{t("ministere")}</p>
-      </div>
+    <header className="bg-white">
+      <p className="mx-auto flex max-w-5xl flex-wrap items-baseline justify-center gap-x-2 px-4 py-2 text-center text-sm sm:px-6">
+        <span className="font-bold tracking-wide text-navy uppercase">{t("republique")}</span>
+        <span aria-hidden="true" className="text-texte-doux">
+          ·
+        </span>
+        <span className="text-texte-doux italic">{t("devise")}</span>
+        <span aria-hidden="true" className="hidden text-texte-doux sm:inline">
+          ·
+        </span>
+        <span className="w-full font-semibold text-navy sm:w-auto">{t("ministere")}</span>
+      </p>
+      <BandeNationale />
     </header>
   );
 }

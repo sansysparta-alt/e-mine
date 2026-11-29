@@ -16,6 +16,12 @@ describe("traductions du site public", () => {
     expect(cles(en).sort()).toEqual(cles(fr).sort());
   });
 
+  it("apostrophe typographique (’) dans tous les textes (charte T3)", () => {
+    const valeurs = (o: object): string[] =>
+      Object.values(o).flatMap((v) => (typeof v === "object" && v ? valeurs(v) : [String(v)]));
+    expect([...valeurs(fr), ...valeurs(en)].filter((v) => v.includes("'"))).toEqual([]);
+  });
+
   it("aucun texte vide", () => {
     const valeurs = (o: object): unknown[] =>
       Object.values(o).flatMap((v) => (typeof v === "object" && v ? valeurs(v) : [v]));

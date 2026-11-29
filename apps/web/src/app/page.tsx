@@ -1,6 +1,6 @@
 import { listerTypesDocuments } from "@emine/api-client";
 import { Bouton, Carte } from "@emine/ui";
-import { CreditCard, FileSearch, FileSignature, Send } from "@emine/ui/icones";
+import { CreditCard, FileSearch, FileSignature, Send, ShieldCheck } from "@emine/ui/icones";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { adresseEspace } from "@/composants/gabarit-public";
@@ -41,6 +41,12 @@ export default async function Accueil() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <Bouton asChild taille="grande">
             <Link href="/catalogue">{t("lienCatalogue")}</Link>
+          </Bouton>
+          <Bouton asChild taille="grande" variante="secondaire">
+            <Link href="/verifier">
+              <ShieldCheck aria-hidden="true" className="size-5" />
+              {t("lienVerifier")}
+            </Link>
           </Bouton>
         </div>
       </section>

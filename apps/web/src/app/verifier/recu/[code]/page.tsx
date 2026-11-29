@@ -39,7 +39,10 @@ export default async function PageVerificationRecu({ params }: Props) {
   const t = await getTranslations("verificationRecu");
   const issue = await verifier(extraireCode(code));
   return (
-    <main id="contenu" className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
+    <main
+      id="contenu"
+      className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 *:max-w-3xl sm:px-6"
+    >
       <h1 className="text-3xl sm:text-4xl">{t("titre")}</h1>
       {issue.cas === "trouve" ? (
         <Resultat recu={issue.recu} />

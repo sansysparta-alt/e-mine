@@ -44,6 +44,8 @@ services:
       # Substitués dans realm-emine.json à l'import : aucun mot de passe dans le fichier versionné
       DEMO_PASSWORD: ${DEMO_PASSWORD:?Copier .env.example en .env}
       OIDC_CLIENT_SECRET_APP: ${OIDC_CLIENT_SECRET_APP:?Copier .env.example en .env}
+      # Lu par le thème (theme.properties) : liens des conditions et de la confidentialité du site
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:3000}
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
       # Thème de la page de connexion e-mine (correctifs J2)
