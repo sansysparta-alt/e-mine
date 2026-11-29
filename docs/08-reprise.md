@@ -32,7 +32,7 @@ Aucune migration, aucune variable nouvelle.
 - **Date d'effet propre des fiches du catalogue** : US-02.15 du lot 7.
 - **Séparation des tâches** sur les remboursements (le Responsable fiscal propose, le Directeur valide) : à confirmer en recette.
 - **Format réel du relevé** et **convention TrésorPay** à obtenir de la banque et du Trésor ; `RELEVE_EXEMPLE_ACTIF=false` en recette et production.
-- « Directeur général » (AEX, ARF) : intitulé à confirmer avec le catalogue réel (lot 7).
+- « Directeur général » (AEX, ARF) : c'est le **Directeur national des Mines** (porteur, 29/11/2026), à appliquer au lot 7.
 - Noms de DTO en double antérieurs au lot 5 (`ApprobationDto`, `MotifRefusDto`, `ParametresDelaiDto`) : à renommer.
 - Lot 8 : double authentification (code par e-mail, US-01.8), emblème et canal d'assistance réels ; titre tronqué de la barre du haut à 375 px ; bloc « Dossiers à traiter » vide qui redit la carte « À décider ou à signer ».
 - Tests de l'application : en parallèle complet sur le poste chargé (services démarrés), des délais de 5 s sont dépassés ; `--maxWorkers=2` passe (346 tests). À surveiller en CI.
