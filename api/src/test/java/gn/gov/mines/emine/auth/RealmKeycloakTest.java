@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,10 @@ class RealmKeycloakTest extends TestIntegration {
   private static final Path REALM = Path.of("..", "infra", "keycloak", "realm-emine.json");
   private static final Path SEED = Path.of("..", "db", "seed", "01-personas.sql");
 
+  /** Rôles techniques de Keycloak, qui ne sont pas des profils e-mine. */
+  private static final Set<String> ROLES_KEYCLOAK =
+      Set.of("default-roles-emine", "offline_access", "uma_authorization");
+
   @Autowired JdbcTemplate jdbc;
   private JsonNode realm;
 
@@ -44,7 +49,15 @@ class RealmKeycloakTest extends TestIntegration {
   @Test
   void lesRolesSontLesCodesDesDixSeptProfils() {
     List<String> roles = new ArrayList<>();
-    realm.path("roles").path("realm").forEach(r -> roles.add(r.path("name").asString()));
+    realm
+        .path("roles")
+        .path("realm")
+        .forEach(
+            r -> {
+              if (!ROLES_KEYCLOAK.contains(r.path("name").asString())) {
+                roles.add(r.path("name").asString());
+              }
+            });
     List<String> profils = jdbc.queryForList("SELECT code FROM profil", String.class);
     assertThat(profils).hasSize(17);
     assertThat(roles).containsExactlyInAnyOrderElementsOf(profils);
@@ -122,7 +135,7 @@ class RealmKeycloakTest extends TestIntegration {
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         PreparedStatement ps =
             c.prepareStatement(
-                "SELECT p.code, u.email FROM utilisateur u JOIN profil p ON p.id = u.profil_id"
+                "SELECT p.code, u.email, u.telephone FROM utilisateur u JOIN profil p ON p.id = u.profil_id"
                     + " WHERE u.keycloak_id = ?")) {
       for (JsonNode u : personas) {
         ps.setObject(1, UUID.fromString(u.path("id").asString()));
@@ -130,9 +143,57 @@ class RealmKeycloakTest extends TestIntegration {
         assertThat(rs.next()).as("persona %s présent en base", u.path("email")).isTrue();
         assertThat(rs.getString(1)).isEqualTo(u.path("realmRoles").get(0).asString());
         assertThat(rs.getString(2)).isEqualTo(u.path("email").asString()).endsWith(".test");
+        assertThat(rs.getString(3))
+            .as("téléphone du persona %s identique au seed", u.path("email"))
+            .isEqualTo(u.path("attributes").path("telephone").get(0).asString());
         assertThat(rs.next()).isFalse();
       }
     }
+  }
+
+  @Test
+  void lInscriptionEstOuverteAuSeulInvestisseurAvecVerificationDeLEmail() {
+    assertThat(realm.path("registrationAllowed").asBoolean()).isTrue();
+    assertThat(realm.path("verifyEmail").asBoolean()).isTrue();
+    assertThat(realm.path("registrationEmailAsUsername").asBoolean()).isTrue();
+    String parDefaut = realm.path("defaultRole").path("name").asString();
+    List<String> composites = new ArrayList<>();
+    realm
+        .path("roles")
+        .path("realm")
+        .forEach(
+            r -> {
+              if (parDefaut.equals(r.path("name").asString())) {
+                r.path("composites").path("realm").forEach(c -> composites.add(c.asString()));
+              }
+            });
+    List<String> profils = jdbc.queryForList("SELECT code FROM profil", String.class);
+    assertThat(composites.stream().filter(profils::contains)).containsExactly("INVESTISSEUR");
+  }
+
+  @Test
+  void leTelephoneEstObligatoireAuFormatGuineenEtTransmisDansLeJeton() {
+    String config =
+        realm
+            .path("components")
+            .path("org.keycloak.userprofile.UserProfileProvider")
+            .get(0)
+            .path("config")
+            .path("kc.user.profile.config")
+            .get(0)
+            .asString();
+    JsonNode telephone = null;
+    for (JsonNode a : JsonMapper.builder().build().readTree(config).path("attributes")) {
+      if ("telephone".equals(a.path("name").asString())) {
+        telephone = a;
+      }
+    }
+    assertThat(telephone).as("attribut telephone du profil utilisateur").isNotNull();
+    assertThat(telephone.path("validations").path("pattern").path("pattern").asString())
+        .isEqualTo("^\\+224[0-9]{9}$");
+    assertThat(telephone.path("required").path("roles").get(0).asString()).isEqualTo("user");
+    assertThat(client("emine-app").path("protocolMappers").findValuesAsString("claim.name"))
+        .contains("telephone");
   }
 
   private JsonNode client(String clientId) {

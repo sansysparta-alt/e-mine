@@ -8,14 +8,34 @@
   },
   "accueil": {
     "titre": "Mining procedures online",
-    "presentation": "Request one of the Ministry's 15 documents, pay online, track your file and check a document's authenticity with its QR code.",
-    "avertissement": "Demonstration platform: all data is fictitious.",
+    "presentation": "Apply online for one of the Ministry's {nombre, plural, one {# document} other {# documents}}, pay the fees, track your file and check that a document is authentic with its QR code.",
     "lienCatalogue": "Browse the document catalogue",
-    "lienVerifier": "Verify a document"
+    "presentationSansNombre": "Apply online for a Ministry document, pay the fees, track your file and check that a document is authentic with its QR code.",
+    "etapes": {
+      "titre": "How it works",
+      "numero": "Step {numero}",
+      "choisir": {
+        "titre": "Choose the document",
+        "texte": "For each document, the catalogue lists the supporting documents, the processing time and the fees."
+      },
+      "deposer": {
+        "titre": "Submit the request",
+        "texte": "Create your investor account, fill in the form and attach the supporting documents. Your entry is kept as a draft.",
+        "lien": "Create my account"
+      },
+      "payer": {
+        "titre": "Pay the fees",
+        "texte": "Pay with TrésorPay or by bank transfer. Each confirmed payment gives a verifiable receipt."
+      },
+      "recevoir": {
+        "titre": "Receive the signed document",
+        "texte": "Follow each step of your file. The signed document is downloaded with a QR code anyone can check."
+      }
+    }
   },
   "catalogue": {
     "titre": "Document catalogue",
-    "presentation": "The 15 documents issued by the Ministry, with processing time, required documents, signatory and fees. Amounts in Guinean francs (demonstration data).",
+    "presentation": "The {nombre, plural, one {# document issued} other {# documents issued}} by the Ministry, with their processing time, supporting documents, signatory and fees. Amounts in Guinean francs.",
     "delai": "Processing time",
     "jours": "{nombre, plural, one {# day} other {# days}}",
     "signataire": "Signatory",
@@ -26,16 +46,17 @@
     "indisponible": {
       "titre": "The catalogue is temporarily unavailable.",
       "conseil": "Please try again in a few minutes."
-    }
+    },
+    "presentationSansNombre": "The documents issued by the Ministry, with their processing time, supporting documents, signatory and fees."
   },
   "verification": {
     "titre": "Verify a document",
     "autre": "Verify another document",
-    "confidentialite": "This page shows no personal data: only what tells you whether the document is authentic. Demonstration platform, fictitious data.",
+    "confidentialite": "This page shows no personal data: only what tells you whether the document is authentic.",
     "saisie": {
       "presentation": "Scan the QR code of the document or receipt with your phone, or enter below the verification code printed under the QR code.",
       "libelle": "Verification code or address read from the QR code",
-      "aide": "32 characters (digits and letters a to f). You can also paste the full address.",
+      "aide": "The code has 32 characters; it is printed under the QR code. You can also paste the full address read by the phone.",
       "bouton": "Verify",
       "erreur": "This is not a valid verification code: check what you typed."
     },
@@ -49,7 +70,7 @@
     },
     "inconnu": {
       "titre": "No document matches this code",
-      "texte": "Check the code, or scan the QR code again. A document missing from the register must not be accepted."
+      "texte": "Check the code, or scan the QR code again. As long as no document matches, do not consider it authentic."
     },
     "indisponible": {
       "titre": "Verification temporarily impossible",
@@ -85,7 +106,7 @@
   "verificationRecu": {
     "titre": "Verify a receipt",
     "autre": "Verify another document or receipt",
-    "confidentialite": "This page shows no personal data: only what tells you whether the receipt is authentic. Demonstration platform, fictitious data.",
+    "confidentialite": "This page shows no personal data: only what tells you whether the receipt is authentic.",
     "authentique": {
       "titre": "Authentic receipt",
       "texte": "This receipt was issued by the e-mine platform for a confirmed payment."
@@ -96,7 +117,7 @@
     },
     "inconnu": {
       "titre": "No receipt matches this code",
-      "texte": "Check the code, or scan the receipt's QR again. A receipt missing from the register must not be accepted."
+      "texte": "Check the code, or scan the receipt's QR code again. As long as no receipt matches, do not consider it authentic."
     },
     "indisponible": {
       "titre": "Verification temporarily unavailable",
@@ -126,5 +147,56 @@
     "republique": "Republic of Guinea",
     "devise": "Work – Justice – Solidarity",
     "ministere": "Ministry of Mines and Geology · e-mine"
+  },
+  "gabarit": {
+    "accueilMarque": "e-mine, back to home page",
+    "espace": "Access my account",
+    "navigation": "Site menu",
+    "menu": {
+      "accueil": "Home",
+      "catalogue": "Catalogue",
+      "verifier": "Verify a document"
+    },
+    "pied": {
+      "ministere": "Ministry of Mines and Geology · Republic of Guinea",
+      "libelle": "Site information",
+      "mentions": "Legal notice",
+      "demonstration": "Demonstration platform: all data is fictitious."
+    }
+  },
+  "mentionsLegales": {
+    "titre": "Legal notice",
+    "demonstration": {
+      "titre": "Provisional text",
+      "texte": "This text is provisional: it will be set by the Ministry before go-live."
+    },
+    "editeur": {
+      "titre": "Publisher",
+      "texte": "The e-mine service is published by the Ministry of Mines and Geology of the Republic of Guinea."
+    },
+    "hebergement": {
+      "titre": "Hosting",
+      "texte": "Data is hosted on the infrastructure designated by the Ministry. The host's name and address will be given at go-live."
+    },
+    "donnees": {
+      "titre": "Personal data",
+      "texte": "The data entered is used only to process your procedures with the Ministry. Only authorised officers can access it; every consultation and change is logged. Public verification of a document or receipt shows no personal data."
+    },
+    "cookies": {
+      "titre": "Cookies",
+      "texte": "The public site uses no audience measurement or advertising cookies. The signed-in space uses only the necessary cookies: the login session and the chosen language."
+    },
+    "accessibilite": {
+      "titre": "Accessibility",
+      "texte": "e-mine aims for WCAG level AA: keyboard navigation, sufficient contrast, screen reader compatibility."
+    }
+  },
+  "referentiels": {
+    "signataires": {
+      "ministre": "Minister",
+      "directeurGeneral": "Director General",
+      "directeurNational": "National Director of Mines",
+      "chefBne": "Head of the BNE"
+    }
   }
 }

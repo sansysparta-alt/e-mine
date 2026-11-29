@@ -24,8 +24,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Après validation du jeton, rattache la requête au compte e-mine (claim {@code sub} = {@code
- * utilisateur.keycloak_id}). Sans compte actif, la requête est refusée (AUTH-003). Le compte est
- * gardé dans un attribut de requête, lu ensuite pour le contexte RLS de chaque transaction.
+ * utilisateur.keycloak_id}). À la première connexion d'un investisseur inscrit en ligne, la fiche
+ * est créée si le jeton remplit les conditions de {@link RegleInscription}. Sans compte actif, la
+ * requête est refusée (AUTH-003). Le compte est gardé dans un attribut de requête, lu ensuite pour
+ * le contexte RLS de chaque transaction.
  *
  * <p>Les autorités sont ensuite celles de la base (D2, US-01.6) : {@code ROLE_<profil>} et une
  * autorité {@code PERM_<CODE>} par droit de {@code profil_permission} ; les rôles portés par le
@@ -65,6 +67,9 @@ class RattachementUtilisateurFilter extends OncePerRequestFilter {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth instanceof JwtAuthenticationToken jeton) {
       Optional<UtilisateurConnecte> compte = rechercher(jeton.getToken().getSubject());
+      if (compte.isEmpty() && inscrire(jeton.getToken())) {
+        compte = rechercher(jeton.getToken().getSubject());
+      }
       if (compte.isEmpty()) {
         problemes.ecrire(requete, reponse, CodeErreur.AUTH_003);
         return;
@@ -103,11 +108,38 @@ class RattachementUtilisateurFilter extends OncePerRequestFilter {
     }
   }
 
-  private Optional<UtilisateurConnecte> rechercher(String sub) {
-    UUID keycloakId;
+  /**
+   * Crée la fiche d'un investisseur inscrit en ligne, s'il est admis (e-mail vérifié, rôle
+   * Investisseur, aucun compte existant).
+   *
+   * @return vrai si la fiche est à relire : créée ici, ou par une requête simultanée
+   */
+  private boolean inscrire(org.springframework.security.oauth2.jwt.Jwt jeton) {
+    Optional<RegleInscription.NouvelInvestisseur> nouveau = RegleInscription.admettre(jeton);
+    UUID keycloakId = uuid(jeton.getSubject());
+    if (nouveau.isEmpty() || keycloakId == null) {
+      return false;
+    }
     try {
-      keycloakId = UUID.fromString(sub);
+      trace.executeWithoutResult(
+          statut -> utilisateurs.creerInvestisseur(keycloakId, nouveau.get()));
+    } catch (org.springframework.dao.DataIntegrityViolationException e) {
+      // Course entre deux premières requêtes : l'autre a créé la fiche, elle sera relue.
+    }
+    return true;
+  }
+
+  private static UUID uuid(String sub) {
+    try {
+      return UUID.fromString(sub);
     } catch (IllegalArgumentException | NullPointerException e) {
+      return null;
+    }
+  }
+
+  private Optional<UtilisateurConnecte> rechercher(String sub) {
+    UUID keycloakId = uuid(sub);
+    if (keycloakId == null) {
       return Optional.empty();
     }
     return lecture.execute(statut -> utilisateurs.trouverActifParKeycloakId(keycloakId));
