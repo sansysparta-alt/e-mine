@@ -1,3 +1,5 @@
+import { CLES_SIGNATAIRES } from "@emine/ui";
+
 /**
  * Libellés des référentiels venant de la base (profils, documents, signataires, workflows), dans la
  * langue de l'interface. Cahier des charges : « chaque page et chaque e-Service existent dans les
@@ -63,7 +65,7 @@ export const CODES_PROFILS: Record<string, string> = {
 
 /** Titre du signataire (D4) ; repli : le titre de la base. */
 export function libelleSignataire(titre: string, t: TraduireReferentiel): string {
-  const cle = SIGNATAIRES[titre];
+  const cle = CLES_SIGNATAIRES[titre];
   return cle && t.has(`signataires.${cle}`) ? t(`signataires.${cle}`) : titre;
 }
 
@@ -71,13 +73,6 @@ export function libelleSignataire(titre: string, t: TraduireReferentiel): string
 export function libelleWorkflow(code: string, repli: string, t: TraduireReferentiel): string {
   return t.has(`workflows.${code}`) ? t(`workflows.${code}`) : repli;
 }
-
-const SIGNATAIRES: Record<string, string> = {
-  Ministre: "ministre",
-  "Directeur général": "directeurGeneral",
-  "Directeur national": "directeurNational",
-  "Chef du BNE": "chefBne",
-};
 
 /** Famille désignée par son nom (réponses sans code) ; repli : le nom de la base. */
 export function libelleWorkflowParNom(nom: string, t: TraduireReferentiel): string {

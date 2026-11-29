@@ -8,14 +8,34 @@
   },
   "accueil": {
     "titre": "Les démarches minières en ligne",
-    "presentation": "Demandez l'un des 15 documents du Ministère, payez en ligne, suivez votre dossier et vérifiez l'authenticité d'un document grâce à son QR code.",
-    "avertissement": "Plateforme de démonstration : toutes les données sont fictives.",
+    "presentation": "Demandez en ligne l'un des {nombre, plural, one {# document} other {# documents}} du Ministère, payez les frais, suivez votre dossier et vérifiez l'authenticité d'un document grâce à son code QR.",
     "lienCatalogue": "Consulter le catalogue des documents",
-    "lienVerifier": "Vérifier un document"
+    "presentationSansNombre": "Demandez en ligne un document du Ministère, payez les frais, suivez votre dossier et vérifiez l'authenticité d'un document grâce à son code QR.",
+    "etapes": {
+      "titre": "Comment ça marche",
+      "numero": "Étape {numero}",
+      "choisir": {
+        "titre": "Choisir le document",
+        "texte": "Le catalogue indique pour chaque document les pièces à fournir, le délai de traitement et les frais."
+      },
+      "deposer": {
+        "titre": "Déposer la demande",
+        "texte": "Créez votre compte investisseur, remplissez le formulaire et joignez les pièces. Votre saisie est gardée en brouillon.",
+        "lien": "Créer mon compte"
+      },
+      "payer": {
+        "titre": "Payer les frais",
+        "texte": "Payez par TrésorPay ou par virement. Chaque paiement confirmé donne un reçu vérifiable."
+      },
+      "recevoir": {
+        "titre": "Recevoir le document signé",
+        "texte": "Suivez chaque étape de votre dossier. Le document signé se télécharge, avec un code QR que chacun peut vérifier."
+      }
+    }
   },
   "catalogue": {
     "titre": "Catalogue des documents",
-    "presentation": "Les 15 documents délivrés par le Ministère, avec leur délai de traitement, les pièces à fournir, le signataire et les frais. Montants en francs guinéens (données de démonstration).",
+    "presentation": "Les {nombre, plural, one {# document délivré} other {# documents délivrés}} par le Ministère, avec leur délai de traitement, les pièces à fournir, le signataire et les frais. Montants en francs guinéens.",
     "delai": "Délai",
     "jours": "{nombre, plural, one {# jour} other {# jours}}",
     "signataire": "Signataire",
@@ -26,16 +46,17 @@
     "indisponible": {
       "titre": "Le catalogue est momentanément indisponible.",
       "conseil": "Réessayez dans quelques minutes."
-    }
+    },
+    "presentationSansNombre": "Les documents délivrés par le Ministère, avec leur délai de traitement, les pièces à fournir, le signataire et les frais."
   },
   "verification": {
     "titre": "Vérifier un document",
     "autre": "Vérifier un autre document",
-    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le document est authentique. Plateforme de démonstration, données fictives.",
+    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le document est authentique.",
     "saisie": {
       "presentation": "Scannez le QR du document ou du reçu avec votre téléphone, ou saisissez ci-dessous le code de vérification imprimé sous le QR.",
       "libelle": "Code de vérification ou adresse lue par le QR",
-      "aide": "32 caractères (chiffres et lettres de a à f). Vous pouvez aussi coller l'adresse complète.",
+      "aide": "Le code compte 32 caractères ; il est imprimé sous le QR. Vous pouvez aussi coller l'adresse complète lue par le téléphone.",
       "bouton": "Vérifier",
       "erreur": "Ce n'est pas un code de vérification valide : vérifiez la saisie."
     },
@@ -49,7 +70,7 @@
     },
     "inconnu": {
       "titre": "Aucun document ne correspond à ce code",
-      "texte": "Vérifiez le code, ou scannez à nouveau le QR. Un document absent du registre ne doit pas être accepté."
+      "texte": "Vérifiez le code, ou scannez à nouveau le QR. Tant qu'aucun document ne correspond, ne le considérez pas comme authentique."
     },
     "indisponible": {
       "titre": "Vérification momentanément impossible",
@@ -85,7 +106,7 @@
   "verificationRecu": {
     "titre": "Vérifier un reçu",
     "autre": "Vérifier un autre document ou reçu",
-    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le reçu est authentique. Plateforme de démonstration, données fictives.",
+    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le reçu est authentique.",
     "authentique": {
       "titre": "Reçu authentique",
       "texte": "Ce reçu a bien été émis par la plateforme e-mine pour un paiement confirmé."
@@ -96,7 +117,7 @@
     },
     "inconnu": {
       "titre": "Aucun reçu ne correspond à ce code",
-      "texte": "Vérifiez le code, ou scannez à nouveau le QR du reçu. Un reçu absent du registre ne doit pas être accepté."
+      "texte": "Vérifiez le code, ou scannez à nouveau le QR du reçu. Tant qu'aucun reçu ne correspond, ne le considérez pas comme authentique."
     },
     "indisponible": {
       "titre": "Vérification momentanément impossible",
@@ -126,5 +147,56 @@
     "republique": "République de Guinée",
     "devise": "Travail – Justice – Solidarité",
     "ministere": "Ministère des Mines et de la Géologie · e-mine"
+  },
+  "gabarit": {
+    "accueilMarque": "e-mine, retour à l'accueil",
+    "espace": "Accéder à mon espace",
+    "navigation": "Menu du site",
+    "menu": {
+      "accueil": "Accueil",
+      "catalogue": "Catalogue",
+      "verifier": "Vérifier un document"
+    },
+    "pied": {
+      "ministere": "Ministère des Mines et de la Géologie · République de Guinée",
+      "libelle": "Informations sur le site",
+      "mentions": "Mentions légales",
+      "demonstration": "Plateforme de démonstration : toutes les données sont fictives."
+    }
+  },
+  "mentionsLegales": {
+    "titre": "Mentions légales",
+    "demonstration": {
+      "titre": "Texte provisoire",
+      "texte": "Ce texte est provisoire : il sera fixé par le Ministère avant la mise en service."
+    },
+    "editeur": {
+      "titre": "Éditeur",
+      "texte": "Le service e-mine est édité par le Ministère des Mines et de la Géologie de la République de Guinée."
+    },
+    "hebergement": {
+      "titre": "Hébergement",
+      "texte": "Les données sont hébergées sur l'infrastructure désignée par le Ministère. Le nom et l'adresse de l'hébergeur seront précisés à la mise en service."
+    },
+    "donnees": {
+      "titre": "Données personnelles",
+      "texte": "Les données saisies servent uniquement au traitement de vos démarches auprès du Ministère. Elles ne sont accessibles qu'aux agents habilités ; chaque consultation et chaque modification est tracée. La vérification publique d'un document ou d'un reçu n'affiche aucune donnée personnelle."
+    },
+    "cookies": {
+      "titre": "Cookies",
+      "texte": "Le site public n'utilise aucun cookie de mesure d'audience ni de publicité. L'espace connecté n'utilise que les cookies nécessaires : la session de connexion et la langue choisie."
+    },
+    "accessibilite": {
+      "titre": "Accessibilité",
+      "texte": "e-mine vise le niveau AA des règles d'accessibilité WCAG : navigation au clavier, contrastes suffisants, compatibilité avec les lecteurs d'écran."
+    }
+  },
+  "referentiels": {
+    "signataires": {
+      "ministre": "Ministre",
+      "directeurGeneral": "Directeur général",
+      "directeurNational": "Directeur national des Mines",
+      "chefBne": "Chef du BNE"
+    }
   }
 }

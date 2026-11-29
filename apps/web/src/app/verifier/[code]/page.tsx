@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { libelleSignataire } from "@/composants/signataires";
 import { extraireCode } from "@/composants/verification";
 import { VerifierFichier } from "@/composants/verifier-fichier";
 
@@ -118,7 +119,7 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
           {v.signataire ? (
             <>
               <dt className="font-semibold">{t("details.signataire")}</dt>
-              <dd>{v.signataire}</dd>
+              <dd>{libelleSignataire(v.signataire, await getTranslations("referentiels"))}</dd>
             </>
           ) : null}
           <dt className="font-semibold">{t("details.empreinte")}</dt>

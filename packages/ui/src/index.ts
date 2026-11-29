@@ -86,3 +86,4 @@ export {
 export { correspond, decouper, normaliser, TexteSurligne } from "./texte";
 export { avecReferences, MOTIF_REFERENCE, TexteReferences } from "./references";
 export { ChampMontant, type ChampMontantProps } from "./composants/champ-montant";
+export { CLES_SIGNATAIRES } from "./signataires";
