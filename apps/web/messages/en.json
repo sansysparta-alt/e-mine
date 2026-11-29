@@ -8,7 +8,7 @@
   },
   "accueil": {
     "titre": "Mining procedures online",
-    "presentation": "Apply online for one of the Ministry's {nombre, plural, one {# document} other {# documents}}, pay the fees, track your file and check that a document is authentic with its QR code.",
+    "presentation": "Apply online for one of the Ministry’s {nombre, plural, one {# document} other {# documents}}, pay the fees, track your file and check that a document is authentic with its QR code.",
     "lienCatalogue": "Browse the document catalogue",
     "presentationSansNombre": "Apply online for a Ministry document, pay the fees, track your file and check that a document is authentic with its QR code.",
     "etapes": {
@@ -28,10 +28,11 @@
         "texte": "Pay with TrésorPay or by bank transfer. Each confirmed payment gives a verifiable receipt."
       },
       "recevoir": {
-        "titre": "Receive the signed document",
+        "titre": "Receive the document",
         "texte": "Follow each step of your file. The signed document is downloaded with a QR code anyone can check."
       }
-    }
+    },
+    "lienVerifier": "Verify a document"
   },
   "catalogue": {
     "titre": "Document catalogue",
@@ -117,7 +118,7 @@
     },
     "inconnu": {
       "titre": "No receipt matches this code",
-      "texte": "Check the code, or scan the receipt's QR code again. As long as no receipt matches, do not consider it authentic."
+      "texte": "Check the code, or scan the receipt’s QR code again. As long as no receipt matches, do not consider it authentic."
     },
     "indisponible": {
       "titre": "Verification temporarily unavailable",
@@ -146,7 +147,7 @@
   "enTeteOfficiel": {
     "republique": "Republic of Guinea",
     "devise": "Work – Justice – Solidarity",
-    "ministere": "Ministry of Mines and Geology · e-mine"
+    "ministere": "Ministry of Mines and Geology"
   },
   "gabarit": {
     "accueilMarqueSuite": ", back to home page",
@@ -161,14 +162,24 @@
       "ministere": "Ministry of Mines and Geology · Republic of Guinea",
       "libelle": "Site information",
       "mentions": "Legal notice",
-      "demonstration": "Demonstration platform: all data is fictitious."
-    }
+      "demonstration": "Demonstration platform: all data is fictitious.",
+      "liensUtiles": "Useful links",
+      "aide": "Help",
+      "conditions": "Terms of use",
+      "confidentialite": "Privacy",
+      "assistance": {
+        "titre": "Support",
+        "texte": "A question about your request or your account? Write to us:"
+      }
+    },
+    "langue": "Site language",
+    "espaceCourt": "My account"
   },
   "mentionsLegales": {
     "titre": "Legal notice",
     "demonstration": {
       "titre": "Provisional text",
-      "texte": "This text is provisional: it will be set by the Ministry before go-live."
+      "texte": "This text is provisional: it must be approved by the Ministry’s Legal Department before going live."
     },
     "editeur": {
       "titre": "Publisher",
@@ -176,7 +187,7 @@
     },
     "hebergement": {
       "titre": "Hosting",
-      "texte": "Data is hosted on the infrastructure designated by the Ministry. The host's name and address will be given at go-live."
+      "texte": "Data is hosted on the infrastructure designated by the Ministry. The host’s name and address will be given at go-live."
     },
     "donnees": {
       "titre": "Personal data",
@@ -198,5 +209,128 @@
       "directeurNational": "National Director of Mines",
       "chefBne": "Head of the BNE"
     }
+  },
+  "conditions": {
+    "titre": "Terms of use",
+    "provisoire": {
+      "titre": "Provisional text",
+      "texte": "This text is provisional: it must be approved by the Ministry’s Legal Department before going live."
+    },
+    "rubriques": {
+      "objet": {
+        "titre": "Purpose of the service",
+        "texte": "e-mine lets you request online the documents issued by the Ministry of Mines and Geology, pay the fees, track each file and verify that a document or a receipt is authentic."
+      },
+      "compte": {
+        "titre": "Your account",
+        "texte": "The investor account is personal. It is created with your email address, which must be confirmed before your first sign-in."
+      },
+      "securite": {
+        "titre": "Account security",
+        "texte": "Your password is personal: never share it. If you notice any use you did not make, change your password and contact support."
+      },
+      "demarches": {
+        "titre": "Your requests",
+        "texte": "You are responsible for the accuracy of the information and documents you submit. Each request is examined by the Ministry’s departments: the platform never takes a decision automatically."
+      },
+      "paiements": {
+        "titre": "Payments",
+        "texte": "The fees for each document are shown in the catalogue before you submit. Each confirmed payment gives a verifiable receipt. A rejected payment or an overpayment is handled according to the Ministry’s procedure, and you are informed."
+      },
+      "documents": {
+        "titre": "Issued documents",
+        "texte": "Issued documents are electronically signed and carry a QR code. Anyone can verify their authenticity on this site; the verification shows no personal data."
+      },
+      "tracabilite": {
+        "titre": "Traceability",
+        "texte": "Each sign-in and each action on a file is recorded, for the security of the service and the follow-up of requests."
+      },
+      "disponibilite": {
+        "titre": "Availability",
+        "texte": "The Ministry makes sure the service is available. It may be interrupted for maintenance; planned interruptions are announced in advance whenever possible."
+      },
+      "modification": {
+        "titre": "Changes to these terms",
+        "texte": "These terms may change. The version in force is always published on this page."
+      }
+    }
+  },
+  "confidentialite": {
+    "titre": "Privacy policy",
+    "provisoire": {
+      "titre": "Provisional text",
+      "texte": "This text is provisional: it must be approved by the Ministry’s Legal Department before going live."
+    },
+    "rubriques": {
+      "responsable": {
+        "titre": "Who processes your data",
+        "texte": "Your data is processed by the Ministry of Mines and Geology of the Republic of Guinea, for the e-mine service."
+      },
+      "donnees": {
+        "titre": "Data collected",
+        "texte": "Your identity (first name, last name), your email address and your phone number; the information and documents of your requests; your payments; the log of your sign-ins and actions."
+      },
+      "finalites": {
+        "titre": "What it is used for",
+        "texte": "To process your requests, to keep you informed of their progress (email, SMS, notifications) and to keep the service secure. The Ministry’s monitoring indicators are totals, with no personal data."
+      },
+      "destinataires": {
+        "titre": "Who can see it",
+        "texte": "Only authorised Ministry staff, according to their role in handling your file. Each access is recorded. Your data is never sold or shared for commercial purposes."
+      },
+      "conservation": {
+        "titre": "Retention period",
+        "texte": "The retention period of each category of data will be set by the Ministry and stated on this page before going live."
+      },
+      "securite": {
+        "titre": "Security",
+        "texte": "Exchanges are encrypted; access to data depends on each staff member’s profile; issued documents are signed and stored so that they cannot be altered."
+      },
+      "droits": {
+        "titre": "Requests about your data",
+        "texte": "You can ask to see your data or to have inaccurate information corrected by writing to support. Some data of a submitted file is kept for administrative follow-up."
+      },
+      "cookies": {
+        "titre": "Cookies",
+        "texte": "The site uses no audience measurement or advertising cookies. Only necessary cookies are used: the chosen language and, in your account, the sign-in session."
+      }
+    }
+  },
+  "aide": {
+    "titre": "Help",
+    "introduction": "Answers to the most frequent questions. Can’t find yours?",
+    "lienCatalogue": "Browse the catalogue",
+    "lienVerifier": "Verify a document",
+    "questions": {
+      "qui": {
+        "question": "Who can submit a request?",
+        "reponse": "Any person or company that wants to obtain a document from the Ministry: they create an investor account, then submit their request online."
+      },
+      "compte": {
+        "question": "How do I create my account?",
+        "reponse": "Choose “Access my account”, then “Create an account”. Enter your first name, last name, email address, phone number and password, then open the link received by email to activate your account."
+      },
+      "documents": {
+        "question": "Which documents can I request?",
+        "reponse": "The catalogue shows each document with the supporting documents required, the processing time and the fees."
+      },
+      "payer": {
+        "question": "How do I pay the fees?",
+        "reponse": "After submitting, pay online with TrésorPay or by bank transfer. Each confirmed payment gives a receipt that anyone can verify."
+      },
+      "suivre": {
+        "question": "How do I track my request?",
+        "reponse": "Your account shows each step of your file and what you need to do. You are notified by email at each important step."
+      },
+      "verifier": {
+        "question": "How do I verify a document or a receipt?",
+        "reponse": "Scan its QR code, or enter its code on the “Verify a document” page. No personal data is shown."
+      },
+      "motDePasse": {
+        "question": "I forgot my password",
+        "reponse": "On the sign-in page, choose “Forgot password?”: you will receive a link to choose a new one."
+      }
+    },
+    "ecrire": "Write to support"
   }
 }

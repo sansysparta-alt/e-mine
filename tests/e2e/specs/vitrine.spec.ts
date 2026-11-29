@@ -28,7 +28,15 @@ const MOBILE = { width: 375, height: 812 };
 const NORMES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 /** Pages du site public (SSR/SSG). */
-export const PAGES_SITE = ["/", "/catalogue", "/verifier", "/mentions-legales"];
+export const PAGES_SITE = [
+  "/",
+  "/catalogue",
+  "/verifier",
+  "/aide",
+  "/mentions-legales",
+  "/conditions-utilisation",
+  "/confidentialite",
+];
 
 /** Écrans de l'investisseur contrôlés par axe (hors menu : profil, aide, notifications). */
 const ECRANS_INVESTISSEUR = ["/tableau-de-bord", "/demandes", "/paiements", "/profil", "/aide"];
@@ -138,4 +146,26 @@ test("écrans de l'investisseur : accessibles", async ({ page }) => {
     anomalies.push(...(await controler(page, nomPage("investisseur", chemin))));
   }
   conclure(anomalies);
+});
+
+test("site public : la langue se choisit à côté de l'espace et au pied, et reste choisie", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/`);
+  const barre = page.getByRole("group", { name: "Langue du site" }).first();
+  await barre.getByRole("button", { name: "English" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mining procedures online");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.goto(`${SITE}/catalogue`);
+  await expect(page.getByRole("link", { name: "Access my account" })).toBeVisible();
+  // Retour au français par le pied de page.
+  await page
+    .getByRole("contentinfo")
+    .getByRole("group", { name: "Site language" })
+    .getByRole("button", { name: "Français" })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(
+    page.getByRole("contentinfo").getByRole("button", { name: "Français" }),
+  ).toHaveAttribute("aria-current", "true");
 });
