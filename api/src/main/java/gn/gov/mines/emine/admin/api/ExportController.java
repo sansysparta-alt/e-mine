@@ -9,6 +9,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.util.List;
@@ -75,6 +77,7 @@ class ExportController {
     }
     for (SectionExportDto s : corps.sections()) {
       verifier(s.colonnes(), s.lignes());
+      verifier(s.graphique());
     }
     byte[] pdf =
         generateur.generer(
@@ -82,14 +85,43 @@ class ExportController {
                 corps.titre(),
                 corps.filtres(),
                 corps.sections().stream()
-                    .map(s -> new GenerateurTableauPdf.Section(s.titre(), s.colonnes(), s.lignes()))
-                    .toList()),
+                    .map(
+                        s ->
+                            new GenerateurTableauPdf.Section(
+                                s.titre(),
+                                s.colonnes(),
+                                s.lignes(),
+                                s.graphique() == null
+                                    ? null
+                                    : new GenerateurTableauPdf.Graphique(
+                                        s.graphique().etiquettes(),
+                                        s.graphique().series().stream()
+                                            .map(
+                                                se ->
+                                                    new GenerateurTableauPdf.Serie(
+                                                        se.nom(), se.valeurs(), se.libelles()))
+                                            .toList())))
+                    .toList(),
+                "en".equals(corps.langue())),
             moi.prenom() + " " + moi.nom(),
             horloge.instant());
     return ResponseEntity.ok()
         .contentType(MediaType.APPLICATION_PDF)
         .cacheControl(CacheControl.noStore())
         .body(pdf);
+  }
+
+  /** Graphique : une valeur et un libellé par étiquette, pour chaque série. */
+  private static void verifier(GraphiqueExportDto g) {
+    if (g == null) {
+      return;
+    }
+    int n = g.etiquettes().size();
+    if (g.series().stream().anyMatch(s -> s.valeurs().size() != n || s.libelles().size() != n)) {
+      throw new ErreurMetier(
+          CodeErreur.VAL_001,
+          Map.of("champ", "graphique", "message", "Une valeur par étiquette et par série."));
+    }
   }
 
   /** Mêmes contrôles que pour une liste : lignes complètes, cellules bornées. */
@@ -114,14 +146,35 @@ class ExportController {
   record ExportRapportDto(
       @NotBlank @Size(max = 200) String titre,
       @Size(max = 500) String filtres,
-      @NotNull @Size(min = 1, max = 10) List<@Valid SectionExportDto> sections) {}
+      @NotNull @Size(min = 1, max = 10) List<@Valid SectionExportDto> sections,
+      @Pattern(regexp = "fr|en") String langue) {}
 
-  /** Tableau titré d'un rapport. */
+  /**
+   * Tableau titré d'un rapport.
+   *
+   * @param graphique barres affichées avant le tableau ({@code null} : aucune)
+   */
   record SectionExportDto(
       @NotBlank @Size(max = 200) String titre,
       @NotNull @Size(min = 1, max = GenerateurTableauPdf.COLONNES_MAX)
           List<@Size(max = 100) String> colonnes,
-      @NotNull @Size(max = GenerateurTableauPdf.LIGNES_MAX) List<List<String>> lignes) {}
+      @NotNull @Size(max = GenerateurTableauPdf.LIGNES_MAX) List<List<String>> lignes,
+      @Valid GraphiqueExportDto graphique) {}
+
+  /** Graphique en barres d'une section : une étiquette par ligne, une barre par série. */
+  record GraphiqueExportDto(
+      @NotNull @Size(min = 1, max = GenerateurTableauPdf.ETIQUETTES_MAX)
+          List<@NotBlank @Size(max = 100) String> etiquettes,
+      @NotNull @Size(min = 1, max = GenerateurTableauPdf.SERIES_MAX)
+          List<@Valid SerieGraphiqueExportDto> series) {}
+
+  /** Série d'un graphique : nom, valeurs entières positives et leurs libellés mis en forme. */
+  record SerieGraphiqueExportDto(
+      @NotBlank @Size(max = 100) String nom,
+      @NotNull @Size(max = GenerateurTableauPdf.ETIQUETTES_MAX)
+          List<@NotNull @PositiveOrZero Long> valeurs,
+      @NotNull @Size(max = GenerateurTableauPdf.ETIQUETTES_MAX)
+          List<@NotNull @Size(max = 60) String> libelles) {}
 
   /**
    * Tableau affiché par l'écran.

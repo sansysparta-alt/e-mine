@@ -36,11 +36,19 @@ import { type ResultatAction, versErreurFormulaire } from "./erreurs-formulaire"
  */
 export type DonneesExport = { colonnes: string[]; lignes: string[][] };
 
+/** Graphique en barres d'une section de rapport (lot 6-ter) : dessiné par l'API, en HTML. */
+export type GraphiqueRapport = {
+  etiquettes: string[];
+  series: { nom: string; valeurs: number[]; libelles: string[] }[];
+};
+
 /** Écran exporté en plusieurs tableaux titrés (tableau de bord). */
 export type DonneesRapport = {
   titre: string;
   filtres: string | null;
-  sections: ({ titre: string } & DonneesExport)[];
+  /** Langue de l'en-tête officiel et du pied de page du PDF. */
+  langue: "fr" | "en";
+  sections: ({ titre: string; graphique?: GraphiqueRapport } & DonneesExport)[];
 };
 
 /** Bornes communes avec l'API (GenerateurTableauPdf) : au-delà, filtrer la liste. */
@@ -275,11 +283,18 @@ export async function exporterTableauDeBord(
         : t("pilotage.delaiValeur", { jours: formaterNombre(j, langue, 1) });
     const taux = (v: number | null | undefined) =>
       v == null ? t("pilotage.delaiAucun") : t("pilotage.dansLeDelaiValeur", { taux: v });
+    // Délai moyen par document, le plus long d'abord (comme « Délai moyen par document » à l'écran).
+    const avecDelai = indicateurs.parDocument
+      .filter((d) => d.delaiMoyenJours != null)
+      .sort((a, b) => (b.delaiMoyenJours ?? 0) - (a.delaiMoyenJours ?? 0));
+    const dixiemes = (j: number) => Math.round(j * 10);
     return {
       ok: true,
       valeur: {
-        titre: t("export.titre"),
-        filtres: t("export.periode", { periode: libellePeriode }),
+        // « Rapport de pilotage — Ce mois-ci » : la période est dans le titre, pas redite dessous.
+        titre: t("export.titre", { periode: libellePeriode }),
+        filtres: null,
+        langue: langue === "en" ? "en" : "fr",
         sections: [
           {
             titre: t("export.chiffres"),
@@ -312,6 +327,21 @@ export async function exporterTableauDeBord(
               nombre(m.delivrees),
               formaterGnf(m.encaissementsGnf, langue),
             ]),
+            graphique: {
+              etiquettes: evolution.map((m) => formaterMois(m.mois, langue)),
+              series: [
+                {
+                  nom: t("evolution.deposees"),
+                  valeurs: evolution.map((m) => m.deposees),
+                  libelles: evolution.map((m) => nombre(m.deposees)),
+                },
+                {
+                  nom: t("evolution.delivrees"),
+                  valeurs: evolution.map((m) => m.delivrees),
+                  libelles: evolution.map((m) => nombre(m.delivrees)),
+                },
+              ],
+            },
           },
           {
             titre: t("repartition.titre"),
@@ -326,6 +356,27 @@ export async function exporterTableauDeBord(
               t("repartition.colonnes.delai"),
               t("repartition.colonnes.encaissements"),
             ],
+            ...(avecDelai.length > 0
+              ? {
+                  graphique: {
+                    etiquettes: avecDelai.map((d) => libelles[d.code] ?? d.code),
+                    series: [
+                      {
+                        nom: t("delais.moyen"),
+                        valeurs: avecDelai.map((d) => dixiemes(d.delaiMoyenJours ?? 0)),
+                        libelles: avecDelai.map((d) => jours(d.delaiMoyenJours)),
+                      },
+                      {
+                        nom: t("delais.catalogue"),
+                        valeurs: avecDelai.map((d) => dixiemes(d.delaiJours)),
+                        libelles: avecDelai.map((d) =>
+                          t("repartition.jours", { jours: d.delaiJours }),
+                        ),
+                      },
+                    ],
+                  },
+                }
+              : {}),
             lignes: indicateurs.parDocument.map((d) => [
               libelles[d.code] ?? d.code,
               t("repartition.jours", { jours: d.delaiJours }),

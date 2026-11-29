@@ -233,8 +233,7 @@
       "lecture": "{document}: {moyen} days on average, for a catalogue time limit of {catalogue} days."
     },
     "export": {
-      "titre": "Dashboard · oversight",
-      "periode": "Period: {periode}",
+      "titre": "Monitoring report — {periode}",
       "chiffres": "Key figures",
       "indicateur": "Indicator",
       "portee": "Scope",

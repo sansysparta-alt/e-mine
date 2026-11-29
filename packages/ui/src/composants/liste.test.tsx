@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { TableauDonnees } from "./liste";
+import { FiltresPastilles, TableauDonnees } from "./liste";
 
 type Ligne = { id: number; numero: string; actions: boolean };
 
@@ -34,5 +34,26 @@ describe("TableauDonnees : colonne Actions jamais vide (US-11.8)", () => {
     const voir = within(sansAction!).getByRole("link", { name: "Voir le détail" });
     expect(voir).toHaveAttribute("href", "/remboursements/2");
     expect(voir).toHaveClass("whitespace-nowrap", "min-h-11");
+  });
+});
+
+describe("FiltresPastilles « onglets » (lot 6-ter)", () => {
+  it("période sur une seule ligne : rangée sans retour à la ligne, choix courant annoncé", () => {
+    render(
+      <FiltresPastilles
+        variante="onglets"
+        libelle="Période des indicateurs"
+        options={[
+          { valeur: "mois", libelle: "Ce mois-ci", href: "/tableau-de-bord", actif: true },
+          { valeur: "annee", libelle: "Année en cours", href: "/?periode=annee", actif: false },
+        ]}
+      />,
+    );
+    const nav = screen.getByRole("navigation", { name: "Période des indicateurs" });
+    expect(within(nav).getByRole("list").className).not.toContain("flex-wrap");
+    expect(within(nav).getByRole("link", { name: "Ce mois-ci" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 });

@@ -1,19 +1,20 @@
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="fr">
+<html
+  xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:th="http://www.thymeleaf.org"
+  th:lang="${anglais} ? 'en' : 'fr'"
+>
   <head>
     <meta charset="UTF-8" />
-    <title th:text="${titre}">Export</title>
+    <title th:text="${titre}">Rapport</title>
     <style>
       @page {
         size: A4 landscape;
-        margin: 14mm 12mm 16mm 12mm;
+        margin: 12mm 12mm 16mm 12mm;
         @bottom-left {
-          content: "e-mine · Ministère des Mines et de la Géologie · données de démonstration";
-          font-family: Helvetica, sans-serif;
-          font-size: 7.5pt;
-          color: #3b4a66;
+          content: element(pied);
         }
         @bottom-right {
-          content: "Page " counter(page) " / " counter(pages);
+          content: counter(page) " / " counter(pages);
           font-family: Helvetica, sans-serif;
           font-size: 7.5pt;
           color: #3b4a66;
@@ -24,16 +25,56 @@
         font-size: 8.5pt;
         color: #0a1f44;
       }
+      .pied {
+        position: running(pied);
+        font-size: 7.5pt;
+        color: #3b4a66;
+      }
+      /* En-tête officiel (charte I1) : République, devise, Ministère, bande aux couleurs nationales. */
+      .officiel {
+        text-align: center;
+        margin-bottom: 4px;
+      }
+      .republique {
+        font-size: 10pt;
+        font-weight: bold;
+        letter-spacing: 0.5pt;
+        text-transform: uppercase;
+      }
+      .devise {
+        font-size: 8pt;
+        font-style: italic;
+        color: #3b4a66;
+      }
+      .ministere {
+        font-size: 9pt;
+        font-weight: bold;
+        margin-top: 2px;
+      }
+      table.bande {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6px 0 12px 0;
+      }
+      table.bande td {
+        height: 4px;
+        padding: 0;
+        border: none;
+      }
       h1 {
-        font-size: 14pt;
-        margin: 0 0 4px 0;
+        font-size: 15pt;
+        margin: 0 0 3px 0;
       }
       .meta {
         font-size: 8pt;
         color: #3b4a66;
-        margin-bottom: 10px;
+        margin: 0 0 8px 0;
       }
-      table {
+      h2 {
+        font-size: 11pt;
+        margin: 14px 0 6px 0;
+      }
+      table.donnees {
         width: 100%;
         border-collapse: collapse;
         -fs-table-paginate: paginate;
@@ -55,9 +96,47 @@
       tr {
         page-break-inside: avoid;
       }
-      h2 {
-        font-size: 11pt;
-        margin: 14px 0 4px 0;
+      /* Chiffres alignés à droite (charte D1). */
+      .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      /* Graphique en barres horizontales, dessiné en HTML. */
+      table.graphique {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 8px;
+        page-break-inside: avoid;
+      }
+      table.graphique td {
+        border: none;
+        padding: 1px 4px;
+        vertical-align: middle;
+      }
+      td.etiquette {
+        width: 24%;
+        text-align: right;
+        color: #3b4a66;
+      }
+      .barre {
+        display: inline-block;
+        height: 7px;
+        vertical-align: middle;
+      }
+      .valeur {
+        font-size: 7.5pt;
+        margin-left: 3px;
+        vertical-align: middle;
+      }
+      .legende {
+        margin: 0 0 6px 0;
+        font-size: 8pt;
+      }
+      .pastille {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin: 0 3px 0 10px;
       }
       .section {
         page-break-inside: avoid;
@@ -65,22 +144,88 @@
     </style>
   </head>
   <body>
+    <div class="pied">
+      <span
+        th:text="${anglais} ? 'e-mine · Ministry of Mines and Geology · demonstration data' : 'e-mine · Ministère des Mines et de la Géologie · données de démonstration'"
+        >pied</span
+      >
+    </div>
+    <div class="officiel">
+      <div class="republique" th:text="${anglais} ? 'Republic of Guinea' : 'République de Guinée'">
+        République de Guinée
+      </div>
+      <div
+        class="devise"
+        th:text="${anglais} ? 'Work – Justice – Solidarity' : 'Travail – Justice – Solidarité'"
+      >
+        Travail – Justice – Solidarité
+      </div>
+      <div
+        class="ministere"
+        th:text="${anglais} ? 'Ministry of Mines and Geology' : 'Ministère des Mines et de la Géologie'"
+      >
+        Ministère des Mines et de la Géologie
+      </div>
+    </div>
+    <table class="bande">
+      <tr>
+        <td style="background-color: #ce1126"></td>
+        <td style="background-color: #fcd116"></td>
+        <td style="background-color: #009460"></td>
+      </tr>
+    </table>
     <h1 th:text="${titre}">Titre</h1>
     <p class="meta">
       <span th:if="${!#strings.isEmpty(filtres)}" th:text="${filtres} + ' · '"></span>
-      <span th:text="'exporté le ' + ${le} + ' par ' + ${auteur}"></span>
+      <span
+        th:text="${anglais} ? ('exported on ' + ${le} + ' by ' + ${auteur}) : ('exporté le ' + ${le} + ' par ' + ${auteur})"
+      ></span>
     </p>
     <div class="section" th:each="s : ${sections}">
       <h2 th:text="${s.titre}">Section</h2>
-      <table>
+      <th:block th:if="${!s.graphique.isEmpty()}">
+        <p class="legende">
+          <th:block th:each="nom, j : ${s.legende}">
+            <span class="pastille" th:style="'background-color: ' + ${s.couleurs[j.index]}"></span>
+            <span th:text="${nom}">série</span>
+          </th:block>
+        </p>
+        <table class="graphique">
+          <tr th:each="g : ${s.graphique}">
+            <td class="etiquette" th:text="${g.etiquette}">étiquette</td>
+            <td>
+              <div th:each="b : ${g.barres}">
+                <span
+                  class="barre"
+                  th:style="'width: ' + ${b.largeur} + '; background-color: ' + ${b.couleur}"
+                ></span>
+                <span class="valeur" th:text="${b.libelle}">valeur</span>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </th:block>
+      <table class="donnees">
         <thead>
           <tr>
-            <th th:each="c : ${s.colonnes}" th:text="${c}">Colonne</th>
+            <th
+              th:each="c, i : ${s.colonnes}"
+              th:text="${c}"
+              th:classappend="${s.numeriques.contains(i.index)} ? 'num'"
+            >
+              Colonne
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="l : ${s.lignes}">
-            <td th:each="cellule : ${l}" th:text="${cellule}">valeur</td>
+            <td
+              th:each="cellule, i : ${l}"
+              th:text="${cellule}"
+              th:classappend="${s.numeriques.contains(i.index)} ? 'num'"
+            >
+              valeur
+            </td>
           </tr>
         </tbody>
       </table>

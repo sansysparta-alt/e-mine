@@ -74,6 +74,9 @@ describe("délai moyen par document (lot 6 bis)", () => {
         "Autorisation de carrière : 12,5 jours en moyenne, pour un délai de 30 jours au catalogue.",
       ),
     ).toBeInTheDocument();
+    // Barres HTML (lot 6-ter) : délai moyen au dixième, délai du catalogue en jours entiers.
+    expect(screen.getByText("12,5 j")).toBeInTheDocument();
+    expect(screen.getByText("30 j")).toBeInTheDocument();
   });
 
   it("sans délivrance sur la période, invite à choisir une période plus longue", () => {

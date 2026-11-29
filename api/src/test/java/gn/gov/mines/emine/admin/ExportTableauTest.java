@@ -129,4 +129,42 @@ class ExportTableauTest extends TestIntegration {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"));
   }
+
+  private static final String RAPPORT_GRAPHIQUE =
+      """
+      {"titre":"Monitoring report — This month","langue":"en","sections":[
+        {"titre":"Last 12 months","colonnes":["Month","Requests submitted"],
+         "lignes":[["October 2026","12"],["November 2026","16"]],
+         "graphique":{"etiquettes":["October 2026","November 2026"],
+           "series":[{"nom":"Requests submitted","valeurs":[12,16],"libelles":["12","16"]}]}}]}
+      """;
+
+  @Test
+  void leRapportPorteLEnTeteOfficielDansSaLangueEtSesGraphiques() throws Exception {
+    byte[] pdf =
+        mvc.perform(
+                post("/api/v1/exports/rapport.pdf")
+                    .with(jeton(GUICHET, "GUICHET"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(RAPPORT_GRAPHIQUE))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsByteArray();
+    try (var document = Loader.loadPDF(pdf)) {
+      String texte = new PDFTextStripper().getText(document);
+      assertThat(texte)
+          .containsIgnoringCase("Republic of Guinea")
+          .contains("Ministry of Mines and Geology", "Monitoring report — This month")
+          .contains("Requests submitted", "exported on");
+    }
+    // Une valeur manquante dans une série : refusé (une valeur par étiquette).
+    mvc.perform(
+            post("/api/v1/exports/rapport.pdf")
+                .with(jeton(GUICHET, "GUICHET"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(RAPPORT_GRAPHIQUE.replace("\"valeurs\":[12,16]", "\"valeurs\":[12]")))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+  }
 }
