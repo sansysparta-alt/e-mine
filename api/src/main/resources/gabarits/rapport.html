@@ -1,4 +1,8 @@
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" th:lang="${anglais} ? 'en' : 'fr'">
+<html
+  xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:th="http://www.thymeleaf.org"
+  th:lang="${anglais} ? 'en' : 'fr'"
+>
   <head>
     <meta charset="UTF-8" />
     <title th:text="${titre}">Rapport</title>
@@ -141,12 +145,27 @@
   </head>
   <body>
     <div class="pied">
-      <span th:text="${anglais} ? 'e-mine · Ministry of Mines and Geology · demonstration data' : 'e-mine · Ministère des Mines et de la Géologie · données de démonstration'">pied</span>
+      <span
+        th:text="${anglais} ? 'e-mine · Ministry of Mines and Geology · demonstration data' : 'e-mine · Ministère des Mines et de la Géologie · données de démonstration'"
+        >pied</span
+      >
     </div>
     <div class="officiel">
-      <div class="republique" th:text="${anglais} ? 'Republic of Guinea' : 'République de Guinée'">République de Guinée</div>
-      <div class="devise" th:text="${anglais} ? 'Work – Justice – Solidarity' : 'Travail – Justice – Solidarité'">Travail – Justice – Solidarité</div>
-      <div class="ministere" th:text="${anglais} ? 'Ministry of Mines and Geology' : 'Ministère des Mines et de la Géologie'">Ministère des Mines et de la Géologie</div>
+      <div class="republique" th:text="${anglais} ? 'Republic of Guinea' : 'République de Guinée'">
+        République de Guinée
+      </div>
+      <div
+        class="devise"
+        th:text="${anglais} ? 'Work – Justice – Solidarity' : 'Travail – Justice – Solidarité'"
+      >
+        Travail – Justice – Solidarité
+      </div>
+      <div
+        class="ministere"
+        th:text="${anglais} ? 'Ministry of Mines and Geology' : 'Ministère des Mines et de la Géologie'"
+      >
+        Ministère des Mines et de la Géologie
+      </div>
     </div>
     <table class="bande">
       <tr>
@@ -158,7 +177,9 @@
     <h1 th:text="${titre}">Titre</h1>
     <p class="meta">
       <span th:if="${!#strings.isEmpty(filtres)}" th:text="${filtres} + ' · '"></span>
-      <span th:text="${anglais} ? ('exported on ' + ${le} + ' by ' + ${auteur}) : ('exporté le ' + ${le} + ' par ' + ${auteur})"></span>
+      <span
+        th:text="${anglais} ? ('exported on ' + ${le} + ' by ' + ${auteur}) : ('exporté le ' + ${le} + ' par ' + ${auteur})"
+      ></span>
     </p>
     <div class="section" th:each="s : ${sections}">
       <h2 th:text="${s.titre}">Section</h2>
@@ -174,7 +195,10 @@
             <td class="etiquette" th:text="${g.etiquette}">étiquette</td>
             <td>
               <div th:each="b : ${g.barres}">
-                <span class="barre" th:style="'width: ' + ${b.largeur} + '; background-color: ' + ${b.couleur}"></span>
+                <span
+                  class="barre"
+                  th:style="'width: ' + ${b.largeur} + '; background-color: ' + ${b.couleur}"
+                ></span>
                 <span class="valeur" th:text="${b.libelle}">valeur</span>
               </div>
             </td>
@@ -184,12 +208,24 @@
       <table class="donnees">
         <thead>
           <tr>
-            <th th:each="c, i : ${s.colonnes}" th:text="${c}" th:classappend="${s.numeriques.contains(i.index)} ? 'num'">Colonne</th>
+            <th
+              th:each="c, i : ${s.colonnes}"
+              th:text="${c}"
+              th:classappend="${s.numeriques.contains(i.index)} ? 'num'"
+            >
+              Colonne
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="l : ${s.lignes}">
-            <td th:each="cellule, i : ${l}" th:text="${cellule}" th:classappend="${s.numeriques.contains(i.index)} ? 'num'">valeur</td>
+            <td
+              th:each="cellule, i : ${l}"
+              th:text="${cellule}"
+              th:classappend="${s.numeriques.contains(i.index)} ? 'num'"
+            >
+              valeur
+            </td>
           </tr>
         </tbody>
       </table>
