@@ -102,9 +102,6 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
         type="button"
         aria-expanded={ouvert}
         aria-controls={ouvert ? idPanneau : undefined}
-        aria-label={
-          nonLues > 0 ? t("cloche.avecNonLues", { nombre: nonLues }) : t("cloche.sansNonLues")
-        }
         onClick={() => {
           // Chaque ouverture relit les dernières notifications (squelette pendant la lecture).
           if (!ouvert) setPanneau({ etat: "chargement" });
@@ -115,6 +112,10 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
           (ouvert || chemin === "/notifications") && "bg-ice",
         )}
       >
+        {/* Nom lu dans le texte (et non aria-label) : la pastille « 9+ » reste décorative (axe). */}
+        <span className="sr-only">
+          {nonLues > 0 ? t("cloche.avecNonLues", { nombre: nonLues }) : t("cloche.sansNonLues")}
+        </span>
         <Bell aria-hidden="true" className="size-6" />
         {nonLues > 0 ? (
           <span

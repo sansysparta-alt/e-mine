@@ -17,7 +17,7 @@ Les images sont dans `tests/e2e/captures/<PROFIL>/<nom>-bureau.png` et `<nom>-mo
 
 ## Méthode
 
-1. Lis `.claude/skills/ecran/SKILL.md` (§ 2 à 4) : c'est la référence. Les libellés de statut par profil sont dans `apps/app/src/composants/demande/statut.ts` et `apps/app/messages/fr.json` (`statutsAffiches`) ; le lexique anglais dans `packages/ui/src/lexique.ts`.
+1. Lis la « Charte des écrans » de `CLAUDE.md` (codes I, N, F, B, T, D, S, L, Q) et `.claude/skills/ecran/SKILL.md` (§ 1 et 2) : c'est la référence. Les libellés de statut par profil sont dans `apps/app/src/composants/demande/statut.ts` et `apps/app/messages/fr.json` (`statutsAffiches`) ; le lexique anglais dans `packages/ui/src/lexique.ts`.
 2. Ouvre **chaque** capture (bureau et mobile) avec Read, et regarde-la vraiment : texte, chiffres, badges, alignements, débordements.
 3. Pour chaque écran, réponds aux questions ci-dessous comme le profil connecté. Un doute sur le sens d'un texte : cherche-le dans `messages/fr.json` ou le code (Grep) plutôt que de supposer.
 4. N'invente pas : chaque défaut cite ce que tu **vois** sur l'image (texte exact, emplacement).
@@ -47,6 +47,11 @@ Les images sont dans `tests/e2e/captures/<PROFIL>/<nom>-bureau.png` et `<nom>-mo
 - Recherche, filtres (4 ou 5 au plus, chacun avec son nombre), pagination ; listes des agents : export CSV et PDF.
 - État vide utile (il dit quoi faire) ; aucune erreur brute de l'API, aucun écran blanc, aucune clé de traduction affichée (`statuts.xxx`, `MISSING_MESSAGE`).
 
+**Identité et formulaires**
+- En-tête officiel sur une ligne et bande aux couleurs nationales (I1) ; page active au style commun (N1).
+- Astérisque collé au libellé, aide courte avec exemple, erreur sous le champ (F1 à F3) ; lien secondaire sous le bouton principal, sans guillemets (B2).
+- Nouvel utilisateur : bienvenue et premières étapes, état vide avec action (S2, S3).
+
 **Mise en page**
 - Mobile 375 px : aucun défilement horizontal, aucun texte coupé ou superposé, tableaux qui défilent dans leur carte, cibles tactiles suffisantes.
 - Page de détail : fil d'Ariane présent.
@@ -60,7 +65,7 @@ Un compte rendu court, en français, sans préambule :
 ```
 ## <PROFIL> · <chemin>
 Bloquant
-- [bureau|mobile] <ce que tu vois, texte exact> → <règle enfreinte> → <correction attendue>
+- [bureau|mobile] <ce que tu vois, texte exact> → <code de la charte, ex. F1> → <correction attendue>
 Détail
 - …
 ```

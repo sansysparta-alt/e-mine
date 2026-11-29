@@ -432,6 +432,23 @@ Demande du porteur : P1 (Brigade, liens de notification), règles générales R1
 - Constaté en route : le catalogue compte **13** documents, et non 15 (l'ancien texte écrit en dur était faux).
 - Relevés hors périmètre par le relecteur, proposés pour le lot 8 : titre tronqué de la barre du haut à 375 px (gabarit commun) ; bloc « Dossiers à traiter » vide qui redit la carte « À décider ou à signer : 0 » ; sigles (EIES, RCCM) et explication des « droits » dans le catalogue public (avec le lot 7).
 
+### Lot 6-ter — Charte et finitions (29/11/2026) — point d'étape pour reprendre
+
+Demande du porteur après la recette du lot 6-bis (9 étapes conformes, #127 et #128 fusionnées) : charte unique, site public, inscription et connexion, espace investisseur, menu, pilotage du Ministre, niveau professionnel mesuré (axe, Lighthouse). Plan et propositions « à faire maintenant » validés ; textes provisoires des conditions d'utilisation et de la confidentialité, marqués « à valider par le Service juridique du Ministère », sans citer de loi non vérifiée ; tableau de bord mesuré sur le poste (ordinateur et mobile). Une seule recette, à la fin, après le tableau de relecture de la charte.
+
+| PR | Branche | Contenu | État |
+|---|---|---|---|
+| #129 | `tech/6ter-charte` | charte dans `CLAUDE.md`, tableau de relecture (skill `ecran` § 6), axe et Lighthouse en CI, noms accessibles (logo du site, cloche, recherche) | PR ouverte (base `main`) |
+| #130 | `fix/6ter-site-public` | en-tête compact, bande aux couleurs nationales, langue (cookie commun avec l'application), « Vérifier un document » sur l'accueil, pied commun, conditions d'utilisation, confidentialité, aide | PR ouverte (empilée sur #129) |
+| #131 | `fix/6ter-inscription-connexion` | inscription par e-mail, ordre des champs, case des conditions, « Choisissez votre mot de passe » (après la vérification de l'e-mail, Keycloak 26), e-mail « Bonjour [prénom] » valable 24 h | PR ouverte (empilée sur #130) |
+| | `fix/6ter-menu-espace` | style unique de page active, info-bulles du menu replié, premier accueil investisseur, profil « Investisseur » (V42), titre de la barre du haut à 375 px | à faire |
+| | `fix/6ter-pilotage-ministre` | PDF « Rapport de pilotage » officiel avec graphiques, mobile, données de démo sur 12 mois | à faire |
+| | `tech/6ter-mesures` | corrections axe et Lighthouse, scores, captures avant/après, relecture de la charte, bilan | à faire |
+
+Captures « avant » prises le 29/11/2026 sur `main` (`tests/e2e/captures/avant/`, hors Git).
+
+**Point d'étape (29/11/2026, fin de la 1re fenêtre)** — pile A terminée : #129 → #130 → #131, à fusionner dans cet ordre. Reprendre par la **pile B**, depuis `main` (indépendante de la pile A) : `fix/6ter-menu-espace`, puis `fix/6ter-pilotage-ministre`, puis `tech/6ter-mesures` (empilée, contient la relecture de la charte, les scores Lighthouse sur builds de production et le bilan). Restes connus : apostrophes droites et sigles (EIES, RCCM) des libellés du catalogue (données de l'API, lot 7). Après fusion de #131 : `pnpm infra:keycloak:reset` et redémarrer `pnpm dev`.
+
 ### Lot 7 — Catalogue réel du Ministère
 
 | ID | Story | Pts | Prio |
@@ -452,6 +469,9 @@ Demande du porteur : P1 (Brigade, liens de notification), règles générales R1
 - **US-01.9** — Décision du porteur (29/11/2026), complète US-01.4. Après l'inscription (compte personnel, lot 6 bis), l'investisseur qui agit pour une **personne morale** la déclare : **raison sociale, siège social, capital social, dirigeants** (nom, fonction), **NIF, RCCM** (8 à 20 caractères), **statuts et extrait RCCM** en pièces jointes ; exigences du décret D/2014/012 pour une personne morale. Pour le **permis d'exploitation semi-industriel**, la fiche du catalogue exige la **preuve d'un capital 100 % guinéen** (répartition du capital, statuts, RCCM) ; le dépôt est refusé tant qu'elle manque. L'organisation est vérifiée par le guichet unique (CPDM) avant d'être utilisée (aucune validation automatique) ; une demande garde l'organisation de son dépôt ; modifications tracées. Données fictives seulement (règle 3).
 - **US-02.13** — Décision V1-9. Permis de recherche : arrêté **préparé par le guichet unique (CPDM)**, avis du **Service juridique enregistré par le Directeur national des Mines**, signé par le **Ministre** ; chaque étape est motivée et tracée ; la décision reste celle du Ministre.
 - **Intitulé officiel du Directeur (R10, reporté du lot 6 bis)** — Avec US-02.11 : titre de signataire « Directeur national » remplacé par « Directeur national des Mines » par de nouvelles versions des fiches validées par le Ministre (les documents déjà délivrés gardent leur mention) ; titre de l'agent de démonstration mis à jour dans `db/seed/01-personas.sql`.
+- **Intitulé du signataire d'AEX et d'ARF (porteur, 29/11/2026)** — « Directeur général » n'est pas exact : c'est le **Directeur national des Mines**. À appliquer avec le catalogue réel (US-02.11).
+- **Catalogue public (porteur, 29/11/2026)** — Liste compacte des documents avec recherche et filtres (catégorie, signataire), puis une **page de détail par document** avec le bouton « Demander ce document ».
+- **Catalogue et circuits selon le décret D/2014/012 (porteur, 29/11/2026)** — Consignes à recevoir du porteur après le lot 6-ter ; rien n'est engagé avant.
 - **Commun au lot 7 (porteur, 27/11/2026)** — Restructurer le catalogue selon les signataires décidés par le Ministère : **PEX, permis semi-industriel et concession signés par le Président** après validation par l'**Assemblée nationale**, avec un **arrêté préparé par la CPDM** ; le **Directeur national** enregistre l'avis du Service juridique, le vote de l'Assemblée et le décret (numéro, date, copie). **Vérifier que l'étape « Décision » de la frise suit ce circuit** (US-07.6).
 
 ### Lot 8 — Double authentification et finitions

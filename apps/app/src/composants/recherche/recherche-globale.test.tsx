@@ -84,7 +84,7 @@ describe("recherche globale (Ctrl+K)", () => {
       ]),
     );
     afficher();
-    fireEvent.click(screen.getByRole("button", { name: "Rechercher (Ctrl+K)" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Rechercher \(Ctrl\+K\)/ }));
     const champ = screen.getByRole("combobox");
     fireEvent.change(champ, { target: { value: "0009" } });
     const option = await screen.findByRole("option", { name: /DEM-2026-000009/ });
@@ -97,7 +97,7 @@ describe("recherche globale (Ctrl+K)", () => {
   it("aucun résultat : dit quoi essayer ; la croix vide le champ", async () => {
     vi.stubGlobal("fetch", reponse([]));
     afficher();
-    fireEvent.click(screen.getByRole("button", { name: "Rechercher (Ctrl+K)" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Rechercher \(Ctrl\+K\)/ }));
     const champ = screen.getByRole("combobox");
     fireEvent.change(champ, { target: { value: "zzzz" } });
     expect(await screen.findByText("Aucun résultat pour « zzzz »")).toBeInTheDocument();

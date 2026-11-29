@@ -41,7 +41,8 @@ final class RegleInscription {
     String nom = texte(jeton, "family_name");
     String prenom = texte(jeton, "given_name");
     String email = texte(jeton, "email");
-    String telephone = texte(jeton, "telephone");
+    // Saisie libre des espaces à l'inscription (« +224 620 00 00 00 ») : enregistré sans espaces.
+    String telephone = sansEspaces(texte(jeton, "telephone"));
     if (nom == null || prenom == null || email == null || telephone == null) {
       return Optional.empty();
     }
@@ -50,6 +51,10 @@ final class RegleInscription {
     }
     String langue = "en".equals(texte(jeton, "locale")) ? "en" : "fr";
     return Optional.of(new NouvelInvestisseur(nom, prenom, email, telephone, langue));
+  }
+
+  private static String sansEspaces(String valeur) {
+    return valeur == null ? null : valeur.replaceAll("\\s+", "");
   }
 
   /** Le jeton porte le rôle Investisseur et aucun autre rôle de profil (hors rôles Keycloak). */

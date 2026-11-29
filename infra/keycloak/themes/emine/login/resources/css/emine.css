@@ -521,3 +521,123 @@ body.emine {
   margin-right: 0;
   margin-left: 0;
 }
+
+/* --- Formulaires (lot 6-ter, charte F1 à F5, B2) --- */
+/* Astérisque collé au libellé, dans la même ligne. */
+.emine label .required {
+  display: inline;
+  color: var(--emine-danger);
+}
+/* Prénom et Nom sur une ligne à partir de 480 px, l'un sous l'autre en dessous. */
+.emine .emine-ligne-champs {
+  display: grid;
+  gap: 0 1rem;
+}
+.emine .emine-ligne-champs > .emine-champ:last-child {
+  margin-bottom: 1.25rem;
+}
+@media (min-width: 480px) {
+  .emine .emine-ligne-champs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* Aide courte entre le libellé et le champ. */
+.emine .emine-aide-champ {
+  margin: -0.125rem 0 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--emine-texte-doux);
+}
+/* Case des conditions : case de 20 px, cible de 44 px, texte à côté. */
+.emine .emine-conditions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+.emine .emine-conditions input[type="checkbox"] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.75rem 0;
+  accent-color: var(--emine-royal);
+}
+.emine .emine-conditions label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0;
+  font-weight: 400;
+}
+.emine .emine-conditions a {
+  font-weight: 600;
+}
+.emine .emine-conditions .pf-c-form__helper-text,
+.emine .emine-conditions [id^="erreur-"] {
+  flex-basis: 100%;
+}
+.emine .emine-conditions {
+  flex-wrap: wrap;
+}
+/* Lien secondaire sous le bouton principal, centré, sans guillemets. */
+.emine .emine-lien-secondaire {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+.emine .emine-lien-secondaire a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+/* Texte lu par les lecteurs d'écran seulement. */
+.emine .emine-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- Sans PatternFly (lot 6-ter, performance) : base et icônes du thème --- */
+.emine *,
+.emine *::before,
+.emine *::after {
+  box-sizing: border-box;
+}
+.emine button,
+.emine input {
+  font: inherit;
+}
+/* Icônes Font Awesome demandées par Keycloak (classes « fa fa-… ») : SVG (Lucide, ISC) en masque. */
+.emine .fa {
+  display: inline-block;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background-color: currentColor;
+  vertical-align: middle;
+  -webkit-mask: var(--emine-icone) center / contain no-repeat;
+  mask: var(--emine-icone) center / contain no-repeat;
+}
+.emine .fa-eye {
+  --emine-icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2.062%2012.348a1%201%200%200%201%200-.696%2010.75%2010.75%200%200%201%2019.876%200%201%201%200%200%201%200%20.696%2010.75%2010.75%200%200%201-19.876%200%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273%27%2F%3E%3C%2Fsvg%3E");
+}
+.emine .fa-eye-slash {
+  --emine-icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10.733%205.076a10.744%2010.744%200%200%201%2011.205%206.575%201%201%200%200%201%200%20.696%2010.747%2010.747%200%200%201-1.444%202.49%27%2F%3E%3Cpath%20d%3D%27M14.084%2014.158a3%203%200%200%201-4.242-4.242%27%2F%3E%3Cpath%20d%3D%27M17.479%2017.499a10.75%2010.75%200%200%201-15.417-5.151%201%201%200%200%201%200-.696%2010.75%2010.75%200%200%201%204.446-5.143%27%2F%3E%3Cpath%20d%3D%27m2%202%2020%2020%27%2F%3E%3C%2Fsvg%3E");
+}
+.emine .fa-exclamation-circle {
+  --emine-icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27M12%208v4%27%2F%3E%3Cpath%20d%3D%27M12%2016h.01%27%2F%3E%3C%2Fsvg%3E");
+}
+.emine .fa-exclamation-triangle {
+  --emine-icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27m21.73%2018-8-14a2%202%200%200%200-3.48%200l-8%2014A2%202%200%200%200%204%2021h16a2%202%200%200%200%201.73-3%27%2F%3E%3Cpath%20d%3D%27M12%209v4%27%2F%3E%3Cpath%20d%3D%27M12%2017h.01%27%2F%3E%3C%2Fsvg%3E");
+}
+.emine .fa-check-circle {
+  --emine-icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27m9%2012%202%202%204-4%27%2F%3E%3C%2Fsvg%3E");
+}
+.emine .fa-info-circle {
+  --emine-icone: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27M12%2016v-4%27%2F%3E%3Cpath%20d%3D%27M12%208h.01%27%2F%3E%3C%2Fsvg%3E");
+}
+/* Titres : interligne serré (PatternFly le posait). */
+.emine h1 {
+  line-height: 1.25;
+}
