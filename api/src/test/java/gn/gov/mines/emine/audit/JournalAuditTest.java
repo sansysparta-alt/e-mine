@@ -7,7 +7,7 @@ import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.in;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import gn.gov.mines.emine.support.Personas;
 import gn.gov.mines.emine.support.TestIntegration;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -113,7 +114,13 @@ class JournalAuditTest extends TestIntegration {
     String demain = LocalDate.now().plusDays(2).toString();
     mvc.perform(get(URL).param("du", demain).with(admin())).andExpect(jsonPath("$.total").value(0));
     mvc.perform(get(URL).param("categorie", "paiements").with(admin()))
-        .andExpect(jsonPath("$.elements[*].table", everyItem(is("paiement"))));
+        // Catégorie « paiements » : paiements, relevés, lignes de relevé et remboursements
+        // (RegleJournal) ; l'ordre des tests ne doit pas changer le résultat.
+        .andExpect(
+            jsonPath(
+                "$.elements[*].table",
+                everyItem(
+                    in(List.of("paiement", "releve_bancaire", "ligne_releve", "remboursement")))));
   }
 
   @Test
