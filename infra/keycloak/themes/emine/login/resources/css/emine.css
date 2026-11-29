@@ -521,3 +521,79 @@ body.emine {
   margin-right: 0;
   margin-left: 0;
 }
+
+/* --- Formulaires (lot 6-ter, charte F1 à F5, B2) --- */
+/* Astérisque collé au libellé, dans la même ligne. */
+.emine label .required {
+  display: inline;
+  color: var(--emine-danger);
+}
+/* Prénom et Nom sur une ligne à partir de 480 px, l'un sous l'autre en dessous. */
+.emine .emine-ligne-champs {
+  display: grid;
+  gap: 0 1rem;
+}
+.emine .emine-ligne-champs > .emine-champ:last-child {
+  margin-bottom: 1.25rem;
+}
+@media (min-width: 480px) {
+  .emine .emine-ligne-champs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* Aide courte entre le libellé et le champ. */
+.emine .emine-aide-champ {
+  margin: -0.125rem 0 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--emine-texte-doux);
+}
+/* Case des conditions : case de 20 px, cible de 44 px, texte à côté. */
+.emine .emine-conditions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+.emine .emine-conditions input[type="checkbox"] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.75rem 0;
+  accent-color: var(--emine-royal);
+}
+.emine .emine-conditions label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0;
+  font-weight: 400;
+}
+.emine .emine-conditions a {
+  font-weight: 600;
+}
+.emine .emine-conditions .pf-c-form__helper-text,
+.emine .emine-conditions [id^="erreur-"] {
+  flex-basis: 100%;
+}
+.emine .emine-conditions {
+  flex-wrap: wrap;
+}
+/* Lien secondaire sous le bouton principal, centré, sans guillemets. */
+.emine .emine-lien-secondaire {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+.emine .emine-lien-secondaire a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+/* Texte lu par les lecteurs d'écran seulement. */
+.emine .emine-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

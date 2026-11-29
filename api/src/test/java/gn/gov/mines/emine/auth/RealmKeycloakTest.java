@@ -155,9 +155,27 @@ class RealmKeycloakTest extends TestIntegration {
   void lInscriptionEstOuverteAuSeulInvestisseurAvecVerificationDeLEmail() {
     assertThat(realm.path("registrationAllowed").asBoolean()).isTrue();
     assertThat(realm.path("verifyEmail").asBoolean()).isTrue();
-    // Libellé du cahier « Identifiant ou e-mail » conservé : l'e-mail n'est pas l'identifiant
-    // imposé.
-    assertThat(realm.path("registrationEmailAsUsername").asBoolean()).isFalse();
+    // Lot 6-ter : l'e-mail sert d'identifiant à l'inscription ; la connexion garde « Identifiant
+    // ou e-mail » pour les agents (thème, login.ftl).
+    assertThat(realm.path("registrationEmailAsUsername").asBoolean()).isTrue();
+    assertThat(realm.path("loginWithEmailAllowed").asBoolean()).isTrue();
+    // Lien de vérification de l'e-mail valable 24 heures (et non 5 minutes).
+    assertThat(
+            realm
+                .path("attributes")
+                .path("actionTokenGeneratedByUserLifespan.verify-email")
+                .asString())
+        .isEqualTo("86400");
+    // Conditions d'utilisation et confidentialité acceptées à l'inscription (case vérifiée).
+    boolean conditions = false;
+    for (JsonNode flux : realm.path("authenticationFlows")) {
+      for (JsonNode e : flux.path("authenticationExecutions")) {
+        conditions |=
+            "registration-terms-and-conditions".equals(e.path("authenticator").asString())
+                && "REQUIRED".equals(e.path("requirement").asString());
+      }
+    }
+    assertThat(conditions).as("case des conditions obligatoire").isTrue();
     String parDefaut = realm.path("defaultRole").path("name").asString();
     List<String> composites = new ArrayList<>();
     realm
@@ -192,7 +210,7 @@ class RealmKeycloakTest extends TestIntegration {
     }
     assertThat(telephone).as("attribut telephone du profil utilisateur").isNotNull();
     assertThat(telephone.path("validations").path("pattern").path("pattern").asString())
-        .isEqualTo("^\\+224[0-9]{9}$");
+        .isEqualTo("^\\+224( ?[0-9]){9}$");
     assertThat(telephone.path("required").path("roles").get(0).asString()).isEqualTo("user");
     assertThat(client("emine-app").path("protocolMappers").findValuesAsString("claim.name"))
         .contains("telephone");
