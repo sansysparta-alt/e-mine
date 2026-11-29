@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -37,10 +37,40 @@ describe("skill « ecran » : les noms cités existent (L-01)", () => {
     expect(absents).toEqual([]);
   });
 
+  it("la revue avant la PR lance le sous-agent relecteur-ecrans", () => {
+    expect(readFileSync(SKILL, "utf8")).toContain("relecteur-ecrans");
+  });
+
   it("les fonctions de gouvernance citées existent en base", () => {
     const sql = fichiers(MIGRATIONS, /\.sql$/)
       .map((f) => readFileSync(f, "utf8"))
       .join("\n");
     for (const prefixe of ["fn_proposer_", "fn_decider_"]) expect(sql).toContain(prefixe);
+  });
+});
+
+/**
+ * Sous-agent `relecteur-ecrans` (`.claude/agents/relecteur-ecrans.md`) : il relit les captures
+ * (L-01, L-09). Il reste en lecture seule, sur Sonnet, et ne cite que des fichiers qui existent.
+ */
+describe("sous-agent « relecteur-ecrans » (L-01)", () => {
+  const AGENT = join(RACINE, ".claude/agents/relecteur-ecrans.md");
+  const texte = readFileSync(AGENT, "utf8");
+  const entete = texte.split("---")[1] ?? "";
+
+  it("est déclaré sur Sonnet, en lecture seule", () => {
+    expect(entete).toMatch(/^name: relecteur-ecrans$/m);
+    expect(entete).toMatch(/^model: sonnet$/m);
+    const outils = (/^tools: (.+)$/m.exec(entete)?.[1] ?? "").split(",").map((o) => o.trim());
+    expect(outils.sort()).toEqual(["Glob", "Grep", "Read"]);
+  });
+
+  it("chaque fichier cité existe", () => {
+    const chemins = [
+      ...texte.matchAll(/`((?:\.claude|apps|packages|docs)\/[^`*<]+\.(?:md|ts|json))`/g),
+    ];
+    expect(chemins.length).toBeGreaterThan(0);
+    const absents = chemins.map((m) => m[1]!).filter((c) => !existsSync(join(RACINE, c)));
+    expect(absents).toEqual([]);
   });
 });
