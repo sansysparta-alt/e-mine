@@ -79,6 +79,11 @@ jobs:
         env:
           CI: "true"
         run: pnpm e2e
+      # Lot 6-ter : performance, accessibilité et bonnes pratiques ≥ 90 (accueil, connexion),
+      # ordinateur et mobile, sur les builds de production démarrés ci-dessus.
+      - name: Lighthouse
+        if: success() || failure()
+        run: pnpm --filter @emine/e2e lighthouse
 
       - name: Rapport, traces et journaux
         if: failure()
@@ -92,4 +97,5 @@ jobs:
             tresorpay.log
             web.log
             app.log
+            tests/e2e/lighthouse/
           retention-days: 7

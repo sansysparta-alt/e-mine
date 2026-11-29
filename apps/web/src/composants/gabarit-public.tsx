@@ -23,11 +23,7 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
       <EnTeteOfficiel />
       <div className="bg-navy">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
-          <Link
-            href="/"
-            className="order-1 flex min-h-11 items-center gap-3 rounded-lg text-white"
-            aria-label={t("accueilMarque")}
-          >
+          <Link href="/" className="order-1 flex min-h-11 items-center gap-3 rounded-lg text-white">
             <span
               aria-hidden="true"
               className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-or font-titre text-lg font-bold text-navy"
@@ -35,6 +31,7 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
               e
             </span>
             <span className="font-titre text-lg font-bold">e-mine</span>
+            <span className="sr-only">{t("accueilMarqueSuite")}</span>
           </Link>
           <Bouton asChild variante="secondaire" className="order-2 sm:order-3">
             <a href={adresseEspace()}>

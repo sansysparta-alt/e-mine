@@ -7,9 +7,12 @@
     "e2e": "playwright test",
     "captures": "node captures.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lighthouse": "node lighthouse.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.0"
   }
 }

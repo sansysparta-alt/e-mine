@@ -9,6 +9,15 @@ import { join } from "node:path";
  */
 const RACINE = join(__dirname, "../../..");
 const SKILL = join(RACINE, ".claude/skills/ecran/SKILL.md");
+const CLAUDE = join(RACINE, "CLAUDE.md");
+
+/** Section « Charte des écrans » de CLAUDE.md (lot 6-ter). */
+function charte(): string {
+  const texte = readFileSync(CLAUDE, "utf8");
+  const debut = texte.indexOf("## Charte des écrans");
+  const fin = texte.indexOf("\n## ", debut + 1);
+  return debut < 0 ? "" : texte.slice(debut, fin < 0 ? undefined : fin);
+}
 const SOURCES = ["packages/ui/src", "apps/app/src", "apps/web/src", "api/src/main/java"];
 /** Fonctions SQL citées par préfixe (`fn_proposer_*`) : cherchées dans les migrations. */
 const MIGRATIONS = "api/src/main/resources/db/migration";
@@ -25,15 +34,40 @@ function nomsCites(texte: string): string[] {
   return [...new Set(noms)];
 }
 
+describe("charte des écrans de CLAUDE.md (lot 6-ter)", () => {
+  it("reprend les règles de recette R1 à R11 et les exigences d'ergonomie E1 à E10", () => {
+    const texte = charte();
+    expect(texte).not.toBe("");
+    const absentes = [
+      ...Array.from({ length: 11 }, (_, i) => `R${i + 1}`),
+      ...Array.from({ length: 10 }, (_, i) => `E${i + 1}`),
+    ].filter((code) => !new RegExp(`\\b${code}\\b`).test(texte));
+    expect(absentes).toEqual([]);
+  });
+
+  it("donne un code unique à chaque règle (tableau de relecture)", () => {
+    const codes = [...charte().matchAll(/^- \*\*([A-Z]\d+) /gm)].map((m) => m[1]!);
+    expect(codes.length).toBeGreaterThan(30);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
+
+  it("la skill renvoie à la charte et demande le tableau de relecture avant la recette", () => {
+    const skill = readFileSync(SKILL, "utf8");
+    expect(skill).toContain("Charte des écrans");
+    expect(skill).toContain("Relecture de la charte avant chaque recette");
+  });
+});
+
 describe("skill « ecran » : les noms cités existent (L-01)", () => {
   it("chaque composant, fonction ou prop cité est présent dans le code", () => {
     const code = SOURCES.flatMap((d) => fichiers(d, /\.(tsx?|java)$/))
       .filter((f) => !/\.test\.tsx?$/.test(f))
       .map((f) => readFileSync(f, "utf8"))
       .join("\n");
-    const absents = nomsCites(readFileSync(SKILL, "utf8")).filter(
-      (nom) => !new RegExp(`\\b${nom}\\b`).test(code),
-    );
+    // Noms de skills (`ecran`) : ce ne sont pas des noms de code.
+    const absents = nomsCites(readFileSync(SKILL, "utf8") + charte())
+      .filter((nom) => nom !== "ecran")
+      .filter((nom) => !new RegExp(`\\b${nom}\\b`).test(code));
     expect(absents).toEqual([]);
   });
 
