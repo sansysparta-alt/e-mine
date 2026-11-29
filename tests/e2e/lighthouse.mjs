@@ -8,10 +8,11 @@
 //   pnpm --filter @emine/e2e lighthouse                 accueil et connexion (CI)
 //   pnpm --filter @emine/e2e lighthouse -- --session    + tableau de bord du Ministre (poste :
 //                                                        session de démonstration, DEMO_PASSWORD)
-// Résultat : tableau des scores, fichiers dans tests/e2e/lighthouse/ (exclu de Git) ; code de
+// Résultat : médiane de 3 mesures par page et par appareil, fichiers dans tests/e2e/lighthouse/
+// (exclu de Git) ; code de
 // sortie 1 si un score est sous le seuil.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
@@ -55,6 +56,16 @@ if (process.argv.includes("--session")) {
 }
 
 const chromePath = chromium.executablePath();
+
+/** Configuration Lighthouse CI portant le cookie de session (fichier temporaire). */
+function configSession(sortie, cookie) {
+  const chemin = `${sortie}/lhci-session.json`;
+  writeFileSync(
+    chemin,
+    JSON.stringify({ ci: { collect: { settings: { extraHeaders: { Cookie: cookie } } } } }),
+  );
+  return chemin;
+}
 const lignes = [];
 let echec = false;
 rmSync(DOSSIER, { recursive: true, force: true });
@@ -68,27 +79,34 @@ for (const appareil of ["bureau", "mobile"]) {
       "lhci",
       "collect",
       `--url=${url}`,
-      "--numberOfRuns=1",
+      "--numberOfRuns=3",
       `--settings.chromePath=${chromePath}`,
       "--settings.chromeFlags=--headless=new --no-sandbox",
       `--settings.onlyCategories=performance,accessibility,best-practices`,
       ...(appareil === "bureau" ? ["--settings.preset=desktop"] : []),
-      ...(cookie ? [`--settings.extraHeaders=${JSON.stringify({ Cookie: cookie })}`] : []),
+      // Cookie de session : fichier de configuration (les guillemets d'un JSON en argument ne
+      // survivent pas au shell de Windows), supprimé après la mesure.
+      ...(cookie ? [`--config=${configSession(sortie, cookie)}`] : []),
     ];
     const r = spawnSync("pnpm", args, {
       cwd: sortie,
       encoding: "utf8",
       shell: process.platform === "win32",
     });
-    const rapport = readdirSync(`${sortie}/.lighthouseci`).find((f) => /^lhr-.*\.json$/.test(f));
-    if (r.status !== 0 || !rapport) {
+    rmSync(`${sortie}/lhci-session.json`, { force: true });
+    // Médiane de 3 mesures par catégorie (recommandation Lighthouse : une mesure varie).
+    const rapports = readdirSync(`${sortie}/.lighthouseci`).filter((f) => /^lhr-.*\.json$/.test(f));
+    if (r.status !== 0 || rapports.length === 0) {
       console.error(`${nom} (${appareil}) : Lighthouse n'a pas abouti\n${r.stderr}`);
       echec = true;
       continue;
     }
-    const lhr = JSON.parse(readFileSync(`${sortie}/.lighthouseci/${rapport}`, "utf8"));
+    const lhrs = rapports.map((f) =>
+      JSON.parse(readFileSync(`${sortie}/.lighthouseci/${f}`, "utf8")),
+    );
+    const mediane = (valeurs) => [...valeurs].sort((x, y) => x - y)[Math.floor(valeurs.length / 2)];
     const scores = Object.keys(CATEGORIES).map((c) =>
-      Math.round((lhr.categories[c]?.score ?? 0) * 100),
+      mediane(lhrs.map((lhr) => Math.round((lhr.categories[c]?.score ?? 0) * 100))),
     );
     if (scores.some((s) => s < SEUIL)) echec = true;
     lignes.push(

@@ -1,5 +1,5 @@
 import type { DemandeDto } from "@emine/api-client";
-import { type ComposantLien, TableauDonnees, TexteSurligne } from "@emine/ui";
+import { classesReference, cn, type ComposantLien, TableauDonnees, TexteSurligne } from "@emine/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { DateAttente } from "../demande/date-attente";
@@ -57,7 +57,9 @@ export function TableauTravail({
           entete: t("colonnes.numero"),
           rendu: (d) => (
             <span className="flex flex-col">
-              <span className="font-semibold tabular-nums">{surligne(d.numero ?? "")}</span>
+              <span className={cn("font-semibold", classesReference)}>
+                {surligne(d.numero ?? "")}
+              </span>
               <MentionPassages passages={d.passages} bloque={d.bloque} />
             </span>
           ),

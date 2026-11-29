@@ -2,37 +2,46 @@
 
 ## PR à fusionner, dans cet ordre
 
-1. **#127 `fix/6bis-site-connexion`** (base `main`) : site public (gabarit commun, 4 étapes, nombre de documents lu dans le catalogue, mentions légales) et connexion (« Chaque connexion est enregistrée », « Créer un compte » investisseur avec vérification de l'e-mail, fiche créée à la première connexion).
-2. **#128 `fix/6bis-tableau-ministre`** (empilée sur #127, contient #127) : évolution des 12 derniers mois, délai moyen par document, export PDF du pilotage ; clôture du lot (ce fichier, `docs/03`, `CLAUDE.md`).
+Pile A (site, connexion, charte) :
+
+1. **#129 `tech/6ter-charte`** (base `main`) : charte des écrans dans `CLAUDE.md`, axe et Lighthouse en CI, page de connexion sans PatternFly.
+2. **#130 `fix/6ter-site-public`** (empilée sur #129) : en-tête compact, pied commun, langue, conditions d'utilisation, confidentialité, aide.
+3. **#131 `fix/6ter-inscription-connexion`** (empilée sur #130) : inscription par e-mail, conditions, « Choisissez votre mot de passe », e-mail valable 24 h.
+
+Pile B (application, pilotage, mesures) :
+
+4. **#132 `fix/6ter-menu-espace`** (base `main`) : page active commune, info-bulles du menu, premier accueil de l'investisseur, profil « Investisseur » (**V42**).
+5. **#133 `fix/6ter-pilotage-ministre`** (empilée sur #132) : rapport PDF officiel avec graphiques, onglets de période, `pnpm db:demo`.
+6. **#134 `tech/6ter-mesures`** (empilée sur #133, contient aussi la pile A) : corrections Lighthouse et axe, mesures, bilan du lot.
 
 ## Après la fusion, sur le poste
 
-1. `pnpm install` : nouvelle dépendance Recharts.
-2. `pnpm api:client` : OpenAPI modifiée (évolution mensuelle, export « rapport »).
-3. `pnpm infra:keycloak:reset` : realm modifié (inscription ouverte, attribut téléphone, rôle par défaut Investisseur, téléphones des personas).
-4. Redémarrer `pnpm dev` : code Java modifié (l'API ne se recharge pas seule).
+1. `pnpm install` : nouvelles dépendances de test (`@axe-core/playwright`, `@lhci/cli`).
+2. `pnpm api:client` : OpenAPI modifiée (graphiques et langue du rapport PDF).
+3. `pnpm infra:keycloak:reset` : realm modifié (e-mail identifiant, conditions, lien de 24 h, téléphone avec espaces) et variable `PUBLIC_WEB_URL` passée au conteneur.
+4. Redémarrer `pnpm dev` : code Java modifié et migration **V42** (appliquée au démarrage de l'API).
+5. Avant une présentation : `pnpm db:demo` (activité fictive sur 12 mois ; déjà chargée dans la base de développement de ce poste).
 
-5. `pnpm db:seed` : la base de développement n'a pas encore le persona Secrétaire général ajouté par #122 (`s.toure@e-mine.test`) ; sans lui, son test de fumée affiche « Votre compte n'est pas encore activé ».
-
-Aucune migration, aucune variable nouvelle.
+Aucune variable nouvelle dans `.env`.
 
 ## État
 
-- **Lot 6 bis** : terminé avec #127 et #128 (#118 à #123 déjà fusionnées). Bilan : `docs/03` §10.
-- **Outillage** (plan du 29/11/2026) : étapes 1 à 3 faites (#124 à #126) ; 4 à faire : hook de début de session affichant l'état réel du dépôt (branche, PR ouvertes, dernière migration, copie sur `main`) ; 5 plus tard : worktrees limités aux stories indépendantes.
-- **Lot 7** (catalogue réel du Ministère) : sur accord du porteur, après la recette du lot 6 bis. Il comprend maintenant **US-01.9** (organisation de l'investisseur) et l'intitulé « Directeur national des Mines » sur le PDF et la vérification publique.
+- **Lot 6-ter** : terminé, en attente de la recette du porteur. Bilan : `docs/03` §10.
+- **Lot 7** : sur accord du porteur, après la recette du lot 6-ter ; consignes du décret D/2014/012 à recevoir. Notes déjà inscrites dans `docs/03` (catalogue public en liste et fiches, « Directeur national des Mines » pour AEX et ARF).
+- **Outillage** : étape 4 (hook de début de session affichant l'état du dépôt) toujours à faire.
 
 ## Non fait, et pourquoi
 
-- Titre « Directeur national des Mines » dans le seed : reporté au lot 7. Il passe par une nouvelle version gouvernée des fiches (clé étrangère vers `titre_signataire`).
-- Captures de la page d'inscription Keycloak : non prises, car le realm de développement n'a pas été réinitialisé (étape 3 ci-dessus). Test du realm et test d'intégration de l'API à la place.
+- **Lighthouse ≥ 90 sur le tableau de bord en mobile** : médiane 80 à 86 selon les mesures (ordinateur 96 à 97). Cause mesurée : l'application envoie au navigateur toutes ses traductions (142 Ko) à chaque page. La correction (traductions par composant client) touche toute l'application : proposée « plus tard ».
+- **Mot de passe dans le formulaire d'inscription** : Keycloak 26 le fait choisir après la vérification de l'e-mail (recommandation de sécurité ; l'option contraire est dépréciée). Repli prévu par le porteur appliqué (`docs/02` §6).
+- **Apostrophes droites et sigles seuls (EIES, RCCM)** dans les libellés du catalogue : données de l'API, reprises avec le catalogue réel (lot 7).
 
 ## Points ouverts
 
 - **Date d'effet propre des fiches du catalogue** : US-02.15 du lot 7.
 - **Séparation des tâches** sur les remboursements (le Responsable fiscal propose, le Directeur valide) : à confirmer en recette.
 - **Format réel du relevé** et **convention TrésorPay** à obtenir de la banque et du Trésor ; `RELEVE_EXEMPLE_ACTIF=false` en recette et production.
-- « Directeur général » (AEX, ARF) : c'est le **Directeur national des Mines** (porteur, 29/11/2026), à appliquer au lot 7.
+- **Textes juridiques provisoires** (conditions d'utilisation, confidentialité, mentions légales) : à valider par le Service juridique du Ministère ; durée de conservation des données à fixer.
 - Noms de DTO en double antérieurs au lot 5 (`ApprobationDto`, `MotifRefusDto`, `ParametresDelaiDto`) : à renommer.
-- Lot 8 : double authentification (code par e-mail, US-01.8), emblème et canal d'assistance réels ; titre tronqué de la barre du haut à 375 px ; bloc « Dossiers à traiter » vide qui redit la carte « À décider ou à signer ».
-- Tests de l'application : en parallèle complet sur le poste chargé (services démarrés), des délais de 5 s sont dépassés ; `--maxWorkers=2` passe (346 tests). À surveiller en CI.
+- Lot 8 : double authentification (code par e-mail, US-01.8), emblème et canal d'assistance réels ; bloc « Dossiers à traiter » vide qui redit la carte « À décider ou à signer ».
+- Tests de l'application : `--maxWorkers=2` sur le poste chargé (346 tests).

@@ -183,6 +183,10 @@ describe("traitement en série", () => {
       "href",
       "/demandes/4?file=tout",
     );
+    // R3 : le numéro ne se coupe jamais sur deux lignes (lot 6-ter, relecture).
+    expect(screen.getByText("DEM-2026-000004").closest("span")?.className).toContain(
+      "whitespace-nowrap",
+    );
   });
 });
 

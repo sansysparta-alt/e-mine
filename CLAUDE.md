@@ -7,7 +7,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 ## État du projet
 
 - **Où on en est** : `docs/08-reprise.md` (PR à fusionner, étapes sur le poste, points ouverts), tenu à jour par la skill `fin-de-sprint`.
-- Dernier sprint : **lot 6 bis terminé** (#118 → #126 fusionnées ; #127 site et connexion, #128 tableau du Ministre à fusionner dans cet ordre, bilan `docs/03` §10) ; ensuite le lot 7 sur accord du porteur. Périmètre V1 : `docs/07` §9 ; décisions V1 du porteur : `docs/01` §3. Pour une story de la V1, sa version allégée dans `docs/07` fait foi.
+- Dernier sprint : **lot 6-ter terminé** (charte et finitions : #129 → #131 puis #132 → #134 à fusionner dans cet ordre, bilan `docs/03` §10) ; ensuite le lot 7 sur accord du porteur (consignes du décret D/2014/012). Périmètre V1 : `docs/07` §9 ; décisions V1 du porteur : `docs/01` §3. Pour une story de la V1, sa version allégée dans `docs/07` fait foi.
 - Dépôt public `https://github.com/sansysparta-alt/e-mine`. Sprint lancé par **`/sprint <id>`** (skill `sprint`). Permissions : `.claude/settings.json` (commit, push de branche et PR autorisés ; fusion et suppressions sur accord ; push sur `main` et réécriture d'historique interdits).
 - Là où `docs/07` (§4, §5) parle de `/clear` par story, de worktrees créés par le porteur ou de fusion en fin de journée, **la méthode de ce fichier prévaut**.
 
@@ -113,7 +113,7 @@ Une seule charte pour **tout écran, existant ou nouveau** : site public, pages 
 - **I4 Titre d'onglet** propre à chaque page : « <Page> · e-mine ».
 
 **Navigation (N)**
-- **N1 Page active** : un seul style sur le site et l’application (classe commune de `packages/ui`) : fond légèrement plus clair aux coins arrondis sur toute la ligne, texte en gras, icône dans la couleur d'accent, `aria-current="page"` ; jamais de barre latérale colorée.
+- **N1 Page active** : un seul style sur le site et l’application (`classesLienNavigation`) : fond légèrement plus clair aux coins arrondis sur toute la ligne, texte en gras, icône dans la couleur d'accent, `aria-current="page"` ; jamais de barre latérale colorée.
 - **N2 Menu replié** : chaque icône affiche le nom de sa page en info-bulle, au survol **et** au focus clavier (rien seulement au survol, E5).
 - **N3 Repères** : lien d'évitement « Aller au contenu » en premier ; fil d'Ariane sur chaque page de détail ; focus toujours visible ; « Où suis-je, que dois-je faire, que se passe-t-il ensuite » (E2).
 - **N4 Barre du haut** : à 375 px, aucun texte coupé ; un titre qui ne tient pas est retiré (le titre de la page suffit).
