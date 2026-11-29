@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@emine/ui";
+import { classesLienNavigation, cn } from "@emine/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -12,7 +12,7 @@ export function estActif(chemin: string, href: string): boolean {
   return href === "/" ? chemin === "/" : chemin === href || chemin.startsWith(`${href}/`);
 }
 
-/** Menu du site public : la rubrique courante est signalée (aria-current) et soulignée d'or. */
+/** Menu du site public : page active au style commun de l'application (charte N1), aria-current. */
 export function NavigationPublique({ liens, libelle }: { liens: LienPublic[]; libelle: string }) {
   const chemin = usePathname() ?? "/";
   return (
@@ -25,11 +25,7 @@ export function NavigationPublique({ liens, libelle }: { liens: LienPublic[]; li
               <Link
                 href={l.href}
                 aria-current={actif ? "page" : undefined}
-                className={cn(
-                  "flex min-h-11 items-center rounded-lg px-3 text-base text-ice hover:bg-white/10 hover:text-white",
-                  actif &&
-                    "bg-white/15 font-semibold text-white shadow-[inset_0_-3px_0_var(--color-or)]",
-                )}
+                className={classesLienNavigation(actif)}
               >
                 {l.libelle}
               </Link>

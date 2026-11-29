@@ -27,6 +27,7 @@ coverage/
 playwright-report/
 test-results/
 tests/e2e/captures/
+tests/e2e/lighthouse/
 # Généré
 packages/api-client/src/generated/
 api/src/main/generated/

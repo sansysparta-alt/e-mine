@@ -11,6 +11,10 @@
   --color-sky: #5aa9f0;
   --color-ice: #eaf2fc;
   --color-or: #c9a227;
+  /* Couleurs nationales (bande sous l'en-tête officiel et au pied) : décoratives, jamais du texte. */
+  --color-guinee-rouge: #ce1126;
+  --color-guinee-jaune: #fcd116;
+  --color-guinee-vert: #009460;
 
   --color-texte: #0a1f44;
   --color-texte-doux: #3b4a66;

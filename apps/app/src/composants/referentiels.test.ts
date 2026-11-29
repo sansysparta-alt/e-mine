@@ -37,7 +37,7 @@ describe("référentiels traduits (bilingue FR / EN)", () => {
     expect(libelleProfil("ADMIN_TECH", "Administrateur Technique", tFr)).toBe(
       "Administrateur technique",
     );
-    expect(libelleProfil("INVESTISSEUR", "x", tEn)).toBe("Foreign investor");
+    expect(libelleProfil("INVESTISSEUR", "x", tEn)).toBe("Investor");
     expect(libelleProfilParNom("Agent du guichet unique (CPDM)", tEn)).toBe(
       "One-stop shop agent (CPDM)",
     );

@@ -84,6 +84,32 @@ describe("gabarit de l'application", () => {
     expect(localStorage.getItem("emine:interface:menu-replie")).toBe("1");
   });
 
+  it("page active : fond clair arrondi, gras, icône d'accent, jamais de barre latérale (N1)", () => {
+    afficher();
+    const nav = screen.getAllByRole("navigation", { name: "Navigation principale" })[0]!;
+    const actif = within(nav).getByRole("link", { name: /^Mes demandes/ });
+    expect(actif.className).toContain("bg-white/15");
+    expect(actif.className).toContain("font-semibold");
+    expect(actif.className).toContain("[&_svg]:text-or");
+    expect(actif.className).not.toMatch(/shadow-\[inset/);
+  });
+
+  it("menu replié : nom de la page en info-bulle au survol et au focus, Échap la ferme (N2)", () => {
+    afficher();
+    fireEvent.click(screen.getByRole("button", { name: "Réduire le menu" }));
+    const nav = screen.getAllByRole("navigation", { name: "Navigation principale" })[0]!;
+    const lien = within(nav).getByRole("link", { name: "Tableau de bord" });
+    expect(lien).not.toHaveAttribute("title");
+    fireEvent.focus(lien);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Tableau de bord");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.mouseEnter(lien);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Tableau de bord");
+    fireEvent.mouseLeave(lien);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("ouvre le tiroir mobile et le ferme avec Échap", () => {
     afficher();
     fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));

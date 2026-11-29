@@ -3,6 +3,7 @@ export { Alerte, type AlerteProps } from "./composants/alerte";
 export { Bouton, type BoutonProps } from "./composants/bouton";
 export { BoutonCopier } from "./composants/bouton-copier";
 export { Carte, type CarteProps } from "./composants/carte";
+export { BandeNationale } from "./composants/bande-nationale";
 export { LienEvitement } from "./composants/lien-evitement";
 export {
   accorder,
@@ -87,3 +88,4 @@ export { correspond, decouper, normaliser, TexteSurligne } from "./texte";
 export { avecReferences, MOTIF_REFERENCE, TexteReferences } from "./references";
 export { ChampMontant, type ChampMontantProps } from "./composants/champ-montant";
 export { CLES_SIGNATAIRES } from "./signataires";
+export { classesLienNavigation } from "./navigation";

@@ -24,9 +24,10 @@
     "demandes": {
       "titre": "My requests",
       "vide": "You have no requests yet.",
-      "aide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the filing fee.",
+      "aide": "Your first request takes a few minutes: choose the document, attach your supporting documents, then pay the filing fee.",
       "nouvelle": "New request",
-      "toutes": "See all my requests ({nombre})"
+      "toutes": "See all my requests ({nombre})",
+      "premiere": "Submit my first request"
     },
     "dossiers": {
       "titre": "Latest requests",
@@ -240,6 +241,24 @@
       "valeur": "Value",
       "delaiCatalogue": "Catalogue time limit",
       "fichier": "dashboard"
+    },
+    "premiersPas": {
+      "titre": "Welcome to e-mine, {prenom}",
+      "texte": "Your account is ready. Here is how to obtain a document from the Ministry of Mines and Geology:",
+      "etapes": {
+        "choisir": {
+          "titre": "Choose the document",
+          "texte": "Supporting documents, processing time and fees are shown for each document."
+        },
+        "deposer": {
+          "titre": "Submit the request",
+          "texte": "Fill in the form and attach your supporting documents; your entry is saved as a draft."
+        },
+        "suivre": {
+          "titre": "Pay and track",
+          "texte": "Pay the filing fee, then track each step here. You are notified by email."
+        }
+      }
     }
   },
   "demande": {
@@ -1988,7 +2007,7 @@
       "FISCAL": "Tax officer",
       "DIRECTEUR": "National Director of Mines",
       "MINISTRE": "Minister",
-      "INVESTISSEUR": "Foreign investor",
+      "INVESTISSEUR": "Investor",
       "SOCIETE_MINIERE": "Mining company",
       "COMMUNAUTE": "Local community",
       "PME": "Guinean SME",
