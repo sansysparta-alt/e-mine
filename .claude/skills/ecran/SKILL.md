@@ -5,7 +5,7 @@ description: Règles d'écran e-mine (socle commun, règles générales, règles
 
 # Écrans e-mine
 
-Chaque écran est soigné dès la première version : le porteur du projet ne repasse pas derrière. Un nouvel écran doit avoir l'air d'avoir toujours été là ; un besoin qui ne rentre pas dans le socle **fait évoluer le socle**, jamais un cas à part. Les composants cités ici existent (vérifié par `packages/ui/src/skill-ecran.test.ts`).
+Chaque écran est soigné dès la première version : la recette du porteur du projet ne doit trouver que des détails. Un nouvel écran doit avoir l'air d'avoir toujours été là ; un besoin qui ne rentre pas dans le socle **fait évoluer le socle**, jamais un cas à part. Les composants cités ici existent (vérifié par `packages/ui/src/skill-ecran.test.ts`).
 
 ## 1. Socle commun (obligatoire)
 
@@ -65,7 +65,7 @@ Chaque écran est soigné dès la première version : le porteur du projet ne re
 ## 5. Avant d'ouvrir la PR d'un écran
 
 1. Tests du composant et `messages.test.ts` verts (accords, lexique, libellés).
-2. **Captures** : `pnpm recette:captures -- --chemins=/<écran> -g <PROFIL>` pour chaque profil concerné (services démarrés), puis **regarder** les images de `tests/e2e/captures/` (ordinateur et mobile) au regard des § 2 à 4.
+2. **Captures** : `pnpm recette:captures -- --chemins=/<écran> -g <PROFIL>` pour chaque profil concerné (services démarrés), puis **lancer le sous-agent `relecteur-ecrans`** (Agent, `subagent_type: "relecteur-ecrans"`) en lui donnant les profils, les chemins et ce que l'écran doit permettre. Corriger chaque point **Bloquant**, refaire les captures et relancer le relecteur jusqu'à ce qu'il n'en reste aucun ; les **Détails** retenus sont corrigés, les autres cités dans la PR. Une famille qu'il signale comme récurrente va dans `docs/09-lecons-recette.md`.
 3. `pnpm e2e:fumee -g <PROFIL>` si la navigation, un écran partagé ou un droit a changé.
 4. Relire l'écran comme le profil connecté : libellés, un seul badge, chiffres identiques aux autres écrans, états vides et erreurs, prochaine étape claire.
 5. Une remarque de recette qui revient : la classer dans `docs/09-lecons-recette.md` et faire monter sa protection (test, lint) plutôt qu'ajouter une ligne ici.
