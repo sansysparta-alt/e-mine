@@ -59,17 +59,22 @@ describe("charte des écrans de CLAUDE.md (lot 6-ter)", () => {
 });
 
 describe("skill « ecran » : les noms cités existent (L-01)", () => {
-  it("chaque composant, fonction ou prop cité est présent dans le code", () => {
-    const code = SOURCES.flatMap((d) => fichiers(d, /\.(tsx?|java)$/))
-      .filter((f) => !/\.test\.tsx?$/.test(f))
-      .map((f) => readFileSync(f, "utf8"))
-      .join("\n");
-    // Noms de skills (`ecran`) : ce ne sont pas des noms de code.
-    const absents = nomsCites(readFileSync(SKILL, "utf8") + charte())
-      .filter((nom) => nom !== "ecran")
-      .filter((nom) => !new RegExp(`\\b${nom}\\b`).test(code));
-    expect(absents).toEqual([]);
-  });
+  // Lit tout le code source : long quand les tests tournent en parallèle (Turborepo).
+  it(
+    "chaque composant, fonction ou prop cité est présent dans le code",
+    { timeout: 30_000 },
+    () => {
+      const code = SOURCES.flatMap((d) => fichiers(d, /\.(tsx?|java)$/))
+        .filter((f) => !/\.test\.tsx?$/.test(f))
+        .map((f) => readFileSync(f, "utf8"))
+        .join("\n");
+      // Noms de skills (`ecran`) : ce ne sont pas des noms de code.
+      const absents = nomsCites(readFileSync(SKILL, "utf8") + charte())
+        .filter((nom) => nom !== "ecran")
+        .filter((nom) => !new RegExp(`\\b${nom}\\b`).test(code));
+      expect(absents).toEqual([]);
+    },
+  );
 
   it("la revue avant la PR lance le sous-agent relecteur-ecrans", () => {
     expect(readFileSync(SKILL, "utf8")).toContain("relecteur-ecrans");

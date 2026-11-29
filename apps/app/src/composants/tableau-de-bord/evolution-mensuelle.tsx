@@ -60,6 +60,7 @@ export function EvolutionMensuelle({ mois }: EvolutionMensuelleProps) {
             <div className="h-64" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
+                  accessibilityLayer={false}
                   data={donnees}
                   margin={{ top: 4, right: 20, bottom: 0, left: 0 }}
                   barGap={2}
@@ -118,6 +119,7 @@ export function EvolutionMensuelle({ mois }: EvolutionMensuelleProps) {
             <div className="h-64" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
+                  accessibilityLayer={false}
                   data={donnees}
                   margin={{ top: 4, right: 20, bottom: 0, left: 0 }}
                   barCategoryGap="20%"

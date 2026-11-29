@@ -75,7 +75,13 @@ export function CarteChiffre({
         </p>
         {Icone ? <Icone aria-hidden="true" className="size-5 shrink-0 text-royal" /> : null}
       </div>
-      <p className="mt-2 font-titre text-3xl font-bold text-navy">{valeur}</p>
+      {/* Taille selon la largeur de la carte : un grand montant (« 252 000 000 GNF ») tient dans une
+          carte étroite sans déborder ni se couper (lot 6-ter, relecture ; charte D1, Q2). */}
+      <div className="@container">
+        <p className="mt-2 font-titre text-2xl font-bold text-navy tabular-nums @[17rem]:text-3xl">
+          {valeur}
+        </p>
+      </div>
       {precision ? <p className="mt-1 text-sm text-texte-doux">{precision}</p> : null}
     </>
   );
