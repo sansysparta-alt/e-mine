@@ -3,6 +3,8 @@
 import { ChevronsLeft, ChevronsRight, type LucideIcon, Menu, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "../cn";
+import { classesLienNavigation } from "../navigation";
+import { BandeNationale } from "./bande-nationale";
 import { initiales } from "./menu-utilisateur";
 import type { ComposantLien } from "./liste";
 
@@ -123,6 +125,25 @@ export function GabaritApplication({
     ecrireReplie(!replie);
   }
 
+  // Menu replié : nom de la page en info-bulle au survol et au focus de chaque icône (charte N2).
+  // Position fixe : la barre latérale défile, une bulle positionnée dedans serait coupée.
+  const [bulle, setBulle] = useState<{ texte: string; haut: number; gauche: number } | null>(null);
+  function proprietesBulle(texte: string, compact: boolean) {
+    if (!compact) return {};
+    const montrer = (e: { currentTarget: HTMLElement }) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      setBulle({ texte, haut: r.top + r.height / 2, gauche: r.right + 8 });
+    };
+    const cacher = () => setBulle(null);
+    return { onMouseEnter: montrer, onFocus: montrer, onMouseLeave: cacher, onBlur: cacher };
+  }
+  useEffect(() => {
+    if (!bulle) return;
+    const surTouche = (e: KeyboardEvent) => e.key === "Escape" && setBulle(null);
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [bulle]);
+
   // Tiroir mobile : Échap ferme, le focus va dans le tiroir puis revient au bouton.
   // Le focus reste dans le tiroir (Tab boucle), et la page derrière ne défile plus.
   useEffect(() => {
@@ -178,14 +199,9 @@ export function GabaritApplication({
                   <Lien
                     href={e.href}
                     aria-current={e.actif ? "page" : undefined}
-                    title={compact ? e.libelle : undefined}
                     onClick={mobile ? () => setTiroir(false) : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-lg px-3 text-base text-ice hover:bg-white/10 hover:text-white",
-                      e.actif &&
-                        "bg-white/15 font-semibold text-white shadow-[inset_3px_0_0_var(--color-or)]",
-                      compact && "justify-center px-0",
-                    )}
+                    {...proprietesBulle(e.libelle, compact)}
+                    className={classesLienNavigation(e.actif, compact)}
                   >
                     <span className="relative shrink-0">
                       <Icone aria-hidden="true" className="size-5" />
@@ -246,8 +262,8 @@ export function GabaritApplication({
       <div className="px-3 pt-4">
         <Lien
           href={actionPrincipale.href}
-          title={replie && !mobile ? actionPrincipale.libelle : undefined}
           onClick={mobile ? () => setTiroir(false) : undefined}
+          {...proprietesBulle(actionPrincipale.libelle, replie && !mobile)}
           className={cn(
             "flex min-h-11 items-center justify-center gap-2 rounded-lg bg-or px-3 font-semibold text-navy hover:bg-white",
             replie && !mobile && "px-0",
@@ -263,12 +279,9 @@ export function GabaritApplication({
     aide ? (
       <Lien
         href={aide.href}
-        title={replie && !mobile ? aide.libelle : undefined}
         onClick={mobile ? () => setTiroir(false) : undefined}
-        className={cn(
-          "flex min-h-11 items-center gap-3 rounded-lg px-3 text-ice hover:bg-white/10 hover:text-white",
-          replie && !mobile && "justify-center px-0",
-        )}
+        {...proprietesBulle(aide.libelle, replie && !mobile)}
+        className={classesLienNavigation(false, replie && !mobile)}
       >
         <aide.icone aria-hidden="true" className="size-5 shrink-0" />
         <span className={cn(replie && !mobile && "sr-only")}>{aide.libelle}</span>
@@ -277,6 +290,15 @@ export function GabaritApplication({
 
   return (
     <div className="min-h-dvh bg-fond lg:flex">
+      {bulle ? (
+        <span
+          role="tooltip"
+          style={{ top: bulle.haut, left: bulle.gauche }}
+          className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-md bg-navy px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap text-white shadow-lg ring-1 ring-white/20"
+        >
+          {bulle.texte}
+        </span>
+      ) : null}
       {/* Navigation latérale (grand écran) */}
       <aside
         className={cn(
@@ -352,6 +374,7 @@ export function GabaritApplication({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre du haut */}
         <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-bordure bg-white px-4 sm:px-6">
+          <BandeNationale className="absolute inset-x-0 top-0" />
           <button
             ref={boutonMenu}
             type="button"
@@ -363,7 +386,11 @@ export function GabaritApplication({
             <Menu aria-hidden="true" className="size-6" />
             <span className="sr-only">{libelles.ouvrirMenu}</span>
           </button>
-          <p className="min-w-0 flex-1 truncate font-titre text-lg font-bold text-navy">{titre}</p>
+          {/* À 375 px, le titre (déjà en tête de page) serait coupé : il n'est pas affiché (N4). */}
+          <p className="hidden min-w-0 flex-1 truncate font-titre text-lg font-bold text-navy sm:block">
+            {titre}
+          </p>
+          <span aria-hidden="true" className="flex-1 sm:hidden" />
           {recherche}
           <div className="flex items-center gap-3">
             {actionsEntete}

@@ -53,7 +53,7 @@ export const CODES_PROFILS: Record<string, string> = {
   "Directeur national des Mines": "DIRECTEUR",
   Ministre: "MINISTRE",
   "Secrétaire général": "SECRETAIRE_GENERAL",
-  "Investisseur extérieur": "INVESTISSEUR",
+  Investisseur: "INVESTISSEUR",
   "Société minière": "SOCIETE_MINIERE",
   "Communauté locale": "COMMUNAUTE",
   "PME guinéenne": "PME",

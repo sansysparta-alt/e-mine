@@ -100,7 +100,7 @@ test("la langue choisie sur la page de connexion est reprise par l'application",
   await seConnecter(page, "f.bangoura@horizon-invest.test", MOT_DE_PASSE, "Access my account");
   await expect(page).toHaveURL(/\/tableau-de-bord/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByText("Foreign investor").first()).toBeVisible();
+  await expect(page.getByText("Investor", { exact: true }).first()).toBeVisible();
   // Retour au français depuis l'application : la page de connexion suit.
   // Le menu ne s'ouvre qu'une fois la page interactive : nouvel essai tant qu'il reste fermé.
   const francais = page.getByRole("menuitemradio", { name: "Français" });

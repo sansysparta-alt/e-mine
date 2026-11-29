@@ -151,7 +151,7 @@ describe("tableau de bord du demandeur (correctifs ergonomie)", () => {
       <VueTableauDeBord
         prenom="Fodé"
         nom="Bangoura"
-        profilLibelle="Investisseur extérieur"
+        profilLibelle="Investisseur"
         profil="demandeur"
         demandes={[deposee, brouillon]}
         libelles={libelles}
@@ -185,6 +185,15 @@ describe("tableau de bord du demandeur (correctifs ergonomie)", () => {
       />,
     );
     expect(screen.getByText("Vous n'avez encore aucune demande.")).toBeInTheDocument();
+    // Premier usage (lot 6-ter, charte S3) : bienvenue et premières étapes, pas « Vos demandes
+    // suivent leur cours » ; l'action suivante dans l'encadré vide.
+    expect(screen.getByText("Bienvenue sur e-mine, Fodé")).toBeVisible();
+    expect(screen.getByText("Choisir le document")).toBeVisible();
+    expect(screen.queryByText(/suivent leur cours/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Déposer ma première demande" })).toHaveAttribute(
+      "href",
+      "/demandes/nouvelle",
+    );
   });
 
   it("déduit l'action attendue du statut et des frais", () => {

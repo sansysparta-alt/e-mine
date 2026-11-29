@@ -283,11 +283,22 @@ export function VueTableauDeBord({
 
       {profil === "demandeur" ? (
         <>
-          <CeQueJeDoisFaire aFaire={aFaire} libelles={libelles} />
+          {/* Premier usage (charte S3) : bienvenue et premières étapes, tant qu'aucune demande
+              n'existe ; ensuite, « Ce que je dois faire ». */}
+          {(vues?.total ?? 0) === 0 && aFaire.length === 0 ? (
+            <PremiersPas prenom={prenom} />
+          ) : (
+            <CeQueJeDoisFaire aFaire={aFaire} libelles={libelles} />
+          )}
           {/* Pas de cartes qui répètent les filtres de « Mes demandes » (lot 6-bis, R7) : ce que
               l'usager doit faire, puis ses demandes récentes et le lien vers toutes. */}
           {/* « Nouvelle demande » : un seul bouton, celui du menu (lot 6-bis, R6). */}
-          <DemandesRecentes demandes={demandes} libelles={libelles} total={vues?.total ?? 0} />
+          <DemandesRecentes demandes={demandes} libelles={libelles} total={vues?.total ?? 0}>
+            {/* Encadré vide : l'action suivante (charte S2), demandée par le porteur (lot 6-ter). */}
+            <Bouton asChild>
+              <Link href="/demandes/nouvelle">{t("demandes.premiere")}</Link>
+            </Bouton>
+          </DemandesRecentes>
         </>
       ) : null}
 
@@ -551,6 +562,34 @@ export function VueTableauDeBord({
         </>
       ) : null}
     </div>
+  );
+}
+
+const ETAPES_PREMIERS_PAS = ["choisir", "deposer", "suivre"] as const;
+
+/** Premier accueil d'un demandeur sans demande (charte S3) : bienvenue et premières étapes. */
+function PremiersPas({ prenom }: { prenom: string }) {
+  const t = useTranslations("tableauDeBord.premiersPas");
+  return (
+    <Carte titre={t("titre", { prenom })}>
+      <p className="text-texte-doux">{t("texte")}</p>
+      <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+        {ETAPES_PREMIERS_PAS.map((cle, i) => (
+          <li key={cle} className="flex gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ice font-semibold text-royal"
+            >
+              {i + 1}
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-semibold text-navy">{t(`etapes.${cle}.titre`)}</span>
+              <span className="text-sm text-texte-doux">{t(`etapes.${cle}.texte`)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Carte>
   );
 }
 

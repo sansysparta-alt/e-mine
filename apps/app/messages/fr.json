@@ -24,9 +24,10 @@
     "demandes": {
       "titre": "Mes demandes",
       "vide": "Vous n'avez encore aucune demande.",
-      "aide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais.",
+      "aide": "Votre première demande se dépose en quelques minutes : choisissez le document, joignez vos pièces, puis payez les frais.",
       "nouvelle": "Nouvelle demande",
-      "toutes": "Voir toutes mes demandes ({nombre})"
+      "toutes": "Voir toutes mes demandes ({nombre})",
+      "premiere": "Déposer ma première demande"
     },
     "dossiers": {
       "titre": "Dernières demandes",
@@ -240,6 +241,24 @@
       "valeur": "Valeur",
       "delaiCatalogue": "Délai du catalogue",
       "fichier": "tableau de bord"
+    },
+    "premiersPas": {
+      "titre": "Bienvenue sur e-mine, {prenom}",
+      "texte": "Votre compte est prêt. Voici comment obtenir un document du Ministère des Mines et de la Géologie :",
+      "etapes": {
+        "choisir": {
+          "titre": "Choisir le document",
+          "texte": "Pièces à fournir, délai de traitement et frais sont indiqués pour chaque document."
+        },
+        "deposer": {
+          "titre": "Déposer la demande",
+          "texte": "Remplissez le formulaire et joignez vos pièces ; votre saisie est gardée en brouillon."
+        },
+        "suivre": {
+          "titre": "Payer et suivre",
+          "texte": "Payez les frais, puis suivez chaque étape ici. Vous êtes prévenu par e-mail."
+        }
+      }
     }
   },
   "demande": {
@@ -1988,7 +2007,7 @@
       "FISCAL": "Responsable fiscal",
       "DIRECTEUR": "Directeur national des Mines",
       "MINISTRE": "Ministre",
-      "INVESTISSEUR": "Investisseur extérieur",
+      "INVESTISSEUR": "Investisseur",
       "SOCIETE_MINIERE": "Société minière",
       "COMMUNAUTE": "Communauté locale",
       "PME": "PME guinéenne",
