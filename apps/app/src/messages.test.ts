@@ -1,3 +1,5 @@
+import { ecartsLexique } from "@emine/ui/lexique";
+
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
@@ -48,5 +50,9 @@ describe("traductions de l'application", () => {
       );
       expect(nonAccordes).toEqual([]);
     }
+  });
+
+  it("chaque terme métier a une seule traduction anglaise (lexique, L-02)", () => {
+    expect(ecartsLexique(fr, en)).toEqual([]);
   });
 });

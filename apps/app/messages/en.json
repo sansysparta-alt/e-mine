@@ -24,7 +24,7 @@
     "demandes": {
       "titre": "My requests",
       "vide": "You have no requests yet.",
-      "aide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees.",
+      "aide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the filing fee.",
       "nouvelle": "New request",
       "toutes": "See all my requests ({nombre})"
     },
@@ -63,12 +63,12 @@
     "aFaire": {
       "titre": "{nombre, plural, one {What I need to do (#)} other {What I need to do (#)}}",
       "explication": {
-        "FRAIS": "Filing fee to pay: {montant}. The front desk will then review your file.",
+        "FRAIS": "Filing fee to pay: {montant}. The one-stop shop will then review your file.",
         "DROITS": "Approved: duties to pay, {montant}, to obtain your document.",
         "COMPLEMENT": "Additional documents are requested."
       },
       "explicationSansMontant": {
-        "FRAIS": "Filing fee to pay. The front desk will then review your file.",
+        "FRAIS": "Filing fee to pay. The one-stop shop will then review your file.",
         "DROITS": "Approved: duties to pay to obtain your document.",
         "COMPLEMENT": "Additional documents are requested."
       },
@@ -115,7 +115,7 @@
       "titre": "Steering",
       "retard": {
         "titre": "{nombre, plural, one {# file overdue against the catalogue time limit} other {# files overdue against the catalogue time limits}}",
-        "texte": "Catalogue time limit counted in calendar days from payment of the fees, payment day included, excluding pauses (additional information, fees due), to date.",
+        "texte": "Catalogue time limit counted in calendar days from payment of the filing fee, payment day included, excluding pauses (additional information, duties due), to date.",
         "lien": "See overdue files",
         "aucun": "No overdue file as of today",
         "aucunTexte": "All files in progress are within the catalogue time limits."
@@ -304,7 +304,7 @@
     "depot": {
       "piecesJointes": "Attached documents: {nombre}",
       "manquantesTitre": "Mandatory documents to attach before submitting:",
-      "manquantes": "Add them in the Attachments section. The front desk officer will then check their content.",
+      "manquantes": "Add them in the Attachments section. The one-stop shop officer will then check their content.",
       "declaration": "I solemnly declare that the information provided is accurate and that the attached documents are authentic.",
       "impossible": "The request cannot be submitted yet.",
       "manques": {
@@ -389,7 +389,7 @@
         "echeance": "Expected time limit: {delai, plural, one {# day} other {# days}}, so a response is expected by {date}.",
         "nonDemarre": "Expected time limit: {delai, plural, one {# day} other {# days}}, starting from payment of the filing fee.",
         "pauseComplement": "Expected time limit: {delai, plural, one {# day} other {# days}}. It is paused until you answer the request for additional information.",
-        "pauseDroits": "Expected time limit: {delai, plural, one {# day} other {# days}}. It is paused until the fees are paid.",
+        "pauseDroits": "Expected time limit: {delai, plural, one {# day} other {# days}}. It is paused until the duties are paid.",
         "depasse": "The expected time limit ({delai, plural, one {# day} other {# days}}) has been exceeded by {jours, plural, one {# day} other {# days}}. The department concerned has been informed."
       },
       "demandeurPaiementVerification": "Your payment is being checked by the finance department. A transfer is confirmed once the bank statement is received; you will be notified. There is nothing for you to do for now.",
@@ -430,7 +430,7 @@
       "anciennes": "Previous versions: {piece}"
     },
     "delaiNonDemarre": "starts when the fees are paid",
-    "delaiPauseDroits": "paused until the fees due are paid"
+    "delaiPauseDroits": "paused until the duties are paid"
   },
   "mesDemandes": {
     "titre": "My requests",
@@ -521,7 +521,7 @@
       "effacer": "Clear search",
       "partout": "Search all requests"
     },
-    "aucuneAide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the fees.",
+    "aucuneAide": "Submit a request with the “New request” button in the menu: choose the document, attach your files, then pay the filing fee.",
     "traiter": "Process",
     "exportRecherche": "Search: {texte}"
   },
@@ -738,7 +738,7 @@
         },
         "payeDroits": {
           "titre": "Payment confirmed",
-          "texte": "Thank you. Your fees have been received by the Public Treasury and your receipt is ready. Your document will now be signed; you will be notified as soon as it is available."
+          "texte": "Thank you. Your duties have been received by the Public Treasury and your receipt is ready. Your document will now be signed; you will be notified as soon as it is available."
         },
         "payeComplement": {
           "titre": "Filing fee fully paid",
@@ -1380,7 +1380,7 @@
     "agent": {
       "fraisAttendus": "Fee pending",
       "aExaminer": "To review",
-      "auGuichet": "At the front desk",
+      "auGuichet": "At the one-stop shop",
       "complementAttendu": "Documents pending",
       "aDecider": "To decide",
       "attenteDecision": "Awaiting decision",
@@ -1405,7 +1405,7 @@
     "horsDelai": "Catalogue time limit exceeded",
     "echeance": "{jours, plural, =0 {Due today} one {Due in # day} other {Due in # days}}",
     "delaiSuspendu": "Deadline suspended (additional information)",
-    "delaiSuspenduDroits": "Time limit paused (fees due)",
+    "delaiSuspenduDroits": "Time limit paused (duties due)",
     "attenteMinistere": "{jours, plural, =0 {With the Ministry since today} one {With the Ministry for # day} other {With the Ministry for # days}}",
     "attenteVous": "{jours, plural, =0 {Awaiting your action since today} one {Awaiting your action for # day} other {Awaiting your action for # days}}",
     "attenteDemandeur": "{jours, plural, =0 {With the applicant since today} one {With the applicant for # day} other {With the applicant for # days}}",
@@ -1471,9 +1471,9 @@
       "aujourdhui": "Today",
       "hier": "Yesterday"
     },
-    "montantDroits": "Fees to pay: {montant}",
+    "montantDroits": "Duties to pay: {montant}",
     "actions": {
-      "payerDroits": "Pay the fees",
+      "payerDroits": "Pay the duties",
       "completer": "Complete the file"
     },
     "descriptionAgent": "Events that need your attention, such as decisions on your proposals. Each notification opens the relevant screen."
@@ -2526,7 +2526,7 @@
       "titre": "Statement of {date}",
       "description": "{banque} · {fichier}",
       "importe": "Statement imported: {rapprochees, plural, =0 {no transfer confirmed} one {# transfer confirmed} other {# transfers confirmed}}, {aVerifier, plural, =0 {nothing to check} one {# line to check} other {# lines to check}}.",
-      "importeTexte": "Confirmed payments have their receipt and the requests concerned move to the front desk. Lines to check await your decision.",
+      "importeTexte": "Confirmed payments have their receipt and the requests concerned move to the one-stop shop. Lines to check await your decision.",
       "periode": "This statement",
       "lignes": "Lines",
       "credits": "Credits {montant}",
@@ -2572,7 +2572,9 @@
         "valide": "Payment approved",
         "rejete": "Payment rejected",
         "associe": "Matched to a payment",
-        "classe": "Closed with no action"
+        "classe": "Closed with no action",
+        "rembourse": "Refund proposed",
+        "complement": "Top-up requested"
       },
       "motif": "Reason: {motif}"
     }

@@ -51,10 +51,10 @@ describe("journal d'audit : valeurs lisibles (US-11.7)", () => {
       table: "notification_evenement",
       objetId: "3",
       objetLibelle: "Demande déposée",
-      objetLibelleEn: "Application submitted",
+      objetLibelleEn: "Request submitted",
     };
     expect(libelleObjet(canal, false, tAudit)).toBe("Demande déposée");
-    expect(libelleObjet(canal, true, tAudit)).toBe("Application submitted");
+    expect(libelleObjet(canal, true, tAudit)).toBe("Request submitted");
     expect(libelleObjet({ table: "parametre_delai", objetId: "1" }, false, tAudit)).toBe(
       "Règles de calcul des délais",
     );

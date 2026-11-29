@@ -26,6 +26,7 @@ out/
 coverage/
 playwright-report/
 test-results/
+tests/e2e/captures/
 # Généré
 packages/api-client/src/generated/
 api/src/main/generated/

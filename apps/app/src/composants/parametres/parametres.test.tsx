@@ -29,7 +29,7 @@ const canaux: CanauxDto[] = [
   {
     modele: "DEMANDE_DEPOSEE",
     libelleFr: "Demande déposée",
-    libelleEn: "Application submitted",
+    libelleEn: "Request submitted",
     sms: true,
     email: true,
     interne: true,
@@ -37,7 +37,7 @@ const canaux: CanauxDto[] = [
   {
     modele: "DEMANDE_REJETEE",
     libelleFr: "Demande rejetée",
-    libelleEn: "Application rejected",
+    libelleEn: "Request rejected",
     sms: false,
     email: true,
     interne: false,

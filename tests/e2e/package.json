@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "e2e": "playwright test",
+    "captures": "node captures.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

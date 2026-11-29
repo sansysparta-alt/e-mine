@@ -24,6 +24,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 | `docs/05-prerequis-avant-de-coder.md` | GitHub, fichiers interdits, `.env.example`, ports, hooks (§9) |
 | `docs/06-glossaire.md` | Sigles métier (CPDM, DNM, BNE, ITIE…) et codes des 15 documents |
 | **`docs/07-plan-v1-une-semaine.md`** | **Priorité** : périmètre V1, jours 1 à 5, worktrees, DoD allégée |
+| `docs/09-lecons-recette.md` | Familles d'erreurs vues en recette et leur protection (test, lint, relecture) : à compléter à chaque recette |
 | `docs/adr/` | Décisions d'architecture (à créer, liste dans `docs/05` §6) |
 | `_client/` | Originaux du Ministère (2 `.pptx`, 2 `.sql`) — **exclus de Git, lecture seule** |
 
@@ -80,6 +81,8 @@ pnpm db:seed                 # personas de démo (après le 1er démarrage de l'
 pnpm signature:certificat    # certificat PKCS#12 de démonstration (infra/signature/, exclu de Git)
 pnpm db:codegen              # jOOQ forcé (Testcontainers : infra ARRÊTÉE) · pnpm api:client (orval)
 pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
+pnpm e2e:fumee               # chaque écran de chaque profil s'ouvre sans erreur, 375 px compris (services démarrés)
+pnpm recette:captures -- --chemins=/remboursements -g FISCAL   # captures 1280 et 375 px → tests/e2e/captures/
 ./mvnw -pl api verify        # mvnw.cmd sous Windows ; ne pas lancer en même temps que infra:up
 ./mvnw -pl simulateurs/tresorpay verify   # simulateur TrésorPay (contrat : docs/contrats/tresorpay.md)
 ```

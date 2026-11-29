@@ -19,7 +19,7 @@
     "delai": "Processing time",
     "jours": "{nombre, plural, one {# day} other {# days}}",
     "signataire": "Signatory",
-    "fraisDossier": "Application fee",
+    "fraisDossier": "Filing fee",
     "droits": "Duties",
     "paiementUnique": "Single payment",
     "pieces": "Required documents",
