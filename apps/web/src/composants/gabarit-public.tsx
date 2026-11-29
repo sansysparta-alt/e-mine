@@ -12,6 +12,14 @@ export function adresseEspace(): string {
   return (process.env.APP_URL ?? "http://localhost:3001").replace(/\/$/, "");
 }
 
+/**
+ * Entrée de l'espace connecté : la connexion directement (une redirection de moins que la racine de
+ * l'application) ; une session Keycloak déjà ouverte ramène aussitôt au tableau de bord.
+ */
+export function adresseConnexion(): string {
+  return `${adresseEspace()}/api/auth/login`;
+}
+
 /** Adresse de l'assistance : la même que sur la page de connexion (thème Keycloak). */
 export const ADRESSE_ASSISTANCE = "assistance@e-mine.test";
 
@@ -40,7 +48,7 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-1 sm:order-3">
             <ChoixLangue libelle={t("langue")} sombre autreSeule />
             <Bouton asChild variante="secondaire">
-              <a href={adresseEspace()}>
+              <a href={adresseConnexion()}>
                 <LogIn aria-hidden="true" className="size-5" />
                 <span className="sm:hidden">{t("espaceCourt")}</span>
                 <span className="hidden sm:inline">{t("espace")}</span>
