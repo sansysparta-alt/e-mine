@@ -117,7 +117,7 @@ Poste de dev sous **Windows 11** : scripts multiplateformes (scripts `package.js
 **Feu vert par sprint.** Le porteur lance un sprint (`/sprint <id>`, skill `sprint`) : ce feu vert couvre **toutes ses stories**. Une conversation par sprint ; `/clear` seulement en fin de sprint. Déroulé : skill `sprint` (préparation, une seule interruption, boucle par story) ; clôture : skill `fin-de-sprint` ; écrans : skill `ecran`.
 
 **Principes**
-1. **Qualité dès le premier jet** : le porteur ne repasse pas derrière. Chaque écran suit la skill `ecran`, captures relues avant la PR ; chaque famille d'erreurs vue en recette reçoit une protection automatique (`docs/09-lecons-recette.md`).
+1. **Qualité dès le premier jet** : la recette du porteur ne doit trouver que des détails. Chaque écran suit la skill `ecran`, captures relues par le sous-agent `relecteur-ecrans` avant la PR ; chaque famille d'erreurs vue en recette reçoit une protection automatique (`docs/09-lecons-recette.md`).
 2. **Cohérence avec l'existant** : réutiliser le socle ; un besoin qui n'y rentre pas fait évoluer le socle, jamais un cas à part.
 3. **Vision** : une plateforme de l'État, sobre et professionnelle. Le **circuit réel du Ministère** fait foi : aucune décision administrative automatique ; chaque action tracée ; l'usager voit toujours où en est son dossier et ce qu'il doit faire.
 4. **Aller au-delà de la demande** : une incohérence ou un risque, même hors périmètre, est corrigé si c'est petit, sinon proposé dans le compte rendu. Claude reste le dernier à trancher, selon les règles de l'art.

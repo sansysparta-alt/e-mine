@@ -2,11 +2,11 @@
 
 ## PR à fusionner
 
-1. **#125** — outillage, étape 2 : skills `ecran`, `sprint`, `fin-de-sprint` ; CLAUDE.md allégé (base `main`, indépendante).
+1. **`tech/relecteur-ecrans`** — outillage, étape 3 : sous-agent `relecteur-ecrans` branché sur les captures ; push autorisé sur les branches `tech/*` et `fix/*` (base `main`, indépendante).
 
 ## Après la fusion, sur le poste
 
-Rien à faire : documentation et réglages de Claude seulement (aucune migration, dépendance, ni variable).
+Redémarrer Claude Code (ou ouvrir `/agents`) pour qu'il charge le nouveau sous-agent et les permissions. Rien d'autre : aucune migration, dépendance, ni variable.
 
 ## État
 
@@ -15,8 +15,8 @@ Rien à faire : documentation et réglages de Claude seulement (aucune migration
   - `fix/6bis-tableau-ministre` : évolution mensuelle (Recharts), délai moyen par document, export PDF.
 - **Outillage** (plan du 29/11/2026, décidé avec le porteur) :
   1. fait (#124) : registre `docs/09-lecons-recette.md`, lexique anglais, test de fumée par profil, captures, libellés des valeurs de la base ;
-  2. en cours (#125) : skills et CLAUDE.md allégé ;
-  3. à faire : sous-agent relecteur d'écrans (Sonnet), branché sur les captures ;
+  2. fait (#125) : skills et CLAUDE.md allégé ;
+  3. en cours (`tech/relecteur-ecrans`) : sous-agent `relecteur-ecrans` (Sonnet, lecture seule), lancé après les captures, jusqu'à zéro point bloquant (skill `ecran`, § 5) ;
   4. à faire : hook de début de session affichant l'état réel du dépôt (branche, PR ouvertes, dernière migration, copie sur `main`) ;
   5. plus tard : worktrees limités aux stories indépendantes ; Claude dans GitHub Actions écarté pour l'instant.
 - **Lot 7** (catalogue réel du Ministère) : sur accord du porteur, après la recette du lot 6 bis.

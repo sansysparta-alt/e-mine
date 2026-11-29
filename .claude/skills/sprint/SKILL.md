@@ -32,7 +32,7 @@ Puis attends sa réponse. Ensuite, **n'attends plus de validation story par stor
 3. Code selon `CLAUDE.md` ; tranche seul les questions techniques courantes ; décisions structurantes dans `docs/02` §6.
 4. Tests et lint **des modules touchés**, corrigés jusqu'au vert.
 5. **Relis ton diff** ; **contre-épreuve** (une erreur volontaire fait échouer un test, puis annule-la).
-6. Écran : captures et relecture (skill `ecran`, § 5).
+6. Écran : captures, puis sous-agent `relecteur-ecrans` jusqu'à zéro point bloquant (skill `ecran`, § 5).
 7. OpenAPI et client généré, `.env.example`, traductions, documentation touchée.
 8. Commit (Conventional Commits en français, ID de story), push, `gh pr create` (critères cochés, base indiquée si empilée).
 9. Story suivante **sans attendre la CI** ; un échec de CI se corrige sur sa branche.
