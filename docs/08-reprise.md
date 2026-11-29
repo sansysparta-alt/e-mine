@@ -12,7 +12,9 @@
 3. `pnpm infra:keycloak:reset` : realm modifié (inscription ouverte, attribut téléphone, rôle par défaut Investisseur, téléphones des personas).
 4. Redémarrer `pnpm dev` : code Java modifié (l'API ne se recharge pas seule).
 
-Aucune migration, aucune variable nouvelle, pas de `pnpm db:seed` à relancer.
+5. `pnpm db:seed` : la base de développement n'a pas encore le persona Secrétaire général ajouté par #122 (`s.toure@e-mine.test`) ; sans lui, son test de fumée affiche « Votre compte n'est pas encore activé ».
+
+Aucune migration, aucune variable nouvelle.
 
 ## État
 
