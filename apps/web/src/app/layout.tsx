@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { GabaritPublic } from "@/composants/gabarit-public";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +23,9 @@ export default async function Disposition({ children }: { children: ReactNode })
     <html lang={langue}>
       <body className="min-h-dvh antialiased">
         <LienEvitement>{t("allerAuContenu")}</LienEvitement>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <GabaritPublic>{children}</GabaritPublic>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

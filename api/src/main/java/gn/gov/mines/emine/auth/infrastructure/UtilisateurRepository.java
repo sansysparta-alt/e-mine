@@ -81,6 +81,46 @@ class UtilisateurRepository {
         .execute();
   }
 
+  /**
+   * Crée la fiche d'un investisseur inscrit en ligne (lot 6 bis), sauf si un compte existe déjà
+   * pour cet identifiant Keycloak (quel que soit son statut : un compte suspendu le reste) ou pour
+   * cette adresse e-mail. La création passe par le journal d'audit (trigger).
+   *
+   * @return vrai si la fiche a été créée
+   */
+  boolean creerInvestisseur(UUID keycloakId, RegleInscription.NouvelInvestisseur nouveau) {
+    boolean existe =
+        dsl.fetchExists(
+            dsl.selectFrom(UTILISATEUR)
+                .where(UTILISATEUR.KEYCLOAK_ID.eq(keycloakId))
+                .or(
+                    UTILISATEUR
+                        .EMAIL
+                        .equalIgnoreCase(nouveau.email())
+                        .and(UTILISATEUR.DELETED_AT.isNull())));
+    if (existe) {
+      return false;
+    }
+    Short profil =
+        dsl.select(PROFIL.ID)
+            .from(PROFIL)
+            .where(PROFIL.CODE.eq(RegleInscription.PROFIL))
+            .fetchSingle(PROFIL.ID);
+    return dsl.insertInto(UTILISATEUR)
+            .set(UTILISATEUR.PROFIL_ID, profil)
+            .set(UTILISATEUR.KEYCLOAK_ID, keycloakId)
+            .set(UTILISATEUR.NOM, nouveau.nom())
+            .set(UTILISATEUR.PRENOM, nouveau.prenom())
+            .set(UTILISATEUR.EMAIL, nouveau.email())
+            .set(UTILISATEUR.TELEPHONE, nouveau.telephone())
+            .set(UTILISATEUR.LANGUE, nouveau.langue())
+            // Double authentification : lot 8 (US-01.8), comme pour les personas de démonstration.
+            .set(UTILISATEUR.DOUBLE_AUTH_ACTIF, false)
+            .onConflictDoNothing()
+            .execute()
+        == 1;
+  }
+
   /** Droits du profil (matrice {@code profil_permission}) ; un code inconnu de l'API est ignoré. */
   private Set<Permission> permissions(short profilId) {
     Set<Permission> permissions = EnumSet.noneOf(Permission.class);

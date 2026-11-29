@@ -1,6 +1,7 @@
 import type { TypeDocumentDto } from "@emine/api-client";
 import { Carte, formaterGnf } from "@emine/ui";
 import { useLocale, useTranslations } from "next-intl";
+import { libelleSignataire } from "./signataires";
 
 export type ListeCatalogueProps = {
   documents: TypeDocumentDto[];
@@ -25,6 +26,7 @@ export function ListeCatalogue({ documents }: ListeCatalogueProps) {
   // Pièces en anglais quand la fiche en a une traduction complète (US-02.9).
   const anglais = useLocale() === "en";
   const t = useTranslations("catalogue");
+  const tr = useTranslations("referentiels");
   return (
     <div className="flex flex-col gap-10">
       {parFamille(documents).map((famille) => (
@@ -43,7 +45,7 @@ export function ListeCatalogue({ documents }: ListeCatalogueProps) {
                     <dt className="font-semibold">{t("delai")}</dt>
                     <dd>{t("jours", { nombre: d.delaiJours })}</dd>
                     <dt className="font-semibold">{t("signataire")}</dt>
-                    <dd>{d.signataire}</dd>
+                    <dd>{libelleSignataire(d.signataire, tr)}</dd>
                     {d.tarifs.fraisDossierGnf != null ? (
                       <>
                         <dt className="font-semibold">{t("fraisDossier")}</dt>
