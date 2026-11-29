@@ -39,12 +39,15 @@ import tools.jackson.databind.json.JsonMapper;
 class IndicateursTest extends TestIntegration {
 
   private static final JsonMapper JSON = JsonMapper.builder().build();
+  private static final String EVOLUTION = "/api/v1/demandes/indicateurs/evolution-mensuelle";
 
   @Autowired MockMvc mvc;
 
   private JsonNode avantMinistre;
   private JsonNode avantGuichet;
   private JsonNode avantInvestisseur2;
+  private JsonNode evolutionAvant;
+  private JsonNode evolutionInvestisseur2Avant;
   private long enRetard;
   private long dansLeDelai;
   private long aLaLimite;
@@ -58,6 +61,8 @@ class IndicateursTest extends TestIntegration {
     avantMinistre = indicateurs(jeton(MINISTRE, "MINISTRE"), null);
     avantGuichet = indicateurs(jeton(GUICHET, "GUICHET"), null);
     avantInvestisseur2 = indicateurs(jeton(INVESTISSEUR_2, "INVESTISSEUR"), null);
+    evolutionAvant = lire(get(EVOLUTION), jeton(MINISTRE, "MINISTRE"));
+    evolutionInvestisseur2Avant = lire(get(EVOLUTION), jeton(INVESTISSEUR_2, "INVESTISSEUR"));
 
     // PEX : délai de 60 jours au catalogue, compté depuis le paiement des frais, jour du paiement
     // inclus (RegleDelais). Frais payés il y a 60 jours = 61 jours → en retard ; 59 → 60 jours,
@@ -177,6 +182,48 @@ class IndicateursTest extends TestIntegration {
     assertThat(delivreesParDocument).isEqualTo(apres.path("delivrees").asLong());
     assertThat(encaissementsParDocument).isEqualTo(apres.path("encaissementsGnf").asLong());
     assertThat(retardsParDocument).isEqualTo(apres.path("enRetard").asLong());
+  }
+
+  @Test
+  void lEvolutionMensuelleCouvreDouzeMoisEtRedonneLesChiffresDuMois() throws Exception {
+    RequestPostProcessor ministre = jeton(MINISTRE, "MINISTRE");
+    JsonNode evolution = lire(get(EVOLUTION), ministre);
+    assertThat(evolution.size()).isEqualTo(12);
+    java.time.YearMonth courant = java.time.YearMonth.now(Periode.FUSEAU);
+    for (int i = 0; i < 12; i++) {
+      assertThat(evolution.get(i).path("mois").asString())
+          .isEqualTo(courant.minusMonths(11 - i).atDay(1).toString());
+    }
+    // Le mois en cours redonne les cartes « Ce mois-ci » : mêmes règles, mêmes nombres.
+    JsonNode mois = indicateurs(ministre, "mois");
+    JsonNode dernier = evolution.get(11);
+    assertThat(dernier.path("delivrees").asLong()).isEqualTo(mois.path("delivrees").asLong());
+    assertThat(dernier.path("encaissementsGnf").asLong())
+        .isEqualTo(mois.path("encaissementsGnf").asLong());
+    // Le dossier déposé il y a 100 jours compte dans le mois de son dépôt.
+    String moisDepot =
+        java.time.YearMonth.from(
+                Instant.now().minus(java.time.Duration.ofDays(100)).atZone(Periode.FUSEAU))
+            .atDay(1)
+            .toString();
+    assertThat(deposeesDu(evolution, moisDepot) - deposeesDu(evolutionAvant, moisDepot))
+        .isGreaterThanOrEqualTo(1);
+  }
+
+  @Test
+  void lEvolutionMensuelleDeLInvestisseurNeCompteQueSesDemandes() throws Exception {
+    // Les dossiers créés pour ce test sont ceux d'un autre investisseur : rien ne change pour lui.
+    assertThat(lire(get(EVOLUTION), jeton(INVESTISSEUR_2, "INVESTISSEUR")))
+        .isEqualTo(evolutionInvestisseur2Avant);
+  }
+
+  private static long deposeesDu(JsonNode evolution, String mois) {
+    for (JsonNode m : evolution) {
+      if (mois.equals(m.path("mois").asString())) {
+        return m.path("deposees").asLong();
+      }
+    }
+    return 0;
   }
 
   @Test

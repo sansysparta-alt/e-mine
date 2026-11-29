@@ -150,7 +150,7 @@
     },
     "repartition": {
       "titre": "Répartition par document",
-      "aide": "En cours et en retard : à ce jour. Délivrés, dans le délai, rejetées, délai moyen et encaissements : {periode}.",
+      "aide": "En cours et en retard : à ce jour. Délivrés, part dans le délai, rejetées et encaissements : sur la période choisie.",
       "colonnes": {
         "document": "Document",
         "enCours": "En cours",
@@ -210,6 +210,36 @@
       "titre": "{nombre, plural, one {# signalement à décider} other {# signalements à décider}}",
       "texte": "{nombre, plural, one {La Brigade anti-fraude vous signale un document que vous avez signé. Il reste valide tant que vous n’avez pas décidé de le révoquer ou de classer le signalement.} other {La Brigade anti-fraude vous signale des documents que vous avez signés. Ils restent valides tant que vous n’avez pas décidé de les révoquer ou de classer les signalements.}}",
       "lien": "{nombre, plural, one {Voir le signalement} other {Voir les signalements}}"
+    },
+    "evolution": {
+      "titre": "Évolution des 12 derniers mois",
+      "aide": "Par mois calendaire, mois en cours compris, indépendamment de la période choisie : demandes déposées, documents délivrés et encaissements (frais et droits).",
+      "activite": "Demandes déposées et documents délivrés",
+      "encaissements": "Encaissements",
+      "deposees": "Demandes déposées",
+      "delivrees": "Documents délivrés",
+      "mois": "Mois",
+      "voirChiffres": "Voir les chiffres mois par mois",
+      "vide": "Aucune demande, délivrance ni encaissement sur les 12 derniers mois."
+    },
+    "delais": {
+      "titre": "Délai moyen par document",
+      "aide": "Documents délivrés sur la période choisie : délai moyen de traitement, à côté du délai fixé au catalogue.",
+      "moyen": "Délai moyen constaté",
+      "catalogue": "Délai du catalogue",
+      "jours": "{jours} j",
+      "vide": "Aucun document délivré sur la période : choisissez une période plus longue.",
+      "lecture": "{document} : {moyen} jours en moyenne, pour un délai de {catalogue} jours au catalogue."
+    },
+    "export": {
+      "titre": "Tableau de bord · pilotage",
+      "periode": "Période : {periode}",
+      "chiffres": "Chiffres clés",
+      "indicateur": "Indicateur",
+      "portee": "Portée",
+      "valeur": "Valeur",
+      "delaiCatalogue": "Délai du catalogue",
+      "fichier": "tableau de bord"
     }
   },
   "demande": {

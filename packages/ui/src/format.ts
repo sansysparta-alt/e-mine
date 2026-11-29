@@ -72,6 +72,34 @@ export function formaterDateHeure(valeur: string | Date, langue = "fr"): string 
   return `${formaterDate(valeur, langue)} ${lien} ${formaterHeure(valeur, langue)}`;
 }
 
+/**
+ * Mois d'une date « AAAA-MM-JJ » (premier jour du mois, sans heure) : « novembre 2026 », ou
+ * « nov. 26 » en version courte (axe d'un graphique).
+ */
+export function formaterMois(valeur: string, langue = "fr", court = false): string {
+  const [annee, mois] = valeur.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale(langue), {
+    month: court ? "short" : "long",
+    year: court ? "2-digit" : "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(annee ?? 1970, (mois ?? 1) - 1, 1)));
+}
+
+/**
+ * Montant abrégé pour un axe de graphique : « 750 000 GNF », « 25 M GNF », « 1,5 Md GNF »
+ * (« 1.5 bn GNF » en anglais). Jamais pour un montant à lire exactement.
+ */
+export function formaterGnfAbrege(montant: number, langue = "fr"): string {
+  const absolu = Math.abs(montant);
+  if (absolu >= 1e9) {
+    return `${formaterNombre(montant / 1e9, langue, absolu % 1e9 === 0 ? 0 : 1)}${INSECABLE}${langue === "en" ? "bn" : "Md"}${INSECABLE}GNF`;
+  }
+  if (absolu >= 1e6) {
+    return `${formaterNombre(montant / 1e6, langue, absolu % 1e6 === 0 ? 0 : 1)}${INSECABLE}M${INSECABLE}GNF`;
+  }
+  return formaterGnf(montant, langue);
+}
+
 /** Taille de fichier : « 850 o », « 12 Ko », « 2,4 Mo ». */
 export function formaterTaille(octets: number, langue = "fr"): string {
   const [o, k, m] = langue === "en" ? ["B", "KB", "MB"] : ["o", "Ko", "Mo"];

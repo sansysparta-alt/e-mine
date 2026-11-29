@@ -1,0 +1,89 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title th:text="${titre}">Export</title>
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 14mm 12mm 16mm 12mm;
+        @bottom-left {
+          content: "e-mine · Ministère des Mines et de la Géologie · données de démonstration";
+          font-family: Helvetica, sans-serif;
+          font-size: 7.5pt;
+          color: #3b4a66;
+        }
+        @bottom-right {
+          content: "Page " counter(page) " / " counter(pages);
+          font-family: Helvetica, sans-serif;
+          font-size: 7.5pt;
+          color: #3b4a66;
+        }
+      }
+      body {
+        font-family: Helvetica, sans-serif;
+        font-size: 8.5pt;
+        color: #0a1f44;
+      }
+      h1 {
+        font-size: 14pt;
+        margin: 0 0 4px 0;
+      }
+      .meta {
+        font-size: 8pt;
+        color: #3b4a66;
+        margin-bottom: 10px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        -fs-table-paginate: paginate;
+      }
+      thead {
+        display: table-header-group;
+      }
+      th {
+        text-align: left;
+        background-color: #eaf2fc;
+        border-bottom: 1px solid #c3d3ea;
+        padding: 4px 5px;
+      }
+      td {
+        border-bottom: 1px solid #e3e8f0;
+        padding: 4px 5px;
+        vertical-align: top;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      h2 {
+        font-size: 11pt;
+        margin: 14px 0 4px 0;
+      }
+      .section {
+        page-break-inside: avoid;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 th:text="${titre}">Titre</h1>
+    <p class="meta">
+      <span th:if="${!#strings.isEmpty(filtres)}" th:text="${filtres} + ' · '"></span>
+      <span th:text="'exporté le ' + ${le} + ' par ' + ${auteur}"></span>
+    </p>
+    <div class="section" th:each="s : ${sections}">
+      <h2 th:text="${s.titre}">Section</h2>
+      <table>
+        <thead>
+          <tr>
+            <th th:each="c : ${s.colonnes}" th:text="${c}">Colonne</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="l : ${s.lignes}">
+            <td th:each="cellule : ${l}" th:text="${cellule}">valeur</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

@@ -77,14 +77,6 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
     },
     { cle: "rejetees", entete: t("colonnes.rejetees"), rendu: (d) => nombre(d.rejetees) },
     {
-      cle: "delai",
-      entete: t("colonnes.delai"),
-      rendu: (d) =>
-        d.delaiMoyenJours == null
-          ? t("sansDelai")
-          : t("jours", { jours: formaterNombre(d.delaiMoyenJours, "fr", 1) }),
-    },
-    {
       cle: "encaissements",
       entete: t("colonnes.encaissements"),
       rendu: (d) => formaterGnf(d.encaissementsGnf),

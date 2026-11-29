@@ -241,6 +241,12 @@ public class ServiceDemandes {
     return indicateurs.calculer(periode(periode), Instant.now());
   }
 
+  /** Évolution des 12 derniers mois (tableau de bord du Ministre, lot 6 bis). */
+  @Transactional(readOnly = true)
+  public java.util.List<gn.gov.mines.emine.demande.domaine.ActiviteMensuelle> evolutionMensuelle() {
+    return indicateurs.evolutionMensuelle(Instant.now());
+  }
+
   /**
    * Filtres d'un indicateur du tableau de bord appliqués à la liste, ou {@code null} sans filtre :
    * en retard (à ce jour), traités aujourd'hui par le profil connecté, entrés dans leur statut

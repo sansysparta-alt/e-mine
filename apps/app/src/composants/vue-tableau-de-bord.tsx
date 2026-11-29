@@ -1,4 +1,4 @@
-import type { DemandeDto, IndicateursDto } from "@emine/api-client";
+import type { ActiviteMensuelleDto, DemandeDto, IndicateursDto } from "@emine/api-client";
 import {
   Alerte,
   Bouton,
@@ -35,7 +35,11 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { TableauDemandes } from "./demande/tableau-demandes";
+import { BoutonExportRapport } from "./liste/bouton-export-rapport";
+import { DelaisParDocument } from "./tableau-de-bord/delais-par-document";
+import { EvolutionMensuelle } from "./tableau-de-bord/evolution-mensuelle";
 import { RepartitionDocuments } from "./tableau-de-bord/repartition-documents";
+import { exporterTableauDeBord } from "@/serveur/exports";
 import { adresseFiche, type CleGroupe } from "./travail/file-travail";
 import { TableauTravail } from "./travail/tableau-travail";
 
@@ -96,6 +100,8 @@ export type VueTableauDeBordProps = {
   vues?: VuesTableau;
   /** Indicateurs de l'API (retards, attentes, période). */
   indicateurs?: IndicateursDto;
+  /** Décideur : activité des 12 derniers mois (API), du plus ancien au plus récent. */
+  evolution?: ActiviteMensuelleDto[];
   /** Période choisie pour les indicateurs « sur la période ». */
   periode?: ClePeriode;
   /** Premiers dossiers de la file de travail de l'agent, avec de quoi commencer le traitement. */
@@ -159,6 +165,7 @@ export function VueTableauDeBord({
   groupes = [],
   vues,
   indicateurs,
+  evolution,
   periode = "mois",
   travail,
   aValider,
@@ -359,15 +366,21 @@ export function VueTableauDeBord({
               <h2 id="pilotage" className="text-xl">
                 {t("pilotage.titre")}
               </h2>
-              <FiltresPastilles
-                libelle={t("periodes.titre")}
-                options={PERIODES.map((p) => ({
-                  valeur: p,
-                  libelle: t(`periodes.${p}`),
-                  href: p === "mois" ? "/tableau-de-bord" : `/tableau-de-bord?periode=${p}`,
-                  actif: p === periode,
-                }))}
-              />
+              <div className="flex flex-wrap items-center gap-3">
+                <FiltresPastilles
+                  libelle={t("periodes.titre")}
+                  options={PERIODES.map((p) => ({
+                    valeur: p,
+                    libelle: t(`periodes.${p}`),
+                    href: p === "mois" ? "/tableau-de-bord" : `/tableau-de-bord?periode=${p}`,
+                    actif: p === periode,
+                  }))}
+                />
+                <BoutonExportRapport
+                  nom={t("export.fichier")}
+                  charger={exporterTableauDeBord.bind(null, periode)}
+                />
+              </div>
             </div>
             {indicateurs.enRetard > 0 ? (
               <Alerte
@@ -501,6 +514,12 @@ export function VueTableauDeBord({
             </GrilleChiffres>
           </section>
           <FileDeTravail travail={travail} libelles={libelles} />
+          {evolution ? <EvolutionMensuelle mois={evolution} /> : null}
+          <DelaisParDocument
+            lignes={indicateurs.parDocument}
+            libelles={libelles}
+            periode={t(`periodes.${periode}`)}
+          />
           <RepartitionDocuments
             lignes={indicateurs.parDocument}
             libelles={libelles}

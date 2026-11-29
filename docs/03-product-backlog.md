@@ -423,7 +423,7 @@ Demande du porteur : P1 (Brigade, liens de notification), règles générales R1
 | #122 | `fix/6bis-profils` | R10 intitulés officiels, Secrétaire général (V40) (contient #121) | fusionnée |
 | #123 | `fix/6bis-paiements` | complément lisible, plafond de remboursement par demande, « Proposé par » (contient #122) | fusionnée |
 | — | `fix/6bis-site-connexion` | accueil (en-tête, menu, 4 étapes, pied de page, nombre de documents du catalogue), connexion (« Créer un compte », « Chaque connexion est enregistrée ») | à faire |
-| — | `fix/6bis-tableau-ministre` | évolution mensuelle (Recharts), délai moyen par document, export PDF | à faire |
+| — | `fix/6bis-tableau-ministre` | évolution mensuelle (Recharts), délai moyen par document, export PDF | PR ouverte (29/11/2026) |
 
 **Reste à faire (prochaine fenêtre)** :
 - **PR 7 `fix/6bis-site-connexion`** (à créer depuis `fix/6bis-paiements`) :
