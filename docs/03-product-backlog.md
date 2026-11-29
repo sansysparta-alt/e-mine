@@ -416,12 +416,12 @@ Demande du porteur : P1 (Brigade, liens de notification), règles générales R1
 
 | PR | Branche | Contenu | État |
 |---|---|---|---|
-| #118 | `fix/6bis-brigade` | P1.1 Brigade sans INSTRUIRE, garde en base, contrôle des documents (V39) | ouverte |
-| #119 | `fix/6bis-notifications` | P1.2 écran cible des notifications, R2 cloche pour tous | ouverte |
-| #120 | `fix/6bis-regles-socle` | R1, R3 à R7, R9, R11 + CLAUDE.md (contient #118, #119) | ouverte |
-| #121 | `fix/6bis-listes-export` | R8 colonne Actions, export CSV et PDF (contient #120) | ouverte |
-| #122 | `fix/6bis-profils` | R10 intitulés officiels, Secrétaire général (V40) (contient #121) | ouverte |
-| #123 | `fix/6bis-paiements` | complément lisible, plafond de remboursement par demande, « Proposé par » (contient #122) | ouverte |
+| #118 | `fix/6bis-brigade` | P1.1 Brigade sans INSTRUIRE, garde en base, contrôle des documents (V39) | fusionnée |
+| #119 | `fix/6bis-notifications` | P1.2 écran cible des notifications, R2 cloche pour tous | fusionnée |
+| #120 | `fix/6bis-regles-socle` | R1, R3 à R7, R9, R11 + CLAUDE.md (contient #118, #119) | fusionnée |
+| #121 | `fix/6bis-listes-export` | R8 colonne Actions, export CSV et PDF (contient #120) | fusionnée |
+| #122 | `fix/6bis-profils` | R10 intitulés officiels, Secrétaire général (V40) (contient #121) | fusionnée |
+| #123 | `fix/6bis-paiements` | complément lisible, plafond de remboursement par demande, « Proposé par » (contient #122) | fusionnée |
 | — | `fix/6bis-site-connexion` | accueil (en-tête, menu, 4 étapes, pied de page, nombre de documents du catalogue), connexion (« Créer un compte », « Chaque connexion est enregistrée ») | à faire |
 | — | `fix/6bis-tableau-ministre` | évolution mensuelle (Recharts), délai moyen par document, export PDF | à faire |
 

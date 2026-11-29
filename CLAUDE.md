@@ -6,12 +6,10 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 
 ## État du projet
 
-- **Priorité : la V1 de démonstration en une semaine — `docs/07-plan-v1-une-semaine.md`** (parcours E-DEMANDES de bout en bout avec simulateurs, un mini-sprint par jour). Pour une story de la V1, c'est sa **version allégée** dans `docs/07` qui fait foi. Le plan complet (`docs/03`, `docs/04`) reprend ensuite.
-- **Git est initialisé** et relié à `https://github.com/sansysparta-alt/e-mine` (dépôt public). Le **premier commit sera fait depuis VS Code** par le porteur du projet.
-- Démarrer chaque sprint avec **`/sprint J1`** (`.claude/commands/sprint.md`) ; voir « Méthode de travail ». Permissions : `.claude/settings.json` (commit, push de branche de story et PR autorisés ; fusion et suppressions sur accord ; push sur `main` et réécriture d'historique interdits).
-- Dernier sprint : **lot 6 V1 — circuit du Ministère et données justes** (PR #107 → #116 et corrections de recette : signalement par la Brigade US-06.8, complément d'un paiement US-04.12, R1 à R9) ; bilan dans `docs/03` §10 « Bilan du lot 6 ». Le lot 7 attend la recette et l'accord du porteur. Périmètre V1 à jour : `docs/07` §9 ; décisions V1 du porteur du projet : `docs/01` §3.
-- Là où `docs/07` (§4, §5) parle de `/clear` par story, de worktrees créés par le porteur du projet ou de fusion en fin de journée, **la méthode de ce fichier prévaut**.
-- Socle créé au sprint J1 : les commandes ci-dessous existent ; l'arborescence est la cible (dossiers ajoutés au fil des stories). Mettre ce fichier à jour dès qu'elles changent.
+- **Où on en est** : `docs/08-reprise.md` (PR à fusionner, étapes sur le poste, points ouverts), tenu à jour par la skill `fin-de-sprint`.
+- Dernier sprint : **lot 6 bis et outillage** (PR #118 → #124 fusionnées) ; restent deux PR du lot 6 bis, puis le lot 7 sur accord du porteur (`docs/03` §10). Périmètre V1 : `docs/07` §9 ; décisions V1 du porteur : `docs/01` §3. Pour une story de la V1, sa version allégée dans `docs/07` fait foi.
+- Dépôt public `https://github.com/sansysparta-alt/e-mine`. Sprint lancé par **`/sprint <id>`** (skill `sprint`). Permissions : `.claude/settings.json` (commit, push de branche et PR autorisés ; fusion et suppressions sur accord ; push sur `main` et réécriture d'historique interdits).
+- Là où `docs/07` (§4, §5) parle de `/clear` par story, de worktrees créés par le porteur ou de fusion en fin de journée, **la méthode de ce fichier prévaut**.
 
 ## Documents de référence
 
@@ -24,6 +22,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 | `docs/05-prerequis-avant-de-coder.md` | GitHub, fichiers interdits, `.env.example`, ports, hooks (§9) |
 | `docs/06-glossaire.md` | Sigles métier (CPDM, DNM, BNE, ITIE…) et codes des 15 documents |
 | **`docs/07-plan-v1-une-semaine.md`** | **Priorité** : périmètre V1, jours 1 à 5, worktrees, DoD allégée |
+| `docs/08-reprise.md` | État réel : PR à fusionner, étapes sur le poste après fusion, points ouverts |
 | `docs/09-lecons-recette.md` | Familles d'erreurs vues en recette et leur protection (test, lint, relecture) : à compléter à chaque recette |
 | `docs/adr/` | Décisions d'architecture (à créer, liste dans `docs/05` §6) |
 | `_client/` | Originaux du Ministère (2 `.pptx`, 2 `.sql`) — **exclus de Git, lecture seule** |
@@ -98,41 +97,9 @@ Poste de dev sous **Windows 11** : scripts multiplateformes (scripts `package.js
 - **Numéros** générés **par la base** (`fn_next_numero` via triggers), jamais en Java.
 - **Statuts** : transitions contrôlées par `transition_statut` et triggers, jamais contournées (`DEM-001`).
 - **Base** : ne jamais modifier une migration fusionnée (nouvelle `V<n>__…`) ; connexion `emine_app` ; `SET LOCAL emine.user_id / emine.interne / emine.ip` à chaque transaction (posé par `TransactionManagerAvecContexte`) : **tout accès aux données se fait dans une transaction**, sinon la RLS ne montre rien ; vues sur `demande`/`paiement` en `security_invoker` ; tests SQL avec Testcontainers (jamais H2) ; pas de suppression physique (`deleted_at`) ; code jOOQ généré non modifié.
-- **Front** : Server Components par défaut, `"use client"` seulement si nécessaire ; aucun jeton dans le navigateur (BFF, cookie httpOnly) ; chaque texte dans `messages/fr.json` et `messages/en.json` ; couleurs et polices via `packages/ui` ; WCAG AA.
-- **Socle commun (obligatoire pour tout nouvel écran)** : l'écran est placé sous `apps/app/src/app/(espace)/` (gabarit `GabaritApplication`) et ajouté à la navigation par **une ligne** dans `apps/app/src/navigation/config.ts` (module, adresse, icône, droit requis). Il utilise les composants de `packages/ui` : `EnTetePage`, `CarteChiffre`, `TableauDonnees`, `FiltresPastilles`, `ChampRecherche`, `BadgeStatut`, états `EtatVide` / `EtatChargement` / `EtatErreur` ; messages `Alerte` (jamais de barre colorée épaisse) ; consultation d'un document par le **visualiseur** (`useVisualiseurDocument`) ; listes **paginées** (`Pagination` à l'écran, `shared.pagination` dans l'API, jamais de limite fixe) ; **formats** de `packages/ui/src/format.ts` (aucun `Intl` ni `toLocale…` dans un écran) ; cases à cocher `CaseACocher` et cibles de 44 px ; icônes par `@emine/ui/icones`. Une page de détail porte un **fil d'Ariane** (`FilArianeApp`, prop `retour` d'`EnTetePage`) ; un écran hors des rubriques mais réservé (action principale, notifications) est déclaré dans `ECRANS` de `config.ts` pour le contrôle d'accès ; les compteurs du menu viennent de `compteursNavigation` (règle « À traiter ») ; recherche tolérante avec `normaliser` / `correspond` / `TexteSurligne`.
-- **Règles générales du socle (tous les écrans futurs)** :
-  - *Lignes cliquables* : dans toute liste ou tableau, la ligne entière ouvre l'élément (`TableauDonnees` avec `lienLigne`, ou `classesLienEtire` + `classesLigneCliquable`) ; c'est un vrai lien (Tab, Entrée, Ctrl+clic, clic du milieu, lecteurs d'écran) ; les boutons d'action d'une ligne passent au-dessus (`interactive`, `classesAuDessusDuLien`) et gardent leur comportement.
-  - *Badges de statut* : toujours `BadgeStatut` avec le code couleur commun `TONS_STATUT` (gris = rien à faire pour vous ou en attente de l'autre partie, bleu = en cours, orange = action attendue **de vous**, vert = abouti, rouge = rejeté), icône + libellé (jamais la couleur seule), contraste AA vérifié par test ; **un seul badge par ligne**.
-  - *Libellés de statut par profil* (demandes `presentationStatut`, paiements `presentationStatutPaiement`, remboursements `presentationStatutRemboursement`) : le statut technique ne change pas, le libellé dit à chacun ce qui le concerne (demandeur : « Frais à payer », « En cours de vérification », « Droits à payer »… ; agent : « À examiner », « Au guichet », « Frais attendus », « À décider »…). Table unique `presentationStatut` (`apps/app/src/composants/demande/statut.ts`), libellés FR/EN `statutsAffiches.demandeur|agent.*`, réutilisée partout (listes, fiches, tableaux de bord, notifications) ; l'orange suit `aTraiterParMoi`, calculé par l'API.
-  - *Filtres par profil* : 4 ou 5 filtres métier au plus, définis selon le profil (le demandeur et l'agent n'ont pas les mêmes besoins), chacun avec son nombre d'éléments ; le détail par statut va dans « Plus de filtres » ; un agent ne voit pas les brouillons d'un usager.
-  - *Recherche* : `RechercheListe` (résultats pendant la saisie, court délai, adresse mise à jour).
-  - *Règle « À traiter »* : « À traiter » = ce que **le profil connecté** doit faire maintenant (demandeur : payer les frais, payer les droits, compléter ; guichet : examiner les demandes dont les frais sont payés ; signataire : décider puis signer **ses** documents au catalogue). Une seule définition, **côté API** (`RegleATraiter`, `GET /demandes/a-traiter`, filtres `aTraiter`/`groupe`) ; écrans et tableaux de bord ne la recodent jamais. Les listes utilisent les **vues exclusives** de l'API (`GET /demandes/vues`, paramètre `vue`) : chaque demande est dans une seule vue et « Toutes » = la somme. L'API n'envoie jamais un brouillon à un agent.
-  - *Prochaine étape* : ce qui est proposé dépend du profil qui consulte (action attendue pour l'agent, démarche pour l'usager).
-  - *Dates et temps d'attente* : jamais un « aujourd'hui » seul sous une date. On affiche la date (« Déposée le JJ/MM/AAAA ») et, **séparément**, le temps d'attente **à l'étape actuelle** (« En attente depuis 1 jour »), en jours calendaires à l'heure de Conakry (`joursCalendairesDepuis` de `packages/ui`, `etapeDepuis` fourni par l'API), signalé à partir de 5 jours ; composant `DateAttente`.
-  - *Gouvernance des paramètres* : toute nouvelle donnée paramétrable réutilise le circuit commun (`composants/gouvernance` : `CarteProposition`, `HistoriqueVersions`, `BadgeVersion`, `ChampDateEffet` ; `DecisionVersion` ; `EtatVersion` côté API ; fonctions `fn_proposer_*` / `fn_decider_*` en base).
-  - *Textes bilingues* : un texte saisi par l'administrateur a son champ anglais à côté du français (facultatif, repli sur le français) ; l'écran affiche la langue de l'interface. Un code ou un identifiant (type de pièce, code document) n'est jamais traduit ni affiché seul : toujours avec son nom.
-  - *Documents* : consultation par le visualiseur (pdf.js : pleine largeur, pages empilées, « Page X sur Y ») ; un document révoqué se « Voit » d'abord, sous l'avertissement (date, autorité, motif).
-  - *Champs de recherche* : exemple de 30 caractères au plus (test `messages.test.ts`).
-  - *Valeurs à recopier* (IBAN, référence de paiement) : bouton `BoutonCopier` de `packages/ui`.
-  - *Motifs* : toujours `ChampMotif` ; un motif lu par quelqu'un d'autre (demandeur, Directeur, public) a son **aperçu** avant confirmation (prop `apercu`, US-04.13).
-  - *Débits* : toujours `formaterGnfSigne` (« − 15 000 GNF »), jamais « Débit » ni un signe ajouté à la main.
-  - *Colonne Actions* : jamais vide ; une ligne sans action propose « Voir le détail » (`voirSiVide` de `TableauDonnees`) ; les boutons d’une ligne en `taille="ligne"` (libellé sur une seule ligne).
-  - *Références* (`DEM-…`, `PAY-…`, `RMB-…`) : jamais coupées sur deux lignes (`classesReference` ou `whitespace-nowrap`), une référence par élément quand plusieurs se suivent.
-  - *Nombres et noms* : toujours accordés (« 1 élément », « 0 demande ») : message ICU `plural` ou `accorder` de `packages/ui` (résumé de pagination : clés `element` / `elements`) ; vérifié par `messages.test.ts`.
-  - *Noms des DTO* : uniques dans toute l'API (springdoc les fusionne par nom simple dans l'OpenAPI) ; préfixer par le domaine (`DecisionEcartDto`, `PageJournalEncaissementsDto`).
-  - *Tableaux de bord* : chaque carte chiffrée a **sa période** (`CarteChiffre`, prop `periode` : « À ce jour », « Aujourd'hui », « Ce mois-ci »…), affichée **une seule fois par groupe** quand les cartes la partagent (`GrilleChiffres`, prop `periode`) ; aucune carte ne répète un filtre de la liste ni un autre bloc de l'écran ; chaque carte **ouvre la liste filtrée** qui donne le même nombre (filtres `enRetard`, `traiteParMoi`, `periode`, `fraisPayes`, `document` de « Demandes », affichés en `FiltresActifs`) ; chiffres calculés par l'API (`GET /demandes/indicateurs`, `GET /demandes/vues`), jamais recomptés à l'écran ; des cartes qui se veulent un tout s'additionnent ; grille pleine (`GrilleChiffres` 3 ou 4 colonnes) ; contenu adapté au profil (demandeur : « Ce que je dois faire » en tête ; guichet : indicateurs de son rôle ; décideurs : retards bien visibles, période modifiable, répartition par document). Retard = délai du catalogue dépassé, en jours calendaires depuis le dépôt.
-- **Règles de recette R1 à R11 (lot 6-bis, tous les écrans de tous les profils)** :
-  - **R1 Sans recharger** : après une action, `actualiser(router)` (`composants/actualisation.ts`), jamais `router.refresh()` seul (contrôlé par `socle.test.ts`) ; pastilles du menu, cloche, compteurs, listes et statuts suivent ; `ActualisationPeriodique` relit toutes les 30 s et au retour sur l'onglet, sauf pendant une saisie.
-  - **R2 Cloche** pour tous les profils ; une notification ouvre l'écran qui la concerne selon le profil (`cibleNotification`) et passe « lue » au clic ; redirection limitée aux chemins internes ouverts au profil.
-  - **R3 Références insécables** (DEM-, PAY-, REC-, RMB-, OR-, numéros de documents) : automatiques dans `EnTetePage`, `Carte`, `Dialogue`, `Alerte`, `EtatVide` ; ailleurs `avecReferences` ou `classesReference`.
-  - **R4 Montants** toujours avec des espaces, y compris en saisie : `ChampMontant` et `lireSaisieMontant` de `packages/ui`.
-  - **R5 Accords** au singulier partout, alertes et liens compris (ICU `plural`, la phrase entière s'accorde).
-  - **R6 Un seul bouton par action** sur un écran : « Nouvelle demande » est celui du menu ; un signalement ouvert se décide dans sa carte (pas de second « Révoquer »).
-  - **R7 Aucun doublon d’information** : voir *Tableaux de bord* ci-dessus.
-  - **R8 Colonne Actions** sur toutes les listes ; **export CSV et PDF** sur les listes des agents (`BoutonsExport`).
-  - **R9 Chaque montant ou statut s'explique lui-même** (précision en clair, pas de jargon ni de code).
-  - **R10 Intitulés officiels** : « Directeur national des Mines » ; profils « Ministre » et « Secrétaire général » distincts (17 profils, `docs/02` §6).
-  - **R11 Libellés distincts** pour des étapes distinctes (« Paiement en vérification », étape 2 ; « Contrôle du dossier », étape 3) ; vérifié par `statut-demande.test.tsx`.
+- **Tables gardées par trigger** (libellés figés, versions gouvernées) : une reprise par migration encadre son `UPDATE` de `ALTER TABLE … DISABLE TRIGGER USER` / `ENABLE TRIGGER USER` (modèle : V22, V41).
+- **Noms des DTO** : uniques dans toute l'API (springdoc les fusionne par nom simple dans l'OpenAPI) ; préfixer par le domaine (`DecisionEcartDto`, `PageJournalEncaissementsDto`).
+- **Écrans** (apps/app, apps/web, packages/ui) : **charger la skill `ecran`** avant d'écrire : socle commun, règles générales, règles de recette R1 à R11, exigences d'ergonomie, revue avant la PR (`.claude/skills/ecran/SKILL.md`). En bref : Server Components par défaut, aucun jeton dans le navigateur, chaque texte en FR et EN, composants et formats de `packages/ui`, WCAG AA.
 - **Git** : branches `us-04.3-paiement-tresorpay`, `fix/…`, `tech/…` ; Conventional Commits en français avec l'ID de story (`feat(paiement): redirection TrésorPay (US-04.3)`) ; une PR par story.
 
 ## Règles impératives
@@ -147,54 +114,28 @@ Poste de dev sous **Windows 11** : scripts multiplateformes (scripts `package.js
 
 ## Méthode de travail (sprint autonome)
 
-**Feu vert par sprint.** Le porteur du projet lance un sprint (`/sprint J1`) : ce feu vert couvre **toutes les stories du sprint**. Une conversation par sprint ; `/clear` seulement en fin de sprint.
+**Feu vert par sprint.** Le porteur lance un sprint (`/sprint <id>`, skill `sprint`) : ce feu vert couvre **toutes ses stories**. Une conversation par sprint ; `/clear` seulement en fin de sprint. Déroulé : skill `sprint` (préparation, une seule interruption, boucle par story) ; clôture : skill `fin-de-sprint` ; écrans : skill `ecran`.
 
-**Principes (tous les sprints)**
-1. **Qualité dès le premier jet** : le porteur ne repasse pas derrière Claude. Avant de rendre un écran, Claude fait lui-même la revue faite sur la V1 :
-   - libellés adaptés au profil, un seul badge clair ;
-   - chiffres identiques d'un écran à l'autre ;
-   - aucune phrase qui ne concerne pas le profil connecté, aucun clic inutile ;
-   - états vides et erreurs soignés ;
-   - mobile et clavier.
-2. **Cohérence avec l'existant** : réutiliser le socle (gabarit, navigation par configuration, file « À traiter », traitement à la chaîne, badges, pagination, visualiseur, formats). Un nouvel écran doit avoir l'air d'avoir toujours été là. Un besoin qui ne rentre pas dans le socle **fait évoluer le socle**, jamais un cas à part.
-3. **Vision** : une plateforme de l'État, sobre et professionnelle. Le **circuit réel du Ministère** fait foi :
-   - aucune décision administrative automatique ;
-   - chaque action est tracée ;
-   - l'usager voit toujours où en est son dossier et ce qu'il doit faire.
-4. **Aller au-delà de la demande** : une meilleure solution, une incohérence ou un risque, même hors du périmètre du sprint, est corrigé si c'est petit, sinon proposé dans le compte rendu. Claude reste le dernier à trancher, selon les règles de l'art.
-5. **Efficacité** :
-   - enchaîner sans s'arrêter et regrouper les questions en une seule fois ;
-   - économiser la consommation : lire des extraits plutôt que des fichiers entiers, écrire des comptes rendus courts.
-
-**Début de sprint (une seule interruption)**
-1. Relire toutes les stories du sprint (`docs/07` pour la V1, sinon `docs/03` + `docs/04`), les décisions et le code existant.
-2. Poser **en une seule fois** les questions qui relèvent du porteur du projet (voir « Quand demander »), et proposer l'**ordre des stories** (et les pistes parallèles en worktrees si utile).
-3. Après sa réponse, **enchaîner les stories sans attendre de validation story par story**.
+**Principes**
+1. **Qualité dès le premier jet** : le porteur ne repasse pas derrière. Chaque écran suit la skill `ecran`, captures relues avant la PR ; chaque famille d'erreurs vue en recette reçoit une protection automatique (`docs/09-lecons-recette.md`).
+2. **Cohérence avec l'existant** : réutiliser le socle ; un besoin qui n'y rentre pas fait évoluer le socle, jamais un cas à part.
+3. **Vision** : une plateforme de l'État, sobre et professionnelle. Le **circuit réel du Ministère** fait foi : aucune décision administrative automatique ; chaque action tracée ; l'usager voit toujours où en est son dossier et ce qu'il doit faire.
+4. **Aller au-delà de la demande** : une incohérence ou un risque, même hors périmètre, est corrigé si c'est petit, sinon proposé dans le compte rendu. Claude reste le dernier à trancher, selon les règles de l'art.
+5. **Efficacité** : enchaîner sans s'arrêter, regrouper les questions en une fois ; lire des extraits plutôt que des fichiers entiers ; comptes rendus courts.
 
 **Autonomie**
-- Trancher seul les questions techniques courantes. Noter les **décisions structurantes** dans `docs/02-stack-technique.md` §6 (journal des décisions).
-- **Quand demander** : écart au cahier des charges, changement de périmètre, dépense, sécurité ou données, décision difficile à défaire.
+- Trancher seul les questions techniques courantes ; décisions structurantes dans `docs/02` §6 (journal).
+- **Quand demander** : écart au cahier des charges, changement de périmètre, dépense, sécurité ou données, décision difficile à défaire, acteur ou étape du circuit du Ministère non écrits.
 - **Jamais seul** : fusionner dans `main`, toucher un secret (créer, lire, modifier une vraie valeur), supprimer des données, engager une dépense, ajouter un service externe ou une dépendance hors stack.
 
-**Git, une branche et une PR par story**
-- Branche `us-xx.y-<sujet>` (ex. `us-04.3-paiement-tresorpay`) partant de `main`, ou de la branche de la story précédente si elle en dépend (PR empilée, base indiquée dans la PR).
-- Claude commite (Conventional Commits en français, ID de story), **pousse sa branche et ouvre la PR** (`gh pr create`, critères d'acceptation dans la description), puis **enchaîne sans attendre la fusion**. Jamais de push direct sur `main`.
+**Git** : une branche et une PR par story (`us-xx.y-<sujet>`, `fix/…`, `tech/…`), Conventional Commits en français avec l'ID de story ; **piles de 3 PR au plus** (base indiquée dans la PR), recette intermédiaire après la première pile ; Claude pousse sa branche et ouvre la PR, puis enchaîne sans attendre la fusion.
 
 **Contrôles**
-- À chaque story : lint et tests **des modules touchés**, écrits et lancés par Claude, corrigés jusqu'au vert.
-- Une fois avant fusion : **pipeline complet** (CI de la PR). Le reste (E2E, contrôles longs) en fin de sprint.
-- Le pipeline **ne bloque jamais le travail** : la story suivante démarre pendant que la CI tourne ; un échec est corrigé sur la branche concernée.
-- **Avant de rendre la main** : relire son diff ; faire une **contre-épreuve** (introduire une erreur volontaire, vérifier qu'un test échoue, puis l'annuler).
+- À chaque story : lint et tests **des modules touchés**, corrigés jusqu'au vert ; relire son diff ; **contre-épreuve** (une erreur volontaire fait échouer un test, puis l'annuler).
+- Pipeline complet en CI (E2E et test de fumée compris) ; il **ne bloque jamais le travail** : un échec se corrige sur la branche concernée.
 - Hooks (`docs/05` §9) : corriger les erreurs signalées, ne jamais désactiver un hook.
-
-**Compte rendu unique en fin de sprint**
-- **Fait et prouvé** : chaque critère d'acceptation ↔ test qui le prouve, avec le lien de la PR.
-- **Non fait** ou partiel, et pourquoi.
-- **Décisions prises seul** (renvoi au journal `docs/02` §6).
-- **Vérifications à faire dans le navigateur** : tableau adresse · compte de test · action · résultat attendu.
-- Puis rappeler : fusionner les PR dans l'ordre, puis `/clear` avant le sprint suivant.
 
 **Modèle et abonnement**
 - Sonnet pour le travail courant ; **Opus pour le code difficile** (signature, paiement, RLS, règles spatiales) : le signaler au moment de basculer (`/model`).
-- Prévenir quand la fenêtre d'utilisation de 5 h approche de sa fin (dès qu'un avertissement de limite apparaît ou après environ 4 h de travail dans la conversation), en indiquant où reprendre.
-- Une erreur récurrente corrigée par le porteur du projet : proposer d'ajouter la règle dans ce fichier.
+- Prévenir quand la fenêtre de 5 h approche de sa fin (avertissement de limite, ou environ 4 h de travail), en indiquant où reprendre.
+- Une remarque du porteur qui revient : la classer dans `docs/09-lecons-recette.md` et lui donner une protection (test, lint, skill), plutôt qu'une ligne de plus ici.
