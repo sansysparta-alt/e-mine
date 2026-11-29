@@ -30,6 +30,25 @@ export default tseslint.config(
     },
   },
   {
+    // Leçon de recette L-04 (docs/09-lecons-recette.md) : un seul endroit formate nombres, montants
+    // et dates (heure de Conakry, « − 15 000 GNF »), packages/ui/src/format.ts.
+    files: ["apps/*/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
+    ignores: ["packages/ui/src/format.ts", "**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "MemberExpression[object.name='Intl']",
+          message: "Formats : utiliser packages/ui/src/format.ts (formaterDate, formaterGnf…).",
+        },
+        {
+          selector: "CallExpression[callee.property.name=/^toLocale/]",
+          message: "Formats : utiliser packages/ui/src/format.ts, jamais toLocale…().",
+        },
+      ],
+    },
+  },
+  {
     // Fichiers JS : parseur typescript-eslint (celui de Next exige next/babel, introuvable hors des apps)
     files: ["**/*.js", "**/*.mjs"],
     languageOptions: {

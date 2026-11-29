@@ -2572,7 +2572,9 @@
         "valide": "Paiement validé",
         "rejete": "Paiement rejeté",
         "associe": "Associée à un paiement",
-        "classe": "Classée sans suite"
+        "classe": "Classée sans suite",
+        "rembourse": "Remboursement proposé",
+        "complement": "Complément demandé"
       },
       "motif": "Motif : {motif}"
     }

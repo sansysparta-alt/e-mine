@@ -54,11 +54,11 @@ class RegleJournalTest {
         Map.of(
             "modele", "demande_deposee",
             "libelle_fr", "Demande déposée",
-            "libelle_en", "Application submitted",
+            "libelle_en", "Request submitted",
             "email", "true",
             "sms", "false");
     assertThat(RegleJournal.libelleObjet("notification_evenement", canal, canal))
-        .isEqualTo(new RegleJournal.Libelle("Demande déposée", "Application submitted"));
+        .isEqualTo(new RegleJournal.Libelle("Demande déposée", "Request submitted"));
     assertThat(RegleJournal.libelleObjet("x", null, Map.of("email", "true"))).isNull();
     assertThat(
             RegleJournal.libelleObjet(

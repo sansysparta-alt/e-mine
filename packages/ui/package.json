@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/styles/theme.css",
-    "./icones": "./src/icones.ts"
+    "./icones": "./src/icones.ts",
+    "./lexique": "./src/lexique.ts"
   },
   "scripts": {
     "lint": "eslint .",

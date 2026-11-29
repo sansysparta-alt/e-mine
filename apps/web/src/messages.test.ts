@@ -1,3 +1,5 @@
+import { ecartsLexique } from "@emine/ui/lexique";
+
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
@@ -19,5 +21,9 @@ describe("traductions du site public", () => {
       Object.values(o).flatMap((v) => (typeof v === "object" && v ? valeurs(v) : [v]));
     expect(valeurs(fr).every((v) => typeof v === "string" && v.trim() !== "")).toBe(true);
     expect(valeurs(en).every((v) => typeof v === "string" && v.trim() !== "")).toBe(true);
+  });
+
+  it("chaque terme métier a une seule traduction anglaise (lexique, L-02)", () => {
+    expect(ecartsLexique(fr, en)).toEqual([]);
   });
 });

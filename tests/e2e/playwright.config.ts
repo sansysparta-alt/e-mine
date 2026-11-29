@@ -31,5 +31,19 @@ export default defineConfig({
     actionTimeout: 20_000,
     navigationTimeout: 60_000,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      testIgnore: /fumee-profils/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    // Test de fumée par profil : après les autres specs, pour visiter des listes remplies par le
+    // parcours complet. Seul (sans les autres specs) : pnpm e2e --project=fumee --no-deps.
+    {
+      name: "fumee",
+      testMatch: /fumee-profils/,
+      dependencies: ["chromium"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
 });
