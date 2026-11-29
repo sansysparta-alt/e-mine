@@ -144,6 +144,16 @@ class DemandeController {
     return IndicateursDto.depuis(service.indicateurs(periode));
   }
 
+  @GetMapping("/indicateurs/evolution-mensuelle")
+  @Operation(
+      operationId = "lireEvolutionMensuelle",
+      summary =
+          "Évolution des 12 derniers mois, mois en cours compris (heure de Conakry) : demandes"
+              + " déposées, documents délivrés et encaissements, mêmes règles que les indicateurs")
+  java.util.List<ActiviteMensuelleDto> evolutionMensuelle() {
+    return service.evolutionMensuelle().stream().map(ActiviteMensuelleDto::depuis).toList();
+  }
+
   @GetMapping("/a-traiter")
   @Operation(
       operationId = "compterATraiter",

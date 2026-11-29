@@ -6,6 +6,7 @@ import static gn.gov.mines.emine.shared.jooq.Tables.PAIEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.VERSION_REGLE_DELAI;
 
+import gn.gov.mines.emine.demande.domaine.ActiviteMensuelle;
 import gn.gov.mines.emine.demande.domaine.Indicateurs;
 import gn.gov.mines.emine.demande.domaine.Periode;
 import gn.gov.mines.emine.demande.domaine.RegleDelais;
@@ -15,6 +16,8 @@ import gn.gov.mines.emine.shared.jooq.enums.StatutPaiement;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -159,6 +162,70 @@ public class IndicateursRepository {
         somme(encaissements),
         lignes,
         parametresDelai());
+  }
+
+  /**
+   * Activité des {@link ActiviteMensuelle#NOMBRE_MOIS} derniers mois, mois en cours compris, du
+   * plus ancien au plus récent ; un mois sans activité vaut zéro.
+   */
+  public List<ActiviteMensuelle> evolutionMensuelle(Instant maintenant) {
+    YearMonth courant = YearMonth.from(maintenant.atZone(Periode.FUSEAU));
+    YearMonth premier = courant.minusMonths(ActiviteMensuelle.NOMBRE_MOIS - 1L);
+    Instant debut = premier.atDay(1).atStartOfDay(Periode.FUSEAU).toInstant();
+    Condition visible = DEMANDE.DELETED_AT.isNull();
+
+    Map<LocalDate, Long> deposees =
+        parMois(DEMANDE.DATE_DEPOT, visible.and(DEMANDE.DATE_DEPOT.ge(debut)));
+    Map<LocalDate, Long> delivrees =
+        parMois(
+            DELIVREE_LE,
+            visible.and(DEMANDE.STATUT.eq(StatutDemande.delivree)).and(DELIVREE_LE.ge(debut)));
+    Map<LocalDate, Long> encaissements = new HashMap<>();
+    Field<LocalDate> moisPaiement = mois(PAIEMENT.DATE_PAIEMENT);
+    dsl.select(moisPaiement, DSL.sum(PAIEMENT.MONTANT_RECU_GNF))
+        .from(PAIEMENT)
+        .join(DEMANDE)
+        .on(DEMANDE.ID.eq(PAIEMENT.DEMANDE_ID))
+        .where(PAIEMENT.STATUT.eq(StatutPaiement.paye))
+        // Même règle que la carte « Encaissements » : le complément n'est pas une recette de plus.
+        .and(PAIEMENT.COMPLEMENT_DE.isNull())
+        .and(PAIEMENT.DATE_PAIEMENT.ge(debut))
+        // Groupé par position : le mois est une expression avec paramètres.
+        .groupBy(DSL.inline(1))
+        .fetch()
+        .forEach(
+            r -> encaissements.put(r.value1(), r.value2() == null ? 0L : r.value2().longValue()));
+
+    List<ActiviteMensuelle> mois = new ArrayList<>();
+    for (YearMonth m = premier; !m.isAfter(courant); m = m.plusMonths(1)) {
+      LocalDate jour = m.atDay(1);
+      mois.add(
+          new ActiviteMensuelle(
+              jour,
+              deposees.getOrDefault(jour, 0L),
+              delivrees.getOrDefault(jour, 0L),
+              encaissements.getOrDefault(jour, 0L)));
+    }
+    return mois;
+  }
+
+  /** Premier jour du mois de l'instant, à l'heure de Conakry. */
+  private static Field<LocalDate> mois(Field<Instant> instant) {
+    return DSL.field(
+        "date_trunc('month', {0} AT TIME ZONE 'Africa/Conakry')::date", LocalDate.class, instant);
+  }
+
+  private Map<LocalDate, Long> parMois(Field<Instant> instant, Condition condition) {
+    Field<LocalDate> mois = mois(instant);
+    Map<LocalDate, Long> nombres = new HashMap<>();
+    dsl.select(mois, DSL.count())
+        .from(DEMANDE)
+        .where(condition)
+        // Groupé par position : le mois est une expression avec paramètres (sous-requête).
+        .groupBy(DSL.inline(1))
+        .fetch()
+        .forEach(r -> nombres.put(r.value1(), r.value2().longValue()));
+    return nombres;
   }
 
   /** Règle des délais en vigueur aujourd'hui (V27 : version approuvée dont la date est arrivée). */

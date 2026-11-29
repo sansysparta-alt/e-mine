@@ -25,6 +25,7 @@ Une protection de niveau 3 ou 4 est une dette : on cherche à la faire monter.
 | L-10 | **Détail du circuit réel du Ministère** : R7 (qui propose un remboursement), séparation des tâches | Question posée au porteur en début de sprint dès qu'un acteur ou une étape n'est pas écrit dans `docs/01` ou `docs/03` | 4 | `CLAUDE.md`, « Quand demander » |
 | L-11 | **Nombres non accordés** : « 1 éléments » | `accorder`, messages ICU `plural` | 1 et 2 | `messages.test.ts` |
 | L-12 | **Valeur ajoutée en base sans libellé à l'écran** : décisions « rembourse » (lot 5) et « complement » (lot 6) d'une ligne de relevé, affichées comme une clé (29/11, trouvé par le test de fumée) | Les valeurs possibles sont lues dans les migrations (contrainte CHECK, type énuméré) et chacune doit avoir son libellé FR et EN | 2 | `apps/app/src/libelles-base.test.ts` |
+| L-13 | **Graphiques illisibles à 375 px** : dernier mois coupé (« nov. 2€ »), graduations collées, texte d'axe trop petit, barres absentes à la capture (animation) (29/11, relecteur, tableau du Ministre) | Réglages communs `apps/app/src/composants/tableau-de-bord/graphique.tsx` (couleurs vérifiées, axes 13 px, légende à la couleur du texte) ; marge droite, graduations à pas fixe, animation coupée, valeurs en bout de barre ; capture mobile relue par `relecteur-ecrans` | 3 | Skill `ecran` § 5, `graphiques.test.tsx` |
 
 ## Comment s'en servir
 

@@ -81,4 +81,52 @@ class ExportTableauTest extends TestIntegration {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"));
   }
+
+  private static final String RAPPORT =
+      """
+      {"titre":"Tableau de bord","filtres":"Période : Ce mois-ci","sections":[
+        {"titre":"Chiffres de la période","colonnes":["Indicateur","Valeur"],
+         "lignes":[["Documents délivrés","3"],["Encaissements","25 000 000 GNF"]]},
+        {"titre":"Évolution des 12 derniers mois","colonnes":["Mois","Déposées","Délivrées"],
+         "lignes":[["novembre 2026","4","3"]]}]}
+      """;
+
+  @Test
+  void leTableauDeBordSExporteEnUnPdfAPlusieursSections() throws Exception {
+    byte[] pdf =
+        mvc.perform(
+                post("/api/v1/exports/rapport.pdf")
+                    .with(jeton(GUICHET, "GUICHET"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(RAPPORT))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andReturn()
+            .getResponse()
+            .getContentAsByteArray();
+    try (var document = Loader.loadPDF(pdf)) {
+      String texte = new PDFTextStripper().getText(document);
+      assertThat(texte)
+          .contains("Tableau de bord", "Période : Ce mois-ci", "Chiffres de la période")
+          .contains("Évolution des 12 derniers mois", "novembre 2026", "25 000 000 GNF");
+    }
+  }
+
+  @Test
+  void leRapportEstRefuseAUnUsagerEtAUneSectionIncomplete() throws Exception {
+    mvc.perform(
+            post("/api/v1/exports/rapport.pdf")
+                .with(jeton(INVESTISSEUR, "INVESTISSEUR"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(RAPPORT))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("PERM-001"));
+    mvc.perform(
+            post("/api/v1/exports/rapport.pdf")
+                .with(jeton(GUICHET, "GUICHET"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(RAPPORT.replace("[\"novembre 2026\",\"4\",\"3\"]", "[\"novembre 2026\"]")))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+  }
 }

@@ -1056,6 +1056,36 @@
         }
       }
     },
+    "/api/v1/exports/rapport.pdf" : {
+      "post" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Export PDF d'un écran en plusieurs tableaux titrés (tableau de bord) : titre, période, sections affichées",
+        "operationId" : "exporterRapportPdf",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExportRapportDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/encaissements/paiements/{reference}/decision" : {
       "post" : {
         "tags" : [ "Encaissements" ],
@@ -3475,6 +3505,28 @@
         }
       }
     },
+    "/api/v1/demandes/indicateurs/evolution-mensuelle" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Évolution des 12 derniers mois, mois en cours compris (heure de Conakry) : demandes déposées, documents délivrés et encaissements, mêmes règles que les indicateurs",
+        "operationId" : "lireEvolutionMensuelle",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ActiviteMensuelleDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/compteurs" : {
       "get" : {
         "tags" : [ "Demandes" ],
@@ -4507,6 +4559,62 @@
           }
         },
         "required" : [ "colonnes", "filtres", "lignes", "titre" ]
+      },
+      "ExportRapportDto" : {
+        "type" : "object",
+        "properties" : {
+          "titre" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "filtres" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SectionExportDto"
+            },
+            "maxItems" : 10,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "filtres", "sections", "titre" ]
+      },
+      "SectionExportDto" : {
+        "type" : "object",
+        "properties" : {
+          "titre" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "colonnes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 100,
+              "minLength" : 0
+            },
+            "maxItems" : 12,
+            "minItems" : 1
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "maxItems" : 5000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "colonnes", "lignes", "titre" ]
       },
       "DecisionEcartDto" : {
         "type" : "object",
@@ -7113,6 +7221,28 @@
           }
         },
         "required" : [ "code", "delaiJours", "delaiMoyenJours", "delivrees", "delivreesDansLeDelai", "enCours", "enRetard", "encaissementsGnf", "rejetees", "tauxDansLeDelai" ]
+      },
+      "ActiviteMensuelleDto" : {
+        "type" : "object",
+        "properties" : {
+          "mois" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "deposees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "delivrees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "encaissementsGnf" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "delivrees", "deposees", "encaissementsGnf", "mois" ]
       },
       "ATraiterDto" : {
         "type" : "object",

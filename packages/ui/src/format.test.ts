@@ -2,7 +2,9 @@ import {
   formaterDate,
   formaterDateHeure,
   formaterGnf,
+  formaterGnfAbrege,
   formaterGnfSigne,
+  formaterMois,
   formaterNombre,
   formaterSuperficie,
   formaterTaille,
@@ -82,5 +84,20 @@ describe("montant signé (R5)", () => {
     expect(n(formaterGnfSigne(15_000, true))).toBe("− 15 000 GNF");
     expect(n(formaterGnfSigne(-15_000, true))).toBe("− 15 000 GNF");
     expect(n(formaterGnfSigne(15_000, false))).toBe("15 000 GNF");
+  });
+});
+
+describe("mois et montants abrégés (graphiques, lot 6 bis)", () => {
+  it("écrit le mois en toutes lettres ou en abrégé, sans décalage de fuseau", () => {
+    expect(formaterMois("2026-11-01")).toBe("novembre 2026");
+    expect(formaterMois("2026-01-01", "fr", true)).toBe("janv. 26");
+    expect(formaterMois("2026-11-01", "en")).toBe("November 2026");
+  });
+
+  it("abrège les montants d'un axe en millions et milliards", () => {
+    expect(formaterGnfAbrege(750_000).replace(ESPACES, " ")).toBe("750 000 GNF");
+    expect(formaterGnfAbrege(25_000_000).replace(ESPACES, " ")).toBe("25 M GNF");
+    expect(formaterGnfAbrege(1_500_000_000).replace(ESPACES, " ")).toBe("1,5 Md GNF");
+    expect(formaterGnfAbrege(1_500_000_000, "en").replace(ESPACES, " ")).toBe("1.5 bn GNF");
   });
 });

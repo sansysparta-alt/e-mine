@@ -150,7 +150,7 @@
     },
     "repartition": {
       "titre": "Breakdown by document",
-      "aide": "In progress and late: to date. Issued, on time, rejected, average time and receipts: {periode}.",
+      "aide": "In progress and overdue: to date. Issued, share on time, rejected and payments received: in the chosen period.",
       "colonnes": {
         "document": "Document",
         "enCours": "In progress",
@@ -210,6 +210,36 @@
       "titre": "{nombre, plural, one {# report to decide} other {# reports to decide}}",
       "texte": "{nombre, plural, one {The anti-fraud brigade has reported a document you signed. It remains valid until you decide to revoke it or close the report.} other {The anti-fraud brigade has reported documents you signed. They remain valid until you decide to revoke them or close the reports.}}",
       "lien": "{nombre, plural, one {See the report} other {See the reports}}"
+    },
+    "evolution": {
+      "titre": "Last 12 months",
+      "aide": "By calendar month, current month included, regardless of the period chosen: requests filed, documents issued and payments received (filing fees and duties).",
+      "activite": "Requests filed and documents issued",
+      "encaissements": "Payments received",
+      "deposees": "Requests filed",
+      "delivrees": "Documents issued",
+      "mois": "Month",
+      "voirChiffres": "See the figures month by month",
+      "vide": "No request, issue or payment in the last 12 months."
+    },
+    "delais": {
+      "titre": "Average processing time by document",
+      "aide": "Documents issued in the chosen period: average processing time, next to the time set in the catalogue.",
+      "moyen": "Average time observed",
+      "catalogue": "Catalogue time limit",
+      "jours": "{jours} d",
+      "vide": "No document issued in the period: choose a longer period.",
+      "lecture": "{document}: {moyen} days on average, for a catalogue time limit of {catalogue} days."
+    },
+    "export": {
+      "titre": "Dashboard · oversight",
+      "periode": "Period: {periode}",
+      "chiffres": "Key figures",
+      "indicateur": "Indicator",
+      "portee": "Scope",
+      "valeur": "Value",
+      "delaiCatalogue": "Catalogue time limit",
+      "fichier": "dashboard"
     }
   },
   "demande": {

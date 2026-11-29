@@ -31,7 +31,7 @@ export function nomFichier(base: string, maintenant = new Date()): string {
   return `${propre || "export"}-${jour}`;
 }
 
-function telecharger(contenu: Blob, nom: string) {
+export function telecharger(contenu: Blob, nom: string) {
   const url = URL.createObjectURL(contenu);
   const lien = document.createElement("a");
   lien.href = url;

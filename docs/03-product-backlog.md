@@ -422,19 +422,15 @@ Demande du porteur : P1 (Brigade, liens de notification), règles générales R1
 | #121 | `fix/6bis-listes-export` | R8 colonne Actions, export CSV et PDF (contient #120) | fusionnée |
 | #122 | `fix/6bis-profils` | R10 intitulés officiels, Secrétaire général (V40) (contient #121) | fusionnée |
 | #123 | `fix/6bis-paiements` | complément lisible, plafond de remboursement par demande, « Proposé par » (contient #122) | fusionnée |
-| — | `fix/6bis-site-connexion` | accueil (en-tête, menu, 4 étapes, pied de page, nombre de documents du catalogue), connexion (« Créer un compte », « Chaque connexion est enregistrée ») | PR ouverte (29/11/2026) |
-| — | `fix/6bis-tableau-ministre` | évolution mensuelle (Recharts), délai moyen par document, export PDF | à faire |
+| #127 | `fix/6bis-site-connexion` | site public (gabarit commun, 4 étapes, nombre de documents lu dans le catalogue, mentions légales), connexion (« Chaque connexion est enregistrée », « Créer un compte » investisseur, fiche créée à la première connexion) | PR ouverte (base `main`) |
+| #128 | `fix/6bis-tableau-ministre` | évolution des 12 derniers mois (Recharts), délai moyen par document, export PDF du pilotage | PR ouverte (empilée sur #127) |
 
-**Reste à faire (prochaine fenêtre)** :
-- **PR 7 `fix/6bis-site-connexion`** (à créer depuis `fix/6bis-paiements`) :
-  - *Site public* : gabarit commun (`EnTeteOfficiel`, menu Accueil · Catalogue · Vérifier, bouton « Accéder à mon espace » vers `APP_URL`, pied de page avec mentions légales publiques) ; bloc « Comment ça marche » en 4 étapes ; nombre de documents lu dans `listerTypesDocuments` (accueil et catalogue, plus de « 15 » écrit en dur).
-  - *Connexion* : `emineConnexionSecurisee` → « Connexion sécurisée · Chaque connexion est enregistrée ». « Créer un compte » : `registrationAllowed` et `verifyEmail` à `true`, rôle par défaut `INVESTISSEUR`, attribut de profil Keycloak `telephone` (`^\+224[0-9]{9}$`, obligatoire à l'inscription) et son mapper de jeton. Côté API, création de la fiche `utilisateur` à la première connexion **seulement** si e-mail vérifié, rôle `INVESTISSEUR` dans le jeton et aucun compte existant ; `mot_de_passe_hash` comme le seed ; test d'intégration (refus sans e-mail vérifié, sans rôle, ou pour un autre rôle).
-  - ~~Seed : titre du Directeur « Directeur national des Mines »~~ : **reporté au lot 7** (US-02.11). Le titre de l'agent est lié par clé étrangère au titre de signataire du catalogue (`titre_signataire`), lui-même figé dans les fiches versionnées et imprimé sur les documents délivrés ; le renommer est un changement de catalogue gouverné. L'application affiche déjà l'intitulé officiel (V40, `referentiels.ts`) ; restent le PDF et la vérification publique.
-  - *Décision du porteur (29/11/2026)* : compte personnel seul à l'inscription ; **saisie de l'organisation au lot 7** (US-01.9).
-- **PR 8 `fix/6bis-tableau-ministre`** : évolution mensuelle (demandes, délivrances, encaissements) en graphique Recharts (dépendance de la stack, à ajouter à `apps/app`), délai moyen par type de document, export PDF (réutiliser `POST /exports/tableau.pdf` ou un gabarit dédié). L'API a déjà la vue mensuelle des encaissements (V37) et `GET /demandes/indicateurs`.
-- **Fin de lot** : relancer l'E2E sur la dernière branche, compte rendu (ordre de fusion, migrations V39 et V40, recette de 9 étapes, tableau « règle → écrans corrigés »).
+**Bilan du lot 6-bis (29/11/2026)** — toutes les demandes du porteur sont couvertes ; aucune migration nouvelle (V39 et V40 déjà fusionnées).
 
-**Pour reprendre** : branches empilées (chaque nouvelle part de la précédente) ; fusion dans l'ordre #118 → #119 → #120 → #121 → suivantes. Migrations : V39 (Brigade), V40 (profils). Méthode : les règles portées par le socle (`actualiser`, `avecReferences`, `ChampMontant`, `GrilleChiffres periode`, `TableauDonnees voirDetail`, `BoutonsExport`).
+- *Décision du porteur (29/11/2026)* : compte personnel seul à l'inscription ; **saisie de l'organisation au lot 7** (US-01.9 : décret D/2014/012, capital 100 % guinéen pour le PE semi-industriel).
+- **Reporté au lot 7** : titre « Directeur national des Mines » dans le seed et sur le PDF et la vérification publique d'un document (le titre de l'agent est lié par clé étrangère à `titre_signataire`, figé dans les fiches versionnées : changement de catalogue gouverné, US-02.11). L'application et le site affichent déjà l'intitulé officiel (`CLES_SIGNATAIRES`).
+- Constaté en route : le catalogue compte **13** documents, et non 15 (l'ancien texte écrit en dur était faux).
+- Relevés hors périmètre par le relecteur, proposés pour le lot 8 : titre tronqué de la barre du haut à 375 px (gabarit commun) ; bloc « Dossiers à traiter » vide qui redit la carte « À décider ou à signer : 0 » ; sigles (EIES, RCCM) et explication des « droits » dans le catalogue public (avec le lot 7).
 
 ### Lot 7 — Catalogue réel du Ministère
 

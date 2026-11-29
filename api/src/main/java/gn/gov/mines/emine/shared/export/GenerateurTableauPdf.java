@@ -58,6 +58,40 @@ public class GenerateurTableauPdf {
   public record Tableau(
       String titre, String filtres, List<String> colonnes, List<List<String>> lignes) {}
 
+  /**
+   * Rapport en plusieurs sections (tableau de bord du Ministre, lot 6 bis) : chaque section est un
+   * tableau titré, déjà mis en forme par l'écran.
+   *
+   * @param titre titre du rapport
+   * @param filtres période ou filtres, en clair (vide : aucun)
+   * @param sections tableaux, dans l'ordre de l'écran
+   */
+  public record Rapport(String titre, String filtres, List<Section> sections) {}
+
+  /** Section d'un rapport : un titre et un tableau. */
+  public record Section(String titre, List<String> colonnes, List<List<String>> lignes) {}
+
+  public byte[] generer(Rapport rapport, String auteur, Instant le) {
+    Context contexte = new Context(Locale.FRENCH);
+    contexte.setVariable("titre", texte(rapport.titre()));
+    contexte.setVariable("filtres", texte(rapport.filtres()));
+    contexte.setVariable(
+        "sections",
+        rapport.sections().stream()
+            .map(
+                s ->
+                    new Section(
+                        texte(s.titre()),
+                        s.colonnes().stream().map(GenerateurTableauPdf::texte).toList(),
+                        s.lignes().stream()
+                            .map(l -> l.stream().map(GenerateurTableauPdf::texte).toList())
+                            .toList()))
+            .toList());
+    contexte.setVariable("auteur", texte(auteur));
+    contexte.setVariable("le", DATE_HEURE.format(le));
+    return rendre(moteur.process("rapport", contexte));
+  }
+
   public byte[] generer(Tableau tableau, String auteur, Instant le) {
     Context contexte = new Context(Locale.FRENCH);
     contexte.setVariable("titre", texte(tableau.titre()));
@@ -72,7 +106,10 @@ public class GenerateurTableauPdf {
     contexte.setVariable("auteur", texte(auteur));
     contexte.setVariable("le", DATE_HEURE.format(le));
     contexte.setVariable("nombre", tableau.lignes().size());
-    String html = moteur.process("tableau", contexte);
+    return rendre(moteur.process("tableau", contexte));
+  }
+
+  private static byte[] rendre(String html) {
     try (ByteArrayOutputStream sortie = new ByteArrayOutputStream()) {
       PdfRendererBuilder pdf = new PdfRendererBuilder();
       pdf.useFastMode();

@@ -2,13 +2,22 @@
 
 import {
   consulterJournal,
+  lireEvolutionMensuelle,
+  lireIndicateurs,
+  listerTypesDocuments,
   listerAVerifier,
   listerDemandes,
   listerMesSignalements,
   listerRemboursements,
   listerSignalementsADecider,
 } from "@emine/api-client";
-import { formaterDate, formaterDateHeure, formaterGnf } from "@emine/ui";
+import {
+  formaterDate,
+  formaterDateHeure,
+  formaterGnf,
+  formaterMois,
+  formaterNombre,
+} from "@emine/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 import { presentationStatut } from "@/composants/demande/statut";
 import { presentationSignalement } from "@/composants/delivrance/presentation-signalement";
@@ -26,6 +35,13 @@ import { type ResultatAction, versErreurFormulaire } from "./erreurs-formulaire"
  * dates de l'écran. L'écran en tire un CSV ou demande le PDF à l'API (`BoutonsExport`).
  */
 export type DonneesExport = { colonnes: string[]; lignes: string[][] };
+
+/** Écran exporté en plusieurs tableaux titrés (tableau de bord). */
+export type DonneesRapport = {
+  titre: string;
+  filtres: string | null;
+  sections: ({ titre: string } & DonneesExport)[];
+};
 
 /** Bornes communes avec l'API (GenerateurTableauPdf) : au-delà, filtrer la liste. */
 const LIGNES_MAX = 5000;
@@ -228,4 +244,104 @@ export async function exporterJournal(
       ]),
     };
   });
+}
+
+/**
+ * Tableau de bord de pilotage (Ministre, lot 6 bis) exporté en PDF : chiffres de la période,
+ * évolution des 12 derniers mois et répartition par document, lus à l'API et mis en forme comme à
+ * l'écran (mêmes libellés et mêmes nombres).
+ */
+export async function exporterTableauDeBord(
+  periode: string,
+): Promise<ResultatAction<DonneesRapport>> {
+  try {
+    const moi = await chargerMoi();
+    if (!moi.interne) throw new Error("Export réservé aux agents");
+    const options = await optionsApi();
+    const langue = await getLocale();
+    const t = await getTranslations("tableauDeBord");
+    const [indicateurs, evolution, documents] = await Promise.all([
+      lireIndicateurs({ periode }, options).then((r) => r.data),
+      lireEvolutionMensuelle(options).then((r) => r.data),
+      listerTypesDocuments().then((r) => r.data),
+    ]);
+    const libelles = Object.fromEntries(documents.map((d) => [d.code, libelleDocument(d, langue)]));
+    const libellePeriode = t(`periodes.${indicateurs.periode}`);
+    const aCeJour = t("periodes.aCeJour");
+    const nombre = (n: number) => formaterNombre(n, langue);
+    const jours = (j: number | null | undefined) =>
+      j == null
+        ? t("pilotage.delaiAucun")
+        : t("pilotage.delaiValeur", { jours: formaterNombre(j, langue, 1) });
+    const taux = (v: number | null | undefined) =>
+      v == null ? t("pilotage.delaiAucun") : t("pilotage.dansLeDelaiValeur", { taux: v });
+    return {
+      ok: true,
+      valeur: {
+        titre: t("export.titre"),
+        filtres: t("export.periode", { periode: libellePeriode }),
+        sections: [
+          {
+            titre: t("export.chiffres"),
+            colonnes: [t("export.indicateur"), t("export.portee"), t("export.valeur")],
+            lignes: [
+              [t("guichet.retard"), aCeJour, nombre(indicateurs.enRetard)],
+              [t("guichet.proches"), aCeJour, nombre(indicateurs.procheDepassement)],
+              [t("pilotage.delivrees"), libellePeriode, nombre(indicateurs.delivrees)],
+              [t("pilotage.dansLeDelai"), libellePeriode, taux(indicateurs.tauxDansLeDelai)],
+              [t("pilotage.rejetees"), libellePeriode, nombre(indicateurs.rejetees)],
+              [t("pilotage.delai"), libellePeriode, jours(indicateurs.delaiMoyenJours)],
+              [
+                t("pilotage.encaissements"),
+                libellePeriode,
+                formaterGnf(indicateurs.encaissementsGnf, langue),
+              ],
+            ],
+          },
+          {
+            titre: t("evolution.titre"),
+            colonnes: [
+              t("evolution.mois"),
+              t("evolution.deposees"),
+              t("evolution.delivrees"),
+              t("evolution.encaissements"),
+            ],
+            lignes: evolution.map((m) => [
+              formaterMois(m.mois, langue),
+              nombre(m.deposees),
+              nombre(m.delivrees),
+              formaterGnf(m.encaissementsGnf, langue),
+            ]),
+          },
+          {
+            titre: t("repartition.titre"),
+            colonnes: [
+              t("repartition.colonnes.document"),
+              t("export.delaiCatalogue"),
+              t("repartition.colonnes.enCours"),
+              t("repartition.colonnes.enRetard"),
+              t("repartition.colonnes.delivrees"),
+              t("repartition.colonnes.dansLeDelai"),
+              t("repartition.colonnes.rejetees"),
+              t("repartition.colonnes.delai"),
+              t("repartition.colonnes.encaissements"),
+            ],
+            lignes: indicateurs.parDocument.map((d) => [
+              libelles[d.code] ?? d.code,
+              t("repartition.jours", { jours: d.delaiJours }),
+              nombre(d.enCours),
+              nombre(d.enRetard),
+              nombre(d.delivrees),
+              taux(d.tauxDansLeDelai),
+              nombre(d.rejetees),
+              jours(d.delaiMoyenJours),
+              formaterGnf(d.encaissementsGnf, langue),
+            ]),
+          },
+        ],
+      },
+    };
+  } catch (e) {
+    return { ok: false, erreur: versErreurFormulaire(e) };
+  }
 }

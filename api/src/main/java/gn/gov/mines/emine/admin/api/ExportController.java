@@ -49,17 +49,7 @@ class ExportController {
     if (!moi.interne()) {
       throw new ErreurMetier(CodeErreur.PERM_001, Map.of("action", "export"));
     }
-    int colonnes = corps.colonnes().size();
-    if (corps.lignes().stream().anyMatch(l -> l.size() != colonnes)) {
-      throw new ErreurMetier(
-          CodeErreur.VAL_001, Map.of("champ", "lignes", "message", "Nombre de cellules inégal."));
-    }
-    if (corps.lignes().stream()
-        .flatMap(List::stream)
-        .anyMatch(c -> c != null && c.length() > GenerateurTableauPdf.CELLULE_MAX)) {
-      throw new ErreurMetier(
-          CodeErreur.VAL_001, Map.of("champ", "lignes", "message", "Cellule trop longue."));
-    }
+    verifier(corps.colonnes(), corps.lignes());
     byte[] pdf =
         generateur.generer(
             new GenerateurTableauPdf.Tableau(
@@ -71,6 +61,67 @@ class ExportController {
         .cacheControl(CacheControl.noStore())
         .body(pdf);
   }
+
+  @PostMapping(path = "/api/v1/exports/rapport.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+  @Operation(
+      operationId = "exporterRapportPdf",
+      summary =
+          "Export PDF d'un écran en plusieurs tableaux titrés (tableau de bord) : titre, période,"
+              + " sections affichées")
+  ResponseEntity<byte[]> exporterRapport(@Valid @RequestBody ExportRapportDto corps) {
+    var moi = utilisateurCourant.get().orElseThrow(() -> new ErreurMetier(CodeErreur.AUTH_001));
+    if (!moi.interne()) {
+      throw new ErreurMetier(CodeErreur.PERM_001, Map.of("action", "export"));
+    }
+    for (SectionExportDto s : corps.sections()) {
+      verifier(s.colonnes(), s.lignes());
+    }
+    byte[] pdf =
+        generateur.generer(
+            new GenerateurTableauPdf.Rapport(
+                corps.titre(),
+                corps.filtres(),
+                corps.sections().stream()
+                    .map(s -> new GenerateurTableauPdf.Section(s.titre(), s.colonnes(), s.lignes()))
+                    .toList()),
+            moi.prenom() + " " + moi.nom(),
+            horloge.instant());
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_PDF)
+        .cacheControl(CacheControl.noStore())
+        .body(pdf);
+  }
+
+  /** Mêmes contrôles que pour une liste : lignes complètes, cellules bornées. */
+  private static void verifier(List<String> colonnes, List<List<String>> lignes) {
+    if (lignes.stream().anyMatch(l -> l.size() != colonnes.size())) {
+      throw new ErreurMetier(
+          CodeErreur.VAL_001, Map.of("champ", "lignes", "message", "Nombre de cellules inégal."));
+    }
+    if (lignes.stream()
+        .flatMap(List::stream)
+        .anyMatch(c -> c != null && c.length() > GenerateurTableauPdf.CELLULE_MAX)) {
+      throw new ErreurMetier(
+          CodeErreur.VAL_001, Map.of("champ", "lignes", "message", "Cellule trop longue."));
+    }
+  }
+
+  /**
+   * Écran exporté en plusieurs tableaux.
+   *
+   * @param filtres période ou filtres, en clair ({@code null} : aucun)
+   */
+  record ExportRapportDto(
+      @NotBlank @Size(max = 200) String titre,
+      @Size(max = 500) String filtres,
+      @NotNull @Size(min = 1, max = 10) List<@Valid SectionExportDto> sections) {}
+
+  /** Tableau titré d'un rapport. */
+  record SectionExportDto(
+      @NotBlank @Size(max = 200) String titre,
+      @NotNull @Size(min = 1, max = GenerateurTableauPdf.COLONNES_MAX)
+          List<@Size(max = 100) String> colonnes,
+      @NotNull @Size(max = GenerateurTableauPdf.LIGNES_MAX) List<List<String>> lignes) {}
 
   /**
    * Tableau affiché par l'écran.

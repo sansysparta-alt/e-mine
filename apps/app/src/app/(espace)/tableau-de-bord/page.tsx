@@ -4,7 +4,9 @@ import {
   compterVues,
   consulterJournal,
   type DemandeDto,
+  type ActiviteMensuelleDto,
   type IndicateursDto,
+  lireEvolutionMensuelle,
   lireIndicateurs,
   listerDemandes,
   listerPaiementsDemande,
@@ -61,6 +63,8 @@ type Donnees = {
   groupes?: { cle: string; nombre: number }[];
   vues?: VuesTableau;
   indicateurs?: IndicateursDto;
+  /** Décideur : activité des 12 derniers mois (lot 6 bis). */
+  evolution?: ActiviteMensuelleDto[];
   travail?: { groupe: CleGroupe; dossiers: DemandeDto[]; total: number };
   /** Ministre : propositions à valider (catalogue, workflows, règle des délais ; US-02.4, US-02.8). */
   aValider?: AValider;
@@ -108,36 +112,53 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
     const libelles = Object.fromEntries(documents.map((d) => [d.code, libelleDocument(d, langue)]));
     const groupeTravail = groupesDepuis(compteur, moi)[0];
     const pilote = profil === "guichet" || profil === "instruction" || profil === "decideur";
-    const [recentes, aTraiter, indicateurs, file, catalogue, remboursements, signalements] =
-      await Promise.all([
-        pilote
-          ? null
-          : listerDemandes({ taille: tailleDePagePour(DEMANDES_RECENTES) }, options).then(
-              (r) => r.data,
-            ),
-        profil === "demandeur"
-          ? listerDemandes({ aTraiter: true, tri: "date", sens: "asc", taille: 10 }, options).then(
-              (r) => r.data,
-            )
-          : null,
-        pilote ? lireIndicateurs({ periode }, options).then((r) => r.data) : undefined,
-        pilote && groupeTravail
-          ? listerDemandes(
-              { ...parametresListe(groupeTravail), taille: tailleDePagePour(COURTE_LISTE) },
-              options,
-            ).then((r) => r.data)
-          : null,
-        // Mêmes nombres que les listes « À valider » (compteurs de l'API).
-        moi.permissions.includes("VALIDER_CATALOGUE") ? propositionsAValider(options) : undefined,
-        // Règle « À traiter » des remboursements (API) : même nombre que le compteur du menu.
-        moi.permissions.includes("VALIDER_REMBOURSEMENT")
-          ? listerRemboursements({ taille: 10 }, options).then((r) => r.data.compteurs.aTraiter)
-          : undefined,
-        // Même nombre que le compteur du menu « Signalements » (US-06.8).
-        moi.interne && moi.permissions.includes("SIGNER")
-          ? listerSignalementsADecider({ taille: 10 }, options).then((r) => r.data.total)
-          : undefined,
-      ]);
+    const [
+      recentes,
+      aTraiter,
+      indicateurs,
+      file,
+      catalogue,
+      remboursements,
+      signalements,
+      evolution,
+    ] = await Promise.all([
+      pilote
+        ? null
+        : listerDemandes({ taille: tailleDePagePour(DEMANDES_RECENTES) }, options).then(
+            (r) => r.data,
+          ),
+      profil === "demandeur"
+        ? listerDemandes({ aTraiter: true, tri: "date", sens: "asc", taille: 10 }, options).then(
+            (r) => r.data,
+          )
+        : null,
+      pilote ? lireIndicateurs({ periode }, options).then((r) => r.data) : undefined,
+      pilote && groupeTravail
+        ? listerDemandes(
+            { ...parametresListe(groupeTravail), taille: tailleDePagePour(COURTE_LISTE) },
+            options,
+          ).then((r) => r.data)
+        : null,
+      // Mêmes nombres que les listes « À valider » (compteurs de l'API).
+      moi.permissions.includes("VALIDER_CATALOGUE") ? propositionsAValider(options) : undefined,
+      // Règle « À traiter » des remboursements (API) : même nombre que le compteur du menu.
+      moi.permissions.includes("VALIDER_REMBOURSEMENT")
+        ? listerRemboursements({ taille: 10 }, options).then((r) => r.data.compteurs.aTraiter)
+        : undefined,
+      // Même nombre que le compteur du menu « Signalements » (US-06.8).
+      moi.interne && moi.permissions.includes("SIGNER")
+        ? listerSignalementsADecider({ taille: 10 }, options).then((r) => r.data.total)
+        : undefined,
+      // Graphique d'appoint : s'il ne répond pas, le tableau de bord s'affiche sans lui.
+      profil === "decideur"
+        ? lireEvolutionMensuelle(options)
+            .then((r) => r.data)
+            .catch((e) => {
+              console.error("Tableau de bord : évolution mensuelle indisponible", e);
+              return undefined;
+            })
+        : undefined,
+    ]);
     const tarifs = Object.fromEntries(documents.map((d) => [d.code, d.tarifs]));
     const aFaire: ActionAFaire[] = await Promise.all(
       (aTraiter?.elements ?? []).slice(0, COURTE_LISTE).flatMap((d) => {
@@ -180,6 +201,7 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
       groupes: compteur.groupes,
       vues,
       indicateurs,
+      evolution,
       aValider: catalogue,
       remboursementsAValider: remboursements,
       signalementsADecider: signalements,
