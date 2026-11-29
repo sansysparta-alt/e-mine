@@ -4580,9 +4580,37 @@
             },
             "maxItems" : 10,
             "minItems" : 1
+          },
+          "langue" : {
+            "type" : "string",
+            "pattern" : "fr|en"
           }
         },
-        "required" : [ "filtres", "sections", "titre" ]
+        "required" : [ "filtres", "langue", "sections", "titre" ]
+      },
+      "GraphiqueExportDto" : {
+        "type" : "object",
+        "properties" : {
+          "etiquettes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 100,
+              "minLength" : 0
+            },
+            "maxItems" : 24,
+            "minItems" : 1
+          },
+          "series" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SerieGraphiqueExportDto"
+            },
+            "maxItems" : 3,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "etiquettes", "series" ]
       },
       "SectionExportDto" : {
         "type" : "object",
@@ -4612,9 +4640,43 @@
             },
             "maxItems" : 5000,
             "minItems" : 0
+          },
+          "graphique" : {
+            "$ref" : "#/components/schemas/GraphiqueExportDto"
           }
         },
-        "required" : [ "colonnes", "lignes", "titre" ]
+        "required" : [ "colonnes", "graphique", "lignes", "titre" ]
+      },
+      "SerieGraphiqueExportDto" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "valeurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64",
+              "minimum" : 0
+            },
+            "maxItems" : 24,
+            "minItems" : 0
+          },
+          "libelles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 60,
+              "minLength" : 0
+            },
+            "maxItems" : 24,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "libelles", "nom", "valeurs" ]
       },
       "DecisionEcartDto" : {
         "type" : "object",

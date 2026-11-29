@@ -233,8 +233,7 @@
       "lecture": "{document} : {moyen} jours en moyenne, pour un délai de {catalogue} jours au catalogue."
     },
     "export": {
-      "titre": "Tableau de bord · pilotage",
-      "periode": "Période : {periode}",
+      "titre": "Rapport de pilotage — {periode}",
       "chiffres": "Chiffres clés",
       "indicateur": "Indicateur",
       "portee": "Portée",

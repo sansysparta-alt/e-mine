@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // Injecte les fichiers db/seed/*.sql (ordre alphabétique) dans la base de dev, via le conteneur PostgreSQL.
 // Usage : pnpm db:seed   (prérequis : pnpm infra:up, puis un premier démarrage de l'API pour les migrations)
+//         pnpm db:demo   (db/demo/*.sql : activité de démonstration du pilotage, après db:seed)
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dossier = join(racine, "db", "seed");
+const sousDossier = process.argv[2] === "demo" ? "demo" : "seed";
+const dossier = join(racine, "db", sousDossier);
 const fichiers = readdirSync(dossier)
   .filter((f) => f.endsWith(".sql"))
   .sort();
 
 for (const fichier of fichiers) {
-  process.stdout.write(`seed : ${fichier}… `);
+  process.stdout.write(`${sousDossier} : ${fichier}… `);
   const r = spawnSync(
     "docker",
     [

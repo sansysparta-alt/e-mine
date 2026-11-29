@@ -247,13 +247,41 @@ export function FiltresPastilles({
   options,
   Lien = LienParDefaut,
   fin,
+  variante = "pastilles",
 }: {
   libelle: string;
   options: OptionFiltre[];
   Lien?: ComposantLien;
   /** Élément ajouté au bout de la rangée (ex. « Plus de filtres »), aligné sur les pastilles. */
   fin?: ReactNode;
+  /**
+   * « onglets » : choix exclusif et court (période d'un tableau de bord) sur une seule ligne, même
+   * à 375 px (lot 6-ter) ; « pastilles » : filtres d'une liste, qui passent à la ligne.
+   */
+  variante?: "pastilles" | "onglets";
 }) {
+  if (variante === "onglets") {
+    return (
+      <nav aria-label={libelle} className="w-full sm:w-auto">
+        <ul className="flex w-full rounded-lg border border-bordure bg-white p-1 sm:w-auto">
+          {options.map((o) => (
+            <li key={o.valeur} className="flex flex-1 sm:flex-none">
+              <Lien
+                href={o.href}
+                aria-current={o.actif ? "true" : undefined}
+                className={cn(
+                  "flex min-h-10 flex-1 items-center justify-center rounded-md px-2 text-center text-sm leading-tight font-semibold sm:px-3",
+                  o.actif ? "bg-navy text-white" : "text-texte hover:bg-ice",
+                )}
+              >
+                {o.libelle}
+              </Lien>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    );
+  }
   return (
     <nav aria-label={libelle}>
       <ul className="flex flex-wrap gap-2">

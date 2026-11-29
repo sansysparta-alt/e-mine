@@ -377,8 +377,9 @@ export function VueTableauDeBord({
               <h2 id="pilotage" className="text-xl">
                 {t("pilotage.titre")}
               </h2>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
                 <FiltresPastilles
+                  variante="onglets"
                   libelle={t("periodes.titre")}
                   options={PERIODES.map((p) => ({
                     valeur: p,

@@ -55,6 +55,11 @@
       tr {
         page-break-inside: avoid;
       }
+      /* Chiffres alignés à droite, chiffres tabulaires (charte D1). */
+      .num {
+        text-align: right;
+        white-space: nowrap;
+      }
     </style>
   </head>
   <body>
@@ -67,12 +72,24 @@
     <table>
       <thead>
         <tr>
-          <th th:each="c : ${colonnes}" th:text="${c}">Colonne</th>
+          <th
+            th:each="c, i : ${colonnes}"
+            th:text="${c}"
+            th:classappend="${numeriques.contains(i.index)} ? 'num'"
+          >
+            Colonne
+          </th>
         </tr>
       </thead>
       <tbody>
         <tr th:each="l : ${lignes}">
-          <td th:each="cellule : ${l}" th:text="${cellule}">valeur</td>
+          <td
+            th:each="cellule, i : ${l}"
+            th:text="${cellule}"
+            th:classappend="${numeriques.contains(i.index)} ? 'num'"
+          >
+            valeur
+          </td>
         </tr>
       </tbody>
     </table>

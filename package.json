@@ -28,7 +28,8 @@
     "recette:captures": "pnpm --filter @emine/e2e captures",
     "signature:certificat": "node scripts/certificat-signature.mjs",
     "infra:keycloak:reset": "docker compose up -d --wait --force-recreate keycloak",
-    "db:seed": "node scripts/db-seed.mjs"
+    "db:seed": "node scripts/db-seed.mjs",
+    "db:demo": "node scripts/db-seed.mjs demo"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -3,17 +3,7 @@
 import type { ParDocumentDto } from "@emine/api-client";
 import { formaterNombre } from "@emine/ui";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Bar,
-  BarChart,
-  LabelList,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { COULEURS_SERIES, COULEUR_AXE, COULEUR_GRILLE, InfoBulle, texteLegende } from "./graphique";
+import { COULEURS_SERIES } from "./graphique";
 
 export type DelaisParDocumentProps = {
   lignes: ParDocumentDto[];
@@ -33,8 +23,8 @@ export function documentsAvecDelai(lignes: ParDocumentDto[]): ParDocumentDto[] {
 /**
  * Délai moyen de délivrance par document, à côté du délai fixé au catalogue (tableau de bord du
  * Ministre, lot 6 bis) : les documents délivrés sur la période, en jours de traitement (règle
- * unique des délais, calculée par l'API). Les valeurs exactes sont dans « Répartition par
- * document », juste en dessous.
+ * unique des délais, calculée par l'API). Barres HTML lisibles à 375 px (lot 6-ter) ; les valeurs
+ * exactes sont aussi dans « Répartition par document », juste en dessous.
  */
 export function DelaisParDocument({ lignes, libelles, periode }: DelaisParDocumentProps) {
   const t = useTranslations("tableauDeBord.delais");
@@ -44,6 +34,8 @@ export function DelaisParDocument({ lignes, libelles, periode }: DelaisParDocume
     moyen: d.delaiMoyenJours ?? 0,
     catalogue: d.delaiJours,
   }));
+  // Échelle commune aux deux barres de chaque document ; la plus longue laisse la place du libellé.
+  const maximum = Math.max(1, ...donnees.flatMap((d) => [d.moyen, d.catalogue])) * 1.15;
   return (
     <section aria-labelledby="delais-titre" className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
@@ -57,80 +49,43 @@ export function DelaisParDocument({ lignes, libelles, periode }: DelaisParDocume
           {t("vide")}
         </p>
       ) : (
-        <figure className="rounded-carte border border-bordure bg-white p-4 sm:p-5">
+        <figure className="flex flex-col gap-4 rounded-carte border border-bordure bg-white p-4 sm:p-5">
           <figcaption className="sr-only">{t("titre")}</figcaption>
-          <div style={{ height: 72 + donnees.length * 56 }} aria-hidden="true">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={donnees} layout="vertical" barGap={2} barCategoryGap="24%">
-                {/* Valeurs écrites en bout de barre : pas d'axe des jours (illisible à 375 px). */}
-                <XAxis type="number" hide padding={{ right: 56 }} />
-                <YAxis
-                  type="category"
-                  dataKey="libelle"
-                  width={150}
-                  tickLine={false}
-                  axisLine={{ stroke: COULEUR_GRILLE }}
-                  tick={{ fill: COULEUR_AXE, fontSize: 13 }}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--color-ice)" }}
-                  content={
-                    <InfoBulle
-                      titre={(p) => p.libelle as string}
-                      valeur={(v) => t("jours", { jours: formaterNombre(v, langue, 1) })}
-                    />
-                  }
-                />
-                <Legend
-                  iconType="square"
-                  wrapperStyle={{ fontSize: 14 }}
-                  formatter={texteLegende}
-                />
-                <Bar
-                  isAnimationActive={false}
-                  dataKey="moyen"
-                  name={t("moyen")}
-                  fill={COULEURS_SERIES[0]}
-                  radius={[0, 4, 4, 0]}
-                >
-                  <LabelList
-                    dataKey="moyen"
-                    position="right"
-                    fill={COULEUR_AXE}
-                    fontSize={13}
-                    formatter={(v: unknown) =>
-                      t("jours", { jours: formaterNombre(Number(v), langue) })
-                    }
-                  />
-                </Bar>
-                <Bar
-                  isAnimationActive={false}
-                  dataKey="catalogue"
-                  name={t("catalogue")}
-                  fill={COULEURS_SERIES[1]}
-                  radius={[0, 4, 4, 0]}
-                >
-                  <LabelList
-                    dataKey="catalogue"
-                    position="right"
-                    fill={COULEUR_AXE}
-                    fontSize={13}
-                    formatter={(v: unknown) =>
-                      t("jours", { jours: formaterNombre(Number(v), langue) })
-                    }
-                  />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <ul className="sr-only">
+          {/* Barres HTML (lot 6-ter) : nom du document au-dessus, valeur en bout de barre, jamais de
+              chevauchement à 375 px ; même rendu que le rapport PDF. */}
+          <ul className="flex flex-col gap-4">
             {donnees.map((d) => (
-              <li key={d.libelle}>
-                {t("lecture", {
-                  document: d.libelle,
-                  moyen: formaterNombre(d.moyen, langue, 1),
-                  catalogue: d.catalogue,
-                })}
+              <li key={d.libelle} className="flex flex-col gap-1.5">
+                <p className="font-semibold text-navy">{d.libelle}</p>
+                <p className="sr-only">
+                  {t("lecture", {
+                    document: d.libelle,
+                    moyen: formaterNombre(d.moyen, langue, 1),
+                    catalogue: d.catalogue,
+                  })}
+                </p>
+                {(
+                  [
+                    // Délai moyen au dixième de jour ; délai du catalogue en jours entiers.
+                    ["moyen", d.moyen, COULEURS_SERIES[0], 1],
+                    ["catalogue", d.catalogue, COULEURS_SERIES[1], 0],
+                  ] as const
+                ).map(([cle, valeur, couleur, decimales]) => (
+                  <div key={cle} aria-hidden="true" className="flex items-center gap-2">
+                    <span className="w-24 shrink-0 text-xs text-texte-doux sm:w-40 sm:text-sm">
+                      {t(cle)}
+                    </span>
+                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                      <span
+                        className="h-3.5 min-w-1 rounded-r"
+                        style={{ width: `${(valeur / maximum) * 100}%`, backgroundColor: couleur }}
+                      />
+                      <span className="shrink-0 text-sm font-semibold text-texte tabular-nums">
+                        {t("jours", { jours: formaterNombre(valeur, langue, decimales) })}
+                      </span>
+                    </span>
+                  </div>
+                ))}
               </li>
             ))}
           </ul>
