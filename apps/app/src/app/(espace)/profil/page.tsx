@@ -1,6 +1,7 @@
 import { Bouton, Carte, EnTetePage } from "@emine/ui";
 import { KeyRound, UserPen } from "@emine/ui/icones";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChoixLangue } from "@/composants/session/choix-langue";
 import { chargerMoi } from "@/serveur/donnees";
@@ -33,7 +34,9 @@ export default async function Profil() {
 
       <Carte titre={t("identite.titre")}>
         <dl>
-          {ligne(t("identite.nom"), `${moi.prenom} ${moi.nom}`)}
+          {/* Prénom et nom séparés : ce sont les champs que l'investisseur modifie (lot 7). */}
+          {ligne(t("identite.prenom"), moi.prenom)}
+          {ligne(t("identite.nom"), moi.nom)}
           {ligne(t("identite.email"), moi.email)}
           {ligne(t("identite.profil"), await profilAffiche(moi))}
           {moi.organisation ? ligne(t("identite.organisation"), moi.organisation) : null}
@@ -44,13 +47,23 @@ export default async function Profil() {
           // Lot 7 (recette du lot 6-ter) : l'investisseur modifie lui-même nom, prénom et téléphone
           // sur la page sécurisée Keycloak ; l'e-mail, son identifiant, n'y est pas modifiable.
           <div className="mt-4 flex flex-col gap-3">
-            <p className="text-sm text-texte-doux">{t("identite.aideInvestisseur")}</p>
+            <p className="text-texte-doux">{t("identite.aideInvestisseur")}</p>
             <Bouton asChild variante="secondaire" className="self-start">
               <a href="/api/auth/login?action=profil&retour=%2Fprofil">
                 <UserPen aria-hidden="true" className="size-5" />
                 {t("identite.modifier")}
               </a>
             </Bouton>
+            <p className="text-texte-doux">
+              {t("identite.emailAide")}
+              {" "}
+              <Link
+                href="/aide"
+                className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+              >
+                {t("identite.assistance")}
+              </Link>
+            </p>
           </div>
         )}
       </Carte>

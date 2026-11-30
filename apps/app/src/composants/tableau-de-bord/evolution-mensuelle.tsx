@@ -1,45 +1,36 @@
-"use client";
-
 import type { ActiviteMensuelleDto } from "@emine/api-client";
 import { formaterGnf, formaterGnfAbrege, formaterMois, formaterNombre } from "@emine/ui";
 import { ChevronRight } from "@emine/ui/icones";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { COULEURS_SERIES, COULEUR_AXE, COULEUR_GRILLE, InfoBulle, texteLegende } from "./graphique";
+import { BarresVerticales } from "./barres-verticales";
+import { COULEURS_SERIES } from "./couleurs";
 
 export type EvolutionMensuelleProps = {
   /** Douze mois, du plus ancien au plus récent (API). */
   mois: ActiviteMensuelleDto[];
 };
 
+/** Un mois sur trois sous l'axe, en finissant par le mois en cours. */
+const unMoisSurTrois = (i: number, total: number) => (total - 1 - i) % 3 === 0;
+
 /**
  * Évolution des 12 derniers mois (tableau de bord du Ministre, lot 6 bis) : demandes déposées et
  * documents délivrés dans un graphique, encaissements dans un second (jamais deux échelles sur un
- * même graphique). Les chiffres viennent de l'API, mêmes règles que les cartes ; le tableau des
- * valeurs reste lisible sous les graphiques (lecteur d'écran, impression).
+ * même graphique). Barres dessinées sur le serveur (lot 7 : plus de bibliothèque de graphiques
+ * dans le navigateur, Lighthouse mobile). Les chiffres viennent de l'API, mêmes règles que les
+ * cartes ; le tableau des valeurs reste lisible sous les graphiques (lecteur d'écran, impression).
  */
 export function EvolutionMensuelle({ mois }: EvolutionMensuelleProps) {
   const t = useTranslations("tableauDeBord.evolution");
   const langue = useLocale();
-  const donnees = mois.map((m) => ({
-    ...m,
-    libelle: formaterMois(m.mois, langue, true),
-    libelleLong: formaterMois(m.mois, langue),
-  }));
-  // Un mois sur trois, en finissant par le mois en cours : même pas sur les deux graphiques.
-  const graduations = donnees
-    .filter((_, i) => (donnees.length - 1 - i) % 3 === 0)
-    .map((m) => m.libelle);
   const vide = mois.every((m) => m.deposees + m.delivrees + m.encaissementsGnf === 0);
+  const colonne = (m: ActiviteMensuelleDto, valeurs: number[], libelles: string[]) => ({
+    cle: m.mois,
+    etiquette: formaterMois(m.mois, langue, true),
+    etiquetteLongue: formaterMois(m.mois, langue),
+    valeurs,
+    libelles,
+  });
 
   return (
     <section aria-labelledby="evolution-titre" className="flex flex-col gap-3">
@@ -57,108 +48,32 @@ export function EvolutionMensuelle({ mois }: EvolutionMensuelleProps) {
         <div className="grid gap-4 lg:grid-cols-2">
           <figure className="rounded-carte border border-bordure bg-white p-4 sm:p-5">
             <figcaption className="mb-3 font-semibold">{t("activite")}</figcaption>
-            <div className="h-64" aria-hidden="true">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  accessibilityLayer={false}
-                  data={donnees}
-                  margin={{ top: 4, right: 20, bottom: 0, left: 0 }}
-                  barGap={2}
-                  barCategoryGap="20%"
-                >
-                  <CartesianGrid vertical={false} stroke={COULEUR_GRILLE} />
-                  <XAxis
-                    dataKey="libelle"
-                    tickLine={false}
-                    axisLine={{ stroke: COULEUR_GRILLE }}
-                    tick={{ fill: COULEUR_AXE, fontSize: 13 }}
-                    ticks={graduations}
-                    interval={0}
-                  />
-                  <YAxis
-                    allowDecimals={false}
-                    tickLine={false}
-                    axisLine={false}
-                    width={32}
-                    tick={{ fill: COULEUR_AXE, fontSize: 13 }}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "var(--color-ice)" }}
-                    content={
-                      <InfoBulle
-                        titre={(p) => p.libelleLong as string}
-                        valeur={(v) => formaterNombre(v, langue)}
-                      />
-                    }
-                  />
-                  <Legend
-                    iconType="square"
-                    wrapperStyle={{ fontSize: 14 }}
-                    formatter={texteLegende}
-                  />
-                  <Bar
-                    isAnimationActive={false}
-                    dataKey="deposees"
-                    name={t("deposees")}
-                    fill={COULEURS_SERIES[0]}
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    isAnimationActive={false}
-                    dataKey="delivrees"
-                    name={t("delivrees")}
-                    fill={COULEURS_SERIES[1]}
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <BarresVerticales
+              series={[
+                { nom: t("deposees"), couleur: COULEURS_SERIES[0] },
+                { nom: t("delivrees"), couleur: COULEURS_SERIES[1] },
+              ]}
+              colonnes={mois.map((m) =>
+                colonne(
+                  m,
+                  [m.deposees, m.delivrees],
+                  [formaterNombre(m.deposees, langue), formaterNombre(m.delivrees, langue)],
+                ),
+              )}
+              formaterAxe={(v) => formaterNombre(v, langue)}
+              etiquettesVisibles={unMoisSurTrois}
+            />
           </figure>
           <figure className="rounded-carte border border-bordure bg-white p-4 sm:p-5">
             <figcaption className="mb-3 font-semibold">{t("encaissements")}</figcaption>
-            <div className="h-64" aria-hidden="true">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  accessibilityLayer={false}
-                  data={donnees}
-                  margin={{ top: 4, right: 20, bottom: 0, left: 0 }}
-                  barCategoryGap="20%"
-                >
-                  <CartesianGrid vertical={false} stroke={COULEUR_GRILLE} />
-                  <XAxis
-                    dataKey="libelle"
-                    tickLine={false}
-                    axisLine={{ stroke: COULEUR_GRILLE }}
-                    tick={{ fill: COULEUR_AXE, fontSize: 13 }}
-                    ticks={graduations}
-                    interval={0}
-                  />
-                  <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    width={72}
-                    tickFormatter={(v: number) => formaterGnfAbrege(v, langue)}
-                    tick={{ fill: COULEUR_AXE, fontSize: 13 }}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "var(--color-ice)" }}
-                    content={
-                      <InfoBulle
-                        titre={(p) => p.libelleLong as string}
-                        valeur={(v) => formaterGnf(v, langue)}
-                      />
-                    }
-                  />
-                  <Bar
-                    isAnimationActive={false}
-                    dataKey="encaissementsGnf"
-                    name={t("encaissements")}
-                    fill={COULEURS_SERIES[0]}
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <BarresVerticales
+              series={[{ nom: t("encaissements"), couleur: COULEURS_SERIES[0] }]}
+              colonnes={mois.map((m) =>
+                colonne(m, [m.encaissementsGnf], [formaterGnf(m.encaissementsGnf, langue)]),
+              )}
+              formaterAxe={(v) => formaterGnfAbrege(v, langue)}
+              etiquettesVisibles={unMoisSurTrois}
+            />
           </figure>
         </div>
       )}
@@ -190,14 +105,18 @@ export function EvolutionMensuelle({ mois }: EvolutionMensuelleProps) {
               </tr>
             </thead>
             <tbody>
-              {donnees.map((m) => (
+              {mois.map((m) => (
                 <tr key={m.mois} className="border-b border-bordure/60 last:border-0">
                   <th scope="row" className="py-2 pr-4 font-normal whitespace-nowrap">
-                    {m.libelleLong}
+                    {formaterMois(m.mois, langue)}
                   </th>
-                  <td className="py-2 pr-4 text-right">{formaterNombre(m.deposees, langue)}</td>
-                  <td className="py-2 pr-4 text-right">{formaterNombre(m.delivrees, langue)}</td>
-                  <td className="py-2 text-right whitespace-nowrap">
+                  <td className="py-2 pr-4 text-right tabular-nums">
+                    {formaterNombre(m.deposees, langue)}
+                  </td>
+                  <td className="py-2 pr-4 text-right tabular-nums">
+                    {formaterNombre(m.delivrees, langue)}
+                  </td>
+                  <td className="py-2 text-right whitespace-nowrap tabular-nums">
                     {formaterGnf(m.encaissementsGnf, langue)}
                   </td>
                 </tr>

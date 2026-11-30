@@ -94,7 +94,7 @@
       "commencer": "{nombre, plural, one {Commencer le traitement (#)} other {Commencer le traitement (#)}}",
       "vide": "Rien à traiter pour le moment",
       "videAide": "Les dossiers qui attendent votre action apparaîtront ici.",
-      "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer (#)}}",
+      "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer}}",
       "titreSignataire": "{nombre, plural, =0 {Documents à signer} other {Documents à signer (#)}}"
     },
     "periodes": {
@@ -1422,7 +1422,7 @@
       "passeNFois": "{nombre, plural, one {Passé # fois} other {Passé # fois}}",
       "bloqueCourt": "Bloqué · passé {nombre} fois"
     },
-    "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer (#)}}"
+    "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer}}"
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1998,8 +1998,11 @@
       "profil": "Profil",
       "organisation": "Organisation",
       "aide": "Ces informations sont gérées par l’administrateur de la plateforme. Pour une correction, contactez-le.",
-      "aideInvestisseur": "Vous pouvez modifier votre nom, votre prénom et votre téléphone sur la page sécurisée de connexion, puis revenir ici. Votre adresse e‑mail sert d’identifiant et ne se modifie pas ici : pour la changer, écrivez à l’assistance.",
-      "modifier": "Modifier mes informations"
+      "aideInvestisseur": "Vous pouvez modifier votre prénom, votre nom et votre téléphone sur une page sécurisée, puis revenir ici.",
+      "modifier": "Modifier mes informations",
+      "prenom": "Prénom",
+      "emailAide": "Votre adresse e‑mail sert d’identifiant et ne se modifie pas ici. Pour la changer,",
+      "assistance": "contactez l’assistance"
     },
     "langue": {
       "titre": "Langue",

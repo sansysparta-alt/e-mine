@@ -76,6 +76,12 @@ class ExportController {
       throw new ErreurMetier(CodeErreur.PERM_001, Map.of("action", "export"));
     }
     for (SectionExportDto s : corps.sections()) {
+      // Section sans tableau (lot 7) : seulement si elle porte un graphique.
+      if (s.colonnes().isEmpty() && s.graphique() == null) {
+        throw new ErreurMetier(
+            CodeErreur.VAL_001,
+            Map.of("champ", "colonnes", "message", "Un tableau ou un graphique par section."));
+      }
       verifier(s.colonnes(), s.lignes());
       verifier(s.graphique());
     }
@@ -100,7 +106,9 @@ class ExportController {
                                                 se ->
                                                     new GenerateurTableauPdf.Serie(
                                                         se.nom(), se.valeurs(), se.libelles()))
-                                            .toList())))
+                                            .toList(),
+                                        Boolean.TRUE.equals(s.graphique().vertical())),
+                                Boolean.TRUE.equals(s.annexe())))
                     .toList(),
                 "en".equals(corps.langue())),
             moi.prenom() + " " + moi.nom(),
@@ -152,21 +160,30 @@ class ExportController {
   /**
    * Tableau titré d'un rapport.
    *
+   * @param colonnes vide : section réduite à son graphique (lot 7)
    * @param graphique barres affichées avant le tableau ({@code null} : aucune)
+   * @param annexe tableau détaillé placé en annexe, après les autres sections (lot 7)
    */
   record SectionExportDto(
       @NotBlank @Size(max = 200) String titre,
-      @NotNull @Size(min = 1, max = GenerateurTableauPdf.COLONNES_MAX)
+      @NotNull @Size(max = GenerateurTableauPdf.COLONNES_MAX)
           List<@Size(max = 100) String> colonnes,
       @NotNull @Size(max = GenerateurTableauPdf.LIGNES_MAX) List<List<String>> lignes,
-      @Valid GraphiqueExportDto graphique) {}
+      @Valid GraphiqueExportDto graphique,
+      Boolean annexe) {}
 
-  /** Graphique en barres d'une section : une étiquette par ligne, une barre par série. */
+  /**
+   * Graphique en barres d'une section : une étiquette par barre (ou par colonne), une barre par
+   * série.
+   *
+   * @param vertical barres verticales, une colonne par étiquette (évolution mensuelle, lot 7)
+   */
   record GraphiqueExportDto(
       @NotNull @Size(min = 1, max = GenerateurTableauPdf.ETIQUETTES_MAX)
           List<@NotBlank @Size(max = 100) String> etiquettes,
       @NotNull @Size(min = 1, max = GenerateurTableauPdf.SERIES_MAX)
-          List<@Valid SerieGraphiqueExportDto> series) {}
+          List<@Valid SerieGraphiqueExportDto> series,
+      Boolean vertical) {}
 
   /** Série d'un graphique : nom, valeurs entières positives et leurs libellés mis en forme. */
   record SerieGraphiqueExportDto(

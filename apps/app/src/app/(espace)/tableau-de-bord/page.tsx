@@ -296,7 +296,6 @@ export default async function TableauDeBord(props: Props) {
         "mesDocuments",
         "pagination",
         "referentiels",
-        "tableauDeBord",
         "visualiseur",
       ]}
     >

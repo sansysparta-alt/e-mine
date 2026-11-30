@@ -1,9 +1,7 @@
-"use client";
-
 import type { ParDocumentDto } from "@emine/api-client";
 import { formaterNombre } from "@emine/ui";
 import { useLocale, useTranslations } from "next-intl";
-import { COULEURS_SERIES } from "./graphique";
+import { COULEURS_SERIES } from "./couleurs";
 
 export type DelaisParDocumentProps = {
   lignes: ParDocumentDto[];

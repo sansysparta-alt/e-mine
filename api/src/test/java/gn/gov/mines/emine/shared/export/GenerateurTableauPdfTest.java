@@ -77,4 +77,62 @@ class GenerateurTableauPdfTest {
           .contains("exporté le 29/11/2026 à 10:00 par Ibrahima Soumah");
     }
   }
+
+  @Test
+  void lesBarresVerticalesOntUneHauteurProportionnelleEtVisible() {
+    var lignes =
+        GenerateurTableauPdf.lignesGraphique(
+            new GenerateurTableauPdf.Graphique(
+                List.of("oct.", "nov."),
+                List.of(
+                    new GenerateurTableauPdf.Serie(
+                        "Encaissements", List.of(60L, 1L), List.of("60 M GNF", "1 M GNF"))),
+                true));
+    assertThat(lignes.get(0).barres().get(0).hauteur()).isEqualTo("120px");
+    // Petite valeur : 2 px au moins, pour rester visible.
+    assertThat(lignes.get(1).barres().get(0).hauteur()).isEqualTo("2px");
+  }
+
+  @Test
+  void lesTableauxDetaillesPassentEnAnnexeApresLesGraphiques() throws Exception {
+    // Lot 7 (recette du lot 6-ter, constat 12) : graphiques dans le corps, tableaux en annexe.
+    var mois = List.of("oct.", "nov.");
+    var encaissements =
+        new GenerateurTableauPdf.Graphique(
+            mois,
+            List.of(
+                new GenerateurTableauPdf.Serie(
+                    "Encaissements", List.of(60L, 45L), List.of("60 M GNF", "45 M GNF"))),
+            true);
+    byte[] pdf =
+        generateur.generer(
+            new GenerateurTableauPdf.Rapport(
+                "Rapport de pilotage — Année en cours",
+                null,
+                List.of(
+                    new GenerateurTableauPdf.Section(
+                        "Détail mensuel",
+                        List.of("Mois", "Encaissements"),
+                        List.of(
+                            List.of("oct.", "60 000 000 GNF"), List.of("nov.", "45 000 000 GNF")),
+                        null,
+                        true),
+                    new GenerateurTableauPdf.Section(
+                        "Encaissements des 12 derniers mois", List.of(), List.of(), encaissements)),
+                false),
+            "Ibrahima Soumah",
+            Instant.parse("2026-11-29T10:00:00Z"));
+    try (var document = Loader.loadPDF(pdf)) {
+      String texte = new PDFTextStripper().getText(document);
+      int graphique = texte.indexOf("Encaissements des 12 derniers mois");
+      int annexe = texte.indexOf("Annexe — tableaux détaillés");
+      int detail = texte.indexOf("Détail mensuel");
+      assertThat(graphique).isNotNegative();
+      assertThat(annexe).isGreaterThan(graphique);
+      assertThat(detail).isGreaterThan(annexe);
+      assertThat(texte).contains("60 M GNF").contains("60 000 000 GNF");
+      // Annexe sur une nouvelle page.
+      assertThat(document.getNumberOfPages()).isGreaterThanOrEqualTo(2);
+    }
+  }
 }

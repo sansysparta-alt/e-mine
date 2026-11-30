@@ -9,6 +9,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -78,9 +79,24 @@ public class GenerateurTableauPdf {
    */
   public record Rapport(String titre, String filtres, List<Section> sections, boolean anglais) {}
 
-  /** Section d'un rapport : un titre, un graphique facultatif ({@code null}) et un tableau. */
+  /**
+   * Section d'un rapport : un titre, un graphique facultatif ({@code null}) et un tableau (sans
+   * colonne : graphique seul). Une section en annexe (lot 7) vient après les autres, sous le titre
+   * « Annexe — tableaux détaillés », sur une nouvelle page.
+   */
   public record Section(
-      String titre, List<String> colonnes, List<List<String>> lignes, Graphique graphique) {}
+      String titre,
+      List<String> colonnes,
+      List<List<String>> lignes,
+      Graphique graphique,
+      boolean annexe) {
+
+    /** Section du corps du rapport (hors annexe). */
+    public Section(
+        String titre, List<String> colonnes, List<List<String>> lignes, Graphique graphique) {
+      this(titre, colonnes, lignes, graphique, false);
+    }
+  }
 
   /**
    * Graphique en barres horizontales (une ligne par étiquette, une barre par série), dessiné en
@@ -89,13 +105,25 @@ public class GenerateurTableauPdf {
    * @param etiquettes une par ligne (mois, document)
    * @param series valeurs (pour la longueur des barres) et libellés déjà mis en forme
    */
-  public record Graphique(List<String> etiquettes, List<Serie> series) {}
+  public record Graphique(List<String> etiquettes, List<Serie> series, boolean vertical) {
+
+    /** Barres horizontales (une ligne par étiquette). */
+    public Graphique(List<String> etiquettes, List<Serie> series) {
+      this(etiquettes, series, false);
+    }
+  }
 
   /** Série d'un graphique : nom (légende), valeurs entières positives et leurs libellés. */
   public record Serie(String nom, List<Long> valeurs, List<String> libelles) {}
 
-  /** Barre calculée pour le gabarit : largeur en pour cent, libellé, couleur de la série. */
-  public record Barre(String largeur, String libelle, String couleur) {}
+  /**
+   * Barre calculée pour le gabarit : largeur en pour cent (barres horizontales), hauteur en pixels
+   * (barres verticales, lot 7), libellé, couleur de la série.
+   */
+  public record Barre(String largeur, String hauteur, String libelle, String couleur) {}
+
+  /** Hauteur de la zone des barres verticales, en pixels du PDF. */
+  static final int HAUTEUR_BARRES = 120;
 
   /** Ligne d'un graphique pour le gabarit : l'étiquette et une barre par série. */
   public record LigneGraphique(String etiquette, List<Barre> barres) {}
@@ -150,8 +178,12 @@ public class GenerateurTableauPdf {
                               long v = se.valeurs().get(i);
                               // 82 % au plus : la place du libellé reste en bout de barre.
                               double pourcent = v <= 0 ? 0 : Math.max(0.6, v * 82.0 / maximum);
+                              // Verticales : une valeur non nulle reste visible (2 px au moins).
+                              double pixels =
+                                  v <= 0 ? 0 : Math.max(2, v * (double) HAUTEUR_BARRES / maximum);
                               return new Barre(
                                   String.format(Locale.ROOT, "%.1f%%", pourcent),
+                                  String.format(Locale.ROOT, "%.0fpx", pixels),
                                   texte(se.libelles().get(i)),
                                   COULEURS.get(j % COULEURS.size()));
                             })
@@ -167,30 +199,50 @@ public class GenerateurTableauPdf {
       Set<Integer> numeriques,
       List<String> legende,
       List<String> couleurs,
-      List<LigneGraphique> graphique) {}
+      List<LigneGraphique> graphique,
+      boolean vertical,
+      boolean annexe,
+      boolean premiereAnnexe) {}
 
   public byte[] generer(Rapport rapport, String auteur, Instant le) {
     Context contexte = new Context(Locale.FRENCH);
     contexte.setVariable("titre", texte(rapport.titre()));
     contexte.setVariable("filtres", texte(rapport.filtres()));
     contexte.setVariable("anglais", rapport.anglais());
+    // Corps du rapport d'abord, puis les tableaux détaillés en annexe (lot 7), dans leur ordre.
+    List<Section> ordonnees =
+        java.util.stream.Stream.concat(
+                rapport.sections().stream().filter(s -> !s.annexe()),
+                rapport.sections().stream().filter(Section::annexe))
+            .toList();
+    int premiereAnnexe =
+        IntStream.range(0, ordonnees.size())
+            .filter(i -> ordonnees.get(i).annexe())
+            .findFirst()
+            .orElse(-1);
     contexte.setVariable(
         "sections",
-        rapport.sections().stream()
+        IntStream.range(0, ordonnees.size())
+            .mapToObj(i -> Map.entry(i, ordonnees.get(i)))
             .map(
-                s ->
-                    new SectionRendue(
-                        texte(s.titre()),
-                        s.colonnes().stream().map(GenerateurTableauPdf::texte).toList(),
-                        s.lignes().stream()
-                            .map(l -> l.stream().map(GenerateurTableauPdf::texte).toList())
-                            .toList(),
-                        colonnesNumeriques(s.colonnes(), s.lignes()),
-                        s.graphique() == null
-                            ? List.of()
-                            : s.graphique().series().stream().map(se -> texte(se.nom())).toList(),
-                        COULEURS,
-                        s.graphique() == null ? List.of() : lignesGraphique(s.graphique())))
+                e -> {
+                  Section s = e.getValue();
+                  return new SectionRendue(
+                      texte(s.titre()),
+                      s.colonnes().stream().map(GenerateurTableauPdf::texte).toList(),
+                      s.lignes().stream()
+                          .map(l -> l.stream().map(GenerateurTableauPdf::texte).toList())
+                          .toList(),
+                      colonnesNumeriques(s.colonnes(), s.lignes()),
+                      s.graphique() == null
+                          ? List.of()
+                          : s.graphique().series().stream().map(se -> texte(se.nom())).toList(),
+                      COULEURS,
+                      s.graphique() == null ? List.of() : lignesGraphique(s.graphique()),
+                      s.graphique() != null && s.graphique().vertical(),
+                      s.annexe(),
+                      e.getKey() == premiereAnnexe);
+                })
             .toList());
     contexte.setVariable("auteur", texte(auteur));
     contexte.setVariable("le", DATE_HEURE.format(le));

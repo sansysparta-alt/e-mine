@@ -141,6 +141,58 @@
       .section {
         page-break-inside: avoid;
       }
+      /* Tableaux détaillés en annexe (lot 7) : nouvelle page, pagination autorisée. */
+      h2.annexe {
+        page-break-before: always;
+        font-size: 13pt;
+        margin-top: 0;
+      }
+      .section-annexe {
+        page-break-inside: auto;
+      }
+      /* Barres verticales (évolution mensuelle, lot 7) : une colonne par mois, barres posées sur
+         la ligne de base, valeur au-dessus, mois en dessous. */
+      table.colonnes {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        margin-bottom: 8px;
+        page-break-inside: avoid;
+      }
+      table.colonnes td {
+        border: none;
+        padding: 0 2px;
+        text-align: center;
+      }
+      td.zone {
+        height: 150px;
+        vertical-align: bottom;
+        border-bottom: 1px solid #c3d3ea;
+      }
+      table.paire {
+        margin: 0 auto;
+        border-collapse: collapse;
+      }
+      table.paire td {
+        vertical-align: bottom;
+        padding: 0 1px;
+        border: none;
+      }
+      .barre-v {
+        width: 12px;
+        margin: 0 auto;
+      }
+      .valeur-v {
+        font-size: 6.5pt;
+        white-space: nowrap;
+        margin-bottom: 1px;
+      }
+      td.etiquette-v {
+        font-size: 7.5pt;
+        color: #3b4a66;
+        padding-top: 6px;
+        white-space: nowrap;
+      }
     </style>
   </head>
   <body>
@@ -181,16 +233,43 @@
         th:text="${anglais} ? ('exported on ' + ${le} + ' by ' + ${auteur}) : ('exporté le ' + ${le} + ' par ' + ${auteur})"
       ></span>
     </p>
-    <div class="section" th:each="s : ${sections}">
+    <div class="section" th:each="s : ${sections}" th:classappend="${s.annexe} ? 'section-annexe'">
+      <h2
+        class="annexe"
+        th:if="${s.premiereAnnexe}"
+        th:text="${anglais} ? 'Appendix — detailed tables' : 'Annexe — tableaux détaillés'"
+      >
+        Annexe — tableaux détaillés
+      </h2>
       <h2 th:text="${s.titre}">Section</h2>
       <th:block th:if="${!s.graphique.isEmpty()}">
-        <p class="legende">
+        <p class="legende" th:if="${s.legende.size() > 1}">
           <th:block th:each="nom, j : ${s.legende}">
             <span class="pastille" th:style="'background-color: ' + ${s.couleurs[j.index]}"></span>
             <span th:text="${nom}">série</span>
           </th:block>
         </p>
-        <table class="graphique">
+        <table class="colonnes" th:if="${s.vertical}">
+          <tr>
+            <td class="zone" th:each="g : ${s.graphique}">
+              <table class="paire">
+                <tr>
+                  <td th:each="b : ${g.barres}">
+                    <div class="valeur-v" th:text="${b.libelle}">12</div>
+                    <div
+                      class="barre-v"
+                      th:style="'height: ' + ${b.hauteur} + '; background-color: ' + ${b.couleur}"
+                    ></div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="etiquette-v" th:each="g : ${s.graphique}" th:text="${g.etiquette}">mois</td>
+          </tr>
+        </table>
+        <table class="graphique" th:unless="${s.vertical}">
           <tr th:each="g : ${s.graphique}">
             <td class="etiquette" th:text="${g.etiquette}">étiquette</td>
             <td>
@@ -205,7 +284,7 @@
           </tr>
         </table>
       </th:block>
-      <table class="donnees">
+      <table class="donnees" th:unless="${s.colonnes.isEmpty()}">
         <thead>
           <tr>
             <th
