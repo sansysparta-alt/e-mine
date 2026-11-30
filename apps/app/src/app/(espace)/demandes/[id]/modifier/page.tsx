@@ -1,4 +1,5 @@
 import { ErreurApi, lireDemande, listerPieces } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -16,7 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = { params: Promise<{ id: string }> };
 
 /** Reprise d'un brouillon (US-03.1). Une demande déjà déposée n'est plus modifiable. */
-export default async function ModifierDemande({ params }: Props) {
+export default async function ModifierDemande(props: Props) {
+  return (
+    <TraductionsClient espaces={["demande", "visualiseur"]}>
+      <ContenuModifierDemande {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuModifierDemande({ params }: Props) {
   const { id } = await params;
   if (!/^\d{1,18}$/.test(id)) notFound();
   const t = await getTranslations("demande");

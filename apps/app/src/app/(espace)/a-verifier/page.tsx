@@ -1,4 +1,5 @@
 import { listerAVerifier } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Bouton, EnTetePage, EtatVide, tailleAutorisee } from "@emine/ui";
 import { CircleCheck, FileSpreadsheet, Hourglass } from "@emine/ui/icones";
 import Link from "next/link";
@@ -23,7 +24,17 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string }> };
  * confirmé (écarts de montant, lignes sans référence, doublons, versements tardifs, retours) et
  * les paiements en ligne au montant divergent ; une décision motivée par élément.
  */
-export default async function AVerifier({ searchParams }: Props) {
+export default async function AVerifier(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={["aVerifier", "commun", "dates", "exports", "instruction", "pagination"]}
+    >
+      <ContenuAVerifier {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuAVerifier({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("ENCAISSER")) notFound();

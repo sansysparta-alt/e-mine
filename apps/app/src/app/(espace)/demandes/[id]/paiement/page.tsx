@@ -1,4 +1,5 @@
 import { ErreurApi, lireDemande, lirePaiementAttendu } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Bouton, Carte, EnTetePage, formaterDate, formaterGnf } from "@emine/ui";
 import { Eye, Landmark, ShieldCheck } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -24,7 +25,15 @@ type Props = { params: Promise<{ id: string }> };
  * en cours de vérification (virement déclaré, US-04.7) ne se remplace pas. Si rien n'est à payer (déjà payé, ou pas à ce stade), la page le dit et ramène à
  * la demande.
  */
-export default async function PaiementDemande({ params }: Props) {
+export default async function PaiementDemande(props: Props) {
+  return (
+    <TraductionsClient espaces={["paiement"]}>
+      <ContenuPaiementDemande {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuPaiementDemande({ params }: Props) {
   const { id } = await params;
   if (!/^\d{1,18}$/.test(id)) notFound();
   const chemin = `/demandes/${id}/paiement`;

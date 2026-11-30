@@ -1,4 +1,5 @@
 import { compterDemandes, compterVues, listerDemandes } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Bouton, EnTetePage, EtatVide, FiltresPastilles } from "@emine/ui";
 import type { Metadata } from "next";
 import { libelleDocument } from "@/composants/referentiels";
@@ -26,7 +27,26 @@ type Props = { searchParams: Promise<Parametres> };
  * « Mes demandes » (US-03.5) sur le gabarit : recherche, filtres en pastilles, tableau trié,
  * pagination côté API (sans limite fixe), état vide.
  */
-export default async function MesDemandes({ searchParams }: Props) {
+export default async function MesDemandes(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={[
+        "delivrance",
+        "exports",
+        "mesDemandes",
+        "mesDocuments",
+        "pagination",
+        "rechercheListe",
+        "referentiels",
+        "visualiseur",
+      ]}
+    >
+      <ContenuMesDemandes {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuMesDemandes({ searchParams }: Props) {
   const p = lireParametres(await searchParams);
   const t = await getTranslations("mesDemandes");
   const tStatut = await getTranslations("statuts");

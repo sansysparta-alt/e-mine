@@ -1,4 +1,5 @@
 import { listerFichesDocuments } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { CarteChiffre, EnTetePage, EtatVide, FiltresPastilles, GrilleChiffres } from "@emine/ui";
 import { BookOpen, FilePen } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -27,7 +28,15 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
  * version en vigueur et les modifications en attente d'approbation. L'administrateur propose, le
  * Ministre approuve ; chacun voit ce qui le concerne.
  */
-export default async function Catalogue({ searchParams }: Props) {
+export default async function Catalogue(props: Props) {
+  return (
+    <TraductionsClient espaces={["pagination", "rechercheListe"]}>
+      <ContenuCatalogue {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuCatalogue({ searchParams }: Props) {
   const p = lireParametresCatalogue(await searchParams);
   const moi = await chargerMoi();
   const ministre = moi.permissions.includes("VALIDER_CATALOGUE");

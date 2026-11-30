@@ -1,4 +1,5 @@
 import { PageIntrouvable } from "@/composants/page-introuvable";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { NavigationApplication } from "@/navigation/navigation-application";
 import { chargerMoi } from "@/serveur/donnees";
 import { profilAffiche } from "@/serveur/profil";
@@ -12,13 +13,15 @@ export default async function IntrouvableRacine() {
   const moi = await chargerMoi().catch(() => null);
   if (moi) {
     return (
-      <NavigationApplication
-        compte={moi.id}
-        utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}
-        profil={{ permissions: moi.permissions, interne: moi.interne }}
-      >
-        <PageIntrouvable />
-      </NavigationApplication>
+      <TraductionsClient espaces={["navigation", "notifications", "rechercheGlobale", "session"]}>
+        <NavigationApplication
+          compte={moi.id}
+          utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}
+          profil={{ permissions: moi.permissions, interne: moi.interne }}
+        >
+          <PageIntrouvable />
+        </NavigationApplication>
+      </TraductionsClient>
     );
   }
   return (

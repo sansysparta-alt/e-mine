@@ -1,4 +1,5 @@
 import { listerWorkflows } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage, EtatVide } from "@emine/ui";
 import { Workflow } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -19,7 +20,15 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string }> };
  * Workflows (US-02.5, cahier des charges diapo 15) : une famille de documents par workflow, ses
  * étapes et intervenants, sa règle de paiement et sa fourchette de délais.
  */
-export default async function Workflows({ searchParams }: Props) {
+export default async function Workflows(props: Props) {
+  return (
+    <TraductionsClient espaces={["pagination"]}>
+      <ContenuWorkflows {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuWorkflows({ searchParams }: Props) {
   const moi = await chargerMoi();
   const admin = moi.permissions.includes("PARAMETRER");
   if (!moi.interne || (!admin && !moi.permissions.includes("VALIDER_CATALOGUE"))) notFound();

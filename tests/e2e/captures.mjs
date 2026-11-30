@@ -6,21 +6,37 @@
 // Usage (services démarrés : pnpm infra:up, pnpm dev, pnpm db:seed) :
 //   pnpm recette:captures                                   tous les profils, tous les écrans
 //   pnpm recette:captures -- --chemins=/remboursements -g FISCAL   un écran, un profil
+//   pnpm recette:captures -- --chemins=/tableau-de-bord,/a-traiter -g "MINISTRE|DNM"
+//
+// Playwright est lancé par Node, sans shell : sous Windows, cmd ne casse ni « | » ni les
+// guillemets (lot 7). Des guillemets restés autour d'un argument sont retirés.
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 
-const chemins = process.argv.find((a) => a.startsWith("--chemins="));
-const autres = process.argv.slice(2).filter((a) => a !== chemins && a !== "--");
+const sansGuillemets = (a) => a.replace(/^(['"])(.*)\1$/, "$2");
+const args = process.argv
+  .slice(2)
+  .map(sansGuillemets)
+  .filter((a) => a !== "--");
+const chemins = args.find((a) => a.startsWith("--chemins="));
+const autres = args.filter((a) => a !== chemins);
+// Git Bash convertit « /tableau-de-bord » en « C:/Program Files/Git/tableau-de-bord » avant que
+// Node ne le reçoive : on rend le chemin de l'application.
+const cheminApplication = (c) => c.replace(/^[A-Za-z]:\/.*?\/Git(?=\/)/, "");
+const listeChemins = chemins
+  ? chemins.slice("--chemins=".length).split(",").map(cheminApplication).join(",")
+  : "";
 
+const cli = createRequire(import.meta.url).resolve("@playwright/test/cli");
 const resultat = spawnSync(
-  "pnpm",
-  ["exec", "playwright", "test", "--project=fumee", "--no-deps", ...autres],
+  process.execPath,
+  [cli, "test", "--project=fumee", "--no-deps", ...autres],
   {
     stdio: "inherit",
-    shell: process.platform === "win32",
     env: {
       ...process.env,
       E2E_CAPTURES: "1",
-      E2E_CHEMINS: chemins ? chemins.slice("--chemins=".length) : "",
+      E2E_CHEMINS: listeChemins,
     },
   },
 );

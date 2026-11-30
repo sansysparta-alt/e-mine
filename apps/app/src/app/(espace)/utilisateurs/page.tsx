@@ -3,6 +3,7 @@ import {
   listerUtilisateurs,
   type UtilisateurDto,
 } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
   BadgeStatut,
@@ -52,11 +53,15 @@ type Parametres = {
  * statut et dernière connexion, en lecture seule (les comptes sont gérés dans Keycloak, D8).
  * Filtres par statut (avec leur nombre), par profil (« Plus de filtres »), recherche tolérante.
  */
-export default async function Utilisateurs({
-  searchParams,
-}: {
-  searchParams: Promise<Parametres>;
-}) {
+export default async function Utilisateurs(props: { searchParams: Promise<Parametres> }) {
+  return (
+    <TraductionsClient espaces={["pagination", "rechercheListe"]}>
+      <ContenuUtilisateurs {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuUtilisateurs({ searchParams }: { searchParams: Promise<Parametres> }) {
   const brut = await searchParams;
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("PARAMETRER")) notFound();

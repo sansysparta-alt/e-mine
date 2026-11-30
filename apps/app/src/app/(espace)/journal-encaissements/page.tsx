@@ -3,6 +3,7 @@ import {
   listerJournalEncaissements,
   type PageJournalEncaissementsDto,
 } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
   CarteChiffre,
@@ -55,7 +56,17 @@ function moisEnCours(maintenant = new Date()): { du: string; au: string } {
  * période (le mois en cours par défaut), totaux calculés par l'API, filtre par moyen de paiement,
  * export CSV des mêmes lignes.
  */
-export default async function JournalEncaissements({ searchParams }: Props) {
+export default async function JournalEncaissements(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={["commun", "journalEncaissements", "pagination", "paiement", "periode"]}
+    >
+      <ContenuJournalEncaissements {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuJournalEncaissements({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("ENCAISSER")) notFound();

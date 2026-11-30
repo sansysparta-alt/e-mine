@@ -1,4 +1,5 @@
 import { ErreurApi, lireFicheDocument, referencesFichesDocuments } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { dateDuJour, EnTetePage } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -20,7 +21,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * Proposer une modification de la fiche d'un document (US-02.2) : réservé à l'administrateur ;
  * une seule proposition à la fois (sinon retour à la fiche, qui montre celle en attente).
  */
-export default async function ModifierFiche({ params }: Props) {
+export default async function ModifierFiche(props: Props) {
+  return (
+    <TraductionsClient espaces={["catalogue"]}>
+      <ContenuModifierFiche {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuModifierFiche({ params }: Props) {
   const { code } = await params;
   if (!/^[A-Z]{3}$/.test(code)) notFound();
   const moi = await chargerMoi();

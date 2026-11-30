@@ -1,4 +1,5 @@
 import { listerReleves } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage, EtatVide, tailleAutorisee } from "@emine/ui";
 import { FileSpreadsheet } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -20,7 +21,15 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string }> };
  * « Relevés bancaires » du Responsable fiscal (US-04.8) : import d'un relevé CSV (rapprochement
  * automatique), puis liste paginée des relevés importés avec leurs résultats.
  */
-export default async function Releves({ searchParams }: Props) {
+export default async function Releves(props: Props) {
+  return (
+    <TraductionsClient espaces={["commun", "pagination", "releves"]}>
+      <ContenuReleves {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuReleves({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("ENCAISSER")) notFound();

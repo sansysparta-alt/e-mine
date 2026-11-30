@@ -1,4 +1,5 @@
 import { ErreurApi, type FicheDto, lireFicheDocument } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
   BadgeStatut,
@@ -46,7 +47,15 @@ const ATTENTE_SIGNALEE = 5;
  * nouvelle valeur) avec l'action attendue du profil connecté, la fiche en vigueur et l'historique
  * des versions.
  */
-export default async function FicheDocument({ params, searchParams }: Props) {
+export default async function FicheDocument(props: Props) {
+  return (
+    <TraductionsClient espaces={["catalogue", "instruction"]}>
+      <ContenuFicheDocument {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuFicheDocument({ params, searchParams }: Props) {
   const { code } = await params;
   const { resultat, proposee } = await searchParams;
   if (!/^[A-Z]{3}$/.test(code)) notFound();

@@ -1,4 +1,5 @@
 import { ErreurApi, listerMesPaiements, type PageMesPaiementsDto } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
   Bouton,
@@ -56,7 +57,25 @@ const COMPTEUR: Record<Statut, "payes" | "enCours" | "echoues" | "rembourses"> =
  * objet et par période, total payé pour les critères choisis (calculé par l'API). Le numéro de la
  * demande ouvre le dossier, le reçu se télécharge, la ligne ouvre le détail du paiement.
  */
-export default async function MesPaiements({ searchParams }: Props) {
+export default async function MesPaiements(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={[
+        "instruction",
+        "pagination",
+        "paiement",
+        "periode",
+        "proposerRemboursement",
+        "rechercheListe",
+        "visualiseur",
+      ]}
+    >
+      <ContenuMesPaiements {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuMesPaiements({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   if (moi.interne || !moi.permissions.includes("PAYER")) notFound();

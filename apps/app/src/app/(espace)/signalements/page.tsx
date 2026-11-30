@@ -1,4 +1,5 @@
 import { listerSignalementsADecider } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage, EtatVide, tailleAutorisee } from "@emine/ui";
 import { Flag } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -22,7 +23,15 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string }> };
  * documents dont le profil connecté est le signataire, à décider (révoquer ou classer, avec motif).
  * Règle « À traiter » de l'API (`/signalements/a-decider`), même nombre que le compteur du menu.
  */
-export default async function Signalements({ searchParams }: Props) {
+export default async function Signalements(props: Props) {
+  return (
+    <TraductionsClient espaces={["delivrance", "exports", "pagination", "signalements"]}>
+      <ContenuSignalements {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuSignalements({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("SIGNER")) notFound();

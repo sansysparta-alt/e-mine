@@ -1,4 +1,5 @@
 import { consulterJournal, ErreurApi, type PageJournalDto } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Bouton, classesChamp, EnTetePage, EtatVide, FiltresPastilles } from "@emine/ui";
 import { ScrollText } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -29,7 +30,15 @@ type Props = { searchParams: Promise<ParametresJournal> };
  * plus récente à la plus ancienne ; filtres par catégorie (avec leur nombre), recherche pendant la
  * saisie et période. Réservé à l'administrateur (droit « paramétrer »).
  */
-export default async function JournalAudit({ searchParams }: Props) {
+export default async function JournalAudit(props: Props) {
+  return (
+    <TraductionsClient espaces={["exports", "pagination", "rechercheListe"]}>
+      <ContenuJournalAudit {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuJournalAudit({ searchParams }: Props) {
   const p = lireParametresJournal(await searchParams);
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("PARAMETRER")) notFound();

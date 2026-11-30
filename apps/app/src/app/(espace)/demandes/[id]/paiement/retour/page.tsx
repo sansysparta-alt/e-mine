@@ -5,6 +5,7 @@ import {
   lirePaiementAttendu,
   type PaiementDto,
 } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Bouton, Carte, EnTetePage, formaterGnf } from "@emine/ui";
 import { RotateCcw } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -40,7 +41,15 @@ const REFERENCE = /^PAY-\d{4}-\d{6}$/;
  * base, mis à jour par la seule notification signée (US-04.4), et l'attend quelques secondes si
  * besoin. Chaque issue dit clairement ce qui s'est passé et quoi faire.
  */
-export default async function RetourPaiement({ params, searchParams }: Props) {
+export default async function RetourPaiement(props: Props) {
+  return (
+    <TraductionsClient espaces={["paiement", "visualiseur"]}>
+      <ContenuRetourPaiement {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuRetourPaiement({ params, searchParams }: Props) {
   const [{ id }, { reference }] = await Promise.all([params, searchParams]);
   if (!/^\d{1,18}$/.test(id) || !reference || !REFERENCE.test(reference)) notFound();
   const chemin = `/demandes/${id}/paiement/retour?reference=${reference}`;

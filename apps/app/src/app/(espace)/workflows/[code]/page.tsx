@@ -4,6 +4,7 @@ import {
   lireWorkflow,
   type VersionWorkflowDto,
 } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Bouton, Carte, EnTetePage, formaterDate } from "@emine/ui";
 import { FilePen } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -46,7 +47,15 @@ function gouvernee(v: VersionWorkflowDto): VersionGouvernee & VersionWorkflowDto
  * (déduits des fiches approuvées). Gouvernance (US-02.8) : proposition à valider (le Ministre
  * décide, l'administrateur peut retirer), version programmée, historique des versions.
  */
-export default async function DetailWorkflow({ params, searchParams }: Props) {
+export default async function DetailWorkflow(props: Props) {
+  return (
+    <TraductionsClient espaces={["catalogue", "instruction"]}>
+      <ContenuDetailWorkflow {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuDetailWorkflow({ params, searchParams }: Props) {
   const { code } = await params;
   const { proposee, resultat } = await searchParams;
   if (!/^[A-Z_]{2,30}$/.test(code)) notFound();
