@@ -202,6 +202,9 @@ class DelaisTest extends TestIntegration {
           "UPDATE version_regle_delai SET depart = 'depot', pause_complement = false,"
               + " seuil_proche_pourcent = 50 WHERE version = "
               + version);
+      // L'état du délai tenu par la base (V43) suit les événements des dossiers ; une règle
+      // modifiée en place (jamais dans l'application) demande un recalcul.
+      executer("SELECT fn_recalculer_delais()");
       assertThat(seuil(pexLarge)).isEqualTo(30);
       // Départ au dépôt (il y a 100 jours) : 101 jours, dépassé de 41.
       verifier(sansFrais, -41, false, true, null);
@@ -215,6 +218,50 @@ class DelaisTest extends TestIntegration {
               + " WHERE version = "
               + version);
       executer("ALTER TABLE version_regle_delai ENABLE TRIGGER trg_version_regle_delai_fige");
+      executer("SELECT fn_recalculer_delais()");
+    }
+  }
+
+  /**
+   * L'état du délai tenu par la base (V43) donne, pour chaque dossier, les mêmes jours de
+   * traitement que le calcul de référence (fn_jours_traitement), aujourd'hui et plus tard tant
+   * qu'aucun événement ne survient : délai qui court, pause (complément, droits), délivré, pas
+   * commencé. Même formule que DemandeRepository (jours restants = délai − jours de traitement).
+   */
+  @Test
+  void lEtatTenuDonneLesMemesJoursQueLeCalculDeReferenceAujourdhuiEtPlusTard() throws Exception {
+    for (int jours : new int[] {0, 1, 7, 30, 90}) {
+      try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+          PreparedStatement ps =
+              c.prepareStatement(
+                  """
+                  WITH t AS (SELECT now() + make_interval(days => ?) AS instant)
+                  SELECT count(*) FILTER (WHERE ref IS DISTINCT FROM tenu), count(*)
+                    FROM (SELECT fn_jours_traitement(d.id, t.instant) AS ref,
+                                 CASE WHEN dd.depart IS NULL THEN NULL
+                                      WHEN dd.jours_figes IS NOT NULL THEN dd.jours_figes
+                                      ELSE greatest(1, (t.instant AT TIME ZONE 'Africa/Conakry')::date
+                                                       - dd.echeance + d.delai_jours) END AS tenu
+                            FROM demande d CROSS JOIN t
+                            LEFT JOIN delai_demande dd ON dd.demande_id = d.id) x
+                  """)) {
+        ps.setInt(1, jours);
+        ResultSet rs = ps.executeQuery();
+        rs.next();
+        assertThat(rs.getLong(2)).isPositive();
+        assertThat(rs.getLong(1)).as("écarts dans %d jours", jours).isZero();
+      }
+    }
+    // Les deux pauses du jeu de données sont bien figées, pas comptées comme un délai qui court.
+    for (long id : new long[] {pexComplement, pexDroits}) {
+      try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+          PreparedStatement ps =
+              c.prepareStatement("SELECT jours_figes FROM delai_demande WHERE demande_id = ?")) {
+        ps.setLong(1, id);
+        ResultSet rs = ps.executeQuery();
+        assertThat(rs.next()).isTrue();
+        assertThat(rs.getObject(1)).isNotNull();
+      }
     }
   }
 

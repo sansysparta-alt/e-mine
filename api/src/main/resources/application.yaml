@@ -26,6 +26,11 @@ spring:
       # Conakry, quel que soit le fuseau du serveur : le pilote transmet sinon celui de la JVM, et
       # current_date ou ::date basculent au lendemain avant minuit à Conakry (poste à Paris).
       connection-init-sql: SET TIME ZONE 'Africa/Conakry'
+      data-source-properties:
+        # Pas de compilation JIT : les requêtes des listes ont des coûts estimés élevés (sous-
+        # requêtes par ligne) et PostgreSQL passait jusqu'à 4 s à les compiler pour 20 ms
+        # d'exécution (mesures du lot 7, 51 729 dossiers). L'API ne fait pas d'analyse lourde.
+        options: -c jit=off
   # Jetons OIDC émis par Keycloak (realm emine) ; l'audience emine-api est exigée
   security:
     oauth2:

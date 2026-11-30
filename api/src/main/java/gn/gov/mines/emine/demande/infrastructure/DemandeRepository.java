@@ -2,6 +2,7 @@ package gn.gov.mines.emine.demande.infrastructure;
 
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_DECISION;
 import static gn.gov.mines.emine.shared.jooq.Tables.COMPLEMENT;
+import static gn.gov.mines.emine.shared.jooq.Tables.DELAI_DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.DOCUMENT_DELIVRE;
 import static gn.gov.mines.emine.shared.jooq.Tables.HISTORIQUE_STATUT_DEMANDE;
@@ -12,12 +13,15 @@ import static gn.gov.mines.emine.shared.jooq.Tables.PREFECTURE;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
 import static gn.gov.mines.emine.shared.jooq.Tables.SUBSTANCE;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
+import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
+import static gn.gov.mines.emine.shared.jooq.Tables.VERSION_DOCUMENT;
 
 import gn.gov.mines.emine.demande.domaine.CritereDemandes;
 import gn.gov.mines.emine.demande.domaine.DemandeDetail;
 import gn.gov.mines.emine.demande.domaine.GroupeATraiter;
 import gn.gov.mines.emine.demande.domaine.Passage;
+import gn.gov.mines.emine.demande.domaine.Periode;
 import gn.gov.mines.emine.demande.domaine.RegleATraiter;
 import gn.gov.mines.emine.demande.domaine.RegleDelais;
 import gn.gov.mines.emine.demande.domaine.VueDemandes;
@@ -28,10 +32,12 @@ import gn.gov.mines.emine.shared.jooq.enums.ObjetPaiement;
 import gn.gov.mines.emine.shared.jooq.enums.StatutDemande;
 import gn.gov.mines.emine.shared.jooq.enums.StatutDocument;
 import gn.gov.mines.emine.shared.jooq.enums.StatutPaiement;
+import gn.gov.mines.emine.shared.jooq.tables.DelaiDemande;
 import gn.gov.mines.emine.shared.pagination.PageResultat;
 import gn.gov.mines.emine.shared.pagination.Pagination;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +49,7 @@ import org.jooq.Record;
 import org.jooq.SelectOnConditionStep;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -244,7 +251,7 @@ public class DemandeRepository {
                   DSL.exists(
                       DSL.selectOne()
                           .from(PROFIL)
-                          .where(PROFIL.ID.eq(DSL.any(Routines.fnAvisRequis(DEMANDE.ID))))
+                          .where(PROFIL.ID.eq(DSL.any(PROFILS_AVIS_REQUIS)))
                           .and(PROFIL.CODE.eq(profilCode))
                           .and(
                               DSL.notExists(
@@ -261,7 +268,7 @@ public class DemandeRepository {
                   DEMANDE
                       .STATUT
                       .eq(StatutDemande.recevable)
-                      .and(DSL.cardinality(Routines.fnAvisRequis(DEMANDE.ID)).eq(0)))
+                      .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)))
               .and(signataire);
       case A_SIGNER -> DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire);
     };
@@ -291,7 +298,7 @@ public class DemandeRepository {
               DSL.exists(
                   DSL.selectOne()
                       .from(PROFIL)
-                      .where(PROFIL.ID.eq(DSL.any(Routines.fnAvisRequis(DEMANDE.ID))))
+                      .where(PROFIL.ID.eq(DSL.any(PROFILS_AVIS_REQUIS)))
                       .and(PROFIL.CODE.eq(p.serviceProfil()))));
     }
     return c;
@@ -308,10 +315,21 @@ public class DemandeRepository {
   /**
    * Dossier en retard ({@link RegleDelais}) : en cours, et ses jours de traitement dépassent le
    * délai de la fiche en vigueur au dépôt ({@code demande.delai_jours}, V18). Un dossier déjà en
-   * retard le reste pendant une pause. Suppose la jointure sur le catalogue.
+   * retard le reste pendant une pause. Lu dans l'état du délai tenu par la base ({@code
+   * delai_demande}, V43) : échéance passée, ou jours figés au-delà du délai.
    */
   static Condition conditionEnRetard(Instant maintenant) {
-    return enCoursDepose().and(joursRestants(maintenant).lt(0));
+    var dd = DELAI_DEMANDE.as("dd_retard");
+    return enCoursDepose()
+        .and(
+            DSL.exists(
+                DSL.selectOne()
+                    .from(dd)
+                    .where(dd.DEMANDE_ID.eq(DEMANDE.ID))
+                    .and(
+                        dd.ECHEANCE
+                            .lt(aujourdhui(maintenant))
+                            .or(dd.JOURS_FIGES.gt(DEMANDE.DELAI_JOURS.cast(Integer.class))))));
   }
 
   /** Dossier en cours, déposé (le délai court, est en pause, ou attend le paiement des frais). */
@@ -319,32 +337,68 @@ public class DemandeRepository {
     return DEMANDE.STATUT.in(STATUTS_EN_COURS).and(DEMANDE.DATE_DEPOT.isNotNull());
   }
 
+  /** Date du jour à l'heure de Conakry (les délais se comptent en jours calendaires, V17). */
+  static Field<LocalDate> aujourdhui(Instant maintenant) {
+    return DSL.val(LocalDate.ofInstant(maintenant, Periode.FUSEAU));
+  }
+
   /**
-   * Jours restants sur le délai du catalogue ({@link RegleDelais}) : délai moins les jours de
-   * traitement calculés par la base ({@code fn_jours_traitement}). Négatif = jours de retard ;
+   * Jours restants d'un état du délai ({@code delai_demande}, V43), égaux au délai moins {@code
+   * fn_jours_traitement} : jours figés pendant une pause ; sinon échéance moins aujourd'hui, au
+   * plus délai − 1 (un jour de traitement au moins). {@code null} tant que le délai n'a pas
+   * commencé.
+   */
+  private static Field<Integer> restants(DelaiDemande dd, Instant maintenant) {
+    Field<Integer> delai = DEMANDE.DELAI_JOURS.cast(Integer.class);
+    return DSL.when(dd.JOURS_FIGES.isNotNull(), delai.minus(dd.JOURS_FIGES))
+        .when(
+            dd.ECHEANCE.isNotNull(),
+            DSL.least(delai.minus(1), DSL.localDateDiff(dd.ECHEANCE, aujourdhui(maintenant))));
+  }
+
+  /**
+   * Jours restants sur le délai du catalogue ({@link RegleDelais}). Négatif = jours de retard ;
    * {@code null} tant que le délai n'a pas commencé.
    */
   static Field<Integer> joursRestants(Instant maintenant) {
-    return DEMANDE
-        .DELAI_JOURS
-        .cast(Integer.class)
-        .minus(Routines.fnJoursTraitement(DEMANDE.ID, DSL.val(maintenant, DEMANDE.DATE_DEPOT)));
+    var dd = DELAI_DEMANDE.as("dd_restants");
+    return DSL.field(
+        DSL.select(restants(dd, maintenant)).from(dd).where(dd.DEMANDE_ID.eq(DEMANDE.ID)));
   }
 
+  private static final DelaiDemande DD_PAUSE = DELAI_DEMANDE.as("dd_pause");
+
   /** Motif de la pause du délai à ce jour ({@code complement}, {@code droits}) ou {@code null}. */
-  static final Field<String> MOTIF_PAUSE = Routines.fnMotifPause(DEMANDE.ID);
+  static final Field<String> MOTIF_PAUSE =
+      DSL.field(
+          DSL.select(DD_PAUSE.MOTIF_PAUSE)
+              .from(DD_PAUSE)
+              .where(DD_PAUSE.DEMANDE_ID.eq(DEMANDE.ID)));
+
+  private static final DelaiDemande DD_DEPART = DELAI_DEMANDE.as("dd_depart");
 
   /** Le délai a commencé (frais payés, selon le paramétrage). */
-  static final Condition DELAI_DEMARRE = Routines.fnDepartDelai(DEMANDE.ID).isNotNull();
+  static final Condition DELAI_DEMARRE =
+      DSL.exists(
+          DSL.selectOne()
+              .from(DD_DEPART)
+              .where(DD_DEPART.DEMANDE_ID.eq(DEMANDE.ID))
+              .and(DD_DEPART.DEPART.isNotNull()));
 
   /**
    * Proche du dépassement ({@link RegleDelais}) : en cours, ni en retard ni en pause, et il reste
    * au plus le seuil de la règle des délais de la demande ({@code fn_seuil_proche}, V27).
    */
   static Condition conditionProcheDepassement(Instant maintenant) {
+    var dd = DELAI_DEMANDE.as("dd_proche");
     return enCoursDepose()
-        .and(MOTIF_PAUSE.isNull())
-        .and(joursRestants(maintenant).between(DSL.val(0), Routines.fnSeuilProche(DEMANDE.ID)));
+        .and(
+            DSL.exists(
+                DSL.selectOne()
+                    .from(dd)
+                    .where(dd.DEMANDE_ID.eq(DEMANDE.ID))
+                    .and(dd.MOTIF_PAUSE.isNull())
+                    .and(restants(dd, maintenant).between(DSL.val(0), dd.SEUIL_PROCHE))));
   }
 
   /** Le profil connecté a changé le statut du dossier depuis cet instant (historique en base). */
@@ -352,12 +406,13 @@ public class DemandeRepository {
     return DEMANDE
         .STATUT
         .ne(StatutDemande.brouillon)
+        // Ensemble calculé une fois (index sur l'auteur, V43), et non une recherche par dossier :
+        // la condition sert aussi dans les comptages des indicateurs.
         .and(
-            DSL.exists(
-                DSL.selectOne()
+            DEMANDE.ID.in(
+                DSL.select(HISTORIQUE_STATUT_DEMANDE.DEMANDE_ID)
                     .from(HISTORIQUE_STATUT_DEMANDE)
-                    .where(HISTORIQUE_STATUT_DEMANDE.DEMANDE_ID.eq(DEMANDE.ID))
-                    .and(HISTORIQUE_STATUT_DEMANDE.AUTEUR_ID.eq(Routines.fnCurrentUserId()))
+                    .where(HISTORIQUE_STATUT_DEMANDE.AUTEUR_ID.eq(Routines.fnCurrentUserId()))
                     .and(HISTORIQUE_STATUT_DEMANDE.ANCIEN_STATUT.isNotNull())
                     .and(HISTORIQUE_STATUT_DEMANDE.CREATED_AT.ge(depuis))));
   }
@@ -447,45 +502,61 @@ public class DemandeRepository {
    * fn_normaliser}, V23) ; une partie du numéro suffit ; un mot d'au moins 5 lettres mal
    * orthographié est retenu s'il ressemble assez à un mot du dossier (pg_trgm). Les jokers LIKE
    * saisis sont pris littéralement.
+   *
+   * <p>Seuil de 300 ms sur 50 000 dossiers : chaque source est cherchée à part, le document, le
+   * demandeur et l'organisation dans leurs petites tables (sous-requêtes calculées une fois) ; le
+   * numéro (lettres majuscules, chiffres et tirets : sa forme de comparaison est sa forme en
+   * minuscules) par {@code ILIKE} sur la colonne, sans fonction à chaque ligne. Un mot ne contient
+   * pas d'espace : il se retrouve dans une source ou une autre, comme dans leur concaténation.
    */
   static Condition conditionRecherche(String recherche) {
     var u = UTILISATEUR.as("u_recherche");
     var o = ORGANISATION.as("o_recherche");
-    Field<String> demandeur =
-        DSL.select(DSL.concat(u.PRENOM, DSL.inline(" "), u.NOM))
-            .from(u)
-            .where(u.ID.eq(DEMANDE.DEMANDEUR_ID))
-            .asField();
-    Field<String> organisation =
-        DSL.select(o.RAISON_SOCIALE).from(o).where(o.ID.eq(DEMANDE.ORGANISATION_ID)).asField();
-    Field<String> texte =
+    var t = TYPE_DOCUMENT.as("t_recherche");
+    Field<String> document =
         normaliser(
             DSL.field(
-                "concat_ws(' ', {0}, {1}, {2}, {3}, {4}, {5})",
-                String.class,
-                DEMANDE.NUMERO,
-                TYPE_DOCUMENT.CODE,
-                TYPE_DOCUMENT.LIBELLE_FR,
-                TYPE_DOCUMENT.LIBELLE_EN,
-                demandeur,
-                organisation));
+                "concat_ws(' ', {0}, {1}, {2})", String.class, t.CODE, t.LIBELLE_FR, t.LIBELLE_EN));
+    Field<String> demandeur = normaliser(DSL.concat(u.PRENOM, DSL.inline(" "), u.NOM));
+    Field<String> organisation = normaliser(o.RAISON_SOCIALE);
     Condition c = DSL.trueCondition();
     for (String mot : recherche.strip().split("[\\s’']+")) {
       if (mot.isBlank()) continue;
       // La normalisation ne touche ni à « \ » ni aux jokers : l'échappement reste valable.
-      Field<String> motif = normaliser(DSL.val("%" + echapperLike(mot) + "%"));
-      Condition trouve = texte.like(motif, '\\');
+      Field<String> motif =
+          DSL.field(DSL.select(normaliser(DSL.val("%" + echapperLike(mot) + "%"))));
       // Un numéro se cherche exactement (000009 ne doit pas trouver 000019) : pas de tolérance.
-      if (mot.length() >= LONGUEUR_TOLERANCE && mot.chars().noneMatch(Character::isDigit)) {
-        trouve =
-            trouve.or(
-                DSL.field(
-                        "word_similarity({0}, {1})", Double.class, normaliser(DSL.val(mot)), texte)
-                    .ge(RESSEMBLANCE_MIN));
-      }
-      c = c.and(trouve);
+      boolean tolerance =
+          mot.length() >= LONGUEUR_TOLERANCE && mot.chars().noneMatch(Character::isDigit);
+      Field<String> forme = DSL.field(DSL.select(normaliser(DSL.val(mot))));
+      c =
+          c.and(
+              DEMANDE
+                  .TYPE_DOCUMENT_ID
+                  .in(DSL.select(t.ID).from(t).where(trouve(document, motif, forme, tolerance)))
+                  .or(
+                      DEMANDE.DEMANDEUR_ID.in(
+                          DSL.select(u.ID)
+                              .from(u)
+                              .where(trouve(demandeur, motif, forme, tolerance))))
+                  .or(
+                      DEMANDE.ORGANISATION_ID.in(
+                          DSL.select(o.ID)
+                              .from(o)
+                              .where(trouve(organisation, motif, forme, tolerance))))
+                  .or(DEMANDE.NUMERO.likeIgnoreCase(motif, '\\')));
     }
     return c;
+  }
+
+  /** Le mot se retrouve dans le texte (forme de comparaison), ou lui ressemble assez (pg_trgm). */
+  private static Condition trouve(
+      Field<String> texte, Field<String> motif, Field<String> forme, boolean tolerance) {
+    Condition c = texte.like(motif, '\\');
+    return tolerance
+        ? c.or(
+            DSL.field("word_similarity({0}, {1})", Double.class, forme, texte).ge(RESSEMBLANCE_MIN))
+        : c;
   }
 
   /** Forme de comparaison d'un texte (minuscules, sans accents), fonction de la base (V23). */
@@ -546,6 +617,26 @@ public class DemandeRepository {
               .and(PAIEMENT.OBJET.in(ObjetPaiement.FRAIS_DOSSIER, ObjetPaiement.ATTESTATION))
               .and(PAIEMENT.STATUT.eq(StatutPaiement.paye)));
 
+  /**
+   * Avis requis du dossier, comme {@code fn_avis_requis} (V18) : ceux de la fiche du dépôt, ceux du
+   * catalogue pour un brouillon. Corrélé sur les colonnes de la ligne : la fonction relisait la
+   * demande (et sa RLS) pour chaque ligne, plusieurs secondes sur 50 000 dossiers.
+   */
+  static final Field<Short[]> PROFILS_AVIS_REQUIS =
+      DSL.coalesce(
+          DSL.field(
+              DSL.select(VERSION_DOCUMENT.AVIS_PROFILS)
+                  .from(VERSION_DOCUMENT)
+                  .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+          DSL.field(
+              DSL.select(
+                      DSL.coalesce(
+                          DSL.arrayAgg(TYPE_DOCUMENT_AVIS.PROFIL_ID)
+                              .orderBy(TYPE_DOCUMENT_AVIS.ORDRE),
+                          DSL.field(DSL.raw("'{}'::smallint[]"), SQLDataType.SMALLINT.array())))
+                  .from(TYPE_DOCUMENT_AVIS)
+                  .where(TYPE_DOCUMENT_AVIS.TYPE_DOCUMENT_ID.eq(DEMANDE.TYPE_DOCUMENT_ID))));
+
   static final Field<Boolean> FRAIS_PAYES = DSL.field(FRAIS_PAYES_COND).as("frais_payes");
 
   /**
@@ -593,7 +684,7 @@ public class DemandeRepository {
 
   /** La fiche du dépôt demande des avis techniques (V18, {@code fn_avis_requis}). */
   static final Field<Boolean> AVIS_REQUIS =
-      DSL.field(DSL.cardinality(Routines.fnAvisRequis(DEMANDE.ID)).gt(0)).as("avis_requis");
+      DSL.field(DSL.cardinality(PROFILS_AVIS_REQUIS).gt(0)).as("avis_requis");
 
   static final Field<Boolean> DOCUMENT_REVOQUE =
       DSL.field(DOCUMENT_REVOQUE_COND).as("document_revoque");

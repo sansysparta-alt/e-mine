@@ -68,9 +68,12 @@ public class JournalEncaissementsRepository {
     }
   }
 
-  public PageResultat<Ligne> lister(Critere c, Pagination pagination) {
+  /**
+   * Une page du journal ; {@code total} : nombre de lignes des mêmes critères, déjà lu avec les
+   * totaux ({@link #totaux}), pour ne pas relire tout le journal.
+   */
+  public PageResultat<Ligne> lister(Critere c, Pagination pagination, long total) {
     Table<? extends Record> j = journal(c).asTable("j");
-    long total = dsl.fetchCount(j);
     List<Ligne> lignes =
         dsl.selectFrom(j)
             .orderBy(
