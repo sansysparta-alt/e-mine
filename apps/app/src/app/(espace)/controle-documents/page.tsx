@@ -1,4 +1,5 @@
 import { type LigneDocumentDto, listerMesDocuments, verifierDocument } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   BadgeStatut,
   type ColonneTableau,
@@ -40,7 +41,15 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string; q?: strin
  * son numéro, celui de la demande, ou le lien de son QR (collé ou scanné), puis l'ouvrir pour le
  * vérifier et, au besoin, le signaler à son signataire. Aucun accès au dossier lui-même.
  */
-export default async function ControleDocuments({ searchParams }: Props) {
+export default async function ControleDocuments(props: Props) {
+  return (
+    <TraductionsClient espaces={["controleDocuments", "pagination", "rechercheListe"]}>
+      <ContenuControleDocuments {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuControleDocuments({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("SIGNALER")) notFound();

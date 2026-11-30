@@ -1,4 +1,5 @@
 import { ErreurApi, lireWorkflow } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -18,7 +19,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Modifier un workflow (US-02.5) : réservé à l'administrateur. */
-export default async function ModifierWorkflow({ params }: Props) {
+export default async function ModifierWorkflow(props: Props) {
+  return (
+    <TraductionsClient espaces={["gouvernance", "workflows"]}>
+      <ContenuModifierWorkflow {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuModifierWorkflow({ params }: Props) {
   const { code } = await params;
   if (!/^[A-Z_]{2,30}$/.test(code)) notFound();
   const moi = await chargerMoi();

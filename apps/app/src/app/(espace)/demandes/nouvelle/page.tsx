@@ -1,4 +1,5 @@
 import { Alerte, EnTetePage } from "@emine/ui";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -15,7 +16,15 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = { searchParams: Promise<{ type?: string }> };
 
 /** Nouvelle demande (US-03.1) : réservée aux profils qui ont le droit « déposer » (US-01.6). */
-export default async function NouvelleDemande({ searchParams }: Props) {
+export default async function NouvelleDemande(props: Props) {
+  return (
+    <TraductionsClient espaces={["demande", "visualiseur"]}>
+      <ContenuNouvelleDemande {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuNouvelleDemande({ searchParams }: Props) {
   const t = await getTranslations("demande");
   const [moi, referentiels, { type }] = await Promise.all([
     chargerMoi(),

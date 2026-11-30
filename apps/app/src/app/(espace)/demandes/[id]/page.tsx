@@ -15,6 +15,7 @@ import {
   listerPassages,
   listerPieces,
 } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
   Bouton,
@@ -130,7 +131,27 @@ type Props = {
 };
 
 /** Une demande déposée (US-03.4) : numéro, statut, document, pièces et prochaine étape. */
-export default async function DetailDemande({ params, searchParams }: Props) {
+export default async function DetailDemande(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={[
+        "delivrance",
+        "demande",
+        "detail",
+        "instruction",
+        "paiement",
+        "proposerRemboursement",
+        "referentiels",
+        "travail",
+        "visualiseur",
+      ]}
+    >
+      <ContenuDetailDemande {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuDetailDemande({ params, searchParams }: Props) {
   const [{ id }, recherche] = await Promise.all([params, searchParams]);
   const { deposee, depuis, file, complement: complementEnvoye } = recherche;
   if (!/^\d{1,18}$/.test(id)) notFound();

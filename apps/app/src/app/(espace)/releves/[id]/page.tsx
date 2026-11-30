@@ -1,4 +1,5 @@
 import { ErreurApi, lireReleve, listerLignesReleve, type ReleveDto } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
   CarteChiffre,
@@ -36,7 +37,15 @@ type Props = {
  * qui ouvrent les lignes filtrées correspondantes, puis les lignes dans l'ordre du fichier. Juste
  * après l'import, une alerte résume ce qui a été confirmé et ce qui attend une décision.
  */
-export default async function DetailReleve({ params, searchParams }: Props) {
+export default async function DetailReleve(props: Props) {
+  return (
+    <TraductionsClient espaces={["commun", "pagination", "releves"]}>
+      <ContenuDetailReleve {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuDetailReleve({ params, searchParams }: Props) {
   const [{ id }, p] = await Promise.all([params, searchParams]);
   if (!/^\d{1,18}$/.test(id)) notFound();
   const moi = await chargerMoi();

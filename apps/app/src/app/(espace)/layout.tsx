@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { PiedDePage } from "@/composants/gabarit/pied-de-page";
 import { ActualisationPeriodique } from "@/composants/actualisation";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { NavigationApplication } from "@/navigation/navigation-application";
 import { compteursNavigation } from "@/serveur/compteurs-navigation";
 import { chargerMoi, optionsApi } from "@/serveur/donnees";
@@ -43,17 +44,23 @@ export default async function DispositionEspace({ children }: { children: ReactN
       .catch(() => 0),
     compteursNavigation(moi).catch(() => ({})),
   ]);
+  // Traductions du gabarit (menu, recherche, cloche, session) et de la page d'erreur ; chaque page
+  // fournit les siennes (lot 7).
   return (
-    <NavigationApplication
-      compte={moi.id}
-      nonLues={nonLues}
-      compteurs={compteurs}
-      piedDePage={<PiedDePage />}
-      utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}
-      profil={{ permissions: moi.permissions, interne: moi.interne }}
+    <TraductionsClient
+      espaces={["etats", "navigation", "notifications", "rechercheGlobale", "session"]}
     >
-      <ActualisationPeriodique />
-      {children}
-    </NavigationApplication>
+      <NavigationApplication
+        compte={moi.id}
+        nonLues={nonLues}
+        compteurs={compteurs}
+        piedDePage={<PiedDePage />}
+        utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}
+        profil={{ permissions: moi.permissions, interne: moi.interne }}
+      >
+        <ActualisationPeriodique />
+        {children}
+      </NavigationApplication>
+    </TraductionsClient>
   );
 }

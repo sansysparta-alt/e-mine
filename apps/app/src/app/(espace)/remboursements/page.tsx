@@ -1,4 +1,5 @@
 import { listerRemboursements } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
 import { Undo2 } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -24,7 +25,17 @@ type Props = { searchParams: Promise<{ statut?: string; page?: string; taille?: 
  * (l'argent est rendu hors plateforme). Filtres par statut avec leur nombre, calculé par l'API,
  * libellés propres au profil.
  */
-export default async function Remboursements({ searchParams }: Props) {
+export default async function Remboursements(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={["commun", "exports", "instruction", "pagination", "remboursements"]}
+    >
+      <ContenuRemboursements {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuRemboursements({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   const profil = profilRemboursement(moi.permissions);

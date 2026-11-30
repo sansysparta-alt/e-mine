@@ -1,4 +1,5 @@
 import { lireParametresDelai } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Carte, EnTetePage } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -18,6 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * Point de départ : la dernière règle validée (programmée, sinon en vigueur).
  */
 export default async function ProposerRegleDelais() {
+  return (
+    <TraductionsClient espaces={["gouvernance", "instruction", "parametres"]}>
+      <ContenuProposerRegleDelais />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuProposerRegleDelais() {
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("PARAMETRER")) notFound();
   const t = await getTranslations("parametres");

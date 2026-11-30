@@ -19,6 +19,7 @@ import {
   listerTypesDocuments,
   lireTableauAdministration,
 } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage, EtatErreur, tailleDePagePour } from "@emine/ui";
 import { VueAdministration } from "@/composants/administration/vue-administration";
 import { VueBrigade } from "@/composants/controle/vue-brigade";
@@ -284,7 +285,27 @@ async function propositionsAValider(
   };
 }
 
-export default async function TableauDeBord({ searchParams }: Props) {
+export default async function TableauDeBord(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={[
+        "controleDocuments",
+        "delivrance",
+        "exports",
+        "mesDemandes",
+        "mesDocuments",
+        "pagination",
+        "referentiels",
+        "tableauDeBord",
+        "visualiseur",
+      ]}
+    >
+      <ContenuTableauDeBord {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuTableauDeBord({ searchParams }: Props) {
   const parametres = await searchParams;
   const demandee = parametres.periode;
   const periode = PERIODES.find((p) => p === demandee) ?? "mois";

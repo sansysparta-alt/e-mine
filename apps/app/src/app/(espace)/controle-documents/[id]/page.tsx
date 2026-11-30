@@ -1,4 +1,5 @@
 import { lireDocumentDelivre, lireSignalementsDocument } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Carte, EnTetePage } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -22,7 +23,15 @@ type Props = { params: Promise<{ id: string }> };
  * visualiseur, et le signalement à son signataire avec l'historique des signalements. Le dossier
  * lui-même (pièces, paiements, instruction) n'est pas montré : la Brigade n'agit pas sur lui.
  */
-export default async function FicheControle({ params }: Props) {
+export default async function FicheControle(props: Props) {
+  return (
+    <TraductionsClient espaces={["delivrance", "instruction", "referentiels", "visualiseur"]}>
+      <ContenuFicheControle {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuFicheControle({ params }: Props) {
   const id = identifiant((await params).id);
   if (!id) notFound();
   const moi = await chargerMoi();

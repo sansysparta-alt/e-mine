@@ -1,4 +1,5 @@
 import { type LigneDocumentDto, listerMesDocuments } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   BadgeStatut,
   Bouton,
@@ -50,7 +51,24 @@ type Props = {
  * et la page publique de vérification ; recherche, filtre par validité avec ses compteurs (donnés
  * par l'API, ils suivent la recherche) ; la ligne ouvre la demande.
  */
-export default async function MesDocuments({ searchParams }: Props) {
+export default async function MesDocuments(props: Props) {
+  return (
+    <TraductionsClient
+      espaces={[
+        "delivrance",
+        "mesDocuments",
+        "pagination",
+        "rechercheListe",
+        "referentiels",
+        "visualiseur",
+      ]}
+    >
+      <ContenuMesDocuments {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuMesDocuments({ searchParams }: Props) {
   const p = await searchParams;
   const moi = await chargerMoi();
   if (moi.interne || !moi.permissions.includes("DEPOSER")) notFound();
