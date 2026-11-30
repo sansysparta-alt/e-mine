@@ -471,13 +471,34 @@ Consignes du porteur (29/11) : partie A (finitions de la recette du lot 6-ter), 
 | PR | Branche | Contenu | État |
 |---|---|---|---|
 | #135 | `fix/7-finitions-ecrans` | constats 1, 2, 4 à 10 de la recette, typographie T3 avec test, brouillon, file, bandeau des retards, 404 du site | **fusionnée** |
-| #136 | `tech/7-traductions-mesures` | traductions par page (≈ 30 Ko au lieu de 117 Ko sur le tableau de bord), `MesuresApiTest` (`pnpm api:mesures`, ≈ 48 000 dossiers), leçon L-17, captures sous Windows | PR ouverte (base `main`) |
-| — | `fix/7-signataire-profil-pdf` | badge « À signer » pour tous les signataires (rejet toujours possible), libellés de la file alignés ; **à faire** : profil de l'investisseur, PDF de pilotage | branche poussée, en cours |
-| — | `fix/7-site-public` | en-tête compact, grande recherche et accès rapides sur l'accueil, pied en colonnes (Services, Le portail, Professionnels, Contact), page « Accessibilité : partiellement conforme », « Scanner le QR » sur la vérification | à faire |
+| #136 | `tech/7-traductions-mesures` | traductions par page (≈ 30 Ko au lieu de 117 Ko sur le tableau de bord), `MesuresApiTest` (`pnpm api:mesures`, ≈ 48 000 dossiers), leçon L-17, captures sous Windows | **fusionnée** |
+| #137 | `fix/7-signataire-profil-pdf` | badge « À signer » ; profil de l'investisseur (page Keycloak « Mes informations », e-mail en lecture seule, recopie par l'API) ; graphiques du tableau de bord dessinés sur le serveur (Lighthouse mobile 78 → 90) ; PDF de pilotage (barres verticales, encaissements, annexe, `rapport-pilotage-[période].pdf`) | PR ouverte (base `main`) |
+| — | `perf/7-volume` | délais tenus par dossier (V43), JIT coupé, indicateurs en un parcours, recherche par source, journal compté une fois ; `MesuresApiTest` en CI (tableau ci-dessous) | PR ouverte (base `main`) |
+| — | `fix/7-site-public` (A4) | en-tête compact, grande recherche et accès rapides sur l'accueil, pied en colonnes (Services, Le portail, Professionnels, Contact), page « Accessibilité : partiellement conforme », « Scanner le QR » sur la vérification | à faire, après la performance |
 
-**Reste à mesurer, poste libéré** (`pnpm dev` arrêté, sinon la mémoire sature) : `pnpm api:mesures` (seuil de 800 ms appel par appel), puis Lighthouse mobile du tableau de bord sur build de production (port 3001). Résultats à ajouter à #136.
+**Mesures du 30/11 (avant correctif)** — Lighthouse, builds de production : tout à 100 sauf tableau de bord du Ministre, ordinateur 97, mobile 78 (cause : Recharts et hydratation, corrigé dans #137 : mobile 90). Seuil de 800 ms sur 51 729 dossiers (`pnpm api:mesures`) : conformes = catalogue, fiche, frise, compteur « À traiter », listes de l'agent et de l'investisseur, paiements, journal et indicateurs des encaissements, évolution mensuelle. **Hors seuil** : file « À traiter » triée par échéance 3,9 s ; vues 3,6 s ; retards de mon service 13 s ; indicateurs du Ministre (année) 151 s ; recherche par numéro 2,0 s et par document 4,0 s (seuil 300 ms).
 
-**Profil de l'investisseur (constat 3), point technique ouvert** : la fiche de l'utilisateur n'est créée qu'à la première connexion. Modifier nom, prénom et téléphone demande soit la page Keycloak « Mettre à jour mon profil » (D8 respectée, sans secret ; l'e-mail, identifiant, doit y rester en lecture seule ; l'API recopie ensuite les trois champs, avec trace), soit un appel de l'API à l'administration Keycloak (nouveau compte de service et nouveau secret : accord du porteur). Première voie retenue ; essai interrompu : la page Keycloak ne s'est pas affichée sur le poste (action `UPDATE_PROFILE` à vérifier dans le realm).
+**Correctif de performance** (`perf/7-volume`, décisions dans `docs/02` §6) — causes et remèdes :
+- délai recalculé pour chaque dossier à chaque appel (`fn_jours_traitement` et voisines) → état du délai tenu par trigger dans `delai_demande` (V43), avec les mêmes fonctions ; reprise par `fn_recalculer_delais()` ; test d'équivalence au calcul de référence aujourd'hui et à J+1, 7, 30, 90 (`DelaisTest`) ;
+- compilation JIT de PostgreSQL (jusqu'à 4 s pour 20 ms d'exécution) → coupée pour l'API ;
+- `fn_avis_requis` relisait la demande à chaque ligne → expression corrélée équivalente ;
+- indicateurs : 13 parcours des dossiers → un seul (comptages filtrés par document), « traités par moi » par ensemble indexé (`ix_historique_auteur`) ;
+- recherche : normalisation sur la concaténation de chaque ligne → chaque source cherchée à part (numéro en `ILIKE`, document, demandeur et organisation dans leurs tables) ; pas d'index trigramme, inutile avec ces sous-requêtes ;
+- journal des encaissements compté deux fois → une seule.
+
+| Appel (51 729 dossiers) | Avant (max, 30/11) | Après (médiane / 95e centile / max) | Seuil |
+|---|---:|---:|---:|
+| File « À traiter » triée par échéance | 3,9 s | 66 / 79 / 85 ms | 800 ms |
+| Vues exclusives | 3,6 s | 148 / 157 / 163 ms | 800 ms |
+| Dossiers en retard de mon service | 13 s | 166 / 197 / 259 ms | 800 ms |
+| Indicateurs du Ministre (année) | 151 s | 458 / 494 / 558 ms | 800 ms |
+| Recherche par numéro | 2,0 s | 127 / 177 / 177 ms | 300 ms |
+| Recherche par document | 4,0 s | 130 / 143 / 147 ms | 300 ms |
+| Liste des paiements · journal des encaissements | conformes | 394 / 415 / 499 · 359 / 391 / 433 ms | 800 ms |
+
+Les 16 appels mesurés sont sous leurs seuils (rapport complet : `pnpm api:mesures`, job CI « Mesures de performance »). Point de vigilance : la RLS fausse les estimations du planificateur (0,5 % des lignes estimées) ; les listes de paiements, autour de 400 ms, sont les plus proches du seuil quand le volume grandira.
+
+**Profil de l'investisseur** : réglé dans #137 (action Update Profile active ; le premier essai échouait faute de PKCE dans l'adresse de test).
 
 **Partie B** : extrait du décret reçu (`_client/Referentiel_eMine_Decret_D2014_012.xlsx`, Q1 réglée). Questions Q2 à Q11 du plan toujours ouvertes. Ne pas commencer le lot 8 sans accord.
 

@@ -53,7 +53,9 @@ public class ServiceJournalEncaissements {
   @Transactional(readOnly = true)
   public Page lister(Critere critere, Pagination pagination) {
     verifier(critere);
-    return new Page(journal.lister(critere, pagination), journal.totaux(critere));
+    // Le nombre de lignes des totaux sert à la pagination : une seule lecture de tout le journal.
+    Totaux totaux = journal.totaux(critere);
+    return new Page(journal.lister(critere, pagination, totaux.nombre()), totaux);
   }
 
   /**

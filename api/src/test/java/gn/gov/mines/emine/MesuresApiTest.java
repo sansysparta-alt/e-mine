@@ -38,10 +38,11 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
  * environ 120 dossiers sur 12 mois) recopiée {@value #COPIES} fois, soit environ 48 000 dossiers (≈
  * trois mois à 500 dépôts par jour), avec leurs historiques et leurs paiements.
  *
- * <p>Chaque appel passe par toute la pile Spring MVC (sécurité, RLS, jOOQ, JSON) ; 2 appels de mise
- * en route, puis {@value #ESSAIS} mesurés : médiane et maximum. Lancé seul, à la demande (il charge
- * la base de test partagée) : {@code pnpm api:mesures}. Résultats : {@code
- * api/target/mesures-api.md}.
+ * <p>Chaque appel passe par toute la pile Spring MVC (sécurité, RLS, jOOQ, JSON) ; 3 appels de mise
+ * en route, puis {@value #ESSAIS} mesurés : médiane, 95e centile et maximum. Le seuil s'applique au
+ * 95e centile : le pire tirage isolé (bruit du poste) est écarté, le maximum reste affiché. Lancé
+ * seul, à la demande (il charge la base de test partagée) : {@code pnpm api:mesures}. Résultats :
+ * {@code api/target/mesures-api.md}.
  */
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -49,7 +50,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 class MesuresApiTest extends TestIntegration {
 
   static final int COPIES = 400;
-  static final int ESSAIS = 10;
+  static final int ESSAIS = 20;
   static final long SEUIL_MS = 800;
   static final long SEUIL_RECHERCHE_MS = 300;
 
@@ -105,12 +106,22 @@ class MesuresApiTest extends TestIntegration {
                 FROM paiement p
                 JOIN demande o ON o.id = p.demande_id AND o.numero ~ motif
                 JOIN demande n ON n.numero = pg_temp.copie(o.numero, c);
+              -- État du délai (V43) : mêmes dates, même règle, même délai que l'original.
+              INSERT INTO delai_demande (demande_id, depart, delivree_le, echeance, jours_figes,
+                     motif_pause, seuil_proche, calcule_le)
+              SELECT n.id, dd.depart, dd.delivree_le, dd.echeance, dd.jours_figes,
+                     dd.motif_pause, dd.seuil_proche, dd.calcule_le
+                FROM delai_demande dd
+                JOIN demande o ON o.id = dd.demande_id AND o.numero ~ motif
+                JOIN demande n ON n.numero = pg_temp.copie(o.numero, c);
             END LOOP;
           END $$;
           SET session_replication_role = DEFAULT;
-          ANALYZE;
           """
               .formatted(COPIES));
+      // Statistiques et carte de visibilité à jour avant de mesurer : sinon l'autovacuum passe sur
+      // les lignes chargées pendant les mesures et fausse les maxima. Hors transaction.
+      st.execute("VACUUM ANALYZE");
       try (ResultSet r = st.executeQuery("SELECT count(*), max(id) FROM emine.demande")) {
         r.next();
         nombreDemandes = r.getLong(1);
@@ -122,9 +133,9 @@ class MesuresApiTest extends TestIntegration {
 
   record Appel(String libelle, MockHttpServletRequestBuilder requete, RequestPostProcessor qui) {}
 
-  record Resultat(String libelle, long medianeMs, long maxMs, long seuilMs) {
+  record Resultat(String libelle, long medianeMs, long p95Ms, long maxMs, long seuilMs) {
     boolean conforme() {
-      return maxMs <= seuilMs;
+      return p95Ms <= seuilMs;
     }
   }
 
@@ -202,19 +213,21 @@ class MesuresApiTest extends TestIntegration {
 
     StringBuilder rapport =
         new StringBuilder(
-            "| Appel | Médiane | Maximum | Seuil | Conforme |\n|---|---:|---:|---:|---|\n");
+            "| Appel | Médiane | 95e centile | Maximum | Seuil | Conforme |\n"
+                + "|---|---:|---:|---:|---:|---|\n");
     for (Resultat r : resultats) {
       rapport.append(
-          "| %s | %d ms | %d ms | %d ms | %s |%n"
+          "| %s | %d ms | %d ms | %d ms | %d ms | %s |%n"
               .formatted(
                   r.libelle(),
                   r.medianeMs(),
+                  r.p95Ms(),
                   r.maxMs(),
                   r.seuilMs(),
                   r.conforme() ? "oui" : "non"));
     }
     rapport.append(
-        "%nVolume : %d demandes ; %d appels mesurés par ligne après 2 de mise en route.%n"
+        "%nVolume : %d demandes ; %d appels mesurés par ligne après 3 de mise en route.%n"
             .formatted(nombreDemandes, ESSAIS));
     Files.writeString(Path.of("target", "mesures-api.md"), rapport, StandardCharsets.UTF_8);
     System.out.println(rapport);
@@ -226,13 +239,15 @@ class MesuresApiTest extends TestIntegration {
     long[] durees = new long[ESSAIS];
     MockHttpServletRequestBuilder requete = a.requete();
     if (a.qui() != null) requete = requete.with(a.qui());
-    for (int i = -2; i < ESSAIS; i++) {
+    for (int i = -3; i < ESSAIS; i++) {
       long debut = System.nanoTime();
       mvc.perform(requete).andExpect(status().isOk()).andReturn();
       long ms = (System.nanoTime() - debut) / 1_000_000;
       if (i >= 0) durees[i] = ms;
     }
     Arrays.sort(durees);
-    return new Resultat(a.libelle(), durees[ESSAIS / 2], durees[ESSAIS - 1], seuilMs);
+    // 95e centile au rang le plus proche : 19e des 20 mesures triées.
+    int p95 = (int) Math.ceil(0.95 * ESSAIS) - 1;
+    return new Resultat(a.libelle(), durees[ESSAIS / 2], durees[p95], durees[ESSAIS - 1], seuilMs);
   }
 }

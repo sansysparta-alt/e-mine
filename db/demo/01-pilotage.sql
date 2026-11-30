@@ -200,3 +200,7 @@ BEGIN
             d.date_depot + interval '20 hours', d.date_depot + interval '1 day');
   END LOOP;
 END $$;
+
+-- État du délai de chaque dossier (V43) : écrit ci-dessus sans triggers, il est recalculé ici avec
+-- les fonctions de la règle des délais.
+SELECT fn_recalculer_delais();
