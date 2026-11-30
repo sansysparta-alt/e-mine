@@ -1,3 +1,8 @@
 @import "tailwindcss";
 @import "@emine/ui/theme.css";
 @source "../../../../packages/ui/src";
+
+/* Barre e-mine fixe en haut (lot 7) : une ancre (« Aller au contenu », #section) ne passe pas dessous. */
+html {
+  scroll-padding-top: 4.5rem;
+}

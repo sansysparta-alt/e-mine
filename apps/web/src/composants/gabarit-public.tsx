@@ -33,9 +33,14 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <EnTeteOfficiel />
-      <div className="bg-navy">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
-          <Link href="/" className="flex min-h-11 items-center gap-3 rounded-lg text-white">
+      {/* Barre e-mine fixe en haut au défilement ; l'en-tête officiel et la bande défilent (recette
+          du lot 6-ter). Mobile : marque, langue, espace, puis le bouton du menu. */}
+      <div className="sticky top-0 z-40 bg-navy shadow-sm">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-x-2 px-4 py-2 sm:gap-x-3 sm:px-6">
+          <Link
+            href="/"
+            className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg text-white"
+          >
             <span
               aria-hidden="true"
               className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-or font-titre text-lg font-bold text-navy"
@@ -45,25 +50,28 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
             <span className="font-titre text-lg font-bold">e-mine</span>
             <span className="sr-only">{t("accueilMarqueSuite")}</span>
           </Link>
-          <div className="flex items-center gap-1 sm:order-3">
-            <ChoixLangue libelle={t("langue")} sombre autreSeule />
-            <Bouton asChild variante="secondaire">
-              <a href={adresseConnexion()}>
-                <LogIn aria-hidden="true" className="size-5" />
-                <span className="sm:hidden">{t("espaceCourt")}</span>
-                <span className="hidden sm:inline">{t("espace")}</span>
-              </a>
-            </Bouton>
-          </div>
-          <div className="w-full sm:order-2 sm:w-auto sm:flex-1">
+          <div className="order-3 sm:order-2 sm:flex-1">
             <NavigationPublique
               libelle={t("navigation")}
+              ouvrir={t("menuOuvrir")}
+              fermer={t("menuFermer")}
               liens={[
                 { href: "/", libelle: t("menu.accueil") },
                 { href: "/catalogue", libelle: t("menu.catalogue") },
                 { href: "/verifier", libelle: t("menu.verifier") },
               ]}
             />
+          </div>
+          <div className="order-2 ml-auto flex items-center gap-1 sm:order-3 sm:ml-0">
+            <ChoixLangue libelle={t("langue")} sombre autreSeule />
+            {/* 375 px : marque, langue, espace et menu sur une ligne (icône et marges réduites). */}
+            <Bouton asChild variante="secondaire" className="px-3 whitespace-nowrap sm:px-6">
+              <a href={adresseConnexion()}>
+                <LogIn aria-hidden="true" className="hidden size-5 sm:block" />
+                <span className="sm:hidden">{t("espaceCourt")}</span>
+                <span className="hidden sm:inline">{t("espace")}</span>
+              </a>
+            </Bouton>
           </div>
         </div>
       </div>

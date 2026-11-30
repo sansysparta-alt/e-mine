@@ -1,4 +1,4 @@
-import { ecartsLexique } from "@emine/ui/lexique";
+import { ecartsLexique, ecartsTypographie } from "@emine/ui/lexique";
 
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -16,10 +16,8 @@ describe("traductions du site public", () => {
     expect(cles(en).sort()).toEqual(cles(fr).sort());
   });
 
-  it("apostrophe typographique (’) dans tous les textes (charte T3)", () => {
-    const valeurs = (o: object): string[] =>
-      Object.values(o).flatMap((v) => (typeof v === "object" && v ? valeurs(v) : [String(v)]));
-    expect([...valeurs(fr), ...valeurs(en)].filter((v) => v.includes("'"))).toEqual([]);
+  it("typographie française : ’, espaces insécables, « e‑mail » insécable (charte T3)", () => {
+    expect(ecartsTypographie(fr, en)).toEqual([]);
   });
 
   it("aucun texte vide", () => {

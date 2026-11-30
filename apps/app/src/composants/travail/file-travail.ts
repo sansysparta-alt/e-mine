@@ -88,6 +88,21 @@ export function groupesDepuis(aTraiter: CompteurATraiter, p: ProfilTravail): Gro
   return groupes;
 }
 
+/** Clé du libellé d'une file : « signataire » quand « Tout » ne réunit que des décisions et signatures. */
+export type CleLibelleFile = CleGroupe | "signataire";
+
+/**
+ * Libellé d'une file selon ce qu'elle contient (recette du lot 6-ter) : pour le Ministre ou le
+ * Directeur, « Tout » ne réunit que ses décisions et signatures, d'où « Documents à signer ».
+ */
+export function cleLibelleFile(cle: CleGroupe, groupes: readonly Groupe[]): CleLibelleFile {
+  if (cle !== "tout") return cle;
+  const actions = groupes.filter((g) => g.cle !== "tout" && g.actionnable);
+  return actions.length > 0 && actions.every((g) => g.cle === "a-decider" || g.cle === "a-signer")
+    ? "signataire"
+    : "tout";
+}
+
 /**
  * Paramètres de la liste des demandes (API) pour un groupe, par échéance du délai (US-05.6) : les
  * dossiers en retard d'abord, puis les plus proches du dépassement ; à égalité, le plus ancien.

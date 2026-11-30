@@ -65,7 +65,8 @@ public record CritereDemandes(
       java.time.Instant etapeDepuis,
       boolean bloque,
       boolean procheDepassement,
-      java.time.Instant maintenant) {
+      java.time.Instant maintenant,
+      String serviceProfil) {
 
     /** Aucun filtre demandé. */
     public boolean vide() {
@@ -73,7 +74,8 @@ public record CritereDemandes(
           && traiteParMoiDepuis == null
           && etapeDepuis == null
           && !bloque
-          && !procheDepassement;
+          && !procheDepassement
+          && serviceProfil == null;
     }
   }
 

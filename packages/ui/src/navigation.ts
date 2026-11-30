@@ -13,3 +13,13 @@ export function classesLienNavigation(actif: boolean, compact = false): string {
     compact && "justify-center px-0",
   );
 }
+
+/**
+ * Lien d'un menu activé à la souris ou au doigt (`detail > 0`) : le focus quitte le lien, pour que
+ * le contour de focus n'y reste pas quand on fait ensuite défiler la page au clavier (recette du
+ * lot 6-ter, charte N3 : focus visible au clavier seulement). Activé au clavier (Entrée,
+ * `detail === 0`), le lien garde le focus.
+ */
+export function relacherFocusApresClic(e: { detail: number; currentTarget: HTMLElement }): void {
+  if (e.detail > 0) e.currentTarget.blur();
+}

@@ -17,6 +17,8 @@ vi.mock("@/serveur/actions-demande", () => ({
 import {
   actionPour,
   adresseApresAction,
+  type CleGroupe,
+  cleLibelleFile,
   groupesDepuis,
   lireParametresTravail,
   parametresListe,
@@ -145,10 +147,23 @@ describe("traitement en série", () => {
 
   it("affiche la position, précédent, passer et quitter", () => {
     afficher(
-      <BarreSerie demandeId={7} groupe="tout" position={2} total={3} precedent={4} suivant={9} />,
+      <BarreSerie
+        demandeId={7}
+        groupe="tout"
+        cleLibelle="signataire"
+        position={2}
+        total={3}
+        precedent={4}
+        suivant={9}
+      />,
     );
     const barre = screen.getByRole("navigation", { name: "Traitement en série" });
-    expect(within(barre).getByText(/dossier 2 sur 3/)).toBeVisible();
+    // Texte brut du paragraphe : espace insécable avant « : » (charte T3).
+    expect(
+      within(barre).getByText(
+        (_, n) => n?.tagName === "P" && n.textContent === "Documents à signer : 2 sur 3",
+      ),
+    ).toBeVisible();
     expect(within(barre).getByRole("link", { name: /Précédent/ })).toHaveAttribute(
       "href",
       "/demandes/4?file=tout",
@@ -244,17 +259,26 @@ describe("passer ce dossier (correctifs ergonomie)", () => {
 
   function ouvrirDialogue() {
     afficher(
-      <BarreSerie demandeId={7} groupe="tout" position={2} total={3} precedent={4} suivant={9} />,
+      <BarreSerie
+        demandeId={7}
+        groupe="tout"
+        cleLibelle="signataire"
+        position={2}
+        total={3}
+        precedent={4}
+        suivant={9}
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Passer ce dossier/ }));
-    return screen.getByRole("dialog", { name: "Passer ce dossier ?" });
+    // Nom accessible non normalisé : espace insécable avant « ? » (charte T3).
+    return screen.getByRole("dialog", { name: "Passer ce dossier ?" });
   }
 
   it("exige un motif avant d'enregistrer le passage", () => {
     const dialogue = ouvrirDialogue();
     fireEvent.change(within(dialogue).getByLabelText(/Motif/), { target: { value: " a " } });
     fireEvent.click(within(dialogue).getByRole("button", { name: "Passer et ouvrir le suivant" }));
-    expect(within(dialogue).getByText("Indiquez un motif d'au moins 3 caractères.")).toBeVisible();
+    expect(within(dialogue).getByText("Indiquez un motif d’au moins 3 caractères.")).toBeVisible();
     expect(passerDossier).not.toHaveBeenCalled();
     expect(naviguer).not.toHaveBeenCalled();
   });
@@ -276,14 +300,14 @@ describe("passer ce dossier (correctifs ergonomie)", () => {
   it("reste sur le dossier et explique l'échec si l'API refuse", async () => {
     passerDossier.mockResolvedValue({
       ok: false,
-      erreur: { message: "Ce dossier n'est plus à traiter." },
+      erreur: { message: "Ce dossier n’est plus à traiter." },
     });
     const dialogue = ouvrirDialogue();
     fireEvent.change(within(dialogue).getByLabelText(/Motif/), {
       target: { value: "Attente d'un avis" },
     });
     fireEvent.click(within(dialogue).getByRole("button", { name: "Passer et ouvrir le suivant" }));
-    expect(await within(dialogue).findByText("Ce dossier n'est plus à traiter.")).toBeVisible();
+    expect(await within(dialogue).findByText("Ce dossier n’est plus à traiter.")).toBeVisible();
     expect(naviguer).not.toHaveBeenCalled();
   });
 
@@ -292,6 +316,7 @@ describe("passer ce dossier (correctifs ergonomie)", () => {
       <BarreSerie
         demandeId={7}
         groupe="tout"
+        cleLibelle="tout"
         position={null}
         total={3}
         precedent={null}
@@ -348,5 +373,16 @@ describe("passages tracés (correctifs ergonomie)", () => {
       </NextIntlClientProvider>,
     );
     expect(screen.getByText("Bloqué · passé 3 fois")).toBeVisible();
+  });
+});
+
+describe("libellé de la file (recette du lot 6-ter)", () => {
+  const g = (cle: CleGroupe) => ({ cle, params: {}, actionnable: true });
+  it("« Documents à signer » quand « Tout » ne réunit que décisions et signatures", () => {
+    expect(cleLibelleFile("tout", [g("tout"), g("a-decider"), g("a-signer")])).toBe("signataire");
+  });
+  it("« Dossiers à traiter » dès qu'une autre action s'y ajoute", () => {
+    expect(cleLibelleFile("tout", [g("tout"), g("a-examiner"), g("a-signer")])).toBe("tout");
+    expect(cleLibelleFile("a-examiner", [g("a-examiner")])).toBe("a-examiner");
   });
 });

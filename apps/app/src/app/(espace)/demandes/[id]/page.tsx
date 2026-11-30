@@ -60,6 +60,7 @@ import { BarreSerie } from "@/composants/travail/barre-serie";
 import { HistoriquePassages } from "@/composants/travail/historique-passages";
 import {
   type ContexteSerie,
+  cleLibelleFile,
   groupesDepuis,
   lireActionFaite,
   parametresListe,
@@ -238,12 +239,13 @@ export default async function DetailDemande({ params, searchParams }: Props) {
   const numero = demande.numero ?? "";
   const attenteEtape = joursCalendairesDepuis(demande.etapeDepuis);
   // Traitement en série (correctifs J5) : position dans la file, dossier suivant après l'action.
-  const groupeSerie = file
+  const groupesFile = file
     ? groupesDepuis(
         (await appelPage(chemin, async () => compterATraiter(await optionsApi()))).data,
         moi,
-      ).find((g) => g.cle === file)
-    : undefined;
+      )
+    : [];
+  const groupeSerie = groupesFile.find((g) => g.cle === file);
   let barre = null;
   let serie: ContexteSerie | null = null;
   if (groupeSerie) {
@@ -260,6 +262,7 @@ export default async function DetailDemande({ params, searchParams }: Props) {
       <BarreSerie
         demandeId={demande.id}
         groupe={groupeSerie.cle}
+        cleLibelle={cleLibelleFile(groupeSerie.cle, groupesFile)}
         position={position.dansLaFile ? position.position : null}
         total={enFile.data.total}
         precedent={position.dansLaFile ? position.precedent : null}
@@ -512,6 +515,7 @@ export default async function DetailDemande({ params, searchParams }: Props) {
       <Carte titre={t("paiements.titre", { nombre: paiements.data.length })}>
         <TableauPaiements
           paiements={paiements.data}
+          adaptation="conteneur"
           profil={profilPaiement(moi)}
           proposerRemboursement={
             moi.interne && moi.permissions.includes("ENCAISSER")

@@ -2,14 +2,14 @@
   "application": {
     "titre": "e-mine",
     "titreComplet": "e-mine · Ministère des Mines et de la Géologie",
-    "description": "Plateforme du Ministère des Mines et de la Géologie de la République de Guinée : demandes de documents miniers, paiements et suivi (démonstration, données fictives)."
+    "description": "Plateforme du Ministère des Mines et de la Géologie de la République de Guinée : demandes de documents miniers, paiements et suivi (démonstration, données fictives)."
   },
   "accessibilite": {
     "allerAuContenu": "Aller au contenu principal"
   },
   "connexion": {
     "reessayer": "Réessayer",
-    "demo": "Plateforme de démonstration : toutes les données sont fictives.",
+    "demo": "Plateforme de démonstration : toutes les données sont fictives.",
     "messages": {
       "indisponible": {
         "titre": "Le service de connexion est momentanément indisponible.",
@@ -20,11 +20,11 @@
   "tableauDeBord": {
     "titreOnglet": "Tableau de bord",
     "bonjour": "Bonjour, {prenom} {nom}",
-    "profil": "Profil : {libelle}",
+    "profil": "Profil : {libelle}",
     "demandes": {
       "titre": "Mes demandes",
-      "vide": "Vous n'avez encore aucune demande.",
-      "aide": "Votre première demande se dépose en quelques minutes : choisissez le document, joignez vos pièces, puis payez les frais.",
+      "vide": "Vous n’avez encore aucune demande.",
+      "aide": "Votre première demande se dépose en quelques minutes : choisissez le document, joignez vos pièces, puis payez les frais.",
       "nouvelle": "Nouvelle demande",
       "toutes": "Voir toutes mes demandes ({nombre})",
       "premiere": "Déposer ma première demande"
@@ -37,8 +37,8 @@
     },
     "erreurs": {
       "compteNonActive": {
-        "titre": "Votre compte n'est pas encore activé sur e-mine.",
-        "conseil": "Contactez l'administrateur de la plateforme pour le rattacher à votre profil."
+        "titre": "Votre compte n’est pas encore activé sur e-mine.",
+        "conseil": "Contactez l’administrateur de la plateforme pour le rattacher à votre profil."
       },
       "indisponible": {
         "titre": "Le service est momentanément indisponible.",
@@ -64,13 +64,13 @@
     "aFaire": {
       "titre": "{nombre, plural, one {Ce que je dois faire (#)} other {Ce que je dois faire (#)}}",
       "explication": {
-        "FRAIS": "Frais de dossier à payer : {montant}. Le guichet examinera votre dossier ensuite.",
-        "DROITS": "Décision favorable : droits à payer, {montant}, pour obtenir votre document.",
+        "FRAIS": "Frais de dossier à payer : {montant}. Le guichet examinera votre dossier ensuite.",
+        "DROITS": "Décision favorable : droits à payer, {montant}, pour obtenir votre document.",
         "COMPLEMENT": "Un complément de pièces est demandé."
       },
       "explicationSansMontant": {
         "FRAIS": "Frais de dossier à payer. Le guichet examinera votre dossier ensuite.",
-        "DROITS": "Décision favorable : droits à payer pour obtenir votre document.",
+        "DROITS": "Décision favorable : droits à payer pour obtenir votre document.",
         "COMPLEMENT": "Un complément de pièces est demandé."
       },
       "action": {
@@ -79,16 +79,23 @@
         "COMPLEMENT": "Compléter"
       },
       "vide": "Rien à faire de votre côté pour le moment",
-      "videAide": "Vos demandes suivent leur cours. Vous serez prévenu par e-mail dès qu'une action sera attendue de vous.",
-      "explicationComplement": "Paiement {reference} incomplet : reste à payer, {montant}.",
-      "actionComplement": "Payer le reste"
+      "videAide": "Vos demandes suivent leur cours. Vous serez prévenu par e‑mail dès qu’une action sera attendue de vous.",
+      "explicationComplement": "Paiement {reference} incomplet : reste à payer, {montant}.",
+      "actionComplement": "Payer le reste",
+      "brouillon": {
+        "titre": "{nombre, plural, one {Une demande à terminer} other {# demandes à terminer}}",
+        "texte": "{nombre, plural, one {Votre brouillon n’est pas encore déposé. Le Ministère ne le voit qu’une fois déposé.} other {Vos brouillons ne sont pas encore déposés. Le Ministère ne les voit qu’une fois déposés.}}",
+        "action": "{nombre, plural, one {Reprendre mon brouillon} other {Reprendre mes brouillons}}"
+      }
     },
     "travail": {
       "titre": "{nombre, plural, =0 {Dossiers à traiter} other {Dossiers à traiter (#)}}",
-      "voirTout": "Voir toute la file",
+      "voirTout": "{nombre, plural, one {Voir toute la file (#)} other {Voir toute la file (#)}}",
       "commencer": "{nombre, plural, one {Commencer le traitement (#)} other {Commencer le traitement (#)}}",
       "vide": "Rien à traiter pour le moment",
-      "videAide": "Les dossiers qui attendent votre action apparaîtront ici."
+      "videAide": "Les dossiers qui attendent votre action apparaîtront ici.",
+      "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer (#)}}",
+      "titreSignataire": "{nombre, plural, =0 {Documents à signer} other {Documents à signer (#)}}"
     },
     "periodes": {
       "titre": "Période des indicateurs",
@@ -96,7 +103,7 @@
       "30-jours": "30 derniers jours",
       "annee": "Année en cours",
       "aCeJour": "À ce jour",
-      "aujourdhui": "Aujourd'hui"
+      "aujourdhui": "Aujourd’hui"
     },
     "guichet": {
       "complements": "Compléments attendus",
@@ -110,13 +117,15 @@
       "aExaminer": "À examiner",
       "aExaminerPrecision": "Frais payés, recevabilité à prononcer",
       "proches": "Proches du dépassement",
-      "prochesPrecision": "{pourcent} % du délai du catalogue ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})"
+      "prochesPrecision": "{pourcent} % du délai du catalogue ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})",
+      "retardPrecisionService": "Dossiers de votre service, délai du catalogue dépassé",
+      "prochesPrecisionService": "Dossiers de votre service, {pourcent} % du délai ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})"
     },
     "pilotage": {
       "titre": "Pilotage",
       "retard": {
-        "titre": "{nombre, plural, one {# dossier en retard sur le délai du catalogue} other {# dossiers en retard sur les délais du catalogue}}",
-        "texte": "Délai du catalogue compté en jours calendaires depuis le paiement des frais, jour du paiement inclus, hors pauses (complément, droits attendus), à ce jour.",
+        "titre": "{nombre, plural, one {# dossier en retard} other {# dossiers en retard}}",
+        "texte": "Dossiers en cours dont le délai du catalogue est dépassé, pauses déduites.",
         "lien": "Voir les dossiers en retard",
         "aucun": "Aucun dossier en retard à ce jour",
         "aucunTexte": "Tous les dossiers en cours respectent les délais du catalogue."
@@ -137,12 +146,12 @@
       },
       "proches": {
         "titre": "{nombre, plural, one {# dossier proche du dépassement de son délai} other {# dossiers proches du dépassement de leur délai}}",
-        "texte": "Il leur reste {pourcent} % du délai du catalogue ou moins : à traiter en priorité.",
+        "texte": "Il leur reste {pourcent} % du délai du catalogue ou moins : à traiter en priorité.",
         "lien": "Voir les dossiers proches du dépassement"
       },
       "dansLeDelai": "Délivrés dans le délai",
       "dansLeDelaiValeur": "{taux} %",
-      "dansLeDelaiPrecision": "{dans} sur {total, plural, one {# document délivré} other {# documents délivrés}}",
+      "dansLeDelaiPrecision": "{dans} sur {total, plural, one {# document délivré} other {# documents délivrés}}. Les retards comptent les dossiers en cours.",
       "rejetees": "Demandes rejetées",
       "rejeteesPrecision": "Refusées sur la période, sans effet sur le taux de délivrance dans le délai",
       "dansLeDelaiAucun": "Aucun document délivré sur la période",
@@ -151,7 +160,7 @@
     },
     "repartition": {
       "titre": "Répartition par document",
-      "aide": "En cours et en retard : à ce jour. Délivrés, part dans le délai, rejetées et encaissements : sur la période choisie.",
+      "aide": "En cours et en retard : à ce jour. Délivrés, part dans le délai, rejetées et encaissements : sur la période choisie.",
       "colonnes": {
         "document": "Document",
         "enCours": "En cours",
@@ -166,12 +175,12 @@
       "sansDelai": "—",
       "vide": "Aucune activité sur la période",
       "videAide": "Choisissez une période plus longue pour voir la répartition.",
-      "delaiCatalogue": "Délai : {jours} j",
+      "delaiCatalogue": "Délai : {jours} j",
       "tauxDetail": "{taux} % ({dans} sur {total})"
     },
     "indisponible": {
       "titre": "Tableau de bord momentanément indisponible",
-      "texte": "Les chiffres et les dossiers n'ont pas pu être chargés. Vos demandes ne sont pas perdues ; réessayez dans un instant.",
+      "texte": "Les chiffres et les dossiers n’ont pas pu être chargés. Vos demandes ne sont pas perdues ; réessayez dans un instant.",
       "reessayer": "Réessayer"
     },
     "instruction": {
@@ -204,7 +213,7 @@
     },
     "remboursementsAValider": {
       "titre": "{nombre, plural, one {# remboursement à valider} other {# remboursements à valider}}",
-      "texte": "{nombre, plural, one {Proposé par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.} other {Proposés par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.}}",
+      "texte": "{nombre, plural, one {Proposé par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.} other {Proposés par le Responsable fiscal : l’ordre ne peut être demandé au Trésor qu’après votre validation.}}",
       "lien": "{nombre, plural, one {Voir le remboursement à valider} other {Voir les remboursements à valider}}"
     },
     "signalementsADecider": {
@@ -214,7 +223,7 @@
     },
     "evolution": {
       "titre": "Évolution des 12 derniers mois",
-      "aide": "Par mois calendaire, mois en cours compris, indépendamment de la période choisie : demandes déposées, documents délivrés et encaissements (frais et droits).",
+      "aide": "Par mois calendaire, mois en cours compris, indépendamment de la période choisie : demandes déposées, documents délivrés et encaissements (frais et droits).",
       "activite": "Demandes déposées et documents délivrés",
       "encaissements": "Encaissements",
       "deposees": "Demandes déposées",
@@ -225,12 +234,12 @@
     },
     "delais": {
       "titre": "Délai moyen par document",
-      "aide": "Documents délivrés sur la période choisie : délai moyen de traitement, à côté du délai fixé au catalogue.",
+      "aide": "Documents délivrés sur la période choisie : délai moyen de traitement, à côté du délai fixé au catalogue.",
       "moyen": "Délai moyen constaté",
       "catalogue": "Délai du catalogue",
       "jours": "{jours} j",
-      "vide": "Aucun document délivré sur la période : choisissez une période plus longue.",
-      "lecture": "{document} : {moyen} jours en moyenne, pour un délai de {catalogue} jours au catalogue."
+      "vide": "Aucun document délivré sur la période : choisissez une période plus longue.",
+      "lecture": "{document} : {moyen} jours en moyenne, pour un délai de {catalogue} jours au catalogue."
     },
     "export": {
       "titre": "Rapport de pilotage — {periode}",
@@ -243,7 +252,7 @@
     },
     "premiersPas": {
       "titre": "Bienvenue sur e-mine, {prenom}",
-      "texte": "Votre compte est prêt. Voici comment obtenir un document du Ministère des Mines et de la Géologie :",
+      "texte": "Votre compte est prêt. Voici comment obtenir un document du Ministère des Mines et de la Géologie :",
       "etapes": {
         "choisir": {
           "titre": "Choisir le document",
@@ -251,11 +260,11 @@
         },
         "deposer": {
           "titre": "Déposer la demande",
-          "texte": "Remplissez le formulaire et joignez vos pièces ; votre saisie est gardée en brouillon."
+          "texte": "Remplissez le formulaire et joignez vos pièces ; votre saisie est gardée en brouillon."
         },
         "suivre": {
           "titre": "Payer et suivre",
-          "texte": "Payez les frais, puis suivez chaque étape ici. Vous êtes prévenu par e-mail."
+          "texte": "Payez les frais, puis suivez chaque étape ici. Vous êtes prévenu par e‑mail."
         }
       }
     }
@@ -275,7 +284,7 @@
     },
     "demandeur": {
       "nom": "Demandeur",
-      "email": "Adresse e-mail",
+      "email": "Adresse e‑mail",
       "organisation": "Organisation",
       "aucuneOrganisation": "Aucune (à titre personnel)"
     },
@@ -285,10 +294,10 @@
       "prefecture": "Préfecture",
       "substance": "Substance principale",
       "superficie": "Superficie (hectares)",
-      "superficieAide": "Nombre positif, deux décimales au plus (exemple : 125,50).",
+      "superficieAide": "Nombre positif, deux décimales au plus (exemple : 125,50).",
       "nonPrecise": "Non précisé",
-      "delai": "Délai de traitement : {jours, plural, one {# jour} other {# jours}}",
-      "frais": "à payer au dépôt : {montant}",
+      "delai": "Délai de traitement : {jours, plural, one {# jour} other {# jours}}",
+      "frais": "à payer au dépôt : {montant}",
       "gratuit": "aucun frais au dépôt",
       "aPayer": "À payer au dépôt",
       "piecesRequises": "Pièces à fournir"
@@ -302,14 +311,14 @@
       "reessayer": "Réessayez dans quelques instants. Vos saisies sont conservées sur cette page.",
       "erreurs": {
         "DEM-003": "Cette demande a déjà été déposée.",
-        "DEM-005": "Ce document n'est plus proposé.",
+        "DEM-005": "Ce document n’est plus proposé.",
         "VAL-001": "Certaines informations sont à corriger.",
         "PERM-001": "Votre profil ne permet pas de déposer une demande.",
         "DEM-002": "Demande introuvable.",
-        "autre": "Le brouillon n'a pas pu être enregistré.",
+        "autre": "Le brouillon n’a pas pu être enregistré.",
         "AUTH-001": "Votre session a expiré."
       },
-      "sessionExpiree": "Vos saisies sont conservées sur cet appareil. Reconnectez-vous pour les enregistrer : vous reviendrez sur cette page.",
+      "sessionExpiree": "Vos saisies sont conservées sur cet appareil. Reconnectez-vous pour les enregistrer : vous reviendrez sur cette page.",
       "reconnecter": "Se reconnecter"
     },
     "erreurs": {
@@ -331,16 +340,16 @@
       "retirer": "Retirer",
       "ajoutee": "Pièce « {nom} » ajoutée.",
       "retiree": "Pièce « {nom} » retirée.",
-      "empreinte": "Empreinte SHA-256 : {valeur}",
+      "empreinte": "Empreinte SHA-256 : {valeur}",
       "autre": "Autre pièce",
       "erreurs": {
-        "chargement": "Les pièces n'ont pas pu être chargées. Rechargez la page.",
-        "DOC-001": "Format non accepté : PDF, JPG ou PNG uniquement.",
-        "DOC-002": "Fichier trop volumineux : 10 Mo au maximum.",
+        "chargement": "Les pièces n’ont pas pu être chargées. Rechargez la page.",
+        "DOC-001": "Format non accepté : PDF, JPG ou PNG uniquement.",
+        "DOC-002": "Fichier trop volumineux : 10 Mo au maximum.",
         "DOC-003": "Cette pièce est introuvable.",
-        "DEM-003": "La demande a déjà été déposée : ses pièces ne peuvent plus changer.",
-        "AUTH-001": "Votre session a expiré : reconnectez-vous.",
-        "autre": "La pièce n'a pas pu être traitée. Réessayez."
+        "DEM-003": "La demande a déjà été déposée : ses pièces ne peuvent plus changer.",
+        "AUTH-001": "Votre session a expiré : reconnectez-vous.",
+        "autre": "La pièce n’a pas pu être traitée. Réessayez."
       },
       "avancement": "{fournies} sur {total, plural, one {# pièce obligatoire fournie} other {# pièces obligatoires fournies}}",
       "avancementLibelle": "Pièces obligatoires fournies",
@@ -350,15 +359,15 @@
       "remplacee": "Pièce remplacée par « {nom} »."
     },
     "depot": {
-      "piecesJointes": "Pièces jointes : {nombre}",
-      "manquantesTitre": "Pièces obligatoires à joindre avant le dépôt :",
-      "manquantes": "Ajoutez-les dans la section Pièces. L'agent du guichet vérifiera ensuite leur contenu.",
-      "declaration": "Je déclare sur l'honneur l'exactitude des informations fournies et l'authenticité des pièces jointes.",
+      "piecesJointes": "Pièces jointes : {nombre}",
+      "manquantesTitre": "Pièces obligatoires à joindre avant le dépôt :",
+      "manquantes": "Ajoutez-les dans la section Pièces. L’agent du guichet vérifiera ensuite leur contenu.",
+      "declaration": "Je déclare sur l’honneur l’exactitude des informations fournies et l’authenticité des pièces jointes.",
       "impossible": "La demande ne peut pas encore être déposée.",
       "manques": {
-        "declarationHonneur": "Cochez la déclaration sur l'honneur.",
+        "declarationHonneur": "Cochez la déclaration sur l’honneur.",
         "pieces": "Joignez toutes les pièces obligatoires (section Pièces).",
-        "autre": "Le dépôt n'a pas abouti. Réessayez."
+        "autre": "Le dépôt n’a pas abouti. Réessayez."
       },
       "deposer": "Déposer ma demande",
       "enCours": "Dépôt en cours…"
@@ -367,11 +376,11 @@
       "titre": "Saisie non enregistrée restaurée.",
       "texte": "Vos dernières modifications, conservées sur cet appareil, ont été rétablies. Elles seront enregistrées à la prochaine étape."
     },
-    "descriptionNouvelle": "Trois étapes : le document, les pièces, puis le récapitulatif et le dépôt. Votre saisie est enregistrée au fil de l’eau : vous pouvez revenir plus tard.",
+    "descriptionNouvelle": "Trois étapes : le document, les pièces, puis le récapitulatif et le dépôt. Votre saisie est enregistrée au fil de l’eau : vous pouvez revenir plus tard.",
     "retourMesDemandes": "Mes demandes",
     "abandon": {
       "action": "Abandonner ce brouillon",
-      "titre": "Abandonner ce brouillon ?",
+      "titre": "Abandonner ce brouillon ?",
       "texte": "Le brouillon et ses pièces jointes ne seront plus proposés. Vous pourrez toujours créer une nouvelle demande.",
       "annuler": "Continuer la demande",
       "confirmer": "Abandonner le brouillon",
@@ -396,7 +405,7 @@
     "titreOnglet": "Ma demande",
     "titre": "Demande {numero}",
     "confirmation": "Votre demande {numero} a bien été déposée.",
-    "confirmationSuite": "Conservez ce numéro : il identifie votre dossier auprès du Ministère.",
+    "confirmationSuite": "Conservez ce numéro : il identifie votre dossier auprès du Ministère.",
     "statut": "Statut",
     "document": "Document",
     "deposeLe": "Déposée le",
@@ -409,40 +418,40 @@
         "demandeur": "Prochaine étape"
       },
       "agentVerifier": "Les frais de dossier sont payés. Contrôlez les pièces jointes, puis déclarez la demande recevable ou non recevable.",
-      "agentAttenteComplement": "Un complément a été demandé : la demande attend la réponse du demandeur jusqu’au {limite}. Le délai de traitement est suspendu.",
+      "agentAttenteComplement": "Un complément a été demandé : la demande attend la réponse du demandeur jusqu’au {limite}. Le délai de traitement est suspendu.",
       "agentInstruire": "Instruisez la demande et rendez votre avis.",
-      "agentDecision": "Avis rendu : la décision du signataire est attendue.",
-      "agentAttenteDroits": "Décision favorable rendue : la demande attend le paiement des droits par le demandeur.",
-      "agentDelivrer": "La demande est prête pour la délivrance : le document peut être établi, signé et délivré.",
+      "agentDecision": "Avis rendu : la décision du signataire est attendue.",
+      "agentAttenteDroits": "Décision favorable rendue : la demande attend le paiement des droits par le demandeur.",
+      "agentDelivrer": "La demande est prête pour la délivrance : le document peut être établi, signé et délivré.",
       "demandeurPayerFrais": "Réglez les frais de dossier ({montant}) pour que l’agent du guichet puisse examiner votre demande.",
-      "demandeurCompleter": "Un complément est demandé : joignez les pièces indiquées et envoyez votre réponse avant le {limite}.",
-      "demandeurInstruction": "Votre demande est en cours d'instruction par les services du Ministère.",
-      "demandeurPayerDroits": "Une décision favorable a été rendue : payez les droits ({droits}) pour obtenir votre document.",
-      "demandeurDelivrance": "Votre demande est prête pour la délivrance : votre document est en cours d’établissement.",
-      "demandeurDelivree": "Votre document est délivré : consultez-le, téléchargez-le ou faites-le vérifier par son QR.",
+      "demandeurCompleter": "Un complément est demandé : joignez les pièces indiquées et envoyez votre réponse avant le {limite}.",
+      "demandeurInstruction": "Votre demande est en cours d’instruction par les services du Ministère.",
+      "demandeurPayerDroits": "Une décision favorable a été rendue : payez les droits ({droits}) pour obtenir votre document.",
+      "demandeurDelivrance": "Votre demande est prête pour la délivrance : votre document est en cours d’établissement.",
+      "demandeurDelivree": "Votre document est délivré : consultez-le, téléchargez-le ou faites-le vérifier par son QR.",
       "demandeurRejetee": "Votre demande a été rejetée. Le motif est indiqué ci-dessus.",
       "actionPayer": {
         "FRAIS": "Payer les frais de dossier",
         "DROITS": "Payer les droits"
       },
-      "agentFraisAttendus": "Les frais de dossier ne sont pas encore payés : vous pourrez déclarer la demande recevable dès leur paiement. Si le dossier ne peut pas aboutir, déclarez-le non recevable en indiquant le motif.",
-      "demandeurAttenteGuichet": "Frais de dossier payés. L’agent du guichet unique examine maintenant votre dossier ; vous serez informé de sa décision.",
-      "agentAttenteDecision": "Demande recevable : la décision du signataire ({signataire}) est attendue.",
+      "agentFraisAttendus": "Les frais de dossier ne sont pas encore payés : vous pourrez déclarer la demande recevable dès leur paiement. Si le dossier ne peut pas aboutir, déclarez-le non recevable en indiquant le motif.",
+      "demandeurAttenteGuichet": "Frais de dossier payés. L’agent du guichet unique examine maintenant votre dossier ; vous serez informé de sa décision.",
+      "agentAttenteDecision": "Demande recevable : la décision du signataire ({signataire}) est attendue.",
       "signataireDecider": "Cette demande est recevable et vous en êtes le signataire. Consultez le dossier et les pièces jointes ci-dessous, puis rendez votre décision.",
-      "signataireDelivrer": "Les droits sont payés : vous pouvez signer et délivrer le document. Vérifiez une dernière fois le dossier ci-contre.",
-      "agentSansReponse": "Le demandeur n’a pas répondu dans le délai : relancez-le ou clôturez le dossier.",
-      "agentAttenteAvis": "La demande est à l’instruction technique : les avis requis par le catalogue sont attendus.",
-      "agentRendreAvis": "Le catalogue requiert l’avis de votre service : examinez le dossier et rendez un avis motivé. S’il manque une information, demandez un complément.",
+      "signataireDelivrer": "Les droits sont payés : vous pouvez signer et délivrer le document. Vérifiez une dernière fois le dossier ci-contre.",
+      "agentSansReponse": "Le demandeur n’a pas répondu dans le délai : relancez-le ou clôturez le dossier.",
+      "agentAttenteAvis": "La demande est à l’instruction technique : les avis requis par le catalogue sont attendus.",
+      "agentRendreAvis": "Le catalogue requiert l’avis de votre service : examinez le dossier et rendez un avis motivé. S’il manque une information, demandez un complément.",
       "delai": {
-        "echeance": "Délai prévu : {delai, plural, one {# jour} other {# jours}}, soit une réponse attendue d’ici le {date}.",
-        "nonDemarre": "Délai prévu : {delai, plural, one {# jour} other {# jours}}, à compter du paiement des frais de dossier.",
-        "pauseComplement": "Délai prévu : {delai, plural, one {# jour} other {# jours}}. Il est en pause jusqu’à votre réponse au complément.",
-        "pauseDroits": "Délai prévu : {delai, plural, one {# jour} other {# jours}}. Il est en pause jusqu’au paiement des droits.",
+        "echeance": "Délai prévu : {delai, plural, one {# jour} other {# jours}}, soit une réponse attendue d’ici le {date}.",
+        "nonDemarre": "Délai prévu : {delai, plural, one {# jour} other {# jours}}, à compter du paiement des frais de dossier.",
+        "pauseComplement": "Délai prévu : {delai, plural, one {# jour} other {# jours}}. Il est en pause jusqu’à votre réponse au complément.",
+        "pauseDroits": "Délai prévu : {delai, plural, one {# jour} other {# jours}}. Il est en pause jusqu’au paiement des droits.",
         "depasse": "Le délai prévu ({delai, plural, one {# jour} other {# jours}}) est dépassé de {jours, plural, one {# jour} other {# jours}}. Le service concerné en est informé."
       },
-      "demandeurPaiementVerification": "Votre paiement est en cours de vérification par le service financier. Un virement est confirmé à réception du relevé bancaire ; vous serez informé par message. Vous n’avez rien à faire pour l’instant.",
-      "agentPaiementVerification": "Le demandeur a déclaré le paiement des frais : il est en cours de vérification par le service financier. Vous pourrez déclarer la demande recevable dès sa confirmation.",
-      "agentDroitsVerification": "Le demandeur a déclaré le paiement des droits : il est en cours de vérification par le service financier."
+      "demandeurPaiementVerification": "Votre paiement est en cours de vérification par le service financier. Un virement est confirmé à réception du relevé bancaire ; vous serez informé par message. Vous n’avez rien à faire pour l’instant.",
+      "agentPaiementVerification": "Le demandeur a déclaré le paiement des frais : il est en cours de vérification par le service financier. Vous pourrez déclarer la demande recevable dès sa confirmation.",
+      "agentDroitsVerification": "Le demandeur a déclaré le paiement des droits : il est en cours de vérification par le service financier."
     },
     "fraisPayes": "Frais payés",
     "paiements": {
@@ -475,10 +484,10 @@
     "piecesVersions": {
       "nouvelleVersion": "nouvelle version du {date}",
       "remplacee": "Version remplacée le {date}",
-      "anciennes": "Versions précédentes : {piece}"
+      "anciennes": "Versions précédentes : {piece}"
     },
     "delaiNonDemarre": "commence au paiement des frais",
-    "delaiPauseDroits": "en pause dans l'attente du paiement des droits"
+    "delaiPauseDroits": "en pause dans l’attente du paiement des droits"
   },
   "mesDemandes": {
     "titre": "Mes demandes",
@@ -486,12 +495,12 @@
     "filtreStatut": "Statut",
     "tous": "Toutes",
     "filtrer": "Filtrer",
-    "aucune": "Vous n'avez encore aucune demande.",
+    "aucune": "Vous n’avez encore aucune demande.",
     "aucuneFiltre": "Aucune demande ne correspond à ces critères.",
     "deposeeLe": "déposée le {date}",
     "creeeLe": "créée le {date}",
     "titreInterne": "Demandes",
-    "description": "Suivez l'avancement de vos demandes. Un brouillon se reprend là où vous l'aviez laissé.",
+    "description": "Suivez l’avancement de vos demandes. Un brouillon se reprend là où vous l’aviez laissé.",
     "colonnes": {
       "numero": "Numéro",
       "document": "Document",
@@ -530,7 +539,7 @@
       "supprimer": "Supprimer",
       "echec": "Le brouillon n’a pas été supprimé",
       "confirmation": {
-        "titre": "Supprimer ce brouillon ?",
+        "titre": "Supprimer ce brouillon ?",
         "texte": "Le brouillon et ses pièces jointes ne seront plus proposés. Une demande déposée, elle, ne se supprime jamais.",
         "annuler": "Annuler",
         "confirmer": "Supprimer le brouillon",
@@ -548,12 +557,13 @@
       "effacer": "Effacer ce filtre",
       "enRetard": "En retard (à ce jour)",
       "traiteParMoi": "Traités par vous aujourd’hui",
-      "periode": "Entrés dans ce statut : {periode}",
+      "periode": "Entrés dans ce statut : {periode}",
       "fraisNonPayes": "Frais non payés",
       "fraisPayes": "Frais payés",
-      "document": "Document : {libelle}",
+      "document": "Document : {libelle}",
       "bloque": "Bloqués (passés 3 fois à leur étape)",
-      "procheDepassement": "Proches du dépassement du délai"
+      "procheDepassement": "Proches du dépassement du délai",
+      "monService": "Mon service"
     },
     "aucuneInterne": "Aucun dossier déposé pour le moment.",
     "aucuneFiltreAide": "Modifiez la recherche ou effacez les filtres pour revoir toute la liste.",
@@ -569,9 +579,9 @@
       "effacer": "Effacer la recherche",
       "partout": "Chercher dans toutes les demandes"
     },
-    "aucuneAide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais.",
+    "aucuneAide": "Déposez une demande avec le bouton « Nouvelle demande » du menu : choisissez le document, joignez vos pièces, puis payez les frais.",
     "traiter": "Traiter",
-    "exportRecherche": "Recherche : {texte}"
+    "exportRecherche": "Recherche : {texte}"
   },
   "session": {
     "avertissement": {
@@ -638,13 +648,13 @@
   "etats": {
     "chargement": "Chargement en cours…",
     "erreur": {
-      "titre": "Cette page n'a pas pu s'afficher.",
+      "titre": "Cette page n’a pas pu s’afficher.",
       "description": "Une erreur inattendue est survenue. Vos données ne sont pas perdues.",
       "reessayer": "Réessayer"
     },
     "introuvable": {
       "titre": "Cette page est introuvable",
-      "description": "L’adresse n’existe pas, ou cette page est réservée à un autre profil. Revenez à votre tableau de bord : le menu propose les pages ouvertes à votre profil.",
+      "description": "L’adresse n’existe pas, ou cette page est réservée à un autre profil. Revenez à votre tableau de bord : le menu propose les pages ouvertes à votre profil.",
       "retour": "Revenir au tableau de bord"
     }
   },
@@ -710,7 +720,7 @@
         },
         "VIREMENT": {
           "titre": "Virement bancaire",
-          "aide": "Virement depuis votre banque, avec la référence du paiement. Vous joignez ensuite votre justificatif ; le paiement est confirmé à réception du relevé bancaire (quelques jours ouvrés)."
+          "aide": "Virement depuis votre banque, avec la référence du paiement. Vous joignez ensuite votre justificatif ; le paiement est confirmé à réception du relevé bancaire (quelques jours ouvrés)."
         }
       },
       "continuer": "Payer {montant}",
@@ -751,11 +761,11 @@
       "recu": "Reçu",
       "reessayer": "Réessayer le paiement",
       "tentativesRestantes": "{nombre, plural, one {Il vous reste # tentative aujourd’hui.} other {Il vous reste # tentatives aujourd’hui.}}",
-      "tentativesEpuisees": "Vous avez atteint 3 tentatives aujourd’hui : vous pourrez réessayer demain.",
+      "tentativesEpuisees": "Vous avez atteint 3 tentatives aujourd’hui : vous pourrez réessayer demain.",
       "attente": {
         "enCours": "Confirmation de votre paiement par TrésorPay…",
         "longueTitre": "Confirmation en attente",
-        "longueTexte": "TrésorPay n’a pas encore confirmé votre paiement. Ne payez pas une seconde fois : votre demande sera mise à jour dès réception de la confirmation.",
+        "longueTexte": "TrésorPay n’a pas encore confirmé votre paiement. Ne payez pas une seconde fois : votre demande sera mise à jour dès réception de la confirmation.",
         "actualiser": "Actualiser",
         "retourDemande": "Retour à la demande"
       },
@@ -766,7 +776,7 @@
         },
         "a_verifier": {
           "titre": "Paiement reçu, vérification en cours",
-          "texte": "Le montant reçu ne correspond pas au montant attendu. Le service fiscal le vérifie ; vous n’avez rien à faire pour l’instant."
+          "texte": "Le montant reçu ne correspond pas au montant attendu. Le service fiscal le vérifie ; vous n’avez rien à faire pour l’instant."
         },
         "echoue": {
           "titre": "Paiement refusé",
@@ -786,15 +796,15 @@
         },
         "payeDroits": {
           "titre": "Paiement confirmé",
-          "texte": "Merci. Vos droits ont été reçus par le Trésor public et votre reçu est prêt. Votre document va maintenant être signé ; vous serez prévenu dès qu’il sera disponible."
+          "texte": "Merci. Vos droits ont été reçus par le Trésor public et votre reçu est prêt. Votre document va maintenant être signé ; vous serez prévenu dès qu’il sera disponible."
         },
         "payeComplement": {
           "titre": "Frais de dossier entièrement réglés",
-          "texte": "Merci. Le complément a été reçu : avec le paiement {initial}, les frais de dossier sont entièrement réglés et votre reçu est prêt. L’agent du guichet peut maintenant examiner votre demande."
+          "texte": "Merci. Le complément a été reçu : avec le paiement {initial}, les frais de dossier sont entièrement réglés et votre reçu est prêt. L’agent du guichet peut maintenant examiner votre demande."
         },
         "payeComplementDroits": {
           "titre": "Droits entièrement réglés",
-          "texte": "Merci. Le complément a été reçu : avec le paiement {initial}, les droits sont entièrement réglés et votre reçu est prêt. Votre document va maintenant être signé ; vous serez prévenu dès qu’il sera disponible."
+          "texte": "Merci. Le complément a été reçu : avec le paiement {initial}, les droits sont entièrement réglés et votre reçu est prêt. Votre document va maintenant être signé ; vous serez prévenu dès qu’il sera disponible."
         }
       }
     },
@@ -804,16 +814,16 @@
     },
     "filAriane": "Paiement",
     "enVerificationTitre": "Paiement en cours de vérification ({reference})",
-    "enVerificationTexte": "Le service financier vérifie votre paiement. Il est confirmé à réception du relevé bancaire ; vous serez informé par message. Vous n’avez rien à payer pour l’instant.",
+    "enVerificationTexte": "Le service financier vérifie votre paiement. Il est confirmé à réception du relevé bancaire ; vous serez informé par message. Vous n’avez rien à payer pour l’instant.",
     "voirPaiement": "Voir le paiement",
     "virementOuvertTitre": "Virement à effectuer ({reference})",
-    "virementOuvertTexte": "Vous avez choisi le virement : effectuez-le avant la date limite avec la référence indiquée, puis joignez votre justificatif. Vous pouvez aussi choisir un autre moyen ci-dessous : la référence actuelle sera alors annulée.",
+    "virementOuvertTexte": "Vous avez choisi le virement : effectuez-le avant la date limite avec la référence indiquée, puis joignez votre justificatif. Vous pouvez aussi choisir un autre moyen ci-dessous : la référence actuelle sera alors annulée.",
     "voirVirement": "Coordonnées et déclaration du virement",
     "complement": {
       "titre": "Payer le reste",
       "alerteTitre": "Votre paiement {reference} est incomplet",
-      "alerteTexte": "Le service financier a reçu {recu} sur {du}. Votre paiement n’est pas rejeté : il reste {reste} à payer.",
-      "motif": "Motif : {motif}",
+      "alerteTexte": "Le service financier a reçu {recu} sur {du}. Votre paiement n’est pas rejeté : il reste {reste} à payer.",
+      "motif": "Motif : {motif}",
       "echeance": "À payer de préférence avant le {date}.",
       "objet": "Complément du paiement {reference}",
       "recu": "Un reçu vous sera remis pour ce complément."
@@ -837,8 +847,8 @@
       "obligatoire": "obligatoire",
       "compteur": "{nombre} / {max} caractères",
       "erreurs": {
-        "court": "Expliquez le motif en 10 caractères au moins : le demandeur le lira.",
-        "long": "Le motif dépasse 2000 caractères : raccourcissez-le."
+        "court": "Expliquez le motif en 10 caractères au moins : le demandeur le lira.",
+        "long": "Le motif dépasse 2000 caractères : raccourcissez-le."
       },
       "facultatif": "facultatif"
     },
@@ -846,13 +856,13 @@
       "controles": "Contrôles de recevabilité",
       "fraisPayes": "Frais de dossier payés",
       "fraisNonPayes": "Frais de dossier non payés",
-      "pieceFournie": "{piece} : fournie",
-      "pieceManquante": "{piece} : manquante",
-      "verification": "J’ai ouvert et vérifié chaque pièce jointe : lisible, complète et au nom du demandeur.",
+      "pieceFournie": "{piece} : fournie",
+      "pieceManquante": "{piece} : manquante",
+      "verification": "J’ai ouvert et vérifié chaque pièce jointe : lisible, complète et au nom du demandeur.",
       "verificationRequise": "Cochez cette case après avoir vérifié les pièces.",
       "pasEncoreTitre": "La demande ne peut pas encore être déclarée recevable",
       "pasEncoreFrais": "Les frais de dossier ne sont pas payés. Vous pourrez la déclarer recevable dès que le paiement sera confirmé.",
-      "pasEncorePieces": "Une pièce obligatoire n’a pas de fichier. Demandez un complément au demandeur ; si le dossier ne peut pas aboutir, déclarez-le non recevable en indiquant le motif.",
+      "pasEncorePieces": "Une pièce obligatoire n’a pas de fichier. Demandez un complément au demandeur ; si le dossier ne peut pas aboutir, déclarez-le non recevable en indiquant le motif.",
       "declarerRecevable": "Déclarer recevable",
       "declarerNonRecevable": "Déclarer non recevable…",
       "enCours": "Enregistrement…",
@@ -868,19 +878,19 @@
       }
     },
     "decision": {
-      "signataire": "Vous décidez en tant que signataire désigné par le catalogue pour ce document : {signataire}.",
+      "signataire": "Vous décidez en tant que signataire désigné par le catalogue pour ce document : {signataire}.",
       "sens": "Votre décision",
-      "sensRequis": "Choisissez une décision : favorable ou rejet.",
+      "sensRequis": "Choisissez une décision : favorable ou rejet.",
       "options": {
         "favorable": "Décision favorable",
         "favorableAide": "Le document pourra être délivré.",
         "rejet": "Rejet",
-        "rejetAide": "La demande est close ; le demandeur lit le motif."
+        "rejetAide": "La demande est close ; le demandeur lit le motif."
       },
       "consequence": {
         "titre": "Ce qui se passera",
         "droits": "Le demandeur devra payer les droits ({montant}) avant la délivrance du document.",
-        "sansDroits": "Ce document n’a pas de droits à payer : la demande sera aussitôt prête pour la délivrance.",
+        "sansDroits": "Ce document n’a pas de droits à payer : la demande sera aussitôt prête pour la délivrance.",
         "rejet": "La demande sera rejetée et le demandeur verra le motif sur sa demande."
       },
       "motifRejet": "Motif du rejet communiqué au demandeur",
@@ -896,7 +906,7 @@
         "titreRejet": "Rejet de la demande {numero}",
         "annuler": "Revenir à la demande",
         "confirmer": "Confirmer la décision",
-        "definitive": "Cette décision est définitive : elle ne pourra pas être modifiée."
+        "definitive": "Cette décision est définitive : elle ne pourra pas être modifiée."
       },
       "rendue": {
         "sens": "Sens",
@@ -919,12 +929,12 @@
       "demande": {
         "bouton": "Demander un complément…",
         "titre": "Demander un complément pour la demande {numero}",
-        "explication": "Le demandeur en sera informé et aura 5 jours pour répondre. Le délai de traitement est suspendu jusqu’à sa réponse ; la demande vous reviendra ensuite.",
+        "explication": "Le demandeur en sera informé et aura 5 jours pour répondre. Le délai de traitement est suspendu jusqu’à sa réponse ; la demande vous reviendra ensuite.",
         "pieces": "Pièces à fournir",
         "piecesAide": "Cochez les pièces attendues. Les pièces obligatoires sans fichier sont déjà cochées.",
         "autre": "Autre pièce attendue (facultatif)",
         "motif": "Ce que le demandeur doit faire",
-        "motifAide": "Soyez précis : ce qui manque ou ne convient pas, et ce qui est attendu. 10 caractères au moins.",
+        "motifAide": "Soyez précis : ce qui manque ou ne convient pas, et ce qui est attendu. 10 caractères au moins.",
         "annuler": "Annuler",
         "confirmer": "Envoyer la demande de complément",
         "enCours": "Envoi…",
@@ -934,7 +944,7 @@
         "message": "Votre réponse",
         "messageAide": "Ajoutez une précision pour l’agent si nécessaire.",
         "messageAideObligatoire": "Répondez à la demande de l’agent. 10 caractères au moins.",
-        "piecesManquantes": "Joignez d’abord : {pieces}.",
+        "piecesManquantes": "Joignez d’abord : {pieces}.",
         "envoyer": "Envoyer ma réponse",
         "enCours": "Envoi…",
         "echec": "Votre réponse n’a pas été envoyée",
@@ -942,9 +952,9 @@
         "envoyeeSuite": "Votre demande est de nouveau entre les mains des services du Ministère. Le délai de traitement reprend.",
         "erreurs": {
           "court": "Écrivez votre réponse en 10 caractères au moins.",
-          "long": "Votre réponse dépasse 2000 caractères : raccourcissez-la."
+          "long": "Votre réponse dépasse 2000 caractères : raccourcissez-la."
         },
-        "remplacement": "Une pièce déjà au dossier sera remplacée par celle que vous joignez ; l’ancienne version reste consultable. Une pièce nouvelle s’ajoute au dossier."
+        "remplacement": "Une pièce déjà au dossier sera remplacée par celle que vous joignez ; l’ancienne version reste consultable. Une pièce nouvelle s’ajoute au dossier."
       },
       "sansReponse": {
         "titre": "Délai de réponse dépassé",
@@ -986,8 +996,8 @@
         "enCours": "Enregistrement…",
         "echec": "Votre avis n’a pas été enregistré",
         "erreurs": {
-          "court": "Motivez votre avis en 10 caractères au moins : le signataire le lira.",
-          "long": "La motivation dépasse 2000 caractères : raccourcissez-la."
+          "court": "Motivez votre avis en 10 caractères au moins : le signataire le lira.",
+          "long": "La motivation dépasse 2000 caractères : raccourcissez-la."
         }
       }
     }
@@ -997,7 +1007,7 @@
     "description": "Toutes les modifications enregistrées par la base, de la plus récente à la plus ancienne. Le journal ne peut être ni modifié ni effacé.",
     "recherche": {
       "libelle": "Rechercher dans le journal",
-      "exemple": "Numéro, référence ou e-mail",
+      "exemple": "Numéro, référence ou e‑mail",
       "bouton": "Rechercher"
     },
     "periode": {
@@ -1006,7 +1016,7 @@
       "appliquer": "Appliquer la période",
       "effacer": "Effacer la période",
       "inverseeTitre": "Période incorrecte",
-      "inversee": "La date de fin précède la date de début : corrigez la période."
+      "inversee": "La date de fin précède la date de début : corrigez la période."
     },
     "filtre": "Type d’objet",
     "categories": {
@@ -1088,7 +1098,7 @@
       "empreinte_sha256": "Empreinte SHA-256",
       "nom": "Nom",
       "prenom": "Prénom",
-      "email": "E-mail",
+      "email": "E‑mail",
       "telephone": "Téléphone",
       "keycloak_id": "Identifiant de compte",
       "mot_de_passe_hash": "Mot de passe",
@@ -1204,7 +1214,7 @@
   },
   "delivrance": {
     "signer": {
-      "signataire": "Vous signez en tant que signataire désigné par le catalogue : {signataire}.",
+      "signataire": "Vous signez en tant que signataire désigné par le catalogue : {signataire}.",
       "etapes": {
         "etablir": "Le document « {document} » est établi au format PDF/A avec son numéro et son QR.",
         "signer": "Il est signé électroniquement (PAdES) avec votre certificat.",
@@ -1218,7 +1228,7 @@
       "confirmation": {
         "titre": "Signer et délivrer la demande {numero}",
         "texte": "Le document « {document} » va être signé à votre nom et remis au demandeur.",
-        "definitive": "Une fois délivré, le document ne peut plus être modifié ; seule une révocation est possible.",
+        "definitive": "Une fois délivré, le document ne peut plus être modifié ; seule une révocation est possible.",
         "annuler": "Revenir au dossier",
         "confirmer": "Signer et délivrer"
       }
@@ -1238,12 +1248,12 @@
       "revoqueLe": "Révoqué le",
       "alerteRevoque": {
         "titre": "Ce document a été révoqué",
-        "texte": "Il n’est plus valide : sa vérification par code QR indique « NON VALIDE ». La date, l’autorité et le motif de la révocation figurent ci-dessous.",
-        "visualiseur": "Document révoqué le {date} : il n’est plus valide."
+        "texte": "Il n’est plus valide : sa vérification par code QR indique « NON VALIDE ». La date, l’autorité et le motif de la révocation figurent ci-dessous.",
+        "visualiseur": "Document révoqué le {date} : il n’est plus valide."
       },
       "revoquePar": "Révoqué par",
-      "detailAutorite": "Révoqué par : {autorite}",
-      "detailMotif": "Motif : {motif}"
+      "detailAutorite": "Révoqué par : {autorite}",
+      "detailMotif": "Motif : {motif}"
     },
     "revocation": {
       "action": "Révoquer…",
@@ -1256,15 +1266,15 @@
       "enCours": "Révocation…",
       "echec": "Le document n’a pas été révoqué",
       "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
-      "succes": "Le document {numero} est révoqué : sa vérification affiche « NON VALIDE ».",
-      "apercu": "Aperçu : ce motif sera affiché à la vérification publique"
+      "succes": "Le document {numero} est révoqué : sa vérification affiche « NON VALIDE ».",
+      "apercu": "Aperçu : ce motif sera affiché à la vérification publique"
     },
     "signalements": {
       "titre": "{nombre, plural, one {Signalement de la Brigade anti-fraude} other {Signalements de la Brigade anti-fraude (#)}}",
       "signalePar": "Signalé par {auteur}, le {date}",
       "brigade": "la Brigade anti-fraude",
-      "revoquePar": "Document révoqué par {auteur}, le {date} :",
-      "classePar": "Signalement classé par {auteur}, le {date} :",
+      "revoquePar": "Document révoqué par {auteur}, le {date} :",
+      "classePar": "Signalement classé par {auteur}, le {date} :",
       "statuts": {
         "aDecider": "À décider",
         "attenteSignataire": "Attend le signataire",
@@ -1283,7 +1293,7 @@
         "enCours": "Envoi…",
         "echec": "Le signalement n’a pas été envoyé",
         "succes": "Le document {numero} est signalé à son signataire.",
-        "apercu": "Aperçu : le signataire lira ce motif"
+        "apercu": "Aperçu : le signataire lira ce motif"
       },
       "revoquer": {
         "action": "Révoquer le document…",
@@ -1294,8 +1304,8 @@
         "confirmer": "Révoquer définitivement",
         "enCours": "Révocation…",
         "echec": "Le document n’a pas été révoqué",
-        "succes": "Le document {numero} est révoqué : sa vérification affiche « NON VALIDE ».",
-        "apercu": "Aperçu : ce motif sera affiché à la vérification publique"
+        "succes": "Le document {numero} est révoqué : sa vérification affiche « NON VALIDE ».",
+        "apercu": "Aperçu : ce motif sera affiché à la vérification publique"
       },
       "classer": {
         "action": "Classer le signalement…",
@@ -1306,14 +1316,14 @@
         "confirmer": "Classer le signalement",
         "enCours": "Classement…",
         "echec": "Le signalement n’a pas été classé",
-        "succes": "Signalement classé : le document reste valide.",
-        "apercu": "Aperçu : la Brigade anti-fraude lira ce motif"
+        "succes": "Signalement classé : le document reste valide.",
+        "apercu": "Aperçu : la Brigade anti-fraude lira ce motif"
       }
     }
   },
   "travail": {
     "titre": "À traiter",
-    "description": "Les dossiers qui attendent une action de votre part, du plus ancien au plus récent. Commencez le traitement : après chaque action, le dossier suivant s’ouvre.",
+    "description": "Commencez le traitement : après chaque action, le dossier suivant s’ouvre.",
     "filtre": "Afficher",
     "groupes": {
       "tout": "Tout",
@@ -1324,10 +1334,10 @@
       "sans-reponse": "Sans réponse",
       "avis-a-rendre": "Avis à rendre"
     },
-    "commencer": "{nombre, plural, one {Commencer le traitement (# dossier)} other {Commencer le traitement (# dossiers)}}",
-    "continuer": "{nombre, plural, one {Continuer : # dossier restant} other {Continuer : # dossiers restants}}",
-    "fileVide": "Plus aucun dossier dans cette file : tout est traité.",
-    "suivantOuvert": "Voici le dossier suivant : {numero}.",
+    "commencer": "{nombre, plural, one {Commencer le traitement (#)} other {Commencer le traitement (#)}}",
+    "continuer": "{nombre, plural, one {Continuer : # dossier restant} other {Continuer : # dossiers restants}}",
+    "fileVide": "Plus aucun dossier dans cette file : tout est traité.",
+    "suivantOuvert": "Voici le dossier suivant : {numero}.",
     "recherche": {
       "libelle": "Rechercher un dossier",
       "exemple": "Numéro ou document",
@@ -1335,12 +1345,12 @@
     },
     "aide": {
       "tout": "Tout ce qui vous revient maintenant, les dossiers les plus anciens d’abord.",
-      "a-examiner": "Frais payés : vérifiez les pièces et prononcez la recevabilité. Une attente de 5 jours ou plus est signalée.",
-      "frais-attendus": "Pour information : ces demandes pourront être examinées dès le paiement des frais.",
-      "a-decider": "Demandes recevables dont vous êtes le signataire : rendez votre décision.",
-      "a-signer": "Droits payés : signez et délivrez le document.",
-      "sans-reponse": "Compléments demandés par votre service, restés sans réponse au-delà du délai de 5 jours : relancez le demandeur ou clôturez le dossier.",
-      "avis-a-rendre": "Demandes à l’instruction pour lesquelles le catalogue requiert l’avis de votre service : rendez un avis motivé, ou demandez un complément."
+      "a-examiner": "Frais payés : vérifiez les pièces et prononcez la recevabilité. Une attente de 5 jours ou plus est signalée.",
+      "frais-attendus": "Pour information : ces demandes pourront être examinées dès le paiement des frais.",
+      "a-decider": "Demandes recevables dont vous êtes le signataire : rendez votre décision.",
+      "a-signer": "Droits payés : signez et délivrez le document.",
+      "sans-reponse": "Compléments demandés par votre service, restés sans réponse au-delà du délai de 5 jours : relancez le demandeur ou clôturez le dossier.",
+      "avis-a-rendre": "Demandes à l’instruction pour lesquelles le catalogue requiert l’avis de votre service : rendez un avis motivé, ou demandez un complément."
     },
     "colonnes": {
       "numero": "Numéro",
@@ -1364,51 +1374,55 @@
       "recevable": "Demande {numero} déclarée recevable.",
       "rejetee": "Demande {numero} rejetée.",
       "decision": "Décision favorable enregistrée pour la demande {numero}.",
-      "droits_payes": "Décision favorable enregistrée pour la demande {numero} : elle est prête pour la délivrance.",
+      "droits_payes": "Décision favorable enregistrée pour la demande {numero} : elle est prête pour la délivrance.",
       "delivree": "Document {document} signé et délivré pour la demande {numero}.",
       "complement_requis": "Complément demandé pour la demande {numero}.",
-      "relance": "Demandeur relancé pour la demande {numero} : nouveau délai de 5 jours.",
-      "en_instruction": "Demande {numero} déclarée recevable : elle part à l’instruction technique.",
+      "relance": "Demandeur relancé pour la demande {numero} : nouveau délai de 5 jours.",
+      "en_instruction": "Demande {numero} déclarée recevable : elle part à l’instruction technique.",
       "avis": "Avis enregistré pour la demande {numero}.",
-      "avis_rendu": "Avis enregistré pour la demande {numero} : tous les avis sont rendus, la décision revient au signataire."
+      "avis_rendu": "Avis enregistré pour la demande {numero} : tous les avis sont rendus, la décision revient au signataire."
     },
     "serie": {
       "libelle": "Traitement en série",
-      "groupe": "Traitement en série : {groupe}",
-      "groupes": {
-        "tout": "Tout",
-        "a-examiner": "À examiner",
+      "titres": {
+        "tout": "Dossiers à traiter",
+        "a-examiner": "Demandes à examiner",
+        "avis-a-rendre": "Avis à rendre",
+        "sans-reponse": "Compléments sans réponse",
         "frais-attendus": "Frais attendus",
-        "a-decider": "À décider",
-        "a-signer": "À signer"
+        "a-decider": "Décisions à prendre",
+        "a-signer": "Documents à signer",
+        "signataire": "Documents à signer"
       },
-      "position": "dossier {position} sur {total}",
+      "progression": "{titre} : {position} sur {total}",
+      "progressionHorsFile": "{titre} : {reste}",
       "horsFile": "{total, plural, =0 {plus aucun dossier dans la file} one {# dossier dans la file} other {# dossiers dans la file}}",
       "precedent": "Précédent",
       "passer": "Passer ce dossier",
       "suivant": "Dossier suivant",
       "quitter": "Quitter le traitement",
       "passerDialogue": {
-        "titre": "Passer ce dossier ?",
-        "texte": "Indiquez en quelques mots pourquoi vous le passez. Le motif est visible des autres agents ; au 3e passage à cette étape, le dossier est signalé « Bloqué » aux décideurs.",
+        "titre": "Passer ce dossier ?",
+        "texte": "Indiquez en quelques mots pourquoi vous le passez. Le motif est visible des autres agents ; au 3e passage à cette étape, le dossier est signalé « Bloqué » aux décideurs.",
         "motif": "Motif",
-        "aide": "Par exemple : pièce illisible, attente d'un avis, demandeur à rappeler.",
+        "aide": "Par exemple : pièce illisible, attente d’un avis, demandeur à rappeler.",
         "annuler": "Annuler",
         "confirmer": "Passer et ouvrir le suivant",
         "enCours": "Enregistrement…",
-        "echec": "Le passage n'a pas été enregistré",
-        "motifCourt": "Indiquez un motif d'au moins 3 caractères.",
+        "echec": "Le passage n’a pas été enregistré",
+        "motifCourt": "Indiquez un motif d’au moins 3 caractères.",
         "motifLong": "Le motif ne doit pas dépasser 300 caractères."
       }
     },
     "passages": {
       "titre": "{nombre, plural, one {Passage dans le traitement en série (#)} other {Passages dans le traitement en série (#)}}",
-      "bloque": "Dossier bloqué : passé {nombre} fois à cette étape",
+      "bloque": "Dossier bloqué : passé {nombre} fois à cette étape",
       "bloqueTexte": "Les décideurs voient ce dossier dans leurs alertes. Traitez-le ou signalez la difficulté à votre responsable.",
       "ligne": "{date} · {auteur} · étape « {etape} »",
       "passeNFois": "{nombre, plural, one {Passé # fois} other {Passé # fois}}",
       "bloqueCourt": "Bloqué · passé {nombre} fois"
-    }
+    },
+    "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer (#)}}"
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1484,22 +1498,22 @@
       "enVerification": "en vérification"
     },
     "precisions": {
-      "avis": "Avis attendus : {profils}",
+      "avis": "Avis attendus : {profils}",
       "examenTechnique": "Examen technique par les services",
-      "decision": "Décision attendue : {signataire}"
+      "decision": "Décision attendue : {signataire}"
     }
   },
   "notifications": {
     "titre": "Notifications",
-    "description": "Les messages envoyés à chaque étape de vos dossiers. Les plus importants vous parviennent aussi par e-mail ou par SMS.",
-    "descriptionNonLues": "{nombre, plural, =1 {1 notification non lue : c’est le nombre affiché sur la cloche.} other {# notifications non lues : c’est le nombre affiché sur la cloche.}} Ouvrez une notification pour voir le dossier concerné.",
+    "description": "Les messages envoyés à chaque étape de vos dossiers. Les plus importants vous parviennent aussi par e‑mail ou par SMS.",
+    "descriptionNonLues": "{nombre, plural, =1 {1 notification non lue : c’est le nombre affiché sur la cloche.} other {# notifications non lues : c’est le nombre affiché sur la cloche.}} Ouvrez une notification pour voir le dossier concerné.",
     "toutMarquerLu": "Tout marquer comme lu",
     "nonLue": "Non lue",
     "element": "notification",
     "elements": "notifications",
     "vide": {
       "titre": "Aucune notification",
-      "description": "Chaque étape de vos dossiers vous sera signalée ici ; les plus importantes aussi par e-mail ou par SMS.",
+      "description": "Chaque étape de vos dossiers vous sera signalée ici ; les plus importantes aussi par e‑mail ou par SMS.",
       "toutLu": "Vous avez tout lu",
       "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche.",
       "descriptionAgent": "Les événements qui vous concernent (décisions sur vos propositions, dossiers à suivre) apparaîtront ici et sur la cloche."
@@ -1519,7 +1533,7 @@
       "aujourdhui": "Aujourd’hui",
       "hier": "Hier"
     },
-    "montantDroits": "Droits à payer : {montant}",
+    "montantDroits": "Droits à payer : {montant}",
     "actions": {
       "payerDroits": "Payer les droits",
       "completer": "Compléter le dossier"
@@ -1529,8 +1543,8 @@
   "catalogue": {
     "titre": "Catalogue et tarifs",
     "description": {
-      "admin": "Fiches des 15 documents du Ministère : pièces, délai cible, signataire et tarifs. Chaque modification est proposée ici, puis validée par le Ministre avant d’être publiée.",
-      "ministre": "Modifications du catalogue proposées par l’administrateur : validez-les ou refusez-les. Rien n’est publié sans votre validation."
+      "admin": "Fiches des 15 documents du Ministère : pièces, délai cible, signataire et tarifs. Chaque modification est proposée ici, puis validée par le Ministre avant d’être publiée.",
+      "ministre": "Modifications du catalogue proposées par l’administrateur : validez-les ou refusez-les. Rien n’est publié sans votre validation."
     },
     "chiffres": {
       "periode": "À ce jour",
@@ -1628,7 +1642,7 @@
         "attente": "En attente depuis {n, plural, =0 {moins d’un jour} one {# jour} other {# jours}}",
         "legende": "Ce que change la proposition",
         "aide": {
-          "ministre": "Vérifiez chaque changement : il sera publié dès votre validation et s’appliquera aux demandes déposées ensuite. Les demandes en cours gardent la fiche de leur dépôt.",
+          "ministre": "Vérifiez chaque changement : il sera publié dès votre validation et s’appliquera aux demandes déposées ensuite. Les demandes en cours gardent la fiche de leur dépôt.",
           "admin": "Cette modification attend la validation du Ministre. Vous pouvez la retirer tant qu’il n’a pas décidé."
         },
         "tarifsDateEffet": "Nouveaux tarifs applicables à partir du {date} (au plus tôt le jour de la validation)."
@@ -1647,8 +1661,8 @@
       },
       "resultat": {
         "titre": "C’est enregistré",
-        "approuver": "La modification est validée et publiée ; l’action est tracée au journal d’audit.",
-        "refuser": "La modification est refusée ; l’administrateur voit votre motif.",
+        "approuver": "La modification est validée et publiée ; l’action est tracée au journal d’audit.",
+        "refuser": "La modification est refusée ; l’administrateur voit votre motif.",
         "retirer": "La proposition est retirée. La fiche en vigueur n’a pas changé.",
         "proposee": "La modification (version {numero}) est envoyée au Ministre pour validation. Rien ne change avant sa décision."
       },
@@ -1659,7 +1673,7 @@
       },
       "tarifsAVenir": {
         "titre": "Tarifs validés à venir",
-        "ligne": "{objet} : {montant} à partir du {date}"
+        "ligne": "{objet} : {montant} à partir du {date}"
       },
       "aide": {
         "pieces": "Documents que l’usager joint à sa demande.",
@@ -1694,23 +1708,23 @@
       },
       "confirmation": {
         "approuver": {
-          "titre": "Valider la version {numero} ?",
+          "titre": "Valider la version {numero} ?",
           "texte": "La fiche sera publiée dès maintenant. La validation est tracée à votre nom.",
           "bouton": "Confirmer la validation",
-          "titreObjet": "Valider la version {numero} de {objet} ?"
+          "titreObjet": "Valider la version {numero} de {objet} ?"
         },
         "refuser": {
-          "titre": "Refuser la version {numero} ?",
+          "titre": "Refuser la version {numero} ?",
           "texte": "La fiche en vigueur ne change pas.",
           "bouton": "Confirmer le refus",
-          "titreObjet": "Refuser la version {numero} de {objet} ?",
+          "titreObjet": "Refuser la version {numero} de {objet} ?",
           "texteRegle": "La règle en vigueur ne change pas."
         },
         "retirer": {
-          "titre": "Retirer la version {numero} ?",
+          "titre": "Retirer la version {numero} ?",
           "texte": "La proposition ne sera pas soumise au Ministre. Vous pourrez en proposer une autre.",
           "bouton": "Retirer",
-          "titreObjet": "Retirer la version {numero} de {objet} ?"
+          "titreObjet": "Retirer la version {numero} de {objet} ?"
         }
       }
     },
@@ -1722,7 +1736,7 @@
       "facultatif": "facultatif",
       "circuit": {
         "titre": "Validation du Ministre",
-        "texte": "Votre proposition sera soumise au Ministre. Rien n’est publié avant sa validation ; les demandes déjà déposées gardent la fiche de leur dépôt."
+        "texte": "Votre proposition sera soumise au Ministre. Rien n’est publié avant sa validation ; les demandes déjà déposées gardent la fiche de leur dépôt."
       },
       "sections": {
         "document": "Document",
@@ -1740,12 +1754,12 @@
         "tarifs": "Montants en francs guinéens entiers. Un paiement garde le montant en vigueur à sa création.",
         "tarifsDateEffet": "Aujourd’hui ou plus tard. Les tarifs s’appliquent à cette date, jamais avant la validation du Ministre.",
         "instruitPar": "Service qui examine le dossier, tel qu’affiché aux usagers.",
-        "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français."
+        "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français."
       },
       "actif": "Ce document peut être demandé (au catalogue)",
       "signataireChange": {
         "titre": "Changement de signataire",
-        "texte": "Il touche la valeur juridique des documents délivrés : le Ministre le verra en évidence avant de valider."
+        "texte": "Il touche la valeur juridique des documents délivrés : le Ministre le verra en évidence avant de valider."
       },
       "desactivation": {
         "titre": "Retrait du catalogue",
@@ -1780,8 +1794,8 @@
   "workflows": {
     "titre": "Workflows",
     "description": {
-      "admin": "Les 5 circuits du Ministère, un par famille de documents. Toute modification est validée par le Ministre puis appliquée à sa date d’effet ; les demandes en cours gardent le circuit de leur dépôt.",
-      "lecture": "Les 5 circuits du Ministère, un par famille de documents : étapes, intervenants, paiements et délais. Vous validez les modifications proposées par l’administrateur."
+      "admin": "Les 5 circuits du Ministère, un par famille de documents. Toute modification est validée par le Ministre puis appliquée à sa date d’effet ; les demandes en cours gardent le circuit de leur dépôt.",
+      "lecture": "Les 5 circuits du Ministère, un par famille de documents : étapes, intervenants, paiements et délais. Vous validez les modifications proposées par l’administrateur."
     },
     "colonnes": {
       "famille": "Famille et documents",
@@ -1813,7 +1827,7 @@
       "obligatoire": "obligatoire",
       "effet": {
         "titre": "Validation du Ministre",
-        "texte": "Votre proposition est envoyée au Ministre. Validée, elle s’appliquera à la date d’effet choisie aux demandes déposées ensuite ; les demandes en cours gardent leur version."
+        "texte": "Votre proposition est envoyée au Ministre. Validée, elle s’appliquera à la date d’effet choisie aux demandes déposées ensuite ; les demandes en cours gardent leur version."
       },
       "sections": {
         "famille": "Famille",
@@ -1833,7 +1847,7 @@
       },
       "aide": {
         "reglePaiement": "Texte affiché. Les montants et les objets payés viennent des fiches des documents.",
-        "motif": "Pourquoi ce changement ? 10 caractères au moins."
+        "motif": "Pourquoi ce changement ? 10 caractères au moins."
       },
       "etape": "Étape {n}",
       "monter": "Monter l’étape {n}",
@@ -1871,12 +1885,12 @@
   "parametres": {
     "titre": "Règles et notifications",
     "description": {
-      "admin": "Règles de calcul des délais et de remboursement des frais, canaux de chaque notification. Les règles sont validées par le Ministre puis appliquées à leur date d’effet ; les canaux changent aussitôt. Tout est tracé au journal d’audit.",
+      "admin": "Règles de calcul des délais et de remboursement des frais, canaux de chaque notification. Les règles sont validées par le Ministre puis appliquées à leur date d’effet ; les canaux changent aussitôt. Tout est tracé au journal d’audit.",
       "lecture": "Règles de calcul des délais et de remboursement des frais, canaux de chaque notification. Vous validez les modifications des règles proposées par l’administrateur."
     },
     "provisoire": {
       "titre": "Valeurs provisoires",
-      "texte": "Le cahier des charges ne fixe pas ces règles : les valeurs actuelles sont des choix provisoires de l’équipe projet, à confirmer par le Ministère. Elles se modifient ici, par proposition de l’administrateur et validation du Ministre."
+      "texte": "Le cahier des charges ne fixe pas ces règles : les valeurs actuelles sont des choix provisoires de l’équipe projet, à confirmer par le Ministère. Elles se modifient ici, par proposition de l’administrateur et validation du Ministre."
     },
     "delais": {
       "titre": "Règle des délais",
@@ -1909,10 +1923,10 @@
       "proposerTitre": "Proposer une règle des délais",
       "proposerDescription": "À partir de la dernière règle validée (v{n}). Le Ministre la validera avant qu’elle s’applique.",
       "motif": "Motif de la modification",
-      "motifAide": "Pourquoi ce changement ? Le Ministre le lira. 10 caractères au moins.",
+      "motifAide": "Pourquoi ce changement ? Le Ministre le lira. 10 caractères au moins.",
       "erreursMotif": {
         "court": "Expliquez la modification en 10 caractères au moins.",
-        "long": "Le motif dépasse 2 000 caractères : raccourcissez-le."
+        "long": "Le motif dépasse 2 000 caractères : raccourcissez-le."
       },
       "aucunChangement": "Rien n’a changé par rapport à la dernière règle validée.",
       "annuler": "Annuler",
@@ -1933,7 +1947,7 @@
       "evenement": "Événement",
       "canal": {
         "sms": "SMS",
-        "email": "E-mail",
+        "email": "E‑mail",
         "interne": "Espace en ligne"
       },
       "enregistre": {
@@ -1945,7 +1959,7 @@
       "enregistrer": "Enregistrer les canaux",
       "aide": {
         "sms": "message court sur le téléphone de l’usager (payant), conseillé quand il doit agir",
-        "email": "message détaillé à son adresse e-mail",
+        "email": "message détaillé à son adresse e‑mail",
         "interne": "notification dans son espace (cloche), toujours active"
       },
       "toujoursActif": "toujours actif"
@@ -1981,7 +1995,7 @@
     "identite": {
       "titre": "Identité",
       "nom": "Nom",
-      "email": "Adresse e-mail",
+      "email": "Adresse e‑mail",
       "profil": "Profil",
       "organisation": "Organisation",
       "aide": "Ces informations sont gérées par l’administrateur de la plateforme. Pour une correction, contactez-le."
@@ -2065,47 +2079,47 @@
     "questions": "Questions fréquentes",
     "rubriques": {
       "deposer": {
-        "question": "Comment déposer une demande ?",
-        "reponse": "Choisissez « Nouvelle demande » en haut du menu, puis le document souhaité. Remplissez le formulaire et joignez les pièces demandées : votre saisie est enregistrée en brouillon, vous pouvez la reprendre plus tard. Vous déposez la demande après avoir accepté la déclaration sur l’honneur."
+        "question": "Comment déposer une demande ?",
+        "reponse": "Choisissez « Nouvelle demande » en haut du menu, puis le document souhaité. Remplissez le formulaire et joignez les pièces demandées : votre saisie est enregistrée en brouillon, vous pouvez la reprendre plus tard. Vous déposez la demande après avoir accepté la déclaration sur l’honneur."
       },
       "payer": {
-        "question": "Comment payer les frais et les droits ?",
+        "question": "Comment payer les frais et les droits ?",
         "reponse": "Après le dépôt, payez les frais de dossier depuis la fiche de la demande, par TrésorPay ou par virement. Si la demande est accordée, les droits sont à payer de la même façon. Chaque paiement confirmé donne un reçu à télécharger."
       },
       "suivre": {
-        "question": "Comment savoir où en est ma demande ?",
-        "reponse": "La fiche de la demande montre chaque étape franchie et ce qui est attendu de vous. Vous êtes prévenu par notification, e-mail et SMS à chaque étape ; la cloche en haut de l’écran affiche les dernières notifications."
+        "question": "Comment savoir où en est ma demande ?",
+        "reponse": "La fiche de la demande montre chaque étape franchie et ce qui est attendu de vous. Vous êtes prévenu par notification, e‑mail et SMS à chaque étape ; la cloche en haut de l’écran affiche les dernières notifications."
       },
       "document": {
-        "question": "Où trouver mon document signé ?",
+        "question": "Où trouver mon document signé ?",
         "reponse": "Une fois délivré, le document signé se télécharge depuis la fiche de la demande. Son code QR permet à quiconque de vérifier en ligne qu’il est authentique et toujours valide."
       },
       "traiter": {
-        "question": "Que dois-je traiter ?",
-        "reponse": "La rubrique « À traiter » réunit les dossiers qui attendent une action de votre part, avec leur nombre à côté de la rubrique. Ouvrez un groupe pour traiter les dossiers à la suite ; chaque action est tracée."
+        "question": "Que dois-je traiter ?",
+        "reponse": "La rubrique « À traiter » réunit les dossiers qui attendent une action de votre part, avec leur nombre à côté de la rubrique. Ouvrez un groupe pour traiter les dossiers à la suite ; chaque action est tracée."
       },
       "signer": {
-        "question": "Comment décider et signer ?",
-        "reponse": "Les documents dont vous êtes le signataire au catalogue arrivent dans « À traiter ». Rendez la décision (favorable ou rejet motivé), puis signez et délivrez le document : il part aussitôt au demandeur."
+        "question": "Comment décider et signer ?",
+        "reponse": "Les documents dont vous êtes le signataire au catalogue arrivent dans « À traiter ». Rendez la décision (favorable ou rejet motivé), puis signez et délivrez le document : il part aussitôt au demandeur."
       },
       "catalogue": {
-        "question": "Comment modifier le catalogue et les tarifs ?",
-        "reponse": "L’administrateur propose une nouvelle version d’une fiche (pièces, délais, tarifs, signataire) ; elle ne s’applique qu’après l’approbation du Ministre. Les demandes déjà déposées gardent les conditions de leur dépôt."
+        "question": "Comment modifier le catalogue et les tarifs ?",
+        "reponse": "L’administrateur propose une nouvelle version d’une fiche (pièces, délais, tarifs, signataire) ; elle ne s’applique qu’après l’approbation du Ministre. Les demandes déjà déposées gardent les conditions de leur dépôt."
       },
       "rechercher": {
-        "question": "Comment retrouver rapidement un dossier ou une page ?",
-        "reponse": "Utilisez la recherche en haut de l’écran, ou le raccourci Ctrl+K : saisissez une partie du numéro, le nom du document ou d’une page. Les accents et les majuscules ne comptent pas."
+        "question": "Comment retrouver rapidement un dossier ou une page ?",
+        "reponse": "Utilisez la recherche en haut de l’écran, ou le raccourci Ctrl+K : saisissez une partie du numéro, le nom du document ou d’une page. Les accents et les majuscules ne comptent pas."
       },
       "compte": {
-        "question": "Comment changer ma langue ou mon mot de passe ?",
-        "reponse": "Ouvrez le menu sous votre nom, en haut à droite : « Mon profil » permet de choisir la langue (français ou anglais) et de changer le mot de passe. Vos nom, e-mail et profil sont gérés par l’administrateur."
+        "question": "Comment changer ma langue ou mon mot de passe ?",
+        "reponse": "Ouvrez le menu sous votre nom, en haut à droite : « Mon profil » permet de choisir la langue (français ou anglais) et de changer le mot de passe. Vos nom, e‑mail et profil sont gérés par l’administrateur."
       }
     },
     "contact": {
       "titre": "Contacter l’assistance",
-      "texte": "Une question sans réponse ici, un problème technique ? Écrivez à l’assistance en indiquant le numéro de votre dossier.",
-      "email": "E-mail :",
-      "horaires": "Horaires :",
+      "texte": "Une question sans réponse ici, un problème technique ? Écrivez à l’assistance en indiquant le numéro de votre dossier.",
+      "email": "E‑mail :",
+      "horaires": "Horaires :",
       "horairesValeur": "du lundi au vendredi, de 8 h à 17 h (heure de Conakry)"
     },
     "mentions": "Mentions légales et données personnelles"
@@ -2115,7 +2129,7 @@
     "description": "Éditeur du service, hébergement, données personnelles et accessibilité.",
     "demonstration": {
       "titre": "Version de démonstration",
-      "texte": "Ce texte est provisoire : il sera arrêté par le Ministère avant la mise en service. Les données présentées sont fictives."
+      "texte": "Ce texte est provisoire : il sera arrêté par le Ministère avant la mise en service. Les données présentées sont fictives."
     },
     "editeur": {
       "titre": "Éditeur",
@@ -2127,22 +2141,22 @@
     },
     "donnees": {
       "titre": "Données personnelles",
-      "texte": "Les données saisies servent uniquement au traitement de vos démarches auprès du Ministère. Elles ne sont accessibles qu’aux agents habilités ; chaque consultation et chaque modification est tracée. Vous pouvez demander l’accès à vos données ou leur rectification auprès de l’assistance."
+      "texte": "Les données saisies servent uniquement au traitement de vos démarches auprès du Ministère. Elles ne sont accessibles qu’aux agents habilités ; chaque consultation et chaque modification est tracée. Vous pouvez demander l’accès à vos données ou leur rectification auprès de l’assistance."
     },
     "cookies": {
       "titre": "Cookies",
-      "texte": "e-mine n’utilise que des cookies nécessaires au service : la session de connexion et la langue choisie. Aucun cookie de mesure d’audience ni de publicité."
+      "texte": "e-mine n’utilise que des cookies nécessaires au service : la session de connexion et la langue choisie. Aucun cookie de mesure d’audience ni de publicité."
     },
     "accessibilite": {
       "titre": "Accessibilité",
-      "texte": "e-mine vise le niveau AA des règles d’accessibilité WCAG : navigation au clavier, contrastes suffisants, compatibilité avec les lecteurs d’écran. Signalez toute difficulté à l’assistance."
+      "texte": "e-mine vise le niveau AA des règles d’accessibilité WCAG : navigation au clavier, contrastes suffisants, compatibilité avec les lecteurs d’écran. Signalez toute difficulté à l’assistance."
     }
   },
   "rechercheListe": {
     "vider": "Effacer la recherche"
   },
   "administration": {
-    "indisponible": "La vue d’ensemble technique n’a pas pu être chargée. Réessayez dans un instant ; si le problème persiste, vérifiez la disponibilité de l’API.",
+    "indisponible": "La vue d’ensemble technique n’a pas pu être chargée. Réessayez dans un instant ; si le problème persiste, vérifiez la disponibilité de l’API.",
     "periodes": {
       "aCeJour": "À ce jour",
       "trenteJours": "30 derniers jours",
@@ -2177,7 +2191,7 @@
       },
       "messagerie": {
         "nom": "Messagerie",
-        "role": "E-mails et SMS de notification"
+        "role": "E‑mails et SMS de notification"
       }
     },
     "operations": {
@@ -2210,11 +2224,11 @@
       "jamais": "Jamais connecté",
       "keycloak": {
         "titre": "Comptes gérés dans le service de connexion",
-        "texte": "Les comptes se créent, se suspendent et se réactivent dans la console d’administration des identités (Keycloak). Cet écran les présente ; chaque connexion est tracée au journal d’audit."
+        "texte": "Les comptes se créent, se suspendent et se réactivent dans la console d’administration des identités (Keycloak). Cet écran les présente ; chaque connexion est tracée au journal d’audit."
       },
       "recherche": {
         "libelle": "Rechercher un compte",
-        "exemple": "Nom, e-mail ou organisation",
+        "exemple": "Nom, e‑mail ou organisation",
         "bouton": "Rechercher"
       },
       "colonnes": {
@@ -2239,12 +2253,12 @@
         "actifs": "Filtres appliqués",
         "effacer": "Retirer le filtre",
         "recents": "Connectés ces 30 derniers jours",
-        "profil": "Profil : {profil}"
+        "profil": "Profil : {profil}"
       },
       "vide": {
         "filtre": "Aucun compte ne correspond à ces critères.",
         "recherche": "Aucun compte ne correspond à « {texte} »",
-        "conseil": "Vérifiez l’orthographe, ou saisissez une partie du nom, de l’e-mail ou de l’organisation. Les accents et les majuscules ne comptent pas.",
+        "conseil": "Vérifiez l’orthographe, ou saisissez une partie du nom, de l’e‑mail ou de l’organisation. Les accents et les majuscules ne comptent pas.",
         "effacer": "Voir tous les comptes"
       }
     }
@@ -2256,7 +2270,7 @@
     "elements": "paiements",
     "vide": {
       "titre": "Aucun paiement pour le moment",
-      "description": "Les frais de dossier se paient après le dépôt d’une demande ; vos paiements et leurs reçus apparaîtront ici."
+      "description": "Les frais de dossier se paient après le dépôt d’une demande ; vos paiements et leurs reçus apparaîtront ici."
     },
     "recherche": {
       "libelle": "Rechercher un paiement",
@@ -2273,7 +2287,7 @@
       "objet": "Objet",
       "tousObjets": "Tous les objets"
     },
-    "total": "Total payé : {montant}",
+    "total": "Total payé : {montant}",
     "totalDetail": "{nombre, plural, =0 {aucun paiement confirmé} one {# paiement confirmé} other {# paiements confirmés}} pour les critères choisis",
     "aucunResultat": {
       "titre": "Aucun paiement ne correspond à ces critères",
@@ -2306,7 +2320,7 @@
       "description": "Quand une demande aboutit, le document signé est disponible ici et sur la fiche de la demande."
     },
     "revoqueLe": "Révoqué le {date}",
-    "motif": "Motif : {motif}",
+    "motif": "Motif : {motif}",
     "recherche": {
       "libelle": "Rechercher un document",
       "exemple": "N° ou document (ex. permis)",
@@ -2328,14 +2342,14 @@
       "libelle": "Télécharger",
       "voir": "Voir",
       "revoque": {
-        "titre": "Document révoqué : il n’est plus valide",
-        "titreDate": "Document révoqué le {date} : il n’est plus valide",
-        "autorite": "Révoqué par : {autorite}",
-        "motif": "Motif : {motif}",
-        "mention": "Sa vérification par code QR indique « NON VALIDE ». Vous pouvez le télécharger pour vos archives : le fichier porte la mention « REVOQUE »."
+        "titre": "Document révoqué : il n’est plus valide",
+        "titreDate": "Document révoqué le {date} : il n’est plus valide",
+        "autorite": "Révoqué par : {autorite}",
+        "motif": "Motif : {motif}",
+        "mention": "Sa vérification par code QR indique « NON VALIDE ». Vous pouvez le télécharger pour vos archives : le fichier porte la mention « REVOQUE »."
       }
     },
-    "revoquePar": "Par : {autorite}"
+    "revoquePar": "Par : {autorite}"
   },
   "detailPaiement": {
     "titre": "Détail du paiement",
@@ -2356,11 +2370,11 @@
     },
     "attente": {
       "titre": "Confirmation en attente",
-      "texte": "TrésorPay n’a pas encore confirmé ce paiement. Ne payez pas une seconde fois : la demande sera mise à jour dès réception de la confirmation."
+      "texte": "TrésorPay n’a pas encore confirmé ce paiement. Ne payez pas une seconde fois : la demande sera mise à jour dès réception de la confirmation."
     },
     "aVerifier": {
       "titre": "Vérification en cours",
-      "texte": "Le montant reçu ne correspond pas au montant attendu. Le service fiscal le vérifie ; vous n’avez rien à faire pour l’instant."
+      "texte": "Le montant reçu ne correspond pas au montant attendu. Le service fiscal le vérifie ; vous n’avez rien à faire pour l’instant."
     },
     "nonAbouti": {
       "titre": "Ce paiement n’a pas abouti",
@@ -2381,7 +2395,7 @@
     },
     "virementDeclare": {
       "titre": "Virement en cours de vérification",
-      "texte": "Vous avez déclaré ce virement le {date}. Le service financier le confirme à réception du relevé bancaire, en général sous quelques jours ouvrés ; vous serez informé par message. Vous n’avez rien à faire."
+      "texte": "Vous avez déclaré ce virement le {date}. Le service financier le confirme à réception du relevé bancaire, en général sous quelques jours ouvrés ; vous serez informé par message. Vous n’avez rien à faire."
     },
     "coordonnees": {
       "titre": "Coordonnées du virement",
@@ -2391,32 +2405,32 @@
       "bic": "BIC",
       "montant": "Montant exact",
       "libelle": "Libellé à indiquer",
-      "aide": "Indiquez la référence exacte dans le libellé du virement et payez le montant exact : c’est ce qui permet au Ministère de reconnaître votre paiement sur son relevé."
+      "aide": "Indiquez la référence exacte dans le libellé du virement et payez le montant exact : c’est ce qui permet au Ministère de reconnaître votre paiement sur son relevé."
     },
     "declaration": {
       "titre": "Déclarer le virement",
       "champ": "Justificatif du virement",
-      "aide": "Ordre de virement ou avis de débit de votre banque : PDF, JPG ou PNG, 5 Mo au plus.",
+      "aide": "Ordre de virement ou avis de débit de votre banque : PDF, JPG ou PNG, 5 Mo au plus.",
       "choisir": "Choisir un fichier",
-      "choisi": "Fichier choisi : {nom}",
+      "choisi": "Fichier choisi : {nom}",
       "bouton": "J’ai effectué le virement",
       "enCours": "Envoi en cours…",
       "obligatoire": "Joignez votre justificatif pour déclarer le virement.",
-      "format": "Format non accepté : PDF, JPG ou PNG uniquement.",
-      "taille": "Fichier trop volumineux : 5 Mo au maximum.",
-      "rappel": "Le justificatif ne vaut pas paiement : le paiement est confirmé à réception du relevé bancaire.",
+      "format": "Format non accepté : PDF, JPG ou PNG uniquement.",
+      "taille": "Fichier trop volumineux : 5 Mo au maximum.",
+      "rappel": "Le justificatif ne vaut pas paiement : le paiement est confirmé à réception du relevé bancaire.",
       "erreur": "Le virement n’a pas pu être déclaré"
     },
     "rejete": {
-      "titre": "Paiement rejeté : un nouveau paiement est attendu",
-      "motif": "Motif : {motif}",
+      "titre": "Paiement rejeté : un nouveau paiement est attendu",
+      "motif": "Motif : {motif}",
       "texte": "Payez à nouveau la somme attendue pour que votre demande poursuive son traitement. Si une somme a été reçue, elle vous sera remboursée."
     },
     "remboursements": {
       "titre": "Remboursements",
-      "enCours": "{numero} · demandé le {date} : en cours de traitement par le service financier.",
+      "enCours": "{numero} · demandé le {date} : en cours de traitement par le service financier.",
       "effectue": "{numero} · remboursé le {date} par le Trésor (ordre {ordre}).",
-      "refuse": "{numero} · refusé. Motif : {motif}"
+      "refuse": "{numero} · refusé. Motif : {motif}"
     },
     "complementDe": "Complément du paiement",
     "dejaRecu": "Déjà reçu",
@@ -2468,19 +2482,19 @@
     "voirContenu": "Voir le contenu de la version {n}",
     "champDate": {
       "libelle": "Date d’effet",
-      "aide": "Aujourd’hui ou plus tard. À partir de cette date, les demandes déposées suivent la nouvelle version ; les demandes en cours gardent la leur.",
+      "aide": "Aujourd’hui ou plus tard. À partir de cette date, les demandes déposées suivent la nouvelle version ; les demandes en cours gardent la leur.",
       "erreur": "Choisissez aujourd’hui ou une date à venir."
     },
-    "approbation": "La version s’appliquera à sa date d’effet (aujourd’hui au plus tôt) aux demandes déposées ensuite ; les demandes en cours gardent la leur. La validation est tracée à votre nom.",
+    "approbation": "La version s’appliquera à sa date d’effet (aujourd’hui au plus tôt) aux demandes déposées ensuite ; les demandes en cours gardent la leur. La validation est tracée à votre nom.",
     "programmee": {
-      "titre": "Version {n} validée : elle s’appliquera le {date}",
+      "titre": "Version {n} validée : elle s’appliquera le {date}",
       "texte": "D’ici là, la version {actuelle} reste en vigueur."
     },
     "resultat": {
       "titre": "C’est enregistré",
-      "approuver": "Version validée : elle s’applique à sa date d’effet aux demandes déposées ensuite.",
-      "refuser": "Proposition refusée : la version en vigueur ne change pas.",
-      "retirer": "Proposition retirée : la version en vigueur ne change pas.",
+      "approuver": "Version validée : elle s’applique à sa date d’effet aux demandes déposées ensuite.",
+      "refuser": "Proposition refusée : la version en vigueur ne change pas.",
+      "retirer": "Proposition retirée : la version en vigueur ne change pas.",
       "proposee": "Proposition {n} envoyée au Ministre. Elle s’appliquera après sa validation, à la date d’effet choisie."
     },
     "circuit": "Toute modification est proposée par l’administrateur, validée par le Ministre puis appliquée à sa date d’effet. Tout est tracé au journal d’audit.",
@@ -2489,10 +2503,10 @@
       "motifRefus": "Motif du refus :"
     },
     "resultatRegle": {
-      "approuver": "{regle} : la version validée s’appliquera à sa date d’effet aux demandes déposées ensuite.",
-      "refuser": "{regle} : proposition refusée. La règle en vigueur ne change pas.",
-      "retirer": "{regle} : proposition retirée. La règle en vigueur ne change pas.",
-      "proposee": "{regle} : proposition {n} envoyée au Ministre. Elle s’appliquera après sa validation, à la date d’effet choisie."
+      "approuver": "{regle} : la version validée s’appliquera à sa date d’effet aux demandes déposées ensuite.",
+      "refuser": "{regle} : proposition refusée. La règle en vigueur ne change pas.",
+      "retirer": "{regle} : proposition retirée. La règle en vigueur ne change pas.",
+      "proposee": "{regle} : proposition {n} envoyée au Ministre. Elle s’appliquera après sa validation, à la date d’effet choisie."
     },
     "changements": {
       "titre": "Changements proposés",
@@ -2500,7 +2514,7 @@
       "deA": "de « {avant} » à « {apres} »",
       "aucun": "Aucun changement par rapport à la dernière règle validée.",
       "aucunPropose": "Aucun changement par rapport à la règle en vigueur.",
-      "libelle": "{libelle} :"
+      "libelle": "{libelle} :"
     }
   },
   "statutsPaiementAffiches": {
@@ -2527,32 +2541,32 @@
   "commun": {
     "voirDetail": "Voir le détail",
     "copier": {
-      "libelle": "Copier : {quoi}",
-      "fait": "Copié : {quoi}"
+      "libelle": "Copier : {quoi}",
+      "fait": "Copié : {quoi}"
     },
     "actions": "Actions"
   },
   "releves": {
     "titre": "Relevés bancaires",
-    "description": "Importez le relevé du compte des virements : chaque virement est reconnu par sa référence et son montant. Ce qui ne correspond pas exactement vous est soumis.",
+    "description": "Importez le relevé du compte des virements : chaque virement est reconnu par sa référence et son montant. Ce qui ne correspond pas exactement vous est soumis.",
     "element": "relevé",
     "elements": "relevés",
     "import": {
       "titre": "Importer un relevé",
       "fichier": "Relevé bancaire (CSV)",
-      "aideFichier": "Format CSV du contrat : date_operation;libelle;montant_gnf;sens. 2 Mo au plus.",
+      "aideFichier": "Format CSV du contrat : date_operation;libelle;montant_gnf;sens. 2 Mo au plus.",
       "banque": "Banque",
-      "aideBanque": "Facultatif : la banque du compte des virements par défaut.",
+      "aideBanque": "Facultatif : la banque du compte des virements par défaut.",
       "date": "Date du relevé",
-      "aideDate": "Facultatif : la dernière date d’opération par défaut.",
+      "aideDate": "Facultatif : la dernière date d’opération par défaut.",
       "bouton": "Importer et rapprocher",
       "enCours": "Import en cours…",
       "obligatoire": "Choisissez le fichier du relevé.",
-      "format": "Format non accepté : fichier CSV uniquement.",
-      "taille": "Fichier trop volumineux : 2 Mo au maximum.",
+      "format": "Format non accepté : fichier CSV uniquement.",
+      "taille": "Fichier trop volumineux : 2 Mo au maximum.",
       "erreur": "Le relevé n’a pas pu être importé",
       "exemple": "Télécharger un relevé d’exemple",
-      "exempleAide": "Démonstration : une ligne conforme pour chaque virement déclaré en attente."
+      "exempleAide": "Démonstration : une ligne conforme pour chaque virement déclaré en attente."
     },
     "colonnes": {
       "date": "Date du relevé",
@@ -2567,13 +2581,13 @@
     "importeLe": "le {date}",
     "vide": {
       "titre": "Aucun relevé importé",
-      "description": "Importez le premier relevé du compte des virements : les virements déclarés par les usagers seront confirmés automatiquement."
+      "description": "Importez le premier relevé du compte des virements : les virements déclarés par les usagers seront confirmés automatiquement."
     },
     "detail": {
       "titreOnglet": "Relevé",
       "titre": "Relevé du {date}",
       "description": "{banque} · {fichier}",
-      "importe": "Relevé importé : {rapprochees, plural, =0 {aucun virement confirmé} one {# virement confirmé} other {# virements confirmés}}, {aVerifier, plural, =0 {rien à vérifier} one {# ligne à vérifier} other {# lignes à vérifier}}.",
+      "importe": "Relevé importé : {rapprochees, plural, =0 {aucun virement confirmé} one {# virement confirmé} other {# virements confirmés}}, {aVerifier, plural, =0 {rien à vérifier} one {# ligne à vérifier} other {# lignes à vérifier}}.",
       "importeTexte": "Les paiements confirmés ont leur reçu et les demandes concernées passent au guichet. Les lignes à vérifier attendent votre décision.",
       "periode": "Ce relevé",
       "lignes": "Lignes",
@@ -2612,9 +2626,9 @@
         "inferieur": "Montant inférieur de {ecart}",
         "superieur": "Montant supérieur de {ecart}",
         "inconnue": "Aucun virement ne correspond",
-        "doublon": "Déjà payé : versement en double",
+        "doublon": "Déjà payé : versement en double",
         "tardif": "Référence expirée ou annulée",
-        "retour": "Débit : retour ou frais bancaires"
+        "retour": "Débit : retour ou frais bancaires"
       },
       "decisions": {
         "valide": "Paiement validé",
@@ -2624,18 +2638,18 @@
         "rembourse": "Remboursement proposé",
         "complement": "Complément demandé"
       },
-      "motif": "Motif : {motif}"
+      "motif": "Motif : {motif}"
     }
   },
   "aVerifier": {
     "titre": "À vérifier",
-    "description": "{nombre, plural, =0 {Rien à décider.} one {# élément attend votre décision : ce que le rapprochement automatique n’a pas pu confirmer.} other {# éléments attendent votre décision : ce que le rapprochement automatique n’a pas pu confirmer.}}",
+    "description": "{nombre, plural, =0 {Rien à décider.} one {# élément attend votre décision : ce que le rapprochement automatique n’a pas pu confirmer.} other {# éléments attendent votre décision : ce que le rapprochement automatique n’a pas pu confirmer.}}",
     "element": "élément",
     "elements": "éléments",
     "badge": "À vérifier",
     "paiementEnLigne": "Paiement en ligne TrésorPay",
     "operationDu": "Opération du {date}",
-    "attendu": "Attendu : {montant}",
+    "attendu": "Attendu : {montant}",
     "aucunPaiement": "Aucun paiement reconnu",
     "colonnes": {
       "operation": "Opération",
@@ -2648,9 +2662,9 @@
       "inferieur": "Montant inférieur de {ecart}",
       "superieur": "Montant supérieur de {ecart}",
       "inconnue": "Aucune référence de paiement reconnue",
-      "doublon": "Paiement déjà reçu : versement en double",
+      "doublon": "Paiement déjà reçu : versement en double",
       "tardif": "Référence expirée ou annulée",
-      "retour": "Débit : retour de virement ou frais",
+      "retour": "Débit : retour de virement ou frais",
       "montant_divergent": "Montant notifié différent de {ecart}",
       "complement_echu": "Complément non reçu à l’échéance"
     },
@@ -2669,39 +2683,39 @@
       "referenceAide": "Virements en cours de {montant}, les déclarés d’abord.",
       "VALIDER": {
         "bouton": "Valider le paiement",
-        "titre": "Valider ce paiement ?",
-        "effet": "Le paiement est confirmé : le reçu est émis et la demande poursuit son instruction. Un excédent éventuel pourra être remboursé.",
+        "titre": "Valider ce paiement ?",
+        "effet": "Le paiement est confirmé : le reçu est émis et la demande poursuit son instruction. Un excédent éventuel pourra être remboursé.",
         "confirmer": "Valider le paiement"
       },
       "REJETER": {
         "bouton": "Rejeter",
-        "titre": "Rejeter ce paiement ?",
-        "effet": "Le paiement est rejeté et le demandeur en est informé avec votre motif : il devra payer à nouveau.",
+        "titre": "Rejeter ce paiement ?",
+        "effet": "Le paiement est rejeté et le demandeur en est informé avec votre motif : il devra payer à nouveau.",
         "confirmer": "Rejeter le paiement"
       },
       "ASSOCIER": {
         "bouton": "Associer",
-        "titre": "Associer ce versement à un paiement ?",
-        "effet": "Le virement indiqué est confirmé avec ce versement : le reçu est émis et la demande poursuit son instruction.",
+        "titre": "Associer ce versement à un paiement ?",
+        "effet": "Le virement indiqué est confirmé avec ce versement : le reçu est émis et la demande poursuit son instruction.",
         "confirmer": "Associer et confirmer"
       },
       "CLASSER": {
         "bouton": "Classer",
-        "titre": "Classer ce versement sans suite ?",
+        "titre": "Classer ce versement sans suite ?",
         "effet": "La ligne sort de la file « À vérifier ». Le motif est conservé au journal.",
         "confirmer": "Classer sans suite"
       },
       "motifAideComplement": "Communiqué au demandeur avec le reste à payer et l’échéance.",
       "COMPLETER": {
         "bouton": "Demander le complément",
-        "titre": "Demander le complément ?",
-        "effet": "Le paiement n’est pas rejeté : la somme reçue est conservée et le demandeur est informé du reste à payer ({reste}), de la référence et de l’échéance (15 jours). La recette sera comptée une fois, à la réception du complément.",
+        "titre": "Demander le complément ?",
+        "effet": "Le paiement n’est pas rejeté : la somme reçue est conservée et le demandeur est informé du reste à payer ({reste}), de la référence et de l’échéance (15 jours). La recette sera comptée une fois, à la réception du complément.",
         "confirmer": "Demander le complément"
       },
       "REMBOURSER": {
         "bouton": "Proposer le remboursement",
-        "titre": "Proposer le remboursement de ce versement ?",
-        "effet": "Une proposition de remboursement est créée ; elle sera soumise à la validation du Directeur avant l’ordre du Trésor.",
+        "titre": "Proposer le remboursement de ce versement ?",
+        "effet": "Une proposition de remboursement est créée ; elle sera soumise à la validation du Directeur avant l’ordre du Trésor.",
         "confirmer": "Proposer le remboursement"
       },
       "referenceInvalide": "Choisissez le virement à confirmer.",
@@ -2713,13 +2727,13 @@
       "declareLe": "Virement déclaré le {date}",
       "nonDeclare": "Virement choisi, pas encore déclaré par le demandeur",
       "apercu": {
-        "demandeur": "Aperçu : le demandeur lira ce motif",
-        "journal": "Aperçu : ce motif sera conservé au journal"
+        "demandeur": "Aperçu : le demandeur lira ce motif",
+        "journal": "Aperçu : ce motif sera conservé au journal"
       }
     },
     "videVirements": {
       "titre": "Rien à décider pour le moment",
-      "description": "{nombre, plural, one {# virement déclaré attend le prochain relevé bancaire : importez-le pour le rapprocher.} other {# virements déclarés attendent le prochain relevé bancaire : importez-le pour les rapprocher.}}",
+      "description": "{nombre, plural, one {# virement déclaré attend le prochain relevé bancaire : importez-le pour le rapprocher.} other {# virements déclarés attendent le prochain relevé bancaire : importez-le pour les rapprocher.}}",
       "lien": "Importer un relevé"
     },
     "virementsAttendus": "{nombre, plural, one {# virement déclaré attend aussi le prochain relevé.} other {# virements déclarés attendent aussi le prochain relevé.}}"
@@ -2727,15 +2741,15 @@
   "remboursements": {
     "titre": "Remboursements",
     "description": {
-      "directeur": "Validez ou refusez chaque remboursement proposé par le Responsable fiscal. Une fois validé, il enregistre l’ordre émis par le Trésor : l’argent est rendu hors plateforme et le demandeur est informé.",
-      "fiscal": "Les remboursements que vous proposez sont validés par le Directeur. Une fois validés, enregistrez la référence de l’ordre émis par le Trésor : l’argent est rendu hors plateforme et le demandeur est informé."
+      "directeur": "Validez ou refusez chaque remboursement proposé par le Responsable fiscal. Une fois validé, il enregistre l’ordre émis par le Trésor : l’argent est rendu hors plateforme et le demandeur est informé.",
+      "fiscal": "Les remboursements que vous proposez sont validés par le Directeur. Une fois validés, enregistrez la référence de l’ordre émis par le Trésor : l’argent est rendu hors plateforme et le demandeur est informé."
     },
     "element": "remboursement",
     "elements": "remboursements",
     "aucun": "Aucun remboursement pour ce filtre.",
     "demandeLe": "Demandé le {date}",
-    "ordreDu": "Ordre du Trésor : {ordre}",
-    "motifRefus": "Motif du refus : {motif}",
+    "ordreDu": "Ordre du Trésor : {ordre}",
+    "motifRefus": "Motif du refus : {motif}",
     "vide": {
       "titre": "Aucun remboursement",
       "description": {
@@ -2794,13 +2808,13 @@
       "ordreObligatoire": "Indiquez la référence de l’ordre de remboursement du Trésor.",
       "valider": {
         "bouton": "Valider",
-        "titre": "Valider le remboursement {numero} ?",
-        "effet": "Le remboursement de {montant} à {beneficiaire} sera validé : le Responsable fiscal pourra demander l’ordre au Trésor.",
+        "titre": "Valider le remboursement {numero} ?",
+        "effet": "Le remboursement de {montant} à {beneficiaire} sera validé : le Responsable fiscal pourra demander l’ordre au Trésor.",
         "confirmer": "Valider le remboursement"
       },
       "refuser": {
         "bouton": "Refuser",
-        "titre": "Refuser le remboursement {numero} ?",
+        "titre": "Refuser le remboursement {numero} ?",
         "effet": "Le remboursement de {montant} n’aura pas lieu. Le motif est conservé au journal.",
         "confirmer": "Refuser le remboursement"
       },
@@ -2810,7 +2824,7 @@
         "effet": "Le Trésor a émis l’ordre de remboursement de {montant} à {beneficiaire}. Le demandeur sera informé.",
         "confirmer": "Enregistrer et informer le demandeur"
       },
-      "apercuRefus": "Aperçu : le Responsable fiscal lira ce motif"
+      "apercuRefus": "Aperçu : le Responsable fiscal lira ce motif"
     },
     "proposeLePar": "Proposé le {date} par {auteur}"
   },
@@ -2822,10 +2836,10 @@
     "exporter": "Exporter en CSV",
     "periode": "Du {du} au {au}",
     "toutePeriode": "Toute la période",
-    "note": "Les sommes reçues sans contrepartie (excédent, versement en double, paiement rejeté) ne sont pas des recettes : elles sont suivies dans « Remboursements ».",
+    "note": "Les sommes reçues sans contrepartie (excédent, versement en double, paiement rejeté) ne sont pas des recettes : elles sont suivies dans « Remboursements ».",
     "periodeInvalide": {
       "titre": "Période invalide",
-      "texte": "La fin de la période précède son début : corrigez l’une des deux dates."
+      "texte": "La fin de la période précède son début : corrigez l’une des deux dates."
     },
     "chiffres": {
       "encaisse": "Recettes",
@@ -2862,10 +2876,10 @@
   },
   "paiementRejete": {
     "titre": "Paiement {reference} rejeté",
-    "motif": "Motif : {motif}",
+    "motif": "Motif : {motif}",
     "sansMotif": "La somme reçue ne correspondait pas au paiement attendu.",
     "effectue": "La somme reçue vous a été remboursée par le Trésor (ordre {ordre}).",
-    "enCours": "La somme reçue va vous être remboursée : le remboursement {numero} est en cours.",
+    "enCours": "La somme reçue va vous être remboursée : le remboursement {numero} est en cours.",
     "aucun": "Aucune somme n’a été encaissée pour ce paiement.",
     "resteAPayer": "Il vous reste à payer {objet}.",
     "rienAFaire": "Vous n’avez rien d’autre à faire pour ce paiement.",
@@ -2876,8 +2890,8 @@
       "ATTESTATION": "l’attestation",
       "FORMATION": "la formation"
     },
-    "ligne": "Paiement {reference} rejeté : {motif}",
-    "refuse": "Le remboursement {numero} a été refusé : {motif}"
+    "ligne": "Paiement {reference} rejeté : {motif}",
+    "refuse": "Le remboursement {numero} a été refusé : {motif}"
   },
   "signalements": {
     "titre": "Signalements",
@@ -2899,35 +2913,35 @@
     "elements": "signalements"
   },
   "complementPaiement": {
-    "titre": "Paiement {reference} incomplet : il reste {reste} à payer",
+    "titre": "Paiement {reference} incomplet : il reste {reste} à payer",
     "texte": "Le service financier a reçu {recu} sur {du}. Votre paiement n’est pas rejeté.",
-    "motif": "Motif : {motif}",
+    "motif": "Motif : {motif}",
     "echeance": "À payer de préférence avant le {date}.",
     "payer": "Payer le reste"
   },
   "proposerRemboursement": {
     "bouton": "Proposer un remboursement",
     "titre": "Proposer le remboursement du paiement {reference}",
-    "effet": "La proposition sera soumise à la validation du Directeur ; l’ordre du Trésor sera demandé ensuite. Le paiement reste payé.",
+    "effet": "La proposition sera soumise à la validation du Directeur ; l’ordre du Trésor sera demandé ensuite. Le paiement reste payé.",
     "montant": "Montant à rembourser",
     "montantAide": "En GNF, au plus {plafond} (somme reçue non encore proposée).",
     "montantInvalide": "Indiquez un montant entre 1 GNF et {plafond}.",
     "motif": "Motif",
     "motifAide": "Lu par le Directeur, puis par le demandeur. 10 caractères au moins.",
-    "apercu": "Aperçu : le Directeur et le demandeur liront ce motif",
+    "apercu": "Aperçu : le Directeur et le demandeur liront ce motif",
     "annuler": "Annuler",
     "confirmer": "Proposer le remboursement",
     "enCours": "Envoi…",
     "erreur": "La proposition n’a pas pu être enregistrée",
     "succes": "Proposition {numero} envoyée au Directeur.",
-    "montantAideEngage": "En GNF, au plus {plafond} pour cette demande : {engage} déjà remboursés ou proposés."
+    "montantAideEngage": "En GNF, au plus {plafond} pour cette demande : {engage} déjà remboursés ou proposés."
   },
   "controleDocuments": {
     "titre": "Contrôle des documents",
     "description": "Retrouvez un document délivré par son numéro, celui de la demande ou son QR, pour le vérifier et, au besoin, le signaler à son signataire.",
     "titreFiche": "Contrôle d’un document",
     "titreDocument": "Document {numero}",
-    "descriptionFiche": "Vérifiez le document. En cas de doute, signalez-le à son signataire : lui seul décide de l’annuler.",
+    "descriptionFiche": "Vérifiez le document. En cas de doute, signalez-le à son signataire : lui seul décide de l’annuler.",
     "document": "Document délivré",
     "valide": "Valide",
     "revoque": "Annulé",
@@ -2943,7 +2957,7 @@
     },
     "recherche": {
       "libelle": "Numéro du document, de la demande ou lien du QR",
-      "exemple": "Ex. DEM-2026-000016",
+      "exemple": "Exemple : PRE-2026-0003",
       "bouton": "Rechercher"
     },
     "rechercheCarte": {
@@ -2956,7 +2970,7 @@
     "aucunResultat": {
       "titre": "Aucun document pour « {texte} »",
       "conseil": "Vérifiez le numéro saisi.",
-      "qr": "Ce QR ne correspond à aucun document délivré : il peut s’agir d’un faux, à signaler à votre hiérarchie."
+      "qr": "Ce QR ne correspond à aucun document délivré : il peut s’agir d’un faux, à signaler à votre hiérarchie."
     },
     "scanner": {
       "action": "Scanner le QR",

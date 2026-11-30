@@ -10,6 +10,7 @@ import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { RechercheListe } from "@/composants/liste/recherche-liste";
 import {
   adresseFiche,
+  cleLibelleFile,
   type Groupe,
   groupesDepuis,
   lireParametresTravail,
@@ -69,10 +70,12 @@ export default async function ATraiter({ searchParams }: Props) {
     cle === groupes[0]?.cle ? "/a-traiter" : `/a-traiter?groupe=${cle}`;
   const commencer =
     p.groupe.actionnable && premier && !p.q ? (
-      <Bouton asChild taille="grande">
+      <Bouton asChild taille="grande" className="whitespace-nowrap">
         <Link href={adresseFiche(premier.id, p.groupe.cle)}>
           <Play aria-hidden="true" className="size-5" />
-          {t("commencer", { nombre: resultat.total })}
+          {cleLibelleFile(p.groupe.cle, groupes) === "signataire"
+            ? t("commencerSignataire", { nombre: resultat.total })
+            : t("commencer", { nombre: resultat.total })}
         </Link>
       </Bouton>
     ) : null;

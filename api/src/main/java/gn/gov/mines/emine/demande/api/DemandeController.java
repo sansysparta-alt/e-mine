@@ -84,6 +84,7 @@ class DemandeController {
       @RequestParam(required = false) Boolean traiteParMoi,
       @RequestParam(required = false) Boolean bloque,
       @RequestParam(required = false) Boolean procheDepassement,
+      @RequestParam(required = false) Boolean monService,
       @RequestParam(required = false) @Pattern(regexp = "^[a-z0-9-]{1,20}$") String periode,
       @RequestParam(required = false) @Pattern(regexp = "^(numero|date|statut|echeance)$")
           String tri,
@@ -110,7 +111,8 @@ class DemandeController {
                         ? service.filtreATraiter(groupe)
                         : null,
                     vue == null ? null : service.vue(vue),
-                    service.pilotage(enRetard, traiteParMoi, periode, bloque, procheDepassement),
+                    service.pilotage(
+                        enRetard, traiteParMoi, periode, bloque, procheDepassement, monService),
                     false,
                     colonne,
                     croissant),

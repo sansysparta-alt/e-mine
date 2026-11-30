@@ -87,7 +87,7 @@ describe("écrans de règles exacts (US-02.10)", () => {
       screen.getByText(
         (_, n) =>
           n?.tagName === "LI" &&
-          n.textContent === "Le délai commence : de « Au dépôt » à « Au paiement »",
+          n.textContent === "Le délai commence : de « Au dépôt » à « Au paiement »",
       ),
     ).toBeVisible();
     expect(screen.queryByText(/en pause/)).toBeNull();

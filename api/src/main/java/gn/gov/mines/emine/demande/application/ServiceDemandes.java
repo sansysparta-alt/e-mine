@@ -257,8 +257,19 @@ public class ServiceDemandes {
       Boolean traiteParMoi,
       String periode,
       Boolean bloque,
-      Boolean procheDepassement) {
+      Boolean procheDepassement,
+      Boolean monService) {
     Instant maintenant = Instant.now();
+    // « Mon service » (recette du lot 6-ter) : dossiers dont le catalogue requiert l'avis du
+    // profil connecté (même règle que « Avis à rendre ») ; sans effet sans avis à rendre.
+    String serviceProfil =
+        Boolean.TRUE.equals(monService)
+            ? utilisateurCourant
+                .get()
+                .filter(moi -> groupesDe(moi).contains(GroupeATraiter.AVIS_A_RENDRE))
+                .map(UtilisateurConnecte::profilCode)
+                .orElse(null)
+            : null;
     CritereDemandes.Pilotage p =
         new CritereDemandes.Pilotage(
             Boolean.TRUE.equals(enRetard),
@@ -266,7 +277,8 @@ public class ServiceDemandes {
             periode == null ? null : periode(periode).debut(maintenant),
             Boolean.TRUE.equals(bloque),
             Boolean.TRUE.equals(procheDepassement),
-            maintenant);
+            maintenant,
+            serviceProfil);
     return p.vide() ? null : p;
   }
 

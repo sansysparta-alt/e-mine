@@ -54,7 +54,7 @@ describe("pièces consultables (fiche de la demande)", () => {
     );
     expect(screen.getAllByText("EIES")).toHaveLength(1);
     expect(screen.getByText(/nouvelle version du 21\/11\/2026/)).toBeInTheDocument();
-    const versions = screen.getByRole("list", { name: "Versions précédentes : EIES" });
+    const versions = screen.getByRole("list", { name: "Versions précédentes : EIES" });
     expect(versions).toHaveTextContent("Version remplacée le 22/11/2026");
     expect(versions).toHaveTextContent("eies-v1.pdf");
     expect(screen.getByText("Accord foncier")).toBeInTheDocument();

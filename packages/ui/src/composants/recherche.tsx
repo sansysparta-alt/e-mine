@@ -110,7 +110,9 @@ export function ChampRecherche({
           }}
           className={cn(
             classesChamp,
-            "pl-9 [&::-webkit-search-cancel-button]:appearance-none",
+            // Pas de flèche ▼ de la liste de suggestions (Chrome) : le champ ne doit pas passer pour une
+            // liste déroulante (recette du lot 6-ter) ; les suggestions s'ouvrent à la saisie.
+            "pl-9 [&::-webkit-calendar-picker-indicator]:hidden! [&::-webkit-search-cancel-button]:appearance-none",
             (surRecherche || texte) && "pr-20",
           )}
         />

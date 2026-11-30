@@ -641,3 +641,52 @@ body.emine {
 .emine h1 {
   line-height: 1.25;
 }
+
+/* ------------------------------------------------- Ordinateur : un seul écran (lot 7) */
+/* Panneau de l'État fixe sur toute la hauteur pendant que le formulaire défile (inscription,
+   erreurs) ; mobile : bandeau en haut, inchangé. */
+@media (min-width: 56.0625rem) {
+  .emine-identite {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Inscription : tient sur un écran d'ordinateur comme la connexion (recette du lot 6-ter) ;
+     espacements resserrés, cibles de 44 px conservées. */
+  .emine-formulaire:has(#kc-register-form) {
+    padding: 1rem 1.5rem;
+  }
+  .emine-carte:has(#kc-register-form) {
+    max-width: 31rem;
+    padding: 1.25rem 2rem 1rem;
+  }
+  .emine-carte:has(#kc-register-form) #kc-page-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+  }
+  .emine-carte:has(#kc-register-form) .form-group,
+  .emine-carte:has(#kc-register-form) .form-horizontal .form-group {
+    margin-bottom: 0.75rem;
+  }
+  .emine-carte:has(#kc-register-form) label {
+    margin-bottom: 0.25rem;
+  }
+  .emine-carte:has(#kc-register-form) .emine-aide-champ {
+    margin: -0.125rem 0 0.25rem;
+  }
+  .emine-carte:has(#kc-register-form) #kc-register-form > .emine-aide-champ {
+    margin-bottom: 0.75rem;
+  }
+  .emine-carte:has(#kc-register-form) .emine-lien-secondaire {
+    margin: 0.25rem 0 0;
+  }
+  .emine-carte:has(#kc-register-form) .emine-pied-carte {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+  }
+  .emine-carte:has(#kc-register-form) .emine-langues {
+    margin-top: 0;
+  }
+}

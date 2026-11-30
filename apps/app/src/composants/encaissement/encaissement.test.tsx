@@ -52,7 +52,7 @@ describe("décisions sur un écart (US-04.9)", () => {
     const decider = vi.fn().mockResolvedValue({ ok: true, valeur: null });
     afficher(<DecisionsEcart element={element({})} decider={decider} />);
     fireEvent.click(screen.getByRole("button", { name: /Rejeter/ }));
-    const boite = screen.getByRole("dialog", { name: "Rejeter ce paiement ?" });
+    const boite = screen.getByRole("dialog", { name: "Rejeter ce paiement ?" });
     expect(within(boite).getByText(/il devra payer à nouveau/)).toBeVisible();
     fireEvent.click(within(boite).getByRole("button", { name: "Rejeter le paiement" }));
     expect(decider).not.toHaveBeenCalled();
@@ -214,7 +214,7 @@ describe("complément d'un paiement insuffisant (US-04.12)", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Demander le complément/ }));
-    const boite = screen.getByRole("dialog", { name: "Demander le complément ?" });
+    const boite = screen.getByRole("dialog", { name: "Demander le complément ?" });
     expect(within(boite).getByText(/n’est pas rejeté/)).toHaveTextContent("1 000 000 GNF");
     fireEvent.click(within(boite).getByRole("button", { name: "Demander le complément" }));
     expect(decider).not.toHaveBeenCalled();

@@ -51,8 +51,11 @@ export function TableauPaiements({
   recherche,
   profil = "usager",
   proposerRemboursement,
+  adaptation,
 }: {
   paiements: PaiementDto[];
+  /** Colonne étroite (fiche d'une demande) : cartes selon la largeur du conteneur. */
+  adaptation?: "ecran" | "conteneur";
   /** Responsable fiscal (R7) : « Proposer un remboursement » sur un paiement payé. */
   proposerRemboursement?: ProposerRemboursement;
   /** Profil qui consulte : libellé du statut et page ouverte par la ligne. */
@@ -76,6 +79,7 @@ export function TableauPaiements({
       cleLigne={(p) => p.reference}
       Lien={LienNext}
       lienLigne={historique || profil === "usager" ? lienDetailPaiement : lienPaiement}
+      adaptation={adaptation}
       colonnes={[
         {
           cle: "reference",

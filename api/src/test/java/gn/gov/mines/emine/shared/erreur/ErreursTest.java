@@ -131,7 +131,7 @@ class ErreursTest extends TestIntegration {
         .andExpect(status().isInternalServerError())
         .andExpect(jsonPath("$.code").value("SYS-001"))
         .andExpect(jsonPath("$.details.incident").value(matchesPattern(uuid)))
-        .andExpect(jsonPath("$.message").value(containsString("Référence de l’incident : ")))
+        .andExpect(jsonPath("$.message").value(containsString("Référence de l’incident : ")))
         .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.not(containsString("NPE"))));
   }
 

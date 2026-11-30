@@ -1,7 +1,7 @@
 {
   "site": {
     "titre": "e-mine · Mines et géologie de Guinée",
-    "description": "Plateforme de démonstration du Ministère des Mines et de la Géologie : demandes en ligne et vérification des documents (données fictives)."
+    "description": "Plateforme de démonstration du Ministère des Mines et de la Géologie : demandes en ligne et vérification des documents (données fictives)."
   },
   "accessibilite": {
     "allerAuContenu": "Aller au contenu principal"
@@ -53,13 +53,13 @@
   "verification": {
     "titre": "Vérifier un document",
     "autre": "Vérifier un autre document",
-    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le document est authentique.",
+    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le document est authentique.",
     "saisie": {
       "presentation": "Scannez le QR du document ou du reçu avec votre téléphone, ou saisissez ci-dessous le code de vérification imprimé sous le QR.",
       "libelle": "Code de vérification ou adresse lue par le QR",
-      "aide": "Le code compte 32 caractères ; il est imprimé sous le QR. Vous pouvez aussi coller l’adresse complète lue par le téléphone.",
+      "aide": "Le code compte 32 caractères ; il est imprimé sous le QR. Vous pouvez aussi coller l’adresse complète lue par le téléphone.",
       "bouton": "Vérifier",
-      "erreur": "Ce n’est pas un code de vérification valide : vérifiez la saisie."
+      "erreur": "Ce n’est pas un code de vérification valide : vérifiez la saisie."
     },
     "authentique": {
       "titre": "Document authentique",
@@ -67,7 +67,7 @@
     },
     "nonValide": {
       "titre": "NON VALIDE",
-      "texte": "Ce document a été révoqué par l’administration : il ne doit plus être accepté."
+      "texte": "Ce document a été révoqué par l’administration : il ne doit plus être accepté."
     },
     "inconnu": {
       "titre": "Aucun document ne correspond à ce code",
@@ -87,7 +87,7 @@
     },
     "fichier": {
       "titre": "Comparer le fichier que l’on vous présente",
-      "explication": "Choisissez le fichier PDF : son empreinte est calculée sur votre appareil, le fichier n’est pas envoyé. La moindre modification change l’empreinte.",
+      "explication": "Choisissez le fichier PDF : son empreinte est calculée sur votre appareil, le fichier n’est pas envoyé. La moindre modification change l’empreinte.",
       "choisir": "Choisir le fichier PDF",
       "champ": "Fichier PDF à comparer avec le document délivré",
       "identique": {
@@ -107,14 +107,14 @@
   "verificationRecu": {
     "titre": "Vérifier un reçu",
     "autre": "Vérifier un autre document ou reçu",
-    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le reçu est authentique.",
+    "confidentialite": "Cette page ne montre aucune donnée personnelle : seulement ce qui permet de savoir si le reçu est authentique.",
     "authentique": {
       "titre": "Reçu authentique",
       "texte": "Ce reçu a bien été émis par la plateforme e-mine pour un paiement confirmé."
     },
     "rembourse": {
       "titre": "Reçu authentique, somme remboursée",
-      "texte": "Ce reçu a bien été émis, mais la somme a depuis été remboursée par le Trésor : il ne prouve plus un paiement acquis."
+      "texte": "Ce reçu a bien été émis, mais la somme a depuis été remboursée par le Trésor : il ne prouve plus un paiement acquis."
     },
     "inconnu": {
       "titre": "Aucun reçu ne correspond à ce code",
@@ -162,24 +162,26 @@
       "ministere": "Ministère des Mines et de la Géologie · République de Guinée",
       "libelle": "Informations sur le site",
       "mentions": "Mentions légales",
-      "demonstration": "Plateforme de démonstration : toutes les données sont fictives.",
+      "demonstration": "Plateforme de démonstration : toutes les données sont fictives.",
       "liensUtiles": "Liens utiles",
       "aide": "Aide",
       "conditions": "Conditions d’utilisation",
       "confidentialite": "Confidentialité",
       "assistance": {
         "titre": "Assistance",
-        "texte": "Une question sur votre démarche ou votre compte ? Écrivez-nous :"
+        "texte": "Une question sur votre démarche ou votre compte ? Écrivez-nous :"
       }
     },
     "langue": "Langue du site",
-    "espaceCourt": "Mon espace"
+    "espaceCourt": "Mon espace",
+    "menuOuvrir": "Ouvrir le menu",
+    "menuFermer": "Fermer le menu"
   },
   "mentionsLegales": {
     "titre": "Mentions légales",
     "demonstration": {
       "titre": "Texte provisoire",
-      "texte": "Ce texte est provisoire : il est à valider par le Service juridique du Ministère avant la mise en service."
+      "texte": "Ce texte est provisoire : il est à valider par le Service juridique du Ministère avant la mise en service."
     },
     "editeur": {
       "titre": "Éditeur",
@@ -191,15 +193,15 @@
     },
     "donnees": {
       "titre": "Données personnelles",
-      "texte": "Les données saisies servent uniquement au traitement de vos démarches auprès du Ministère. Elles ne sont accessibles qu’aux agents habilités ; chaque consultation et chaque modification est tracée. La vérification publique d’un document ou d’un reçu n’affiche aucune donnée personnelle."
+      "texte": "Les données saisies servent uniquement au traitement de vos démarches auprès du Ministère. Elles ne sont accessibles qu’aux agents habilités ; chaque consultation et chaque modification est tracée. La vérification publique d’un document ou d’un reçu n’affiche aucune donnée personnelle."
     },
     "cookies": {
       "titre": "Cookies",
-      "texte": "Le site public n’utilise aucun cookie de mesure d’audience ni de publicité. L’espace connecté n’utilise que les cookies nécessaires : la session de connexion et la langue choisie."
+      "texte": "Le site public n’utilise aucun cookie de mesure d’audience ni de publicité. L’espace connecté n’utilise que les cookies nécessaires : la session de connexion et la langue choisie."
     },
     "accessibilite": {
       "titre": "Accessibilité",
-      "texte": "e-mine vise le niveau AA des règles d’accessibilité WCAG : navigation au clavier, contrastes suffisants, compatibilité avec les lecteurs d’écran."
+      "texte": "e-mine vise le niveau AA des règles d’accessibilité WCAG : navigation au clavier, contrastes suffisants, compatibilité avec les lecteurs d’écran."
     }
   },
   "referentiels": {
@@ -214,7 +216,7 @@
     "titre": "Conditions d’utilisation",
     "provisoire": {
       "titre": "Texte provisoire",
-      "texte": "Ce texte est provisoire : il est à valider par le Service juridique du Ministère avant la mise en service."
+      "texte": "Ce texte est provisoire : il est à valider par le Service juridique du Ministère avant la mise en service."
     },
     "rubriques": {
       "objet": {
@@ -223,15 +225,15 @@
       },
       "compte": {
         "titre": "Votre compte",
-        "texte": "Le compte investisseur est personnel. Il est créé avec votre adresse e-mail, qui doit être confirmée avant le premier accès."
+        "texte": "Le compte investisseur est personnel. Il est créé avec votre adresse e‑mail, qui doit être confirmée avant le premier accès."
       },
       "securite": {
         "titre": "Sécurité du compte",
-        "texte": "Votre mot de passe est personnel : ne le communiquez à personne. Si vous constatez une utilisation que vous n’avez pas faite, changez votre mot de passe et prévenez l’assistance."
+        "texte": "Votre mot de passe est personnel : ne le communiquez à personne. Si vous constatez une utilisation que vous n’avez pas faite, changez votre mot de passe et prévenez l’assistance."
       },
       "demarches": {
         "titre": "Vos demandes",
-        "texte": "Vous êtes responsable de l’exactitude des informations et des pièces que vous déposez. Chaque demande est instruite par les services du Ministère : aucune décision n’est prise automatiquement par la plateforme."
+        "texte": "Vous êtes responsable de l’exactitude des informations et des pièces que vous déposez. Chaque demande est instruite par les services du Ministère : aucune décision n’est prise automatiquement par la plateforme."
       },
       "paiements": {
         "titre": "Paiements",
@@ -239,7 +241,7 @@
       },
       "documents": {
         "titre": "Documents délivrés",
-        "texte": "Les documents délivrés sont signés électroniquement et portent un code QR. Chacun peut en vérifier l’authenticité sur ce site ; la vérification n’affiche aucune donnée personnelle."
+        "texte": "Les documents délivrés sont signés électroniquement et portent un code QR. Chacun peut en vérifier l’authenticité sur ce site ; la vérification n’affiche aucune donnée personnelle."
       },
       "tracabilite": {
         "titre": "Traçabilité",
@@ -247,7 +249,7 @@
       },
       "disponibilite": {
         "titre": "Disponibilité",
-        "texte": "Le Ministère veille à ce que le service soit disponible. Il peut être interrompu pour maintenance ; les interruptions prévues sont annoncées à l’avance quand c’est possible."
+        "texte": "Le Ministère veille à ce que le service soit disponible. Il peut être interrompu pour maintenance ; les interruptions prévues sont annoncées à l’avance quand c’est possible."
       },
       "modification": {
         "titre": "Modification des conditions",
@@ -259,7 +261,7 @@
     "titre": "Politique de confidentialité",
     "provisoire": {
       "titre": "Texte provisoire",
-      "texte": "Ce texte est provisoire : il est à valider par le Service juridique du Ministère avant la mise en service."
+      "texte": "Ce texte est provisoire : il est à valider par le Service juridique du Ministère avant la mise en service."
     },
     "rubriques": {
       "responsable": {
@@ -268,11 +270,11 @@
       },
       "donnees": {
         "titre": "Données collectées",
-        "texte": "Votre identité (prénom, nom), votre adresse e-mail et votre téléphone ; les informations et les pièces de vos demandes ; vos paiements ; le journal de vos connexions et de vos actions."
+        "texte": "Votre identité (prénom, nom), votre adresse e‑mail et votre téléphone ; les informations et les pièces de vos demandes ; vos paiements ; le journal de vos connexions et de vos actions."
       },
       "finalites": {
         "titre": "À quoi elles servent",
-        "texte": "À traiter vos démarches, à vous informer de leur avancement (e-mail, SMS, notifications) et à assurer la sécurité du service. Les indicateurs de pilotage du Ministère sont des totaux, sans donnée personnelle."
+        "texte": "À traiter vos démarches, à vous informer de leur avancement (e‑mail, SMS, notifications) et à assurer la sécurité du service. Les indicateurs de pilotage du Ministère sont des totaux, sans donnée personnelle."
       },
       "destinataires": {
         "titre": "Qui peut les consulter",
@@ -284,7 +286,7 @@
       },
       "securite": {
         "titre": "Sécurité",
-        "texte": "Les échanges sont chiffrés ; l’accès aux données dépend du profil de chaque agent ; les documents délivrés sont signés et conservés sans possibilité de modification."
+        "texte": "Les échanges sont chiffrés ; l’accès aux données dépend du profil de chaque agent ; les documents délivrés sont signés et conservés sans possibilité de modification."
       },
       "droits": {
         "titre": "Vos demandes sur vos données",
@@ -292,45 +294,53 @@
       },
       "cookies": {
         "titre": "Cookies",
-        "texte": "Le site n’utilise aucun cookie de mesure d’audience ni de publicité. Seuls les cookies nécessaires sont utilisés : la langue choisie et, dans votre espace, la session de connexion."
+        "texte": "Le site n’utilise aucun cookie de mesure d’audience ni de publicité. Seuls les cookies nécessaires sont utilisés : la langue choisie et, dans votre espace, la session de connexion."
       }
     }
   },
   "aide": {
     "titre": "Aide",
-    "introduction": "Les réponses aux questions les plus fréquentes. Vous ne trouvez pas la vôtre ?",
+    "introduction": "Les réponses aux questions les plus fréquentes. Vous ne trouvez pas la vôtre ?",
     "lienCatalogue": "Consulter le catalogue",
     "lienVerifier": "Vérifier un document",
     "questions": {
       "qui": {
-        "question": "Qui peut déposer une demande ?",
-        "reponse": "Toute personne ou entreprise qui souhaite obtenir un document du Ministère : elle crée son compte investisseur, puis dépose sa demande en ligne."
+        "question": "Qui peut déposer une demande ?",
+        "reponse": "Toute personne ou entreprise qui souhaite obtenir un document du Ministère : elle crée son compte investisseur, puis dépose sa demande en ligne."
       },
       "compte": {
-        "question": "Comment créer mon compte ?",
-        "reponse": "Choisissez « Accéder à mon espace », puis « Créer un compte ». Saisissez votre prénom, votre nom, votre adresse e-mail, votre téléphone et votre mot de passe, puis ouvrez le lien reçu par e-mail pour activer votre compte."
+        "question": "Comment créer mon compte ?",
+        "reponse": "Choisissez « Accéder à mon espace », puis « Créer un compte ». Saisissez votre prénom, votre nom, votre adresse e‑mail, votre téléphone et votre mot de passe, puis ouvrez le lien reçu par e‑mail pour activer votre compte."
       },
       "documents": {
-        "question": "Quels documents puis-je demander ?",
+        "question": "Quels documents puis-je demander ?",
         "reponse": "Le catalogue présente chaque document avec les pièces à fournir, le délai de traitement et les frais."
       },
       "payer": {
-        "question": "Comment payer les frais ?",
+        "question": "Comment payer les frais ?",
         "reponse": "Après le dépôt, payez en ligne par TrésorPay ou par virement. Chaque paiement confirmé donne un reçu, que chacun peut vérifier."
       },
       "suivre": {
-        "question": "Comment suivre ma demande ?",
-        "reponse": "Votre espace montre chaque étape de votre dossier et ce que vous devez faire. Vous êtes prévenu par e-mail à chaque étape importante."
+        "question": "Comment suivre ma demande ?",
+        "reponse": "Votre espace montre chaque étape de votre dossier et ce que vous devez faire. Vous êtes prévenu par e‑mail à chaque étape importante."
       },
       "verifier": {
-        "question": "Comment vérifier un document ou un reçu ?",
+        "question": "Comment vérifier un document ou un reçu ?",
         "reponse": "Scannez son code QR, ou saisissez son code sur la page « Vérifier un document ». Aucune donnée personnelle n’est affichée."
       },
       "motDePasse": {
         "question": "J’ai oublié mon mot de passe",
-        "reponse": "Sur la page de connexion, choisissez « Mot de passe oublié ? » : vous recevrez un lien pour en choisir un nouveau."
+        "reponse": "Sur la page de connexion, choisissez « Mot de passe oublié ? » : vous recevrez un lien pour en choisir un nouveau."
       }
     },
     "ecrire": "Écrivez à l’assistance"
+  },
+  "introuvable": {
+    "titreOnglet": "Page introuvable",
+    "titre": "Cette page n’existe pas",
+    "description": "L’adresse est peut-être incomplète, ou la page a été déplacée. Vérifiez l’adresse, ou repartez de l’accueil.",
+    "accueil": "Revenir à l’accueil",
+    "catalogue": "Consulter le catalogue",
+    "verifier": "Vérifier un document"
   }
 }

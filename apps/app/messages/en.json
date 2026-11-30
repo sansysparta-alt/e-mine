@@ -79,16 +79,23 @@
         "COMPLEMENT": "Complete"
       },
       "vide": "Nothing for you to do at the moment",
-      "videAide": "Your requests are progressing. You will be notified by e-mail as soon as an action is expected from you.",
+      "videAide": "Your requests are progressing. You will be notified by e‑mail as soon as an action is expected from you.",
       "explicationComplement": "Payment {reference} incomplete: {montant} remains to be paid.",
-      "actionComplement": "Pay the rest"
+      "actionComplement": "Pay the rest",
+      "brouillon": {
+        "titre": "{nombre, plural, one {One request to finish} other {# requests to finish}}",
+        "texte": "{nombre, plural, one {Your draft is not submitted yet. The Ministry sees it only once submitted.} other {Your drafts are not submitted yet. The Ministry sees them only once submitted.}}",
+        "action": "{nombre, plural, one {Resume my draft} other {Resume my drafts}}"
+      }
     },
     "travail": {
       "titre": "{nombre, plural, =0 {Files to process} other {Files to process (#)}}",
-      "voirTout": "See the whole queue",
+      "voirTout": "{nombre, plural, one {View the whole queue (#)} other {View the whole queue (#)}}",
       "commencer": "{nombre, plural, one {Start processing (#)} other {Start processing (#)}}",
       "vide": "Nothing to do for now",
-      "videAide": "Files awaiting your action will appear here."
+      "videAide": "Files awaiting your action will appear here.",
+      "commencerSignataire": "{nombre, plural, one {View the document to sign} other {View the documents to sign (#)}}",
+      "titreSignataire": "{nombre, plural, =0 {Documents to sign} other {Documents to sign (#)}}"
     },
     "periodes": {
       "titre": "Indicator period",
@@ -110,13 +117,15 @@
       "aExaminer": "To examine",
       "aExaminerPrecision": "Fees paid, admissibility to decide",
       "proches": "Close to the deadline",
-      "prochesPrecision": "{pourcent}% of the catalogue time limit or less remaining ({min, plural, one {at least # day} other {at least # days}})"
+      "prochesPrecision": "{pourcent}% of the catalogue time limit or less remaining ({min, plural, one {at least # day} other {at least # days}})",
+      "retardPrecisionService": "Files of your department past the catalogue time limit",
+      "prochesPrecisionService": "Files of your department, {pourcent}% of the time limit or less remaining ({min, plural, one {at least # day} other {at least # days}})"
     },
     "pilotage": {
       "titre": "Steering",
       "retard": {
-        "titre": "{nombre, plural, one {# file overdue against the catalogue time limit} other {# files overdue against the catalogue time limits}}",
-        "texte": "Catalogue time limit counted in calendar days from payment of the filing fee, payment day included, excluding pauses (additional information, duties due), to date.",
+        "titre": "{nombre, plural, one {# file overdue} other {# files overdue}}",
+        "texte": "Files in progress past the catalogue time limit, pauses deducted.",
         "lien": "See overdue files",
         "aucun": "No overdue file as of today",
         "aucunTexte": "All files in progress are within the catalogue time limits."
@@ -142,7 +151,7 @@
       },
       "dansLeDelai": "Issued on time",
       "dansLeDelaiValeur": "{taux}%",
-      "dansLeDelaiPrecision": "{dans} of {total, plural, one {# document issued} other {# documents issued}}",
+      "dansLeDelaiPrecision": "{dans} of {total, plural, one {# document issued} other {# documents issued}}. Delays count files in progress.",
       "rejetees": "Rejected requests",
       "rejeteesPrecision": "Refused in the period, with no effect on the on-time issue rate",
       "dansLeDelaiAucun": "No document issued in the period",
@@ -411,12 +420,12 @@
       "agentVerifier": "The filing fee has been paid. Check the attached documents, then declare the request admissible or inadmissible.",
       "agentAttenteComplement": "Additional information was requested: the request awaits the applicant’s answer until {limite}. The processing time is suspended.",
       "agentInstruire": "Review the request and give your opinion.",
-      "agentDecision": "Opinion given: the signatory's decision is expected.",
+      "agentDecision": "Opinion given: the signatory’s decision is expected.",
       "agentAttenteDroits": "Approval given: the request awaits payment of the duties by the applicant.",
       "agentDelivrer": "The request is ready for issuance: the document can be prepared, signed and issued.",
       "demandeurPayerFrais": "Pay the filing fee ({montant}) so that the one-stop shop officer can review your request.",
       "demandeurCompleter": "Additional information is requested: attach the listed documents and send your answer before {limite}.",
-      "demandeurInstruction": "Your request is being reviewed by the Ministry's services.",
+      "demandeurInstruction": "Your request is being reviewed by the Ministry’s services.",
       "demandeurPayerDroits": "A favourable decision was issued: pay the duties ({droits}) to obtain your document.",
       "demandeurDelivrance": "Your request is ready for issuance: your document is being prepared.",
       "demandeurDelivree": "Your document has been issued: view it, download it or have it checked with its QR code.",
@@ -553,7 +562,8 @@
       "fraisPayes": "Fees paid",
       "document": "Document: {libelle}",
       "bloque": "Blocked (skipped 3 times at their step)",
-      "procheDepassement": "Close to the deadline"
+      "procheDepassement": "Close to the deadline",
+      "monService": "My department"
     },
     "aucuneInterne": "No request has been submitted yet.",
     "aucuneFiltreAide": "Change the search or clear the filters to see the whole list.",
@@ -1313,7 +1323,7 @@
   },
   "travail": {
     "titre": "To do",
-    "description": "Files awaiting your action, oldest first. Start processing: after each action, the next file opens.",
+    "description": "Start processing: after each action, the next file opens.",
     "filtre": "Show",
     "groupes": {
       "tout": "All",
@@ -1324,7 +1334,7 @@
       "sans-reponse": "No answer",
       "avis-a-rendre": "Opinions to give"
     },
-    "commencer": "{nombre, plural, one {Start processing (# file)} other {Start processing (# files)}}",
+    "commencer": "{nombre, plural, one {Start processing (#)} other {Start processing (#)}}",
     "continuer": "{nombre, plural, one {Continue: # file left} other {Continue: # files left}}",
     "fileVide": "No file left in this queue: everything is done.",
     "suivantOuvert": "Here is the next file: {numero}.",
@@ -1374,15 +1384,18 @@
     },
     "serie": {
       "libelle": "Batch processing",
-      "groupe": "Batch processing: {groupe}",
-      "groupes": {
-        "tout": "All",
-        "a-examiner": "To review",
+      "titres": {
+        "tout": "Files to process",
+        "a-examiner": "Requests to review",
+        "avis-a-rendre": "Opinions to give",
+        "sans-reponse": "Unanswered requests for documents",
         "frais-attendus": "Fee pending",
-        "a-decider": "To decide",
-        "a-signer": "To sign"
+        "a-decider": "Decisions to make",
+        "a-signer": "Documents to sign",
+        "signataire": "Documents to sign"
       },
-      "position": "file {position} of {total}",
+      "progression": "{titre}: {position} of {total}",
+      "progressionHorsFile": "{titre}: {reste}",
       "horsFile": "{total, plural, =0 {no file left in the queue} one {# file in the queue} other {# files in the queue}}",
       "precedent": "Previous",
       "passer": "Skip this file",
@@ -1408,7 +1421,8 @@
       "ligne": "{date} · {auteur} · step \"{etape}\"",
       "passeNFois": "{nombre, plural, one {Skipped # time} other {Skipped # times}}",
       "bloqueCourt": "Blocked · skipped {nombre, plural, one {# time} other {# times}}"
-    }
+    },
+    "commencerSignataire": "{nombre, plural, one {View the document to sign} other {View the documents to sign (#)}}"
   },
   "statutsAffiches": {
     "demandeur": {
@@ -2074,7 +2088,7 @@
       },
       "suivre": {
         "question": "How do I know where my request stands?",
-        "reponse": "The request page shows each step completed and what is expected from you. You are informed by notification, e-mail and SMS at each step; the bell at the top of the screen shows the latest notifications."
+        "reponse": "The request page shows each step completed and what is expected from you. You are informed by notification, e‑mail and SMS at each step; the bell at the top of the screen shows the latest notifications."
       },
       "document": {
         "question": "Where do I find my signed document?",
@@ -2098,13 +2112,13 @@
       },
       "compte": {
         "question": "How do I change my language or password?",
-        "reponse": "Open the menu under your name, top right: “My profile” lets you choose the language (French or English) and change your password. Your name, e-mail and profile are managed by the administrator."
+        "reponse": "Open the menu under your name, top right: “My profile” lets you choose the language (French or English) and change your password. Your name, e‑mail and profile are managed by the administrator."
       }
     },
     "contact": {
       "titre": "Contact support",
       "texte": "A question not answered here, a technical problem? Write to support and give your file number.",
-      "email": "E-mail:",
+      "email": "E‑mail:",
       "horaires": "Hours:",
       "horairesValeur": "Monday to Friday, 8 am to 5 pm (Conakry time)"
     },
@@ -2177,7 +2191,7 @@
       },
       "messagerie": {
         "nom": "Messaging",
-        "role": "Notification e-mails and SMS"
+        "role": "Notification e‑mails and SMS"
       }
     },
     "operations": {
@@ -2214,7 +2228,7 @@
       },
       "recherche": {
         "libelle": "Search for an account",
-        "exemple": "Name, e-mail or organisation",
+        "exemple": "Name, e‑mail or organisation",
         "bouton": "Search"
       },
       "colonnes": {
@@ -2244,7 +2258,7 @@
       "vide": {
         "filtre": "No account matches these criteria.",
         "recherche": "No account matches “{texte}”",
-        "conseil": "Check the spelling, or type part of the name, e-mail or organisation. Accents and capitals do not matter.",
+        "conseil": "Check the spelling, or type part of the name, e‑mail or organisation. Accents and capitals do not matter.",
         "effacer": "See all accounts"
       }
     }
@@ -2943,7 +2957,7 @@
     },
     "recherche": {
       "libelle": "Document number, request number or QR link",
-      "exemple": "E.g. DEM-2026-000016",
+      "exemple": "Example: PRE-2026-0003",
       "bouton": "Search"
     },
     "rechercheCarte": {
@@ -2960,8 +2974,8 @@
     },
     "scanner": {
       "action": "Scan QR code",
-      "titre": "Scan the document's QR code",
-      "consigne": "Hold the document's QR code in front of the camera.",
+      "titre": "Scan the document’s QR code",
+      "consigne": "Hold the document’s QR code in front of the camera.",
       "fermer": "Close",
       "cameraRefusee": "The camera is not available. Allow it in your browser, or paste the QR link into the search."
     },

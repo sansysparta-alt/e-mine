@@ -1248,6 +1248,13 @@
             "type" : "boolean"
           }
         }, {
+          "name" : "monService",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
           "name" : "periode",
           "in" : "query",
           "required" : false,

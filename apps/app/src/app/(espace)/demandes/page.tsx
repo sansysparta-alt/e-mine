@@ -46,6 +46,7 @@ export default async function MesDemandes({ searchParams }: Props) {
           vue,
           enRetard: p.enRetard ? true : undefined,
           procheDepassement: p.procheDepassement ? true : undefined,
+          monService: p.monService ? true : undefined,
           traiteParMoi: p.traiteParMoi ? true : undefined,
           bloque: p.bloque ? true : undefined,
           periode: p.periode,
@@ -73,6 +74,7 @@ export default async function MesDemandes({ searchParams }: Props) {
   const indicateurs = {
     enRetard: p.enRetard,
     procheDepassement: p.procheDepassement,
+    monService: p.monService,
     traiteParMoi: p.traiteParMoi,
     bloque: p.bloque,
     periode: p.periode,
@@ -113,6 +115,7 @@ export default async function MesDemandes({ searchParams }: Props) {
     p.procheDepassement
       ? { cle: "procheDepassement", libelle: tActifs("procheDepassement") }
       : null,
+    p.monService ? { cle: "monService", libelle: tActifs("monService") } : null,
     p.traiteParMoi ? { cle: "traiteParMoi", libelle: tActifs("traiteParMoi") } : null,
     p.bloque ? { cle: "bloque", libelle: tActifs("bloque") } : null,
     p.periode
@@ -184,6 +187,7 @@ export default async function MesDemandes({ searchParams }: Props) {
                 vue,
                 enRetard: p.enRetard ? true : undefined,
                 procheDepassement: p.procheDepassement ? true : undefined,
+                monService: p.monService ? true : undefined,
                 traiteParMoi: p.traiteParMoi ? true : undefined,
                 bloque: p.bloque ? true : undefined,
                 periode: p.periode,

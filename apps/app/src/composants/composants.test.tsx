@@ -167,7 +167,13 @@ describe("tableau de bord du demandeur (correctifs ergonomie)", () => {
       "href",
       "/demandes",
     );
-    expect(screen.getByText("Rien à faire de votre côté pour le moment")).toBeVisible();
+    // Recette du lot 6-ter : un brouillon non déposé n'est jamais « Rien à faire ».
+    expect(screen.queryByText("Rien à faire de votre côté pour le moment")).toBeNull();
+    expect(screen.getByText("Une demande à terminer")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Reprendre mon brouillon" })).toHaveAttribute(
+      "href",
+      "/demandes?groupe=brouillons",
+    );
     expect(screen.getByRole("link", { name: "DEM-2026-000001" })).toHaveAttribute(
       "href",
       "/demandes/2",
@@ -184,7 +190,7 @@ describe("tableau de bord du demandeur (correctifs ergonomie)", () => {
         profil="demandeur"
       />,
     );
-    expect(screen.getByText("Vous n'avez encore aucune demande.")).toBeInTheDocument();
+    expect(screen.getByText("Vous n’avez encore aucune demande.")).toBeInTheDocument();
     // Premier usage (lot 6-ter, charte S3) : bienvenue et premières étapes, pas « Vos demandes
     // suivent leur cours » ; l'action suivante dans l'encadré vide.
     expect(screen.getByText("Bienvenue sur e-mine, Fodé")).toBeVisible();
@@ -218,7 +224,7 @@ describe("tableau de bord du guichet (correctifs ergonomie)", () => {
     const attendues: [RegExp, string, string][] = [
       [/Compléments attendus/, "/demandes?statut=complement_requis", "À ce jour"],
       [/Frais attendus/, "/demandes?statut=deposee&fraisPayes=false", "À ce jour"],
-      [/Traités aujourd’hui/, "/demandes?traiteParMoi=1", "Aujourd'hui"],
+      [/Traités aujourd’hui/, "/demandes?traiteParMoi=1", "Aujourd’hui"],
       [/En retard/, "/demandes?enRetard=1", "À ce jour"],
     ];
     for (const [nom, href, periode] of attendues) {
@@ -245,7 +251,9 @@ describe("tableau de bord des décideurs (correctifs ergonomie)", () => {
       />,
     );
     const alerte = screen.getByRole("status", { name: "" });
-    expect(alerte).toHaveTextContent("3 dossiers en retard sur les délais du catalogue");
+    // Bandeau court, sans ton d'alerte (recette du lot 6-ter).
+    expect(alerte).toHaveTextContent("3 dossiers en retard");
+    expect(alerte).toHaveAttribute("data-nature", "info");
     expect(screen.getByRole("link", { name: "Voir les dossiers en retard" })).toHaveAttribute(
       "href",
       "/demandes?enRetard=1",
@@ -278,7 +286,7 @@ describe("tableau de bord des décideurs (correctifs ergonomie)", () => {
       "/a-traiter",
     );
     expect(screen.getByRole("heading", { name: "Répartition par document" })).toBeVisible();
-    expect(screen.getByRole("link", { name: /^Permis d'exploitation/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Permis d.exploitation/ })).toHaveAttribute(
       "href",
       "/demandes?document=PEX",
     );
