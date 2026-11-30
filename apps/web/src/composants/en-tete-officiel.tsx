@@ -10,7 +10,7 @@ export async function EnTeteOfficiel() {
   const t = await getTranslations("enTeteOfficiel");
   return (
     <header className="bg-white">
-      <p className="mx-auto flex max-w-5xl flex-wrap items-baseline justify-center gap-x-2 px-4 py-2 text-center text-sm sm:px-6">
+      <p className="mx-auto flex max-w-5xl flex-wrap items-baseline justify-center gap-x-2 px-4 py-1 text-center text-xs sm:px-6 sm:text-sm">
         <span className="font-bold tracking-wide text-navy uppercase">{t("republique")}</span>
         <span aria-hidden="true" className="text-texte-doux">
           ·

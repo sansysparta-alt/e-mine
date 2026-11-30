@@ -2,7 +2,7 @@ import { Alerte } from "@emine/ui";
 import { getTranslations } from "next-intl/server";
 
 /**
- * Page de texte du site (mentions légales, conditions d'utilisation, confidentialité) : titre,
+ * Page de texte du site (conditions d’utilisation, confidentialité, accessibilité) : titre,
  * avertissement « texte provisoire », rubriques numérotées par leur titre. Un seul gabarit pour
  * les pages juridiques (charte Q4).
  */
@@ -10,7 +10,7 @@ export async function PageTexte({
   espace,
   rubriques,
 }: {
-  espace: "conditions" | "confidentialite";
+  espace: "conditions" | "confidentialite" | "declarationAccessibilite";
   rubriques: readonly string[];
 }) {
   const t = await getTranslations(espace);
@@ -26,9 +26,27 @@ export async function PageTexte({
           <h2 id={`rubrique-${r}`} className="text-xl">
             {t(`rubriques.${r}.titre`)}
           </h2>
-          <p className="text-texte-doux">{t(`rubriques.${r}.texte`)}</p>
+          <p className="text-texte-doux">{avecCourriels(t(`rubriques.${r}.texte`))}</p>
         </section>
       ))}
     </main>
+  );
+}
+
+/** Adresse électronique du texte rendue cliquable (mailto), le reste tel quel. */
+export function avecCourriels(texte: string) {
+  // « e‑mine » s'écrit avec un trait d'union insécable (charte T3) : remis en « - » dans le lien.
+  return texte.split(/([\w.+-]+@[\w-]+(?:[.‑-][\w-]+)*\.[a-z]{2,})/gi).map((morceau, i) =>
+    i % 2 === 1 ? (
+      <a
+        key={morceau}
+        href={`mailto:${morceau.replaceAll("‑", "-")}`}
+        className="font-semibold text-royal underline"
+      >
+        {morceau}
+      </a>
+    ) : (
+      morceau
+    ),
   );
 }

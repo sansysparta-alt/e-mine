@@ -1,11 +1,24 @@
 import type { TypeDocumentDto } from "@emine/api-client";
-import { Carte, formaterGnf } from "@emine/ui";
+import { Carte, correspond, formaterGnf } from "@emine/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { libelleSignataire } from "./signataires";
 
 export type ListeCatalogueProps = {
   documents: TypeDocumentDto[];
 };
+
+/**
+ * Documents qui correspondent à la recherche (lot 7, grande recherche de l'accueil) : chaque mot
+ * dans le code, le nom français ou anglais du document, ou sa famille, accents et majuscules
+ * ignorés. Recherche vide : tout le catalogue.
+ */
+export function filtrerCatalogue(documents: TypeDocumentDto[], recherche: string | undefined) {
+  const q = recherche?.trim() ?? "";
+  if (!q) return documents;
+  return documents.filter((d) =>
+    correspond([d.code, d.libelleFr, d.libelleEn, d.famille.libelle].join(" "), q),
+  );
+}
 
 /** Regroupe les documents par famille, dans l'ordre reçu de l'API. */
 export function parFamille(documents: TypeDocumentDto[]) {

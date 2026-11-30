@@ -98,3 +98,32 @@ describe("recherche pendant la saisie", () => {
     expect(screen.getByRole("combobox", { name: "Rechercher" })).toHaveValue("");
   });
 });
+
+describe("grande recherche d'accueil", () => {
+  it("libellé visible, envoi vers la page indiquée, bouton principal affiché", () => {
+    render(
+      <ChampRecherche
+        grand
+        action="/catalogue"
+        libelle="Quel document recherchez-vous ?"
+        boutonLibelle="Rechercher"
+        suggestions={["Permis d’exploitation"]}
+      />,
+    );
+    const champ = screen.getByLabelText("Quel document recherchez-vous ?");
+    expect(screen.getByText("Quel document recherchez-vous ?")).not.toHaveClass("sr-only");
+    const formulaire = champ.closest("form") as HTMLFormElement;
+    expect(formulaire).toHaveAttribute("action", "/catalogue");
+    expect(formulaire).toHaveAttribute("method", "get");
+    expect(screen.getByRole("button", { name: "Rechercher" })).not.toHaveClass("sr-only");
+  });
+
+  it("la croix vide le champ et rend le focus", () => {
+    render(<ChampRecherche grand libelle="Rechercher" boutonLibelle="Rechercher" />);
+    const champ = screen.getByRole("searchbox", { name: "Rechercher" });
+    fireEvent.change(champ, { target: { value: "permis" } });
+    fireEvent.click(screen.getByRole("button", { name: "Effacer la recherche" }));
+    expect(champ).toHaveValue("");
+    expect(champ).toHaveFocus();
+  });
+});

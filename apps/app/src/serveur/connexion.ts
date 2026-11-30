@@ -30,6 +30,9 @@ export function supplementsConnexion(parametres: {
   }
   const action = ACTIONS[parametres.action ?? ""];
   if (action) s.kc_action = action;
+  // Lot 7 (site public, « Créer un compte investisseur ») : la page d'inscription Keycloak s'ouvre
+  // directement (OIDC `prompt=create`), dans le même flux PKCE que la connexion.
+  if (parametres.action === "inscription") s.prompt = "create";
   return s;
 }
 

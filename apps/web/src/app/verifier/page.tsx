@@ -3,6 +3,7 @@ import { ShieldCheck } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ScannerQr } from "@/composants/scanner-qr";
 import { extraireCode } from "@/composants/verification";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,6 +31,7 @@ export default async function SaisieVerification({ searchParams }: Props) {
     >
       <h1 className="text-3xl sm:text-4xl">{t("titre")}</h1>
       <p className="max-w-2xl text-lg text-texte-doux">{t("saisie.presentation")}</p>
+      <ScannerQr />
       <form method="get" action="/verifier" className="flex flex-col gap-2" noValidate>
         <label htmlFor="code" className="font-semibold">
           {t("saisie.libelle")}

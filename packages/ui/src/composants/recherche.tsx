@@ -31,6 +31,13 @@ export type ChampRechercheProps = {
   suggestions?: string[];
   /** Libellé de la croix qui vide le champ (affichée dès qu'un texte est saisi). */
   libelleVider?: string;
+  /** Page de destination de la recherche (par défaut la page courante), ex. `/catalogue`. */
+  action?: string;
+  /**
+   * Grande recherche d'une page d'accueil : libellé visible au-dessus, champ et bouton plus hauts,
+   * bouton principal toujours affiché, toute la largeur disponible.
+   */
+  grand?: boolean;
 };
 
 /** Nombre maximal de suggestions proposées. */
@@ -53,7 +60,10 @@ export function ChampRecherche({
   delaiMs = DELAI_RECHERCHE_MS,
   suggestions = [],
   libelleVider = "Effacer la recherche",
+  action,
+  grand = false,
 }: ChampRechercheProps) {
+  const idChamp = useId();
   const minuterie = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const champ = useRef<HTMLInputElement>(null);
   const [texte, setTexte] = useState(valeur ?? "");
@@ -71,9 +81,110 @@ export function ChampRecherche({
     MAX_SUGGESTIONS,
   );
 
+  const vider = () => {
+    setTexte("");
+    clearTimeout(minuterie.current);
+    surRecherche?.("");
+    champ.current?.focus();
+  };
+
+  const saisie = (
+    <>
+      <Search
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-texte-doux",
+          grand ? "size-6" : "size-4",
+        )}
+      />
+      <input
+        id={idChamp}
+        type="search"
+        name={nom}
+        ref={champ}
+        value={texte}
+        placeholder={placeholder}
+        autoComplete="off"
+        list={proposees.length > 0 ? idSuggestions : undefined}
+        onChange={(e) => {
+          setTexte(e.target.value);
+          if (!surRecherche) return;
+          const saisi = e.target.value.trim();
+          clearTimeout(minuterie.current);
+          minuterie.current = setTimeout(() => surRecherche(saisi), delaiMs);
+        }}
+        className={cn(
+          classesChamp,
+          // Pas de flèche ▼ de la liste de suggestions (Chrome) : le champ ne doit pas passer pour une
+          // liste déroulante (recette du lot 6-ter) ; les suggestions s'ouvrent à la saisie.
+          "pl-9 [&::-webkit-calendar-picker-indicator]:hidden! [&::-webkit-search-cancel-button]:appearance-none",
+          (surRecherche || texte) && "pr-20",
+          grand && "min-h-14 pr-14 pl-11 text-lg",
+        )}
+      />
+      {proposees.length > 0 ? (
+        <datalist id={idSuggestions}>
+          {proposees.map((x) => (
+            <option key={x} value={x} />
+          ))}
+        </datalist>
+      ) : null}
+      {enCours ? (
+        <Loader2
+          aria-hidden="true"
+          className="absolute top-1/2 right-12 size-4 -translate-y-1/2 text-texte-doux motion-safe:animate-spin"
+        />
+      ) : null}
+    </>
+  );
+
+  const champsCaches = Object.entries(conserver).map(([cle, v]) =>
+    v ? <input key={cle} type="hidden" name={cle} value={v} /> : null,
+  );
+
+  if (grand) {
+    // Grande recherche d'accueil : libellé visible au-dessus (charte F1), champ et bouton principal
+    // côte à côte à l'ordinateur, l'un sous l'autre à 375 px ; la croix reste dans le champ.
+    return (
+      <form
+        method="get"
+        action={action}
+        role="search"
+        className="flex w-full max-w-2xl flex-col gap-2"
+      >
+        {champsCaches}
+        <label htmlFor={idChamp} className="text-lg font-semibold text-navy">
+          {libelle}
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
+            {saisie}
+            {texte ? (
+              <button
+                type="button"
+                aria-label={libelleVider}
+                onClick={vider}
+                className="absolute top-1/2 right-1.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-texte-doux hover:bg-ice"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </button>
+            ) : null}
+          </div>
+          <button
+            type="submit"
+            className="min-h-14 shrink-0 rounded-lg bg-royal px-6 text-lg font-semibold text-white hover:bg-navy"
+          >
+            {boutonLibelle}
+          </button>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <form
       method="get"
+      action={action}
       role="search"
       className="flex w-full max-w-md gap-2"
       onSubmit={(e) => {
@@ -84,62 +195,16 @@ export function ChampRecherche({
         surRecherche((champ?.value ?? "").trim());
       }}
     >
-      {Object.entries(conserver).map(([cle, v]) =>
-        v ? <input key={cle} type="hidden" name={cle} value={v} /> : null,
-      )}
+      {champsCaches}
       <label className="relative min-w-0 flex-1">
         <span className="sr-only">{libelle}</span>
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-texte-doux"
-        />
-        <input
-          type="search"
-          name={nom}
-          ref={champ}
-          value={texte}
-          placeholder={placeholder}
-          autoComplete="off"
-          list={proposees.length > 0 ? idSuggestions : undefined}
-          onChange={(e) => {
-            setTexte(e.target.value);
-            if (!surRecherche) return;
-            const saisi = e.target.value.trim();
-            clearTimeout(minuterie.current);
-            minuterie.current = setTimeout(() => surRecherche(saisi), delaiMs);
-          }}
-          className={cn(
-            classesChamp,
-            // Pas de flèche ▼ de la liste de suggestions (Chrome) : le champ ne doit pas passer pour une
-            // liste déroulante (recette du lot 6-ter) ; les suggestions s'ouvrent à la saisie.
-            "pl-9 [&::-webkit-calendar-picker-indicator]:hidden! [&::-webkit-search-cancel-button]:appearance-none",
-            (surRecherche || texte) && "pr-20",
-          )}
-        />
-        {proposees.length > 0 ? (
-          <datalist id={idSuggestions}>
-            {proposees.map((x) => (
-              <option key={x} value={x} />
-            ))}
-          </datalist>
-        ) : null}
-        {enCours ? (
-          <Loader2
-            aria-hidden="true"
-            className="absolute top-1/2 right-12 size-4 -translate-y-1/2 text-texte-doux motion-safe:animate-spin"
-          />
-        ) : null}
+        {saisie}
       </label>
       {texte ? (
         <button
           type="button"
           aria-label={libelleVider}
-          onClick={() => {
-            setTexte("");
-            clearTimeout(minuterie.current);
-            surRecherche?.("");
-            champ.current?.focus();
-          }}
+          onClick={vider}
           className="-ml-13 flex size-11 shrink-0 items-center justify-center self-center rounded-lg text-texte-doux hover:bg-ice"
         >
           <X aria-hidden="true" className="size-4" />

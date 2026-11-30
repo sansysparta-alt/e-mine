@@ -9,7 +9,6 @@
   "accueil": {
     "titre": "Les démarches minières en ligne",
     "presentation": "Demandez en ligne l’un des {nombre, plural, one {# document} other {# documents}} du Ministère, payez les frais, suivez votre dossier et vérifiez l’authenticité d’un document grâce à son code QR.",
-    "lienCatalogue": "Consulter le catalogue des documents",
     "presentationSansNombre": "Demandez en ligne un document du Ministère, payez les frais, suivez votre dossier et vérifiez l’authenticité d’un document grâce à son code QR.",
     "etapes": {
       "titre": "Comment ça marche",
@@ -32,7 +31,31 @@
         "texte": "Suivez chaque étape de votre dossier. Le document signé se télécharge, avec un code QR que chacun peut vérifier."
       }
     },
-    "lienVerifier": "Vérifier un document"
+    "recherche": {
+      "libelle": "Quel document recherchez-vous ?",
+      "exemple": "Exemple : permis de recherche",
+      "bouton": "Rechercher",
+      "vider": "Effacer la recherche"
+    },
+    "acces": {
+      "titre": "Accès rapides",
+      "demander": {
+        "titre": "Demander un document",
+        "texte": "Trouvez le document qu’il vous faut et déposez votre demande en ligne."
+      },
+      "verifier": {
+        "titre": "Vérifier un document",
+        "texte": "Scannez le QR ou saisissez le code imprimé sous le QR."
+      },
+      "suivre": {
+        "titre": "Suivre ma demande",
+        "texte": "Connectez-vous pour voir où en est votre dossier et ce qu’il vous reste à faire."
+      },
+      "aide": {
+        "titre": "Aide",
+        "texte": "Les réponses aux questions fréquentes et le contact de l’assistance."
+      }
+    }
   },
   "catalogue": {
     "titre": "Catalogue des documents",
@@ -48,7 +71,19 @@
       "titre": "Le catalogue est momentanément indisponible.",
       "conseil": "Réessayez dans quelques minutes."
     },
-    "presentationSansNombre": "Les documents délivrés par le Ministère, avec leur délai de traitement, les pièces à fournir, le signataire et les frais."
+    "presentationSansNombre": "Les documents délivrés par le Ministère, avec leur délai de traitement, les pièces à fournir, le signataire et les frais.",
+    "recherche": {
+      "libelle": "Rechercher un document",
+      "exemple": "Exemple : permis de recherche",
+      "bouton": "Rechercher",
+      "vider": "Effacer la recherche",
+      "resultat": "{nombre, plural, =0 {Aucun document ne correspond} one {# document correspond} other {# documents correspondent}} à « {recherche} ».",
+      "toutAfficher": "Afficher tout le catalogue",
+      "aucun": {
+        "titre": "Aucun document ne correspond à « {recherche} »",
+        "conseil": "Essayez un autre mot, ou le code du document indiqué sur votre dossier. Le catalogue complet reste consultable."
+      }
+    }
   },
   "verification": {
     "titre": "Vérifier un document",
@@ -57,7 +92,7 @@
     "saisie": {
       "presentation": "Scannez le QR du document ou du reçu avec votre téléphone, ou saisissez ci-dessous le code de vérification imprimé sous le QR.",
       "libelle": "Code de vérification ou adresse lue par le QR",
-      "aide": "Le code compte 32 caractères ; il est imprimé sous le QR. Vous pouvez aussi coller l’adresse complète lue par le téléphone.",
+      "aide": "Le code de 32 lettres et chiffres est imprimé sous le QR. Exemple : 4f1c09e2… Vous pouvez aussi coller l’adresse lue par le téléphone.",
       "bouton": "Vérifier",
       "erreur": "Ce n’est pas un code de vérification valide : vérifiez la saisie."
     },
@@ -101,6 +136,22 @@
       "illisible": {
         "titre": "Le fichier n’a pas pu être lu",
         "texte": "Choisissez à nouveau le fichier PDF."
+      }
+    },
+    "scanner": {
+      "bouton": "Scanner le QR",
+      "titre": "Scanner le QR",
+      "viser": "Visez le QR du document ou du reçu : la vérification s’ouvre dès qu’il est lu.",
+      "etranger": "Ce QR n’est pas celui d’un document ou d’un reçu e-mine. Visez le QR imprimé sur le document.",
+      "apercu": "Image de la caméra",
+      "arreter": "Arrêter la caméra",
+      "refus": {
+        "titre": "L’accès à la caméra a été refusé",
+        "texte": "Autorisez la caméra pour ce site dans votre navigateur, ou saisissez le code imprimé sous le QR."
+      },
+      "erreur": {
+        "titre": "La caméra n’a pas pu être ouverte",
+        "texte": "Saisissez le code imprimé sous le QR, ou réessayez."
       }
     }
   },
@@ -159,18 +210,21 @@
       "verifier": "Vérifier un document"
     },
     "pied": {
-      "ministere": "Ministère des Mines et de la Géologie · République de Guinée",
-      "libelle": "Informations sur le site",
       "mentions": "Mentions légales",
       "demonstration": "Plateforme de démonstration : toutes les données sont fictives.",
-      "liensUtiles": "Liens utiles",
       "aide": "Aide",
       "conditions": "Conditions d’utilisation",
       "confidentialite": "Confidentialité",
       "assistance": {
-        "titre": "Assistance",
         "texte": "Une question sur votre démarche ou votre compte ? Écrivez-nous :"
-      }
+      },
+      "services": "Services",
+      "catalogue": "Catalogue des documents",
+      "portail": "Le portail",
+      "accessibilite": "Accessibilité : partiellement conforme",
+      "professionnels": "Professionnels",
+      "creerCompte": "Créer un compte investisseur",
+      "contact": "Contact"
     },
     "langue": "Langue du site",
     "espaceCourt": "Mon espace",
@@ -201,7 +255,7 @@
     },
     "accessibilite": {
       "titre": "Accessibilité",
-      "texte": "e-mine vise le niveau AA des règles d’accessibilité WCAG : navigation au clavier, contrastes suffisants, compatibilité avec les lecteurs d’écran."
+      "texte": "e-mine vise le niveau AA des règles d’accessibilité WCAG 2.1. État actuel : partiellement conforme ; le détail figure sur la page « Accessibilité »."
     }
   },
   "referentiels": {
@@ -342,5 +396,34 @@
     "accueil": "Revenir à l’accueil",
     "catalogue": "Consulter le catalogue",
     "verifier": "Vérifier un document"
+  },
+  "declarationAccessibilite": {
+    "titre": "Accessibilité",
+    "provisoire": {
+      "titre": "Texte provisoire",
+      "texte": "Cette déclaration est provisoire : le Ministère l’arrêtera après un audit complet, avant la mise en service."
+    },
+    "rubriques": {
+      "etat": {
+        "titre": "État de conformité",
+        "texte": "Déclaration établie le 30/11/2026. Le niveau visé est le niveau AA des règles internationales d’accessibilité du web (WCAG 2.1). Le site e-mine y est partiellement conforme : les contrôles automatiques ne relèvent aucune erreur, mais aucun audit complet par un expert n’a encore été mené."
+      },
+      "mesures": {
+        "titre": "Ce qui est vérifié",
+        "texte": "À chaque modification, les pages sont contrôlées automatiquement et mesurées (score d’accessibilité d’au moins 90 sur 100). Elles sont conçues pour s’utiliser entièrement au clavier, sur un écran de téléphone et avec un lecteur d’écran ; les contrastes de couleurs respectent le niveau AA."
+      },
+      "limites": {
+        "titre": "Limites connues",
+        "texte": "Les documents PDF délivrés n’ont pas encore été vérifiés avec un lecteur d’écran. La lecture du QR par la caméra dépend du navigateur ; le code imprimé sous le QR peut toujours être saisi."
+      },
+      "signaler": {
+        "titre": "Signaler une difficulté",
+        "texte": "Si vous ne parvenez pas à utiliser une page ou un service, écrivez à assistance@e‑mine.test : nous vous répondrons et vous proposerons une autre façon d’accéder au service."
+      },
+      "amelioration": {
+        "titre": "Améliorations prévues",
+        "texte": "Un audit complet sera mené avant la mise en service ; cette déclaration sera alors mise à jour, avec la date de l’audit."
+      }
+    }
   }
 }

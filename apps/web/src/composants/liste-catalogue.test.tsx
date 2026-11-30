@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { ListeCatalogue, parFamille } from "./liste-catalogue";
+import { filtrerCatalogue, ListeCatalogue, parFamille } from "./liste-catalogue";
 
 function document(partiel: Partial<TypeDocumentDto>): TypeDocumentDto {
   return {
@@ -88,5 +88,41 @@ describe("catalogue en anglais (US-02.9)", () => {
     expect(screen.getByText("Feasibility study")).toBeInTheDocument();
     expect(screen.queryByText("Étude de faisabilité")).toBeNull();
     expect(screen.getByText("Plan de carrière")).toBeInTheDocument();
+  });
+});
+
+describe("recherche dans le catalogue (lot 7)", () => {
+  const catalogue = [
+    document({}),
+    document({ code: "PRE", libelleFr: "Permis de recherche", libelleEn: "Exploration permit" }),
+    document({
+      code: "AGR",
+      libelleFr: "Agrément de bureau d’études",
+      famille: { code: "AGREMENTS", libelle: "Agréments" },
+    }),
+  ];
+
+  it("chaque mot, sans accents ni majuscules, dans le code, les noms ou la famille", () => {
+    expect(filtrerCatalogue(catalogue, "permis").map((d) => d.code)).toEqual(["PEX", "PRE"]);
+    expect(filtrerCatalogue(catalogue, "RECHERCHE permis").map((d) => d.code)).toEqual(["PRE"]);
+    expect(filtrerCatalogue(catalogue, "exploration").map((d) => d.code)).toEqual(["PRE"]);
+    expect(filtrerCatalogue(catalogue, "agrements").map((d) => d.code)).toEqual(["AGR"]);
+    expect(filtrerCatalogue(catalogue, "pex").map((d) => d.code)).toEqual(["PEX"]);
+  });
+
+  it("recherche vide : tout le catalogue ; rien trouvé : liste vide", () => {
+    expect(filtrerCatalogue(catalogue, "  ")).toHaveLength(3);
+    expect(filtrerCatalogue(catalogue, undefined)).toHaveLength(3);
+    expect(filtrerCatalogue(catalogue, "tracteur")).toEqual([]);
+  });
+});
+
+describe("pages de texte : adresse électronique cliquable (lot 7)", () => {
+  it("l'adresse devient un lien mailto, trait d'union insécable remis en « - »", async () => {
+    const { avecCourriels } = await import("./page-texte");
+    render(<p>{avecCourriels("Écrivez à assistance@e‑mine.test : réponse rapide.")}</p>);
+    const lien = screen.getByRole("link", { name: "assistance@e‑mine.test" });
+    expect(lien).toHaveAttribute("href", "mailto:assistance@e-mine.test");
+    expect(screen.getByText(/réponse rapide/)).toBeInTheDocument();
   });
 });

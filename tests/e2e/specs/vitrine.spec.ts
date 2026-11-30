@@ -31,11 +31,15 @@ const NORMES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 export const PAGES_SITE = [
   "/",
   "/catalogue",
+  // Lot 7 : recherche du catalogue (résultats, puis aucun résultat).
+  "/catalogue?q=permis",
+  "/catalogue?q=tracteur",
   "/verifier",
   "/aide",
   "/mentions-legales",
   "/conditions-utilisation",
   "/confidentialite",
+  "/accessibilite",
 ];
 
 /** Écrans de l'investisseur contrôlés par axe (hors menu : profil, aide, notifications). */
@@ -157,7 +161,8 @@ test("site public : la langue se choisit à côté de l'espace et au pied, et re
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mining procedures online");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.goto(`${SITE}/catalogue`);
-  await expect(page.getByRole("link", { name: "Access my account" })).toBeVisible();
+  // Le lien de l’espace est en haut et au pied (lot 7) : celui de la barre, le premier.
+  await expect(page.getByRole("link", { name: "Access my account" }).first()).toBeVisible();
   // Retour au français par le pied de page.
   await page
     .getByRole("contentinfo")
@@ -168,4 +173,27 @@ test("site public : la langue se choisit à côté de l'espace et au pied, et re
   await expect(
     page.getByRole("contentinfo").getByRole("button", { name: "Français" }),
   ).toHaveAttribute("aria-current", "true");
+});
+
+test("site public : la grande recherche de l'accueil ouvre le catalogue filtré (lot 7)", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/`);
+  await page.getByLabel("Quel document recherchez-vous ?").fill("permis");
+  await page.getByRole("button", { name: "Rechercher", exact: true }).click();
+  await expect(page).toHaveURL(/\/catalogue\?q=permis/);
+  await expect(page.getByRole("status")).toContainText("à « permis »");
+  await page.getByRole("link", { name: "Afficher tout le catalogue" }).click();
+  await expect(page).toHaveURL(/\/catalogue$/);
+});
+
+test("site public : « Créer un compte investisseur » ouvre l'inscription (lot 7)", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/`);
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Créer un compte investisseur" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Créer un compte investisseur");
 });
