@@ -53,6 +53,29 @@ final class RegleInscription {
     return Optional.of(new NouvelInvestisseur(nom, prenom, email, telephone, langue));
   }
 
+  /** Nom, prénom et téléphone que l'investisseur peut modifier lui-même (page Keycloak). */
+  record Identite(String nom, String prenom, String telephone) {}
+
+  /**
+   * Identité modifiable portée par le jeton d'un investisseur (lot 7, recette du lot 6-ter) : mêmes
+   * règles qu'à l'inscription ; vide pour tout autre profil (agents : administration des comptes)
+   * ou si une valeur manque ou est invalide. L'e-mail, identifiant, n'en fait pas partie.
+   */
+  static Optional<Identite> identiteModifiable(Jwt jeton) {
+    if (!estInvestisseur(jeton)) {
+      return Optional.empty();
+    }
+    String nom = texte(jeton, "family_name");
+    String prenom = texte(jeton, "given_name");
+    String telephone = sansEspaces(texte(jeton, "telephone"));
+    if (nom == null || prenom == null || telephone == null) {
+      return Optional.empty();
+    }
+    return TELEPHONE.matcher(telephone).matches()
+        ? Optional.of(new Identite(nom, prenom, telephone))
+        : Optional.empty();
+  }
+
   private static String sansEspaces(String valeur) {
     return valeur == null ? null : valeur.replaceAll("\\s+", "");
   }

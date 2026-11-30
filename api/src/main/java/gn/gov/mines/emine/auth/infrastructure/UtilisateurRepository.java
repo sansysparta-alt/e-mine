@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /** Lecture des comptes e-mine et de leurs droits à partir de l'identifiant Keycloak (jOOQ). */
@@ -62,6 +63,26 @@ class UtilisateurRepository {
                     r.get(PROFIL.LIBELLE),
                     r.get(PROFIL.EST_INTERNE),
                     permissions(r.get(UTILISATEUR.PROFIL_ID))));
+  }
+
+  /**
+   * Recopie le nom, le prénom et le téléphone modifiés par l'investisseur dans Keycloak (D8 :
+   * Keycloak fait foi pour le compte). Rien n'est écrit s'ils n'ont pas changé ; sinon la
+   * modification passe par le journal d'audit (trigger), ancienne et nouvelle valeur.
+   *
+   * @return vrai si la fiche a changé
+   */
+  boolean synchroniserIdentite(long utilisateurId, RegleInscription.Identite identite) {
+    return dsl.update(UTILISATEUR)
+            .set(UTILISATEUR.NOM, identite.nom())
+            .set(UTILISATEUR.PRENOM, identite.prenom())
+            .set(UTILISATEUR.TELEPHONE, identite.telephone())
+            .where(UTILISATEUR.ID.eq(utilisateurId))
+            .and(
+                DSL.row(UTILISATEUR.NOM, UTILISATEUR.PRENOM, UTILISATEUR.TELEPHONE)
+                    .isDistinctFrom(identite.nom(), identite.prenom(), identite.telephone()))
+            .execute()
+        == 1;
   }
 
   /**

@@ -5,7 +5,12 @@ export const MOTIFS = ["deconnecte", "expiree", "erreur"] as const;
 export type Motif = (typeof MOTIFS)[number];
 
 /** Actions demandées à Keycloak depuis l'application (page « Mon profil »). */
-const ACTIONS: Record<string, string> = { "mot-de-passe": "UPDATE_PASSWORD" };
+const ACTIONS: Record<string, string> = {
+  "mot-de-passe": "UPDATE_PASSWORD",
+  // Lot 7 : l'investisseur modifie son nom, son prénom et son téléphone (l'e-mail, identifiant,
+  // reste en lecture seule) ; l'API recopie ensuite ces valeurs dans sa fiche.
+  profil: "UPDATE_PROFILE",
+};
 
 /**
  * Paramètres ajoutés à l'URL de connexion Keycloak : langue de l'interface, motif du message

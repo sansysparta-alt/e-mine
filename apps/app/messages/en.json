@@ -1997,7 +1997,9 @@
       "email": "Email address",
       "profil": "Profile",
       "organisation": "Organisation",
-      "aide": "This information is managed by the platform administrator. Contact them for any correction."
+      "aide": "This information is managed by the platform administrator. Contact them for any correction.",
+      "aideInvestisseur": "You can change your last name, first name and phone number on the secure sign-in page, then come back here. Your e‑mail address is your username and cannot be changed here: to change it, write to support.",
+      "modifier": "Edit my details"
     },
     "langue": {
       "titre": "Language",

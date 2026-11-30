@@ -1997,7 +1997,9 @@
       "email": "Adresse e‑mail",
       "profil": "Profil",
       "organisation": "Organisation",
-      "aide": "Ces informations sont gérées par l’administrateur de la plateforme. Pour une correction, contactez-le."
+      "aide": "Ces informations sont gérées par l’administrateur de la plateforme. Pour une correction, contactez-le.",
+      "aideInvestisseur": "Vous pouvez modifier votre nom, votre prénom et votre téléphone sur la page sécurisée de connexion, puis revenir ici. Votre adresse e‑mail sert d’identifiant et ne se modifie pas ici : pour la changer, écrivez à l’assistance.",
+      "modifier": "Modifier mes informations"
     },
     "langue": {
       "titre": "Langue",

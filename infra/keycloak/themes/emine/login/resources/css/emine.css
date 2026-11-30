@@ -588,6 +588,31 @@ body.emine {
   min-height: 2.75rem;
   font-weight: 600;
 }
+/* « Mes informations » (lot 7) : retour sans rien changer, présenté comme un lien (charte B2),
+   cible de 44 px ; e-mail en lecture seule. */
+.emine .emine-bouton-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--emine-royal);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.emine .emine-libelle-lecture {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: var(--emine-navy);
+}
+.emine .emine-valeur-lecture {
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
 /* Texte lu par les lecteurs d'écran seulement. */
 .emine .emine-sr {
   position: absolute;

@@ -368,6 +368,12 @@ describe("porte d'entrée : paramètres transmis à Keycloak", () => {
       ui_locales: "fr",
       kc_locale: "fr",
     });
+    // Lot 7 : l'investisseur modifie son profil sur la page Keycloak (e-mail en lecture seule).
+    expect(supplementsConnexion({ action: "profil" })).toEqual({
+      ui_locales: "fr",
+      kc_locale: "fr",
+      kc_action: "UPDATE_PROFILE",
+    });
   });
 
   it("reprend la langue du navigateur au premier accès", () => {

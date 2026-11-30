@@ -17,7 +17,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#0a1f44" />
-    <title>${msg("emineTitreOnglet")}</title>
+    <#-- Titre d'onglet propre à chaque page (charte I4, lot 7). -->
+    <#assign idPage = pageId!"">
+    <title><#if idPage == "register">${msg("emineTitreOngletInscription")}<#elseif idPage == "login-update-profile">${msg("emineTitreOngletProfil")}<#elseif idPage == "login-reset-password">${msg("emineTitreOngletMotDePasseOublie")}<#elseif idPage == "login-update-password">${msg("emineTitreOngletMotDePasse")}<#elseif idPage == "login-verify-email">${msg("emineTitreOngletVerification")}<#else>${msg("emineTitreOnglet")}</#if></title>
     <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/icone.svg" />
     <#if themeResources?? && themeResources.stylesCommon?has_content>
         <@themeResourceTags.renderStyles themeResources.stylesCommon url.resourcesCommonPath />

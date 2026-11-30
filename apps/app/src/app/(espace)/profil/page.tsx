@@ -1,5 +1,5 @@
 import { Bouton, Carte, EnTetePage } from "@emine/ui";
-import { KeyRound } from "@emine/ui/icones";
+import { KeyRound, UserPen } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChoixLangue } from "@/composants/session/choix-langue";
@@ -12,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Mon profil (menu sous l'avatar) : identité telle que gérée par l'administrateur, langue de
+ * Mon profil (menu sous l'avatar) : identité (gérée par l'administrateur pour un agent, modifiable
+ * par l'investisseur sur la page Keycloak, sauf l'e-mail), langue de
  * l'interface, modification du mot de passe (page Keycloak à l'identité e-mine).
  */
 export default async function Profil() {
@@ -37,7 +38,21 @@ export default async function Profil() {
           {ligne(t("identite.profil"), await profilAffiche(moi))}
           {moi.organisation ? ligne(t("identite.organisation"), moi.organisation) : null}
         </dl>
-        <p className="mt-3 text-sm text-texte-doux">{t("identite.aide")}</p>
+        {moi.interne ? (
+          <p className="mt-3 text-sm text-texte-doux">{t("identite.aide")}</p>
+        ) : (
+          // Lot 7 (recette du lot 6-ter) : l'investisseur modifie lui-même nom, prénom et téléphone
+          // sur la page sécurisée Keycloak ; l'e-mail, son identifiant, n'y est pas modifiable.
+          <div className="mt-4 flex flex-col gap-3">
+            <p className="text-sm text-texte-doux">{t("identite.aideInvestisseur")}</p>
+            <Bouton asChild variante="secondaire" className="self-start">
+              <a href="/api/auth/login?action=profil&retour=%2Fprofil">
+                <UserPen aria-hidden="true" className="size-5" />
+                {t("identite.modifier")}
+              </a>
+            </Bouton>
+          </div>
+        )}
       </Carte>
 
       <Carte titre={t("langue.titre")}>
