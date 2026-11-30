@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../messages/fr.json";
-import { empreinteSha256, extraireCode } from "./verification";
+import { destinationQr, empreinteSha256, extraireCode } from "./verification";
 import { VerifierFichier } from "./verifier-fichier";
 
 const CODE = "0123456789abcdef0123456789abcdef";
@@ -35,5 +35,17 @@ describe("vérification publique (US-06.5)", () => {
       await screen.findByText("Le fichier ne correspond pas au document délivré"),
     ).toBeVisible();
     expect(screen.getByText(/permis-modifie\.pdf/)).toBeVisible();
+  });
+});
+
+describe("Scanner le QR (lot 7)", () => {
+  it("ouvre la vérification du document ou du reçu, jamais une adresse d'un autre site", () => {
+    expect(destinationQr(`https://e-mine.test/verifier/${CODE}`)).toBe(`/verifier/${CODE}`);
+    expect(destinationQr(`https://e-mine.test/verifier/recu/${CODE}`)).toBe(
+      `/verifier/recu/${CODE}`,
+    );
+    expect(destinationQr(`https://autre.test/piege?x=${CODE}`)).toBe(`/verifier/${CODE}`);
+    expect(destinationQr("https://autre.test/page")).toBeNull();
+    expect(destinationQr(null)).toBeNull();
   });
 });

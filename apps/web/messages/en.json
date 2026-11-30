@@ -9,7 +9,6 @@
   "accueil": {
     "titre": "Mining procedures online",
     "presentation": "Apply online for one of the Ministry’s {nombre, plural, one {# document} other {# documents}}, pay the fees, track your file and check that a document is authentic with its QR code.",
-    "lienCatalogue": "Browse the document catalogue",
     "presentationSansNombre": "Apply online for a Ministry document, pay the fees, track your file and check that a document is authentic with its QR code.",
     "etapes": {
       "titre": "How it works",
@@ -32,7 +31,31 @@
         "texte": "Follow each step of your file. The signed document is downloaded with a QR code anyone can check."
       }
     },
-    "lienVerifier": "Verify a document"
+    "recherche": {
+      "libelle": "Which document are you looking for?",
+      "exemple": "Example: exploration permit",
+      "bouton": "Search",
+      "vider": "Clear the search"
+    },
+    "acces": {
+      "titre": "Quick access",
+      "demander": {
+        "titre": "Request a document",
+        "texte": "Find the document you need and file your request online."
+      },
+      "verifier": {
+        "titre": "Verify a document",
+        "texte": "Scan the QR code or enter the code printed below it."
+      },
+      "suivre": {
+        "titre": "Track my request",
+        "texte": "Sign in to see where your file stands and what you still need to do."
+      },
+      "aide": {
+        "titre": "Help",
+        "texte": "Answers to frequently asked questions and the support contact."
+      }
+    }
   },
   "catalogue": {
     "titre": "Document catalogue",
@@ -48,7 +71,19 @@
       "titre": "The catalogue is temporarily unavailable.",
       "conseil": "Please try again in a few minutes."
     },
-    "presentationSansNombre": "The documents issued by the Ministry, with their processing time, supporting documents, signatory and fees."
+    "presentationSansNombre": "The documents issued by the Ministry, with their processing time, supporting documents, signatory and fees.",
+    "recherche": {
+      "libelle": "Search for a document",
+      "exemple": "Example: exploration permit",
+      "bouton": "Search",
+      "vider": "Clear the search",
+      "resultat": "{nombre, plural, =0 {No document matches} one {# document matches} other {# documents match}} “{recherche}”.",
+      "toutAfficher": "Show the whole catalogue",
+      "aucun": {
+        "titre": "No document matches “{recherche}”",
+        "conseil": "Try another word, or the document code shown on your file. The full catalogue is still available."
+      }
+    }
   },
   "verification": {
     "titre": "Verify a document",
@@ -57,7 +92,7 @@
     "saisie": {
       "presentation": "Scan the QR code of the document or receipt with your phone, or enter below the verification code printed under the QR code.",
       "libelle": "Verification code or address read from the QR code",
-      "aide": "The code has 32 characters; it is printed under the QR code. You can also paste the full address read by the phone.",
+      "aide": "The 32-character code is printed below the QR code. Example: 4f1c09e2… You can also paste the address read by your phone.",
       "bouton": "Verify",
       "erreur": "This is not a valid verification code: check what you typed."
     },
@@ -101,6 +136,22 @@
       "illisible": {
         "titre": "The file could not be read",
         "texte": "Choose the PDF file again."
+      }
+    },
+    "scanner": {
+      "bouton": "Scan the QR code",
+      "titre": "Scan the QR code",
+      "viser": "Point the camera at the QR code of the document or receipt: the verification opens as soon as it is read.",
+      "etranger": "This QR code does not belong to an e-mine document or receipt. Point the camera at the QR code printed on the document.",
+      "apercu": "Camera image",
+      "arreter": "Stop the camera",
+      "refus": {
+        "titre": "Camera access was denied",
+        "texte": "Allow the camera for this site in your browser, or enter the code printed below the QR code."
+      },
+      "erreur": {
+        "titre": "The camera could not be opened",
+        "texte": "Enter the code printed below the QR code, or try again."
       }
     }
   },
@@ -159,18 +210,21 @@
       "verifier": "Verify a document"
     },
     "pied": {
-      "ministere": "Ministry of Mines and Geology · Republic of Guinea",
-      "libelle": "Site information",
       "mentions": "Legal notice",
       "demonstration": "Demonstration platform: all data is fictitious.",
-      "liensUtiles": "Useful links",
       "aide": "Help",
       "conditions": "Terms of use",
       "confidentialite": "Privacy",
       "assistance": {
-        "titre": "Support",
         "texte": "A question about your request or your account? Write to us:"
-      }
+      },
+      "services": "Services",
+      "catalogue": "Document catalogue",
+      "portail": "About the portal",
+      "accessibilite": "Accessibility: partially compliant",
+      "professionnels": "Professionals",
+      "creerCompte": "Create an investor account",
+      "contact": "Contact"
     },
     "langue": "Site language",
     "espaceCourt": "My account",
@@ -201,7 +255,7 @@
     },
     "accessibilite": {
       "titre": "Accessibility",
-      "texte": "e-mine aims for WCAG level AA: keyboard navigation, sufficient contrast, screen reader compatibility."
+      "texte": "e-mine aims for level AA of the WCAG 2.1 accessibility guidelines. Current status: partially compliant; details are on the “Accessibility” page."
     }
   },
   "referentiels": {
@@ -342,5 +396,34 @@
     "accueil": "Back to the home page",
     "catalogue": "Browse the catalogue",
     "verifier": "Verify a document"
+  },
+  "declarationAccessibilite": {
+    "titre": "Accessibility",
+    "provisoire": {
+      "titre": "Provisional text",
+      "texte": "This statement is provisional: the Ministry will adopt it after a full audit, before the service goes live."
+    },
+    "rubriques": {
+      "etat": {
+        "titre": "Compliance status",
+        "texte": "Statement drawn up on 30/11/2026. The target is level AA of the international web accessibility guidelines (WCAG 2.1). The e-mine site is partially compliant: automated checks find no errors, but no full audit by an expert has been carried out yet."
+      },
+      "mesures": {
+        "titre": "What is checked",
+        "texte": "With every change, pages are checked automatically and measured (accessibility score of at least 90 out of 100). They are designed to be used entirely with a keyboard, on a phone screen and with a screen reader; colour contrasts meet level AA."
+      },
+      "limites": {
+        "titre": "Known limitations",
+        "texte": "Issued PDF documents have not yet been checked with a screen reader. Reading the QR code with the camera depends on the browser; the code printed below the QR code can always be entered."
+      },
+      "signaler": {
+        "titre": "Report a difficulty",
+        "texte": "If you cannot use a page or a service, write to assistance@e-mine.test: we will reply and offer you another way to access the service."
+      },
+      "amelioration": {
+        "titre": "Planned improvements",
+        "texte": "A full audit will be carried out before the service goes live; this statement will then be updated with the audit date."
+      }
+    }
   }
 }

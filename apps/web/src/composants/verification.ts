@@ -18,3 +18,14 @@ export async function empreinteSha256(contenu: ArrayBuffer): Promise<string> {
     .map((o) => o.toString(16).padStart(2, "0"))
     .join("");
 }
+
+/**
+ * Page du site à ouvrir pour le texte lu dans un QR (lot 7, « Scanner le QR ») : la vérification
+ * du reçu si l'adresse lue est celle d'un reçu, sinon celle du document ; null si le texte ne
+ * contient aucun code. Seul le code est repris : une adresse d'un autre site n'est jamais suivie.
+ */
+export function destinationQr(texte: string | undefined | null): string | null {
+  const code = extraireCode(texte);
+  if (!code) return null;
+  return /\/verifier\/recu\//i.test(texte ?? "") ? `/verifier/recu/${code}` : `/verifier/${code}`;
+}

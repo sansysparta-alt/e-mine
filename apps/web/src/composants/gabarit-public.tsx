@@ -20,6 +20,11 @@ export function adresseConnexion(): string {
   return `${adresseEspace()}/api/auth/login`;
 }
 
+/** Création d'un compte investisseur : la page d'inscription Keycloak, ouverte directement. */
+export function adresseInscription(): string {
+  return `${adresseEspace()}/api/auth/login?action=inscription`;
+}
+
 /** Adresse de l'assistance : la même que sur la page de connexion (thème Keycloak). */
 export const ADRESSE_ASSISTANCE = "assistance@e-mine.test";
 
@@ -36,7 +41,7 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
       {/* Barre e-mine fixe en haut au défilement ; l'en-tête officiel et la bande défilent (recette
           du lot 6-ter). Mobile : marque, langue, espace, puis le bouton du menu. */}
       <div className="sticky top-0 z-40 bg-navy shadow-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-x-2 px-4 py-2 sm:gap-x-3 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-x-2 px-4 py-1 sm:gap-x-3 sm:px-6">
           <Link
             href="/"
             className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg text-white"
@@ -80,63 +85,84 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
       <div className="flex-1">{children}</div>
       <footer className="mt-10 border-t border-bordure bg-white">
         <BandeNationale />
-        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:grid-cols-3 sm:px-6">
-          <div className="flex flex-col gap-2">
-            <p className="font-titre text-lg font-bold text-navy">e-mine</p>
-            <p className="text-sm text-texte-doux">{t("pied.ministere")}</p>
-          </div>
-          <nav aria-labelledby="pied-liens" className="flex flex-col gap-1">
-            <h2 id="pied-liens" className="font-texte text-base font-semibold text-navy">
-              {t("pied.liensUtiles")}
-            </h2>
-            <ul className="flex flex-col text-sm">
-              <li>
-                <LienPied href="/catalogue">{t("menu.catalogue")}</LienPied>
-              </li>
-              <li>
-                <LienPied href="/verifier">{t("menu.verifier")}</LienPied>
-              </li>
-              <li>
-                <LienPied href="/aide">{t("pied.aide")}</LienPied>
-              </li>
-            </ul>
-          </nav>
-          <section aria-labelledby="pied-assistance" className="flex flex-col gap-1">
-            <h2 id="pied-assistance" className="font-texte text-base font-semibold text-navy">
-              {t("pied.assistance.titre")}
+        {/* Pied en colonnes (lot 7) : Services, Le portail, Professionnels, Contact ; une colonne
+            par ligne à 375 px, deux à la tablette, quatre à l'ordinateur. */}
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:gap-8 sm:px-6 lg:grid-cols-4">
+          <ColonnePied id="pied-services" titre={t("pied.services")}>
+            <li>
+              <LienPied href="/catalogue">{t("pied.catalogue")}</LienPied>
+            </li>
+            <li>
+              <LienPied href="/verifier">{t("menu.verifier")}</LienPied>
+            </li>
+            <li>
+              <LienPied href="/aide">{t("pied.aide")}</LienPied>
+            </li>
+          </ColonnePied>
+          <ColonnePied id="pied-portail" titre={t("pied.portail")}>
+            <li>
+              <LienPied href="/accessibilite">{t("pied.accessibilite")}</LienPied>
+            </li>
+            <li>
+              <LienPied href="/mentions-legales">{t("pied.mentions")}</LienPied>
+            </li>
+            <li>
+              <LienPied href="/conditions-utilisation">{t("pied.conditions")}</LienPied>
+            </li>
+            <li>
+              <LienPied href="/confidentialite">{t("pied.confidentialite")}</LienPied>
+            </li>
+          </ColonnePied>
+          <ColonnePied id="pied-professionnels" titre={t("pied.professionnels")}>
+            <li>
+              <LienExterne href={adresseInscription()}>{t("pied.creerCompte")}</LienExterne>
+            </li>
+            <li>
+              <LienExterne href={adresseConnexion()}>{t("espace")}</LienExterne>
+            </li>
+          </ColonnePied>
+          <section aria-labelledby="pied-contact" className="flex min-w-0 flex-col gap-1">
+            <h2 id="pied-contact" className="font-texte text-base font-semibold text-navy">
+              {t("pied.contact")}
             </h2>
             <p className="text-sm text-texte-doux">{t("pied.assistance.texte")}</p>
             <a
               href={`mailto:${ADRESSE_ASSISTANCE}`}
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-royal underline"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold break-all text-royal underline"
             >
-              <Mail aria-hidden="true" className="size-4" />
+              <Mail aria-hidden="true" className="size-4 shrink-0" />
               {ADRESSE_ASSISTANCE}
             </a>
           </section>
         </div>
         <div className="border-t border-bordure">
           <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-4 text-sm text-texte-doux sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <nav aria-label={t("pied.libelle")}>
-              <ul className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-4">
-                <li>
-                  <LienPied href="/mentions-legales">{t("pied.mentions")}</LienPied>
-                </li>
-                <li>
-                  <LienPied href="/conditions-utilisation">{t("pied.conditions")}</LienPied>
-                </li>
-                <li>
-                  <LienPied href="/confidentialite">{t("pied.confidentialite")}</LienPied>
-                </li>
-              </ul>
-            </nav>
+            <p>{t("pied.demonstration")}</p>
             <ChoixLangue libelle={t("langue")} />
           </div>
-          <p className="mx-auto max-w-5xl px-4 pb-6 text-sm text-texte-doux sm:px-6">
-            {t("pied.demonstration")}
-          </p>
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Colonne du pied de page : titre et liste de liens, nommée par son titre. */
+function ColonnePied({ id, titre, children }: { id: string; titre: string; children: ReactNode }) {
+  return (
+    <nav aria-labelledby={id} className="flex flex-col gap-1">
+      <h2 id={id} className="font-texte text-base font-semibold text-navy">
+        {titre}
+      </h2>
+      <ul className="flex flex-col text-sm">{children}</ul>
+    </nav>
+  );
+}
+
+/** Lien du pied vers l'espace connecté (autre application) : même forme que les liens du site. */
+function LienExterne({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} className="inline-flex min-h-11 items-center underline sm:min-h-8">
+      {children}
+    </a>
   );
 }

@@ -374,6 +374,12 @@ describe("porte d'entrée : paramètres transmis à Keycloak", () => {
       kc_locale: "fr",
       kc_action: "UPDATE_PROFILE",
     });
+    // Lot 7 : « Créer un compte investisseur » du site ouvre directement l'inscription.
+    expect(supplementsConnexion({ action: "inscription", langue: "en" })).toEqual({
+      ui_locales: "en",
+      kc_locale: "en",
+      prompt: "create",
+    });
   });
 
   it("reprend la langue du navigateur au premier accès", () => {
