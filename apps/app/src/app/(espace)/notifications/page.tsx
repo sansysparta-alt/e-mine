@@ -1,4 +1,5 @@
 import { listerNotifications } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
 import { BellOff, CheckCheck } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -22,7 +23,15 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string; filtre?: 
  * marquer comme lu ». Chaque ligne ouvre le dossier et marque la notification comme lue ; une
  * action encore attendue (payer les droits, compléter) a son bouton.
  */
-export default async function Notifications({ searchParams }: Props) {
+export default async function Notifications(props: Props) {
+  return (
+    <TraductionsClient espaces={["notifications", "pagination"]}>
+      <ContenuNotifications {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuNotifications({ searchParams }: Props) {
   const p = await searchParams;
   const t = await getTranslations("notifications");
   // Un agent ne reçoit pas les étapes « de ses dossiers » : textes propres à son profil.

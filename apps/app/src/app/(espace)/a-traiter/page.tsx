@@ -1,4 +1,5 @@
 import { compterATraiter, listerDemandes } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Bouton, EnTetePage, EtatVide, FiltresPastilles } from "@emine/ui";
 import { ArrowRight, Inbox, Play } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -35,7 +36,15 @@ type Props = { searchParams: Promise<ParametresTravail> };
  * signer), avec leur nombre, l'action attendue sur chaque dossier, les plus anciens d'abord, et le
  * traitement en série (« Commencer le traitement »).
  */
-export default async function ATraiter({ searchParams }: Props) {
+export default async function ATraiter(props: Props) {
+  return (
+    <TraductionsClient espaces={["exports", "pagination", "rechercheListe"]}>
+      <ContenuATraiter {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuATraiter({ searchParams }: Props) {
   const moi = await chargerMoi();
   if (!moi.interne) notFound();
   // Règle « À traiter » : calculée par l'API, la même que pour « Mes demandes » et le tableau de bord.

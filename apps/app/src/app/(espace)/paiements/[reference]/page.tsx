@@ -1,4 +1,5 @@
 import { ErreurApi, lireDemande, lirePaiement, type PaiementDto } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
   BadgeStatut,
@@ -51,7 +52,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * montant exact, la référence et la date limite, et recueille le justificatif (« J'ai effectué le
  * virement ») ; une fois déclaré, elle dit qu'il est en cours de vérification.
  */
-export default async function DetailPaiement({ params }: Props) {
+export default async function DetailPaiement(props: Props) {
+  return (
+    <TraductionsClient espaces={["detailPaiement", "paiement", "visualiseur"]}>
+      <ContenuDetailPaiement {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuDetailPaiement({ params }: Props) {
   const { reference } = await params;
   if (!REFERENCE.test(reference)) notFound();
   const moi = await chargerMoi();

@@ -80,6 +80,7 @@ pnpm db:seed                 # personas de démo (après le 1er démarrage de l'
 pnpm signature:certificat    # certificat PKCS#12 de démonstration (infra/signature/, exclu de Git)
 pnpm db:codegen              # jOOQ forcé (Testcontainers : infra ARRÊTÉE) · pnpm api:client (orval)
 pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
+pnpm verifier:complet        # lint, types, tests front, format, back complet (pnpm dev arrêté) ; puis pnpm e2e
 pnpm e2e:fumee               # chaque écran de chaque profil s'ouvre sans erreur, 375 px compris (services démarrés)
 pnpm recette:captures -- --chemins=/remboursements -g FISCAL   # captures 1280 et 375 px → tests/e2e/captures/
 ./mvnw -pl api verify        # mvnw.cmd sous Windows ; ne pas lancer en même temps que infra:up
@@ -195,6 +196,7 @@ Une seule charte pour **tout écran, existant ou nouveau** : site public, pages 
 
 **Contrôles**
 - À chaque story : lint et tests **des modules touchés**, corrigés jusqu'au vert ; relire son diff ; **contre-épreuve** (une erreur volontaire fait échouer un test, puis l'annuler).
+- **Avant chaque push**, dès qu'un **texte partagé** (messages, notifications, erreurs), un **composant commun** (`packages/ui`) ou le **thème Keycloak** est touché : **suite complète du back et toutes les specs E2E** (`pnpm dev` arrêté : `pnpm verifier:complet` ; puis services démarrés : `pnpm e2e`) ; un écran mobile garde de la marge (contrôle à 320 px). Serveurs lancés pour un test : arrêtés après (L-17).
 - Pipeline complet en CI (E2E et test de fumée compris) ; il **ne bloque jamais le travail** : un échec se corrige sur la branche concernée.
 - Hooks (`docs/05` §9) : corriger les erreurs signalées, ne jamais désactiver un hook.
 

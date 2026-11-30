@@ -1,8 +1,8 @@
 import { LienEvitement } from "@emine/ui";
 import type { Metadata, Viewport } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +23,9 @@ export default async function Disposition({ children }: { children: ReactNode })
     <html lang={langue}>
       <body className="min-h-dvh antialiased">
         <LienEvitement>{t("allerAuContenu")}</LienEvitement>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* Lot 7 : plus toutes les traductions à chaque page ; celles de la page d'erreur ici,
+            celles du gabarit et de chaque page là où elles servent (TraductionsClient). */}
+        <TraductionsClient espaces={["etats"]}>{children}</TraductionsClient>
       </body>
     </html>
   );

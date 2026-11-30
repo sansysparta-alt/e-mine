@@ -5,6 +5,7 @@ import {
   listerCanauxNotification,
   type VersionRegleDelaiDto,
 } from "@emine/api-client";
+import { TraductionsClient } from "@/i18n/traductions-client";
 import { Alerte, Bouton, Carte, EnTetePage, formaterDate } from "@emine/ui";
 import { FilePen } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -55,7 +56,15 @@ function dans(d: DetailRegleDelaiDto, etat: string): VersionRegleDelaiDto | unde
  * notification (réglés par l'administrateur, aussitôt). Choix provisoires à faire valider par le
  * Ministère.
  */
-export default async function Parametres({ searchParams }: Props) {
+export default async function Parametres(props: Props) {
+  return (
+    <TraductionsClient espaces={["catalogue", "gouvernance", "instruction", "parametres"]}>
+      <ContenuParametres {...props} />
+    </TraductionsClient>
+  );
+}
+
+async function ContenuParametres({ searchParams }: Props) {
   const moi = await chargerMoi();
   const admin = moi.permissions.includes("PARAMETRER");
   if (!moi.interne || (!admin && !moi.permissions.includes("VALIDER_CATALOGUE"))) notFound();
