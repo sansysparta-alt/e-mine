@@ -72,9 +72,9 @@ class SeedTest extends TestIntegration {
 
   @Test
   void leCatalogueEtLesTarifsSontDisponibles() throws SQLException {
-    // 15 documents au catalogue, dont CEX et KIM désactivés pour la V1 (V26).
-    assertThat(compter("SELECT count(*) FROM type_document")).isEqualTo(15);
-    assertThat(compter("SELECT count(*) FROM type_document WHERE actif")).isEqualTo(13);
+    // 28 documents au catalogue (décret D/2014/012, V44), dont CEX et KIM désactivés (V26).
+    assertThat(compter("SELECT count(*) FROM type_document")).isEqualTo(28);
+    assertThat(compter("SELECT count(*) FROM type_document WHERE actif")).isEqualTo(26);
     assertThat(
             compter(
                 "SELECT count(*) FROM type_document td WHERE NOT EXISTS (SELECT 1 FROM tarif t"

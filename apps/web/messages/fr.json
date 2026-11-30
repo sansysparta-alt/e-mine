@@ -83,7 +83,14 @@
         "titre": "Aucun document ne correspond à « {recherche} »",
         "conseil": "Essayez un autre mot, ou le code du document indiqué sur votre dossier. Le catalogue complet reste consultable."
       }
-    }
+    },
+    "categories": {
+      "TITRES_CPDM": "Titres miniers (CPDM)",
+      "AUTORISATIONS_DNM": "Autorisations (DNM)",
+      "EXPLOSIFS": "Explosifs civils",
+      "AUTRES": "Autres services du Ministère"
+    },
+    "provisoire": "Pièces, délai et frais provisoires, à confirmer par le Ministère."
   },
   "verification": {
     "titre": "Vérifier un document",
@@ -261,9 +268,10 @@
   "referentiels": {
     "signataires": {
       "ministre": "Ministre",
-      "directeurGeneral": "Directeur général",
+      "directeurGeneral": "Directeur national des Mines",
       "directeurNational": "Directeur national des Mines",
-      "chefBne": "Chef du BNE"
+      "chefBne": "Chef du BNE",
+      "president": "Président de la République"
     }
   },
   "conditions": {

@@ -83,7 +83,14 @@
         "titre": "No document matches “{recherche}”",
         "conseil": "Try another word, or the document code shown on your file. The full catalogue is still available."
       }
-    }
+    },
+    "categories": {
+      "TITRES_CPDM": "Mining titles (CPDM)",
+      "AUTORISATIONS_DNM": "Authorisations (DNM)",
+      "EXPLOSIFS": "Civil explosives",
+      "AUTRES": "Other Ministry services"
+    },
+    "provisoire": "Provisional required files, processing time and fees, to be confirmed by the Ministry."
   },
   "verification": {
     "titre": "Verify a document",
@@ -261,9 +268,10 @@
   "referentiels": {
     "signataires": {
       "ministre": "Minister",
-      "directeurGeneral": "Director General",
+      "directeurGeneral": "National Director of Mines",
       "directeurNational": "National Director of Mines",
-      "chefBne": "Head of the BNE"
+      "chefBne": "Head of the BNE",
+      "president": "President of the Republic"
     }
   },
   "conditions": {

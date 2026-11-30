@@ -97,7 +97,7 @@ class DelivranceTest extends TestIntegration {
     try (PDDocument doc = Loader.loadPDF(pdf)) {
       assertThat(new PDFTextStripper().getText(doc))
           .contains(numero)
-          .contains("Permis d'exploitation")
+          .contains("Permis d’exploitation")
           .contains("Le Ministre")
           .contains("Dossier conforme.");
     }

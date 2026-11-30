@@ -120,6 +120,10 @@ public class VersionDocumentRepository {
             c.piecesEn().isEmpty() ? null : RegleFiche.piecesCles(c.piecesEn()))
         .set(VERSION_DOCUMENT.INSTRUIT_PAR_EN, c.instruitParEn())
         .set(VERSION_DOCUMENT.SIGNE_PAR, c.signataire())
+        .set(VERSION_DOCUMENT.SIGLE, c.sigle())
+        .set(VERSION_DOCUMENT.CATEGORIE, c.categorie())
+        .set(VERSION_DOCUMENT.SERVICE_REGISTRE, c.serviceRegistre())
+        .set(VERSION_DOCUMENT.VALEURS_PROVISOIRES, c.valeursProvisoires())
         .set(
             VERSION_DOCUMENT.SIGNATAIRE_PROFIL_ID,
             DSL.select(TITRE_SIGNATAIRE.PROFIL_ID)
@@ -229,7 +233,11 @@ public class VersionDocumentRepository {
             r.get(VERSION_DOCUMENT.DROITS_GNF),
             r.get(VERSION_DOCUMENT.ATTESTATION_GNF),
             TypeDocumentRepository.pieces(r.get(VERSION_DOCUMENT.PIECES_CLES_EN)),
-            r.get(VERSION_DOCUMENT.INSTRUIT_PAR_EN)),
+            r.get(VERSION_DOCUMENT.INSTRUIT_PAR_EN),
+            r.get(VERSION_DOCUMENT.SIGLE),
+            r.get(VERSION_DOCUMENT.CATEGORIE),
+            r.get(VERSION_DOCUMENT.SERVICE_REGISTRE),
+            r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES)),
         r.get(VERSION_DOCUMENT.MOTIF),
         proposant == null || proposant.isBlank() ? null : proposant,
         r.get(VERSION_DOCUMENT.PROPOSEE_LE),

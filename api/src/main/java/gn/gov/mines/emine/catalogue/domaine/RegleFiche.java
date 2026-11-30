@@ -77,10 +77,11 @@ public final class RegleFiche {
   /**
    * Un champ modifié par une version.
    *
-   * @param champ {@code libelleFr}, {@code libelleEn}, {@code pieces}, {@code piecesEn}, {@code
-   *     delaiJours}, {@code instruitPar}, {@code instruitParEn}, {@code signataire}, {@code avis},
-   *     {@code actif}, {@code fraisDossierGnf}, {@code droitsGnf} ou {@code attestationGnf}
-   *     (montants en GNF entiers)
+   * @param champ {@code sigle}, {@code libelleFr}, {@code libelleEn}, {@code pieces}, {@code
+   *     piecesEn}, {@code delaiJours}, {@code instruitPar}, {@code instruitParEn}, {@code
+   *     signataire}, {@code avis}, {@code categorie}, {@code serviceRegistre}, {@code actif},
+   *     {@code fraisDossierGnf}, {@code droitsGnf}, {@code attestationGnf} (montants en GNF
+   *     entiers) ou {@code valeursProvisoires}
    * @param avant valeur de la fiche de référence, en texte ({@code null} si vide)
    * @param apres valeur proposée, en texte ({@code null} si vide)
    */
@@ -89,6 +90,7 @@ public final class RegleFiche {
   /** Changements de {@code apres} par rapport à {@code avant}, dans l'ordre de la fiche. */
   public static List<Changement> changements(ContenuFiche avant, ContenuFiche apres) {
     List<Changement> c = new ArrayList<>();
+    ajouter(c, "sigle", avant.sigle(), apres.sigle());
     ajouter(c, "libelleFr", avant.libelleFr(), apres.libelleFr());
     ajouter(c, "libelleEn", avant.libelleEn(), apres.libelleEn());
     ajouter(c, "pieces", String.join(" · ", avant.pieces()), String.join(" · ", apres.pieces()));
@@ -98,12 +100,19 @@ public final class RegleFiche {
         c, "delaiJours", String.valueOf(avant.delaiJours()), String.valueOf(apres.delaiJours()));
     ajouter(c, "instruitPar", avant.instruitPar(), apres.instruitPar());
     ajouter(c, "instruitParEn", avant.instruitParEn(), apres.instruitParEn());
+    ajouter(c, "categorie", avant.categorie(), apres.categorie());
+    ajouter(c, "serviceRegistre", avant.serviceRegistre(), apres.serviceRegistre());
     ajouter(c, "signataire", avant.signataire(), apres.signataire());
     ajouter(c, "avis", avis(avant.avis()), avis(apres.avis()));
     ajouter(c, "actif", String.valueOf(avant.actif()), String.valueOf(apres.actif()));
     ajouter(c, "fraisDossierGnf", texte(avant.fraisDossierGnf()), texte(apres.fraisDossierGnf()));
     ajouter(c, "droitsGnf", texte(avant.droitsGnf()), texte(apres.droitsGnf()));
     ajouter(c, "attestationGnf", texte(avant.attestationGnf()), texte(apres.attestationGnf()));
+    ajouter(
+        c,
+        "valeursProvisoires",
+        String.valueOf(avant.valeursProvisoires()),
+        String.valueOf(apres.valeursProvisoires()));
     return List.copyOf(c);
   }
 
@@ -126,6 +135,11 @@ public final class RegleFiche {
 
   private static String texte(Long montant) {
     return montant == null ? null : String.valueOf(montant);
+  }
+
+  /** Sigle officiel : 2 à 5 majuscules, suivies au besoin d'un tiret et de 1 à 4 majuscules. */
+  public static boolean sigleValide(String sigle) {
+    return sigle != null && sigle.matches("^[A-Z]{2,5}(-[A-Z]{1,4})?$");
   }
 
   /** La version change-t-elle le signataire (valeur juridique des documents) ? */

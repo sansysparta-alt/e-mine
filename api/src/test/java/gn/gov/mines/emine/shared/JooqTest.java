@@ -23,8 +23,9 @@ class JooqTest extends TestIntegration {
   void lesTablesGenereesSontLisibles() {
     assertThat(dsl.fetchCount(PROFIL)).isEqualTo(17);
     assertThat(dsl.select(TYPE_DOCUMENT.CODE).from(TYPE_DOCUMENT).fetch(TYPE_DOCUMENT.CODE))
-        .hasSize(15)
-        .contains("PEX", "PRE", "COR");
+        // 15 documents initiaux + 13 fiches du décret D/2014/012 (V44).
+        .hasSize(28)
+        .contains("PEX", "PRE", "COR", "PEI", "EXB");
   }
 
   @Test

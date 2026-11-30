@@ -26,33 +26,78 @@ class CatalogueTest extends TestIntegration {
   @Autowired Catalogue catalogue;
 
   @Test
-  void leCatalogueEstPublicEtListeLesDocumentsDisponiblesEnV1() throws Exception {
-    // 15 documents au catalogue ; CEX et KIM (BNE) désactivés pour la V1 (V26, docs/01).
+  void leCatalogueEstPublicEtSuitLeDecret() throws Exception {
+    // Décret D/2014/012 (V44) : 16 fiches du décret et 8 autres services en vigueur, plus PEX et
+    // CAR jusqu'à leur retrait (B1c) ; CEX et KIM désactivées pour la V1 (V26).
     mvc.perform(get("/api/v1/types-documents"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(13)))
+        .andExpect(jsonPath("$", hasSize(26)))
         .andExpect(jsonPath("$[*].code", not(hasItem("CEX"))))
         .andExpect(jsonPath("$[*].code", not(hasItem("KIM"))))
-        .andExpect(jsonPath("$[0].code").value("CAR"))
-        .andExpect(jsonPath("$[0].famille.libelle").value("Titres miniers"));
+        // Titres miniers de la CPDM en tête, puis autorisations de la DNM, explosifs, autres.
+        .andExpect(jsonPath("$[0].categorie").value("TITRES_CPDM"))
+        .andExpect(jsonPath("$[25].categorie").value("AUTRES"));
   }
 
   @Test
-  void unDocumentDonneDelaiPiecesSignataireEtTarifs() throws Exception {
-    mvc.perform(get("/api/v1/types-documents/PEX"))
+  void unDocumentDonneSigleSignataireRegistreDelaiPiecesEtTarifs() throws Exception {
+    mvc.perform(get("/api/v1/types-documents/PSI"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.libelleFr").value("Permis d'exploitation"))
+        .andExpect(jsonPath("$.sigle").value("PESI"))
+        .andExpect(jsonPath("$.libelleFr").value("Permis d’exploitation semi-industrielle"))
+        .andExpect(jsonPath("$.categorie").value("TITRES_CPDM"))
+        .andExpect(jsonPath("$.serviceRegistre").value("CPDM"))
+        .andExpect(jsonPath("$.signataire").value("Président de la République"))
+        .andExpect(jsonPath("$.valeursProvisoires").value(true))
         .andExpect(jsonPath("$.delaiJours").value(60))
-        .andExpect(
-            jsonPath("$.piecesRequises")
-                .value(
-                    org.hamcrest.Matchers.contains(
-                        "Étude de faisabilité", "EIES", "Plan de restauration")))
-        .andExpect(jsonPath("$.signataire").value("Ministre"))
-        .andExpect(jsonPath("$.tarifs.fraisDossierGnf").value(5_000_000))
-        .andExpect(jsonPath("$.tarifs.droitsGnf").value(15_000_000))
+        .andExpect(jsonPath("$.tarifs.fraisDossierGnf").value(4_000_000))
+        .andExpect(jsonPath("$.tarifs.droitsGnf").value(10_000_000))
         .andExpect(jsonPath("$.tarifs.attestationGnf").doesNotExist())
-        .andExpect(jsonPath("$.tarifs.aPayerAuDepotGnf").value(5_000_000));
+        .andExpect(jsonPath("$.tarifs.aPayerAuDepotGnf").value(4_000_000));
+  }
+
+  /**
+   * Les 13 titres du décret D/2014/012 (16 fiches, L7-Q2) : sigle, service de registre et
+   * signataire par défaut (V44, décisions L7 de docs/01 §3).
+   */
+  @Test
+  void lesTitresDuDecretOntLeurSigleLeurRegistreEtLeurSignataire() {
+    record Attendu(String code, String sigle, String registre, String signataire) {}
+    var attendus =
+        java.util.List.of(
+            new Attendu("PRE", "PR", "CPDM", "Ministre"),
+            new Attendu("PEI", "PEI", "CPDM", "Président de la République"),
+            new Attendu("PSI", "PESI", "CPDM", "Président de la République"),
+            new Attendu("CMI", "CM", "CPDM", "Président de la République"),
+            new Attendu("PRC", "AR", "DNM", "Ministre"),
+            new Attendu("ARC", "ARC", "DNM", "Directeur national des Mines"),
+            new Attendu("AEA", "AEA", "DNM", "Directeur national des Mines"),
+            new Attendu("ACP", "AECP", "DNM", "Ministre"),
+            new Attendu("ACT", "AECT", "DNM", "Directeur national des Mines"),
+            new Attendu("AUS", "AUSC", "DNM", "Directeur national des Mines"),
+            new Attendu("ARM", "AERM", "DNM", "Directeur national des Mines"),
+            new Attendu("CPR", "CP", "DNM", "Directeur national des Mines"),
+            new Attendu("EXI", "AEXP", "DNM", "Ministre"),
+            new Attendu("EXA", "AEXP-A", "DNM", "Directeur national des Mines"),
+            new Attendu("EXD", "AEXP-D", "DNM", "Directeur national des Mines"),
+            new Attendu("EXB", "AEXP-B", "DNM", "Directeur national des Mines"));
+    for (Attendu a : attendus) {
+      assertThat(catalogue.trouverActif(a.code()))
+          .as(a.code())
+          .get()
+          .satisfies(
+              t -> {
+                assertThat(t.sigle()).isEqualTo(a.sigle());
+                assertThat(t.serviceRegistre()).isEqualTo(a.registre());
+                assertThat(t.signataire()).isEqualTo(a.signataire());
+                assertThat(t.categorie()).isNotEqualTo("AUTRES");
+              });
+    }
+    // « Directeur général » n'existe pas (R10) : plus aucune fiche ne le porte.
+    assertThat(catalogue.lister()).noneMatch(t -> t.signataire().equals("Directeur général"));
+    // Les explosifs sont une famille à part ; COR reste parmi les autres services (L7-Q5).
+    assertThat(catalogue.trouverActif("EXB").orElseThrow().categorie()).isEqualTo("EXPLOSIFS");
+    assertThat(catalogue.trouverActif("COR").orElseThrow().categorie()).isEqualTo("AUTRES");
   }
 
   @Test
@@ -77,7 +122,7 @@ class CatalogueTest extends TestIntegration {
     assertThat(catalogue.trouverActif("COR"))
         .get()
         .extracting(TypeDocument::signataire)
-        .isEqualTo("Directeur national");
+        .isEqualTo("Directeur national des Mines");
   }
 
   @Test

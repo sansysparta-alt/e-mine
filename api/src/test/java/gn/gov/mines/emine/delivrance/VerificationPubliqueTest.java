@@ -66,7 +66,7 @@ class VerificationPubliqueTest extends TestIntegration {
             .andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(jsonPath("$.statut").value("AUTHENTIQUE"))
             .andExpect(jsonPath("$.numero").value(document.path("numero").asString()))
-            .andExpect(jsonPath("$.document").value("Permis d'exploitation"))
+            .andExpect(jsonPath("$.document").value("Permis d’exploitation"))
             .andExpect(jsonPath("$.signataire").value("Ministre"))
             .andExpect(
                 jsonPath("$.empreinteSha256").value(document.path("empreinteSha256").asString()))

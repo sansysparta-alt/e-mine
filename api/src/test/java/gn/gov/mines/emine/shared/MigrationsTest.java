@@ -39,7 +39,8 @@ class MigrationsTest extends TestIntegration {
   void lesReferentielsSontCharges() {
     // 16 profils du cahier des charges, + Secrétaire général séparé du Ministre (V40).
     assertThat(compter("profil")).isEqualTo(17);
-    assertThat(compter("type_document")).isEqualTo(15);
+    // 15 documents initiaux + 13 fiches du décret D/2014/012 (V44).
+    assertThat(compter("type_document")).isEqualTo(28);
     // 10 droits de la matrice, + approuver le catalogue (V18), valider un remboursement (V34) et
     // signaler un document (V39) et consulter tous les dossiers (V40).
     assertThat(compter("permission")).isEqualTo(14);

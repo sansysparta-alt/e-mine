@@ -39,6 +39,11 @@ public class TypeDocumentRepository {
     this.dsl = dsl;
   }
 
+  /** Un document du catalogue (en vigueur ou retiré) porte-t-il déjà ce sigle (V44) ? */
+  public boolean sigleUtilise(String sigle) {
+    return dsl.fetchExists(TYPE_DOCUMENT, TYPE_DOCUMENT.SIGLE.eq(sigle));
+  }
+
   /** Documents actifs du catalogue (public). */
   public List<TypeDocument> listerActifs() {
     return lister(TYPE_DOCUMENT.ACTIF.isTrue());
@@ -65,6 +70,10 @@ public class TypeDocumentRepository {
             TYPE_DOCUMENT.INSTRUIT_PAR_EN,
             TYPE_DOCUMENT.SIGNE_PAR,
             TYPE_DOCUMENT.ACTIF,
+            TYPE_DOCUMENT.SIGLE,
+            TYPE_DOCUMENT.CATEGORIE,
+            TYPE_DOCUMENT.SERVICE_REGISTRE,
+            TYPE_DOCUMENT.VALEURS_PROVISOIRES,
             PROFIL.CODE,
             WORKFLOW.CODE,
             WORKFLOW.LIBELLE)
@@ -75,7 +84,14 @@ public class TypeDocumentRepository {
         .on(PROFIL.ID.eq(TYPE_DOCUMENT.SIGNATAIRE_PROFIL_ID))
         .where(condition)
         .and(TYPE_DOCUMENT.DELETED_AT.isNull())
-        .orderBy(WORKFLOW.ID, TYPE_DOCUMENT.LIBELLE_FR, TYPE_DOCUMENT.CODE)
+        .orderBy(
+            DSL.case_(TYPE_DOCUMENT.CATEGORIE)
+                .when("TITRES_CPDM", 1)
+                .when("AUTORISATIONS_DNM", 2)
+                .when("EXPLOSIFS", 3)
+                .else_(4),
+            TYPE_DOCUMENT.LIBELLE_FR,
+            TYPE_DOCUMENT.CODE)
         .fetch(
             r ->
                 new TypeDocument(
@@ -94,7 +110,11 @@ public class TypeDocumentRepository {
                     avis.getOrDefault(r.get(TYPE_DOCUMENT.ID), List.of()),
                     r.get(TYPE_DOCUMENT.ACTIF),
                     pieces(r.get(TYPE_DOCUMENT.PIECES_CLES_EN)),
-                    r.get(TYPE_DOCUMENT.INSTRUIT_PAR_EN)));
+                    r.get(TYPE_DOCUMENT.INSTRUIT_PAR_EN),
+                    r.get(TYPE_DOCUMENT.SIGLE),
+                    r.get(TYPE_DOCUMENT.CATEGORIE),
+                    r.get(TYPE_DOCUMENT.SERVICE_REGISTRE),
+                    r.get(TYPE_DOCUMENT.VALEURS_PROVISOIRES)));
   }
 
   /**
@@ -124,7 +144,11 @@ public class TypeDocumentRepository {
             VERSION_DOCUMENT.SIGNE_PAR,
             VERSION_DOCUMENT.SIGNATAIRE_PROFIL_ID,
             VERSION_DOCUMENT.AVIS_PROFILS,
-            VERSION_DOCUMENT.ACTIF)
+            VERSION_DOCUMENT.ACTIF,
+            VERSION_DOCUMENT.SIGLE,
+            VERSION_DOCUMENT.CATEGORIE,
+            VERSION_DOCUMENT.SERVICE_REGISTRE,
+            VERSION_DOCUMENT.VALEURS_PROVISOIRES)
         .from(VERSION_DOCUMENT)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(VERSION_DOCUMENT.TYPE_DOCUMENT_ID))
@@ -154,7 +178,11 @@ public class TypeDocumentRepository {
                         .toList(),
                     r.get(VERSION_DOCUMENT.ACTIF),
                     pieces(r.get(VERSION_DOCUMENT.PIECES_CLES_EN)),
-                    r.get(VERSION_DOCUMENT.INSTRUIT_PAR_EN)));
+                    r.get(VERSION_DOCUMENT.INSTRUIT_PAR_EN),
+                    r.get(VERSION_DOCUMENT.SIGLE),
+                    r.get(VERSION_DOCUMENT.CATEGORIE),
+                    r.get(VERSION_DOCUMENT.SERVICE_REGISTRE),
+                    r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES)));
   }
 
   private static TypeDocument.Tarifs tarifs(Map<ObjetPaiement, Long> t) {

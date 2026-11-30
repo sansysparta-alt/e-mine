@@ -27,7 +27,11 @@ class RegleFicheTest {
           15_000_000L,
           null,
           List.of(),
-          null);
+          null,
+          "PEX",
+          "TITRES_CPDM",
+          "CPDM",
+          false);
 
   @Test
   void lesPiecesEnAnglaisSontToutesTraduitesOuAucune() {
@@ -54,7 +58,11 @@ class RegleFicheTest {
                         15_000_000L,
                         null,
                         List.of("Feasibility study", "ESIA"),
-                        "DNM + Inspection"))
+                        "DNM + Inspection",
+                        PEX.sigle(),
+                        PEX.categorie(),
+                        PEX.serviceRegistre(),
+                        false))
                 .stream()
                 .map(RegleFiche.Changement::champ))
         .containsExactly("piecesEn", "instruitParEn");
@@ -82,22 +90,30 @@ class RegleFicheTest {
             List.of("Étude de faisabilité", "EIES"),
             45,
             "DNM + Inspection",
-            "Directeur général",
+            "Directeur national des Mines",
             List.of(new Profil("DNM", "Agent DNM"), new Profil("GEOLOGUE", "Géologue (DNG)")),
             false,
             5_000_000L,
             16_000_000L,
             null,
             List.of(),
-            null);
+            null,
+            "PEI",
+            "AUTRES",
+            "DNM",
+            true);
     assertThat(RegleFiche.changements(PEX, apres))
         .containsExactly(
+            new Changement("sigle", "PEX", "PEI"),
             new Changement("libelleEn", null, "Mining licence"),
             new Changement("delaiJours", "60", "45"),
-            new Changement("signataire", "Ministre", "Directeur général"),
+            new Changement("categorie", "TITRES_CPDM", "AUTRES"),
+            new Changement("serviceRegistre", "CPDM", "DNM"),
+            new Changement("signataire", "Ministre", "Directeur national des Mines"),
             new Changement("avis", "Agent DNM", "Agent DNM · Géologue (DNG)"),
             new Changement("actif", "true", "false"),
-            new Changement("droitsGnf", "15000000", "16000000"));
+            new Changement("droitsGnf", "15000000", "16000000"),
+            new Changement("valeursProvisoires", "false", "true"));
     assertThat(RegleFiche.changeTarifs(PEX, apres)).isTrue();
     assertThat(RegleFiche.memesObjets(PEX, apres)).isTrue();
     assertThat(RegleFiche.changeSignataire(PEX, apres)).isTrue();
@@ -120,8 +136,23 @@ class RegleFicheTest {
             15_000_000L,
             100_000L,
             List.of(),
-            null);
+            null,
+            "PEX",
+            "TITRES_CPDM",
+            "CPDM",
+            false);
     assertThat(RegleFiche.memesObjets(PEX, avecAttestation)).isFalse();
+  }
+
+  @Test
+  void leSigleOfficielSuitLeDecret() {
+    assertThat(RegleFiche.sigleValide("PR")).isTrue();
+    assertThat(RegleFiche.sigleValide("PESI")).isTrue();
+    assertThat(RegleFiche.sigleValide("AEXP-A")).isTrue();
+    assertThat(RegleFiche.sigleValide("P")).isFalse();
+    assertThat(RegleFiche.sigleValide("pr")).isFalse();
+    assertThat(RegleFiche.sigleValide("AEXP-")).isFalse();
+    assertThat(RegleFiche.sigleValide(null)).isFalse();
   }
 
   @Test

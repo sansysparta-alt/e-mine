@@ -36,6 +36,6 @@ ON CONFLICT (keycloak_id) DO NOTHING;
 
 -- Titres officiels (V25) : ce qu'affichent une révocation ou une signature.
 UPDATE utilisateur u SET titre = v.titre
-  FROM (VALUES ('00000000-0000-4000-8000-000000000007', 'Directeur national'),
+  FROM (VALUES ('00000000-0000-4000-8000-000000000007', 'Directeur national des Mines'),
                ('00000000-0000-4000-8000-000000000008', 'Ministre')) AS v(kc, titre)
  WHERE u.keycloak_id = v.kc::uuid AND u.titre IS NULL;

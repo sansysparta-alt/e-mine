@@ -49,6 +49,10 @@ class CatalogueController {
    *
    * @param piecesRequisesEn pièces en anglais, dans le même ordre (vide : afficher le français)
    * @param instruitParEn service instructeur en anglais ({@code null} : afficher le français)
+   * @param sigle sigle officiel à afficher (PR, PESI…) ; {@code code} reste l'identifiant technique
+   * @param categorie catégorie du décret : TITRES_CPDM, AUTORISATIONS_DNM, EXPLOSIFS, AUTRES
+   * @param serviceRegistre service qui tient le registre : CPDM ou DNM
+   * @param valeursProvisoires pièces, délai et frais provisoires, à confirmer par le Ministère
    */
   record TypeDocumentDto(
       String code,
@@ -63,7 +67,11 @@ class CatalogueController {
       Tarifs tarifs,
       List<AvisRequis> avisRequis,
       List<String> piecesRequisesEn,
-      @Schema(nullable = true) String instruitParEn) {
+      @Schema(nullable = true) String instruitParEn,
+      String sigle,
+      String categorie,
+      String serviceRegistre,
+      boolean valeursProvisoires) {
 
     record Famille(String code, String libelle) {}
 
@@ -95,7 +103,11 @@ class CatalogueController {
               t.tarifs().aPayerAuDepotGnf()),
           t.avisRequis().stream().map(a -> new AvisRequis(a.profilCode(), a.libelle())).toList(),
           t.piecesRequisesEn(),
-          t.instruitParEn());
+          t.instruitParEn(),
+          t.sigle(),
+          t.categorie(),
+          t.serviceRegistre(),
+          t.valeursProvisoires());
     }
   }
 }

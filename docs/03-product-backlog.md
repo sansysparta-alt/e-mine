@@ -504,7 +504,8 @@ Les 16 appels mesurés sont sous leurs seuils (rapport complet : `pnpm api:mesur
 
 | PR | Branche | Contenu |
 |---|---|---|
-| B1 | `us-02.11-catalogue-decret` | sigle officiel, catégories (Titres miniers CPDM, Autorisations DNM, Explosifs civils, Autres services du Ministère), service de registre, 16 fiches du décret, retraits PEX et CAR, signataires (Président sans compte), « Directeur national des Mines » partout |
+| B1 | `us-02.11-catalogue-decret` | sigle officiel, catégories (Titres miniers CPDM, Autorisations DNM, Explosifs civils, Autres services du Ministère), service de registre, valeurs provisoires, 16 fiches du décret, signataires (« Président de la République » enregistré par la CPDM, sans compte), « Directeur national des Mines » partout, apostrophes ’ du catalogue |
+| B1c | `us-02.11-retrait-pex-car` | retrait de PEX et CAR par une nouvelle version motivée ; tests du back, parcours E2E et données de démonstration sur les fiches du décret |
 | B1b | `us-02.14-durees-validite` | durée de validité gouvernée (L7-Q6), date de fin du document, « expiré » à la vérification publique |
 | B2 | `us-02.12-circuits-decret` | avis du Comité technique (conforme), de la Commission nationale (PEI, PESI, CM, AECP), du Service juridique (désactivable), parapheur du Secrétaire général, Conseil des ministres et décret enregistrés par la CPDM, abrogation |
 | B3 | `us-02.16-delais-registres` | délais légaux et internes (L7-Q7), jours ouvrables et jours fériés, registres CPDM et DNM, récépissé, recevabilité en français, droit fixe sous 15 jours (L7-Q10) |

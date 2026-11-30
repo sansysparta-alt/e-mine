@@ -117,8 +117,8 @@ class FichesDocumentsTest extends TestIntegration {
   void seulsLAdministrateurEtLeMinistreConsultentLAdministrationDuCatalogue() throws Exception {
     mvc.perform(get(FICHES).with(admin))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.total").value(15))
-        .andExpect(jsonPath("$.compteurs.TOUS").value(15));
+        .andExpect(jsonPath("$.total").value(28))
+        .andExpect(jsonPath("$.compteurs.TOUS").value(28));
     mvc.perform(get(FICHES).with(ministre)).andExpect(status().isOk());
     mvc.perform(get(FICHES).with(jeton(GUICHET, "GUICHET")))
         .andExpect(status().isForbidden())
@@ -130,13 +130,13 @@ class FichesDocumentsTest extends TestIntegration {
   @Test
   @Order(2)
   void lAdministrateurProposeEtRienNeChangeAvantLApprobation() throws Exception {
-    proposer(admin, "EXC", exc(4, "Directeur général", List.of(), true, "Délai porté à 4 jours"))
+    proposer(admin, "EXC", exc(4, "Ministre", List.of(), true, "Délai porté à 4 jours"))
         .andExpect(status().isCreated())
-        .andExpect(jsonPath("$.numero").value(2));
+        .andExpect(jsonPath("$.numero").value(3));
 
     mvc.perform(get(FICHES + "/EXC").with(admin))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.proposition.numero").value(2))
+        .andExpect(jsonPath("$.proposition.numero").value(3))
         .andExpect(jsonPath("$.proposition.statut").value("a_valider"))
         .andExpect(jsonPath("$.proposition.proposeePar").isNotEmpty())
         .andExpect(
@@ -145,7 +145,7 @@ class FichesDocumentsTest extends TestIntegration {
             jsonPath("$.proposition.changements[?(@.champ == 'delaiJours')].apres").value("4"))
         .andExpect(
             jsonPath("$.proposition.changements[?(@.champ == 'signataire')].apres")
-                .value("Directeur général"))
+                .value("Ministre"))
         .andExpect(jsonPath("$.action").value("ATTENDRE"))
         .andExpect(jsonPath("$.peutProposer").value(false));
     // Le Ministre voit la proposition comme une action à faire.
@@ -160,7 +160,10 @@ class FichesDocumentsTest extends TestIntegration {
   @Test
   @Order(3)
   void uneSeuleProposition_ouverteParDocument_etLeMinistreNePropose_pas() throws Exception {
-    proposer(admin, "EXC", exc(5, "Directeur national", List.of(), true, "Autre proposition"))
+    proposer(
+            admin,
+            "EXC",
+            exc(5, "Directeur national des Mines", List.of(), true, "Autre proposition"))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DOC-008"));
     proposer(ministre, "CCC", ccc(5, List.of(), "Proposition du Ministre"))
@@ -170,21 +173,21 @@ class FichesDocumentsTest extends TestIntegration {
   @Test
   @Order(4)
   void seulLeMinistreApprouve() throws Exception {
-    mvc.perform(post(FICHES + "/EXC/versions/2/approbation").with(admin))
+    mvc.perform(post(FICHES + "/EXC/versions/3/approbation").with(admin))
         .andExpect(status().isForbidden());
   }
 
   @Test
   @Order(5)
   void lApprobationAppliqueLaFicheEtTraceAncienneEtNouvelleValeur() throws Exception {
-    mvc.perform(post(FICHES + "/EXC/versions/2/approbation").with(ministre))
+    mvc.perform(post(FICHES + "/EXC/versions/3/approbation").with(ministre))
         .andExpect(status().isNoContent());
 
     mvc.perform(get("/api/v1/types-documents/EXC"))
         .andExpect(jsonPath("$.delaiJours").value(4))
-        .andExpect(jsonPath("$.signataire").value("Directeur général"));
+        .andExpect(jsonPath("$.signataire").value("Ministre"));
     mvc.perform(get(FICHES + "/EXC").with(admin))
-        .andExpect(jsonPath("$.enVigueur.numero").value(2))
+        .andExpect(jsonPath("$.enVigueur.numero").value(3))
         .andExpect(jsonPath("$.enVigueur.decideePar").isNotEmpty())
         .andExpect(jsonPath("$.proposition").doesNotExist())
         .andExpect(jsonPath("$.historique[0].statut").value("publiee"))
@@ -204,7 +207,7 @@ class FichesDocumentsTest extends TestIntegration {
       assertThat(rs.getString(2)).isEqualTo("4");
       assertThat(rs.getString(3)).isEqualTo("MINISTRE");
     }
-    mvc.perform(post(FICHES + "/EXC/versions/2/approbation").with(ministre))
+    mvc.perform(post(FICHES + "/EXC/versions/3/approbation").with(ministre))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DOC-009"));
   }
@@ -214,11 +217,11 @@ class FichesDocumentsTest extends TestIntegration {
   void uneDemandeGardeLeDelaiEtLeSignataireDeSonDepot() throws Exception {
     long excApres = DemandesDeTest.deposee(INVESTISSEUR, "EXC");
     assertThat(fiche(excAvant)).containsExactly(2, "DIRECTEUR");
-    assertThat(fiche(excApres)).containsExactly(4, "DIRECTEUR");
+    assertThat(fiche(excApres)).containsExactly(4, "MINISTRE");
     assertThat(catalogue.pourDemande("EXC", version(excAvant)))
         .get()
         .extracting(TypeDocument::delaiJours, TypeDocument::signataire)
-        .containsExactly(2, "Directeur national");
+        .containsExactly(2, "Directeur national des Mines");
   }
 
   @Test
@@ -296,12 +299,7 @@ class FichesDocumentsTest extends TestIntegration {
             proposer(
                 admin,
                 "EXC",
-                exc(
-                    4,
-                    "Directeur général",
-                    List.of(),
-                    false,
-                    "Retiré du catalogue pour les tests")));
+                exc(4, "Ministre", List.of(), false, "Retiré du catalogue pour les tests")));
     mvc.perform(post(FICHES + "/EXC/versions/" + n + "/approbation").with(ministre))
         .andExpect(status().isNoContent());
 
@@ -389,7 +387,7 @@ class FichesDocumentsTest extends TestIntegration {
         "instruitPar",
         "Guichet unique",
         "signataire",
-        "Directeur national",
+        "Directeur national des Mines",
         "avis",
         avis,
         "actif",

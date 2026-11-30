@@ -199,6 +199,10 @@ describe("décision sur une proposition (US-02.4)", () => {
 const enVigueur: VersionDto = {
   numero: 2,
   statut: "publiee",
+  sigle: "PEX",
+  categorie: "TITRES_CPDM",
+  serviceRegistre: "CPDM",
+  valeursProvisoires: false,
   libelleFr: "Permis d'exploitation",
   libelleEn: null,
   pieces: ["Étude de faisabilité", "EIES"],
@@ -229,6 +233,10 @@ describe("proposition d'une modification (US-02.2)", () => {
       "Plan de restauration",
     ]);
     const base = {
+      sigle: "PEX",
+      categorie: "TITRES_CPDM",
+      serviceRegistre: "CPDM",
+      valeursProvisoires: false,
       libelleFr: "Permis d'exploitation",
       libelleEn: "",
       delaiJours: "60",
@@ -245,6 +253,9 @@ describe("proposition d'une modification (US-02.2)", () => {
       instruitParEn: "",
     };
     expect(schemaFiche.safeParse({ ...base, pieces: "EIES" }).success).toBe(true);
+    // Sigle du décret (V44) : majuscules, tiret facultatif.
+    expect(schemaFiche.safeParse({ ...base, pieces: "EIES", sigle: "AEXP-A" }).success).toBe(true);
+    expect(schemaFiche.safeParse({ ...base, pieces: "EIES", sigle: "pex" }).success).toBe(false);
     // Anglais (US-02.9) : une traduction par pièce, dans le même ordre, ou aucune.
     const deux = "EIES\nPlan";
     expect(schemaFiche.safeParse({ ...base, pieces: deux, piecesEn: "ESIA\nPlan" }).success).toBe(

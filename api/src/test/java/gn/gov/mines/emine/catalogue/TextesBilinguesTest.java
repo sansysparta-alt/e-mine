@@ -144,7 +144,7 @@ class TextesBilinguesTest extends TestIntegration {
     p.put("delaiJours", 15);
     p.put("instruitPar", "Contenu local");
     p.put("instruitParEn", instruitParEn);
-    p.put("signataire", "Directeur national");
+    p.put("signataire", "Directeur national des Mines");
     p.put("avis", List.of());
     p.put("actif", true);
     p.put("attestationGnf", 250_000);

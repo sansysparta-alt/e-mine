@@ -3,12 +3,16 @@ import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { filtrerCatalogue, ListeCatalogue, parFamille } from "./liste-catalogue";
+import { filtrerCatalogue, ListeCatalogue, parCategorie } from "./liste-catalogue";
 
 function document(partiel: Partial<TypeDocumentDto>): TypeDocumentDto {
   return {
     code: "PEX",
-    libelleFr: "Permis d'exploitation",
+    sigle: "PEX",
+    categorie: "TITRES_CPDM",
+    serviceRegistre: "CPDM",
+    valeursProvisoires: false,
+    libelleFr: "Permis d’exploitation",
     libelleEn: null,
     famille: { code: "TITRES", libelle: "Titres miniers" },
     delaiJours: 60,
@@ -31,10 +35,13 @@ function document(partiel: Partial<TypeDocumentDto>): TypeDocumentDto {
 
 const exc = document({
   code: "EXC",
+  sigle: "EXC",
+  categorie: "AUTRES",
+  serviceRegistre: "DNM",
   libelleFr: "Extrait de cadastre",
   famille: { code: "ATTESTATIONS", libelle: "Attestations et copies" },
   delaiJours: 2,
-  signataire: "Directeur national",
+  signataire: "Directeur national des Mines",
   avisRequis: [],
   piecesRequises: ["Référence de la zone"],
   tarifs: {
@@ -46,10 +53,32 @@ const exc = document({
 });
 
 describe("catalogue public", () => {
-  it("regroupe les documents par famille dans l'ordre reçu", () => {
-    const familles = parFamille([document({}), exc, document({ code: "PRC" })]);
-    expect(familles.map((f) => f.code)).toEqual(["TITRES", "ATTESTATIONS"]);
-    expect(familles[0]?.documents.map((d) => d.code)).toEqual(["PEX", "PRC"]);
+  it("regroupe les documents par catégorie du décret dans l'ordre reçu", () => {
+    const categories = parCategorie([document({}), exc, document({ code: "PRE", sigle: "PR" })]);
+    expect(categories.map((c) => c.code)).toEqual(["TITRES_CPDM", "AUTRES"]);
+    expect(categories[0]?.documents.map((d) => d.code)).toEqual(["PEX", "PRE"]);
+  });
+
+  it("titre de catégorie traduit, sigle officiel et mention des valeurs provisoires", () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
+        <ListeCatalogue
+          documents={[
+            document({
+              code: "PSI",
+              sigle: "PESI",
+              libelleFr: "Permis d’exploitation semi-industrielle",
+              valeursProvisoires: true,
+            }),
+          ]}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Titres miniers (CPDM)");
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "Permis d’exploitation semi-industrielle (PESI)",
+    );
+    expect(screen.getByText(/à confirmer par le Ministère/)).toBeInTheDocument();
   });
 
   it("affiche délai, signataire, tarifs en GNF et pièces requises", () => {
@@ -58,8 +87,10 @@ describe("catalogue public", () => {
         <ListeCatalogue documents={[document({}), exc]} />
       </NextIntlClientProvider>,
     );
-    expect(screen.getByRole("heading", { level: 2, name: "Titres miniers" })).toBeInTheDocument();
-    const pex = screen.getByRole("heading", { level: 3, name: /Permis d'exploitation/ })
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Titres miniers (CPDM)" }),
+    ).toBeInTheDocument();
+    const pex = screen.getByRole("heading", { level: 3, name: /Permis d’exploitation/ })
       .parentElement as HTMLElement;
     expect(within(pex).getByText("60 jours")).toBeInTheDocument();
     expect(within(pex).getByText("Ministre")).toBeInTheDocument();
@@ -94,19 +125,24 @@ describe("catalogue en anglais (US-02.9)", () => {
 describe("recherche dans le catalogue (lot 7)", () => {
   const catalogue = [
     document({}),
-    document({ code: "PRE", libelleFr: "Permis de recherche", libelleEn: "Exploration permit" }),
     document({
-      code: "AGR",
-      libelleFr: "Agrément de bureau d’études",
-      famille: { code: "AGREMENTS", libelle: "Agréments" },
+      code: "PRE",
+      sigle: "PR",
+      libelleFr: "Permis de recherche",
+      libelleEn: "Exploration permit",
+    }),
+    document({
+      code: "PSI",
+      sigle: "PESI",
+      libelleFr: "Permis d’exploitation semi-industrielle",
     }),
   ];
 
-  it("chaque mot, sans accents ni majuscules, dans le code, les noms ou la famille", () => {
-    expect(filtrerCatalogue(catalogue, "permis").map((d) => d.code)).toEqual(["PEX", "PRE"]);
+  it("chaque mot, sans accents ni majuscules, dans le code, le sigle ou les noms", () => {
+    expect(filtrerCatalogue(catalogue, "permis").map((d) => d.code)).toEqual(["PEX", "PRE", "PSI"]);
     expect(filtrerCatalogue(catalogue, "RECHERCHE permis").map((d) => d.code)).toEqual(["PRE"]);
     expect(filtrerCatalogue(catalogue, "exploration").map((d) => d.code)).toEqual(["PRE"]);
-    expect(filtrerCatalogue(catalogue, "agrements").map((d) => d.code)).toEqual(["AGR"]);
+    expect(filtrerCatalogue(catalogue, "pesi").map((d) => d.code)).toEqual(["PSI"]);
     expect(filtrerCatalogue(catalogue, "pex").map((d) => d.code)).toEqual(["PEX"]);
   });
 
