@@ -124,7 +124,7 @@ class EvenementsNotificationsTest extends TestIntegration {
     assertThat(modeles(rejetee)).containsExactly("DEMANDE_REJETEE");
     envoi.envoyerDues();
     assertThat(passerelles.courriels)
-        .anySatisfy(c -> assertThat(c).contains("Motif : Périmètre en chevauchement."));
+        .anySatisfy(c -> assertThat(c).contains("Motif : Périmètre en chevauchement."));
   }
 
   @Test

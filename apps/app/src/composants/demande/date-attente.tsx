@@ -67,7 +67,7 @@ export function DateAttente({
         </span>
       ) : null}
       {enRetard ? (
-        <span className="flex items-center gap-1 text-sm font-semibold text-danger">
+        <span className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-danger">
           <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
           {t("horsDelai")}
         </span>

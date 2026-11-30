@@ -101,3 +101,19 @@ test("l'administrateur technique : vue d'ensemble, disponibilité, utilisateurs 
   const ligne = admin.getByRole("row", { name: /o\.bah@e-mine\.test/ });
   await expect(ligne).not.toContainText("Jamais connecté");
 });
+
+test("un lien du menu cliqué ne garde pas le contour de focus (recette du lot 6-ter)", async ({
+  browser,
+}) => {
+  const page = await connecter(browser, INVESTISSEUR);
+  await page.getByRole("link", { name: "Demandes" }).first().click();
+  await expect(page).toHaveURL(/\/demandes/);
+  await page.getByRole("link", { name: "Tableau de bord" }).first().click();
+  await expect(page).toHaveURL(/\/tableau-de-bord/);
+  // Une touche pressée ensuite (défilement) ne fait pas apparaître le contour sur le lien cliqué.
+  await page.keyboard.press("PageDown");
+  const surUnLienDuMenu = await page.evaluate(() =>
+    Boolean(document.activeElement?.closest("nav") && document.activeElement.matches("a")),
+  );
+  expect(surUnLienDuMenu).toBe(false);
+});

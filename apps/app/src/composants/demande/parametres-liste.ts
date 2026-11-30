@@ -26,6 +26,8 @@ export type Parametres = {
   /** Filtres ouverts depuis une carte du tableau de bord. */
   enRetard?: string;
   procheDepassement?: string;
+  /** Dossiers dont le catalogue requiert l'avis du service connecté (recette du lot 6-ter). */
+  monService?: string;
   traiteParMoi?: string;
   bloque?: string;
   periode?: string;
@@ -53,6 +55,7 @@ export function lireParametres(p: Parametres) {
   const enRetard = p.enRetard === "1" || p.enRetard === "true" ? "1" : undefined;
   const procheDepassement =
     p.procheDepassement === "1" || p.procheDepassement === "true" ? "1" : undefined;
+  const monService = p.monService === "1" || p.monService === "true" ? "1" : undefined;
   const traiteParMoi = p.traiteParMoi === "1" || p.traiteParMoi === "true" ? "1" : undefined;
   const bloque = p.bloque === "1" || p.bloque === "true" ? "1" : undefined;
   const periode = PERIODES_LISTE.find((x) => x === p.periode);
@@ -68,6 +71,7 @@ export function lireParametres(p: Parametres) {
     q,
     enRetard,
     procheDepassement,
+    monService,
     traiteParMoi,
     bloque,
     periode,

@@ -46,7 +46,7 @@ function afficher(pieces: PieceDto[], deposer = vi.fn()) {
 }
 
 const declaration = () =>
-  screen.getByLabelText(/Je déclare sur l'honneur l'exactitude des informations fournies/);
+  screen.getByLabelText(/Je déclare sur l’honneur l’exactitude des informations fournies/);
 
 beforeEach(() => push.mockReset());
 
@@ -55,7 +55,7 @@ describe("dépôt de la demande", () => {
     const deposer = afficher([]);
     fireEvent.click(screen.getByRole("button", { name: "Déposer ma demande" }));
     const alerte = screen.getByRole("alert");
-    expect(alerte).toHaveTextContent("Cochez la déclaration sur l'honneur.");
+    expect(alerte).toHaveTextContent("Cochez la déclaration sur l’honneur.");
     expect(alerte).toHaveTextContent("Joignez toutes les pièces obligatoires");
     expect(declaration()).toHaveAttribute("aria-invalid", "true");
     expect(deposer).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import { ecartsLexique } from "./lexique";
+import { ecartsLexique, ecartsTypographie } from "./lexique";
 
 describe("lexique anglais des termes métier (L-02)", () => {
   it("accepte des traductions conformes", () => {
@@ -41,5 +41,22 @@ describe("lexique anglais des termes métier (L-02)", () => {
 
   it("garde les noms propres et ignore les variables", () => {
     expect(ecartsLexique({ a: "x" }, { a: "Pay {montant} with TrésorPay in Conakry" })).toEqual([]);
+  });
+});
+
+describe("typographie des textes (charte T3)", () => {
+  it("signale apostrophe droite, espace sécable et « e-mail » sécable", () => {
+    expect(
+      ecartsTypographie({ a: "L'examen : demain", b: "Votre e-mail" }, { a: "Don't" }),
+    ).toEqual([
+      "fr.a : apostrophe droite, employer ’",
+      "fr.a : espace sécable avant « : ; ? ! »",
+      "fr.b : « e-mail » sécable",
+      "en.a : apostrophe droite, employer ’",
+    ]);
+  });
+
+  it("accepte la typographie française", () => {
+    expect(ecartsTypographie({ a: "L’examen : votre e‑mail" }, { a: "Don’t" })).toEqual([]);
   });
 });

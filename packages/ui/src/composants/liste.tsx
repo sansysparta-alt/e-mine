@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Eye } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, MouseEvent, ReactNode } from "react";
 import { cn } from "../cn";
 
 /** Composant de lien fourni par l'application (par exemple `next/link`), `<a>` par défaut. */
@@ -10,7 +10,7 @@ export type ComposantLien = ComponentType<{
   "aria-current"?: "page" | "step" | "true";
   "aria-label"?: string;
   title?: string;
-  onClick?: () => void;
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
   /** Lien utilisé comme élément de menu (`MenuUtilisateur`). */
   role?: string;
   tabIndex?: number;
@@ -83,7 +83,35 @@ export type TableauDonneesProps<T> = {
    * avec « Voir le détail » (lien vers l'adresse de la ligne). Libellés dans la langue de l'écran.
    */
   voirDetail?: { entete: string; libelle: string };
+  /**
+   * Passage aux cartes selon la largeur de l'écran (par défaut) ou du conteneur (`conteneur`) :
+   * dans une colonne étroite (fiche à deux colonnes), le tableau devient des cartes sans défilement
+   * horizontal ni référence coupée (recette du lot 6-ter).
+   */
+  adaptation?: "ecran" | "conteneur";
 };
+
+/** Classes du tableau selon le mode d'adaptation (noms complets, lus par Tailwind). */
+const CLASSES_ADAPTATION = {
+  ecran: {
+    racine: "",
+    entete: "sm:table-header-group",
+    ligne: "sm:table-row sm:p-0",
+    survol: "sm:hover:bg-fond",
+    cellule: "sm:table-cell sm:px-4 sm:py-3",
+    droite: "sm:text-right",
+    intitule: "sm:hidden",
+  },
+  conteneur: {
+    racine: "@container",
+    entete: "@2xl:table-header-group",
+    ligne: "@2xl:table-row @2xl:p-0",
+    survol: "@2xl:hover:bg-fond",
+    cellule: "@2xl:table-cell @2xl:px-4 @2xl:py-3",
+    droite: "@2xl:text-right",
+    intitule: "@2xl:hidden",
+  },
+} as const;
 
 /**
  * Tableau de données du socle. Grand écran : tableau classique, en-têtes triables (`aria-sort`).
@@ -102,7 +130,9 @@ export function TableauDonnees<T>({
   voirDetail,
   Lien = LienParDefaut,
   lienLigne,
+  adaptation = "ecran",
 }: TableauDonneesProps<T>) {
+  const a = CLASSES_ADAPTATION[adaptation];
   const colonnes: ColonneTableau<T>[] =
     voirDetail && lienLigne && !colonnesDemandees.some((c) => c.cle === "actions")
       ? [
@@ -119,10 +149,10 @@ export function TableauDonnees<T>({
   return (
     // Références insécables (US-11.8) : un tableau plus large que sa colonne défile dans sa carte
     // au lieu de déborder sur le contenu voisin.
-    <div className="overflow-x-auto rounded-carte border border-bordure bg-white">
+    <div className={cn("overflow-x-auto rounded-carte border border-bordure bg-white", a.racine)}>
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{legende}</caption>
-        <thead className="hidden border-b border-bordure bg-fond sm:table-header-group">
+        <thead className={cn("hidden border-b border-bordure bg-fond", a.entete)}>
           <tr>
             {colonnes.map((c) => {
               const actif = tri?.colonne === c.cle;
@@ -172,22 +202,24 @@ export function TableauDonnees<T>({
             <tr
               key={cleLigne(ligne)}
               className={cn(
-                "block border-b border-bordure px-4 py-3 last:border-b-0 sm:table-row sm:p-0",
-                lienLigne ? classesLigneCliquable : "sm:hover:bg-fond",
+                "block border-b border-bordure px-4 py-3 last:border-b-0",
+                a.ligne,
+                lienLigne ? classesLigneCliquable : a.survol,
               )}
             >
               {colonnes.map((c, i) => (
                 <td
                   key={c.cle}
                   className={cn(
-                    "flex gap-3 py-1 sm:table-cell sm:px-4 sm:py-3",
-                    c.alignement === "droite" && "sm:text-right",
+                    "flex gap-3 py-1",
+                    a.cellule,
+                    c.alignement === "droite" && a.droite,
                     i === 0 && "font-semibold",
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="w-28 shrink-0 text-sm text-texte-doux sm:hidden"
+                    className={cn("w-28 shrink-0 text-sm text-texte-doux", a.intitule)}
                   >
                     {c.entete}
                   </span>

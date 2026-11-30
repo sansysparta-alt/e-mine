@@ -1,9 +1,16 @@
 "use client";
 
 import { ChevronsLeft, ChevronsRight, type LucideIcon, Menu, X } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { cn } from "../cn";
-import { classesLienNavigation } from "../navigation";
+import { classesLienNavigation, relacherFocusApresClic } from "../navigation";
 import { BandeNationale } from "./bande-nationale";
 import { initiales } from "./menu-utilisateur";
 import type { ComposantLien } from "./liste";
@@ -199,7 +206,10 @@ export function GabaritApplication({
                   <Lien
                     href={e.href}
                     aria-current={e.actif ? "page" : undefined}
-                    onClick={mobile ? () => setTiroir(false) : undefined}
+                    onClick={(ev: MouseEvent<HTMLAnchorElement>) => {
+                      relacherFocusApresClic(ev);
+                      if (mobile) setTiroir(false);
+                    }}
                     {...proprietesBulle(e.libelle, compact)}
                     className={classesLienNavigation(e.actif, compact)}
                   >
@@ -279,7 +289,10 @@ export function GabaritApplication({
     aide ? (
       <Lien
         href={aide.href}
-        onClick={mobile ? () => setTiroir(false) : undefined}
+        onClick={(ev: MouseEvent<HTMLAnchorElement>) => {
+          relacherFocusApresClic(ev);
+          if (mobile) setTiroir(false);
+        }}
         {...proprietesBulle(aide.libelle, replie && !mobile)}
         className={classesLienNavigation(false, replie && !mobile)}
       >

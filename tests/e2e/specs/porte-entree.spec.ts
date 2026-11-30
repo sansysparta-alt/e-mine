@@ -29,7 +29,8 @@ test("sans session, « / » mène directement à la page de connexion officielle
   await expect(page.getByText("République de Guinée")).toBeVisible();
   await expect(page.getByText("Ministère des Mines et de la Géologie")).toBeVisible();
   await expect(page.getByText(/toutes les données sont fictives/)).toBeVisible();
-  await expect(page.getByLabel("Identifiant ou e-mail")).toBeVisible();
+  // « e‑mail » insécable (U+2011, charte T3).
+  await expect(page.getByLabel("Identifiant ou e‑mail")).toBeVisible();
   await expect(page.getByRole("link", { name: "Mot de passe oublié ?" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   // L'œil du mot de passe a la même hauteur que le champ.

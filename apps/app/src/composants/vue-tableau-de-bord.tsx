@@ -40,7 +40,7 @@ import { DelaisParDocument } from "./tableau-de-bord/delais-par-document";
 import { EvolutionMensuelle } from "./tableau-de-bord/evolution-mensuelle";
 import { RepartitionDocuments } from "./tableau-de-bord/repartition-documents";
 import { exporterTableauDeBord } from "@/serveur/exports";
-import { adresseFiche, type CleGroupe } from "./travail/file-travail";
+import { adresseFiche, type CleGroupe, type CleLibelleFile } from "./travail/file-travail";
 import { TableauTravail } from "./travail/tableau-travail";
 
 /** Nombre de demandes récentes affichées sur le tableau de bord. */
@@ -100,12 +100,22 @@ export type VueTableauDeBordProps = {
   vues?: VuesTableau;
   /** Indicateurs de l'API (retards, attentes, période). */
   indicateurs?: IndicateursDto;
+  /**
+   * Agent qui rend des avis (DNM, Géologue, Inspection) : retards et dépassements proches des seuls
+   * dossiers de son service (liste filtrée « monService » de l'API, recette du lot 6-ter).
+   */
+  service?: { enRetard: number; procheDepassement: number };
   /** Décideur : activité des 12 derniers mois (API), du plus ancien au plus récent. */
   evolution?: ActiviteMensuelleDto[];
   /** Période choisie pour les indicateurs « sur la période ». */
   periode?: ClePeriode;
   /** Premiers dossiers de la file de travail de l'agent, avec de quoi commencer le traitement. */
-  travail?: { groupe: CleGroupe; dossiers: DemandeDto[]; total: number };
+  travail?: {
+    groupe: CleGroupe;
+    cleLibelle?: CleLibelleFile;
+    dossiers: DemandeDto[];
+    total: number;
+  };
   /**
    * Ministre (US-02.4, US-02.8) : propositions à valider au catalogue, dans les workflows et pour
    * la règle des délais (mêmes nombres que les listes « À valider ») ; absent pour les autres.
@@ -165,6 +175,7 @@ export function VueTableauDeBord({
   groupes = [],
   vues,
   indicateurs,
+  service,
   evolution,
   periode = "mois",
   travail,
@@ -182,23 +193,25 @@ export function VueTableauDeBord({
     <CarteChiffre
       libelle={t("guichet.proches")}
       periode={aCeJour}
-      valeur={indicateurs.procheDepassement}
-      precision={t("guichet.prochesPrecision", {
+      valeur={service?.procheDepassement ?? indicateurs.procheDepassement}
+      precision={t(service ? "guichet.prochesPrecisionService" : "guichet.prochesPrecision", {
         pourcent: indicateurs.parametresDelai.seuilProchePourcent,
         min: indicateurs.parametresDelai.seuilProcheMinJours,
       })}
       icone={Hourglass}
-      href={liste({ procheDepassement: "1" })}
+      href={liste(
+        service ? { procheDepassement: "1", monService: "1" } : { procheDepassement: "1" },
+      )}
     />
   ) : null;
   const carteRetard = indicateurs ? (
     <CarteChiffre
       libelle={t("guichet.retard")}
       periode={aCeJour}
-      valeur={indicateurs.enRetard}
-      precision={t("guichet.retardPrecision")}
+      valeur={service?.enRetard ?? indicateurs.enRetard}
+      precision={t(service ? "guichet.retardPrecisionService" : "guichet.retardPrecision")}
       icone={TriangleAlert}
-      href={liste({ enRetard: "1" })}
+      href={liste(service ? { enRetard: "1", monService: "1" } : { enRetard: "1" })}
     />
   ) : null;
 
@@ -288,7 +301,11 @@ export function VueTableauDeBord({
           {(vues?.total ?? 0) === 0 && aFaire.length === 0 ? (
             <PremiersPas prenom={prenom} />
           ) : (
-            <CeQueJeDoisFaire aFaire={aFaire} libelles={libelles} />
+            <CeQueJeDoisFaire
+              aFaire={aFaire}
+              libelles={libelles}
+              brouillons={vues?.vues.find((v) => v.cle === "brouillons")?.nombre ?? 0}
+            />
           )}
           {/* Pas de cartes qui répètent les filtres de « Mes demandes » (lot 6-bis, R7) : ce que
               l'usager doit faire, puis ses demandes récentes et le lien vers toutes. */}
@@ -395,8 +412,9 @@ export function VueTableauDeBord({
               </div>
             </div>
             {indicateurs.enRetard > 0 ? (
+              // Bandeau court et sans ton d'alerte (recette du lot 6-ter) : une information de pilotage.
               <Alerte
-                nature="avertissement"
+                nature="info"
                 titre={t("pilotage.retard.titre", { nombre: indicateurs.enRetard })}
               >
                 <p>{t("pilotage.retard.texte")}</p>
@@ -598,12 +616,28 @@ function PremiersPas({ prenom }: { prenom: string }) {
 function CeQueJeDoisFaire({
   aFaire,
   libelles,
+  brouillons = 0,
 }: {
   aFaire: ActionAFaire[];
   libelles: Record<string, string>;
+  /** Brouillons non déposés (vue « brouillons » de l'API) : à terminer, jamais « Rien à faire ». */
+  brouillons?: number;
 }) {
   const t = useTranslations("tableauDeBord.aFaire");
   const tRejet = useTranslations("paiementRejete");
+  if (aFaire.length === 0 && brouillons > 0) {
+    return (
+      <Alerte nature="info" titre={t("brouillon.titre", { nombre: brouillons })}>
+        <p>{t("brouillon.texte", { nombre: brouillons })}</p>
+        <Link
+          href="/demandes?groupe=brouillons"
+          className="mt-1 inline-flex min-h-11 items-center font-semibold text-royal underline"
+        >
+          {t("brouillon.action", { nombre: brouillons })}
+        </Link>
+      </Alerte>
+    );
+  }
   if (aFaire.length === 0) {
     return (
       <Alerte nature="succes" titre={t("vide")}>
@@ -679,42 +713,56 @@ function FileDeTravail({
   travail,
   libelles,
 }: {
-  travail?: { groupe: CleGroupe; dossiers: DemandeDto[]; total: number };
+  travail?: {
+    groupe: CleGroupe;
+    cleLibelle?: CleLibelleFile;
+    dossiers: DemandeDto[];
+    total: number;
+  };
   libelles: Record<string, string>;
 }) {
   const t = useTranslations("tableauDeBord.travail");
   if (!travail) return null;
+  const signataire = travail.cleLibelle === "signataire";
+  const reste = travail.total - travail.dossiers.length;
   return (
     <section aria-labelledby="dossiers-a-traiter" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="dossiers-a-traiter" className="text-xl">
-          {t("titre", { nombre: travail.total })}
+          {signataire
+            ? t("titreSignataire", { nombre: travail.total })
+            : t("titre", { nombre: travail.total })}
         </h2>
         {travail.dossiers[0] ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={`/a-traiter?groupe=${travail.groupe}`}
-              className="inline-flex min-h-11 items-center text-royal underline"
-            >
-              {t("voirTout")}
+          // Un seul bouton (B1), sur une ligne ; « Voir toute la file » seulement s'il en reste.
+          <Bouton asChild className="whitespace-nowrap">
+            <Link href={adresseFiche(travail.dossiers[0].id, travail.groupe)}>
+              <Play aria-hidden="true" className="size-4" />
+              {signataire
+                ? t("commencerSignataire", { nombre: travail.total })
+                : t("commencer", { nombre: travail.total })}
             </Link>
-            <Bouton asChild>
-              <Link href={adresseFiche(travail.dossiers[0].id, travail.groupe)}>
-                <Play aria-hidden="true" className="size-4" />
-                {t("commencer", { nombre: travail.total })}
-              </Link>
-            </Bouton>
-          </div>
+          </Bouton>
         ) : null}
       </div>
       {travail.dossiers.length > 0 ? (
-        <TableauTravail
-          demandes={travail.dossiers}
-          libelles={libelles}
-          legende={t("titre", { nombre: travail.total })}
-          groupe={travail.groupe}
-          maintenant={new Date()}
-        />
+        <>
+          <TableauTravail
+            demandes={travail.dossiers}
+            libelles={libelles}
+            legende={t("titre", { nombre: travail.total })}
+            groupe={travail.groupe}
+            maintenant={new Date()}
+          />
+          {reste > 0 ? (
+            <Link
+              href={`/a-traiter?groupe=${travail.groupe}`}
+              className="inline-flex min-h-11 items-center self-start font-semibold text-royal underline"
+            >
+              {t("voirTout", { nombre: travail.total })}
+            </Link>
+          ) : null}
+        </>
       ) : (
         <EtatVide titre={t("vide")} description={t("videAide")} />
       )}

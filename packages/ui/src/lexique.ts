@@ -83,3 +83,25 @@ export function ecartsLexique(fr: object, en: object): string[] {
   }
   return ecarts;
 }
+
+/**
+ * Typographie des textes affichés (charte T3, recette du lot 6-ter) : apostrophe ’ en français et
+ * en anglais ; en français, espace insécable avant « : ; ? ! » ; « e‑mail » insécable (trait
+ * d'union insécable U+2011) dans les deux langues, pour ne jamais le couper en fin de ligne.
+ * Rend la liste des écarts (vide si tout est conforme).
+ */
+export function ecartsTypographie(fr: object, en: object): string[] {
+  const ecarts: string[] = [];
+  for (const [langue, messages] of [
+    ["fr", fr],
+    ["en", en],
+  ] as const) {
+    for (const [cle, texte] of Object.entries(aplatir(messages))) {
+      if (texte.includes("'")) ecarts.push(`${langue}.${cle} : apostrophe droite, employer ’`);
+      if (/\be-mail/i.test(texte)) ecarts.push(`${langue}.${cle} : « e-mail » sécable`);
+      if (langue === "fr" && /\S [:;?!]/.test(texte))
+        ecarts.push(`${langue}.${cle} : espace sécable avant « : ; ? ! »`);
+    }
+  }
+  return ecarts;
+}

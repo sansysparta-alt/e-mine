@@ -152,7 +152,7 @@ describe("décision sur une proposition (US-02.4)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
     const dialogue = screen.getByRole("dialog", {
-      name: "Refuser la version 2 de la règle des délais ?",
+      name: "Refuser la version 2 de la règle des délais ?",
     });
     expect(dialogue).toHaveTextContent("La règle en vigueur ne change pas.");
     expect(dialogue).not.toHaveTextContent("fiche");

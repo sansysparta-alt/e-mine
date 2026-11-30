@@ -285,6 +285,15 @@ public class DemandeRepository {
     if (p.procheDepassement()) {
       c = c.and(conditionProcheDepassement(p.maintenant()));
     }
+    if (p.serviceProfil() != null) {
+      c =
+          c.and(
+              DSL.exists(
+                  DSL.selectOne()
+                      .from(PROFIL)
+                      .where(PROFIL.ID.eq(DSL.any(Routines.fnAvisRequis(DEMANDE.ID))))
+                      .and(PROFIL.CODE.eq(p.serviceProfil()))));
+    }
     return c;
   }
 

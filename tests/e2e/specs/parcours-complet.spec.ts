@@ -83,7 +83,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   }
   await expect(investisseur.getByText("3 sur 3 pièces obligatoires fournies")).toBeVisible();
   await investisseur.getByRole("button", { name: "Enregistrer et continuer" }).click();
-  await investisseur.getByLabel(/Je déclare sur l'honneur/).check();
+  await investisseur.getByLabel(/Je déclare sur l’honneur/).check();
   await investisseur.getByRole("button", { name: "Déposer ma demande" }).click();
   await expect(investisseur).toHaveURL(/\/demandes\/\d+\?deposee=1/);
   const id = /\/demandes\/(\d+)/.exec(investisseur.url())?.[1];
@@ -140,7 +140,8 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 
   // 4. Le Ministre, signataire du PEX au catalogue (D4), rend une décision favorable.
   const ministre = await connecter(browser, COMPTES.ministre);
-  await expect(ministre.getByRole("heading", { name: /Dossiers à traiter/ })).toBeVisible();
+  // Recette du lot 6-ter : la file du signataire s'intitule « Documents à signer ».
+  await expect(ministre.getByRole("heading", { name: /Documents à signer/ })).toBeVisible();
   await ministre.goto(`/demandes/${id}?file=tout`);
   await expect(ministre.getByRole("heading", { name: "Avis techniques (2/2)" })).toBeVisible();
   await ministre.getByRole("radio", { name: /Décision favorable/ }).check();
@@ -239,7 +240,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     .getByLabel(/Motif de la révocation/)
     .fill("Document retiré lors de la démonstration de bout en bout.");
   await ministre.getByRole("button", { name: "Révoquer définitivement" }).click();
-  await expect(ministre.getByText(/est révoqué : sa vérification affiche/)).toBeVisible();
+  await expect(ministre.getByText(/est révoqué\s:\ssa vérification affiche/)).toBeVisible();
 
   await visiteur.reload();
   await expect(visiteur.getByRole("heading", { name: "NON VALIDE" })).toBeVisible();

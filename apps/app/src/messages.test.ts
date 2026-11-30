@@ -1,4 +1,4 @@
-import { ecartsLexique } from "@emine/ui/lexique";
+import { ecartsLexique, ecartsTypographie } from "@emine/ui/lexique";
 
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -14,6 +14,10 @@ function cles(objet: object, prefixe = ""): string[] {
 describe("traductions de l'application", () => {
   it("chaque texte existe en français et en anglais", () => {
     expect(cles(en).sort()).toEqual(cles(fr).sort());
+  });
+
+  it("typographie française : ’, espaces insécables, « e‑mail » insécable (charte T3)", () => {
+    expect(ecartsTypographie(fr, en)).toEqual([]);
   });
 
   it("aucun texte vide", () => {

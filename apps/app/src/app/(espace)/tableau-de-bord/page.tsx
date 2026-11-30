@@ -38,7 +38,13 @@ import {
   VueTableauDeBord,
   type VuesTableau,
 } from "@/composants/vue-tableau-de-bord";
-import { type CleGroupe, groupesDepuis, parametresListe } from "@/composants/travail/file-travail";
+import {
+  type CleGroupe,
+  type CleLibelleFile,
+  cleLibelleFile,
+  groupesDepuis,
+  parametresListe,
+} from "@/composants/travail/file-travail";
 import { chargerMoi, optionsApi } from "@/serveur/donnees";
 import { profilAffiche } from "@/serveur/profil";
 import { paiementRejeteAExpliquer } from "@/composants/paiement/paiement-rejete";
@@ -65,7 +71,14 @@ type Donnees = {
   indicateurs?: IndicateursDto;
   /** Décideur : activité des 12 derniers mois (lot 6 bis). */
   evolution?: ActiviteMensuelleDto[];
-  travail?: { groupe: CleGroupe; dossiers: DemandeDto[]; total: number };
+  /** Agent qui rend des avis : retards des seuls dossiers de son service (recette du lot 6-ter). */
+  service?: { enRetard: number; procheDepassement: number };
+  travail?: {
+    groupe: CleGroupe;
+    cleLibelle: CleLibelleFile;
+    dossiers: DemandeDto[];
+    total: number;
+  };
   /** Ministre : propositions à valider (catalogue, workflows, règle des délais ; US-02.4, US-02.8). */
   aValider?: AValider;
   /** Directeur : remboursements proposés qu'il doit valider ou refuser (US-04.18). */
@@ -110,7 +123,8 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
     );
     const langue = await getLocale();
     const libelles = Object.fromEntries(documents.map((d) => [d.code, libelleDocument(d, langue)]));
-    const groupeTravail = groupesDepuis(compteur, moi)[0];
+    const groupesTravail = groupesDepuis(compteur, moi);
+    const groupeTravail = groupesTravail[0];
     const pilote = profil === "guichet" || profil === "instruction" || profil === "decideur";
     const [
       recentes,
@@ -121,6 +135,7 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
       remboursements,
       signalements,
       evolution,
+      service,
     ] = await Promise.all([
       pilote
         ? null
@@ -157,6 +172,13 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
               console.error("Tableau de bord : évolution mensuelle indisponible", e);
               return undefined;
             })
+        : undefined,
+      // Même nombre que la liste filtrée ouverte par la carte (« monService », API).
+      profil === "instruction"
+        ? Promise.all([
+            listerDemandes({ enRetard: true, monService: true, taille: 10 }, options),
+            listerDemandes({ procheDepassement: true, monService: true, taille: 10 }, options),
+          ]).then(([r, p]) => ({ enRetard: r.data.total, procheDepassement: p.data.total }))
         : undefined,
     ]);
     const tarifs = Object.fromEntries(documents.map((d) => [d.code, d.tarifs]));
@@ -202,6 +224,7 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
       vues,
       indicateurs,
       evolution,
+      service,
       aValider: catalogue,
       remboursementsAValider: remboursements,
       signalementsADecider: signalements,
@@ -209,6 +232,7 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
         ? {
             travail: {
               groupe: groupeTravail.cle,
+              cleLibelle: cleLibelleFile(groupeTravail.cle, groupesTravail),
               dossiers: file.elements.slice(0, COURTE_LISTE),
               total: file.total,
             },

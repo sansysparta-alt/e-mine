@@ -1,5 +1,6 @@
 package gn.gov.mines.emine.demande;
 
+import static gn.gov.mines.emine.support.Personas.DNM;
 import static gn.gov.mines.emine.support.Personas.GUICHET;
 import static gn.gov.mines.emine.support.Personas.INVESTISSEUR;
 import static gn.gov.mines.emine.support.Personas.jeton;
@@ -49,6 +50,7 @@ class DelaisTest extends TestIntegration {
   long pexDernierJour;
   long corProche;
   long corLarge;
+  long corEnRetard;
   long pexComplement;
   long pexDroits;
   long sansFrais;
@@ -65,6 +67,7 @@ class DelaisTest extends TestIntegration {
     // COR : 5 jours (seuil 2).
     corProche = fraisPayesIlYA("COR", 2); // 3 jours : reste 2
     corLarge = fraisPayesIlYA("COR", 1); // 2 jours : reste 3
+    corEnRetard = fraisPayesIlYA("COR", 10); // 11 jours : dépassé de 6 (aucun avis DNM requis)
     // Complément ouvert il y a 10 jours, sans réponse : 50 - 10 = 40 jours décomptés, reste 20.
     pexComplement = fraisPayesIlYA("PEX", 49);
     DemandesDeTest.complementOuvert(pexComplement, GUICHET, "deposee", 10);
@@ -142,6 +145,32 @@ class DelaisTest extends TestIntegration {
         .isEqualTo("paiement_frais");
     assertThat(indicateurs.path("parametresDelai").path("seuilProchePourcent").asInt())
         .isEqualTo(20);
+  }
+
+  @Test
+  void lesRetardsDeMonServiceNeComptentQueLesDossiersOuSonAvisEstRequis() throws Exception {
+    // Recette du lot 6-ter : la carte « En retard » de l'agent DNM ne compte que les dossiers de
+    // son service (avis DNM requis par le catalogue : PEX oui, COR non).
+    JsonNode tous =
+        lire(get("/api/v1/demandes").param("enRetard", "true").param("taille", "100"), dnm());
+    assertThat(ids(tous)).contains(pexEnRetard, corEnRetard);
+    JsonNode service =
+        lire(
+            get("/api/v1/demandes")
+                .param("enRetard", "true")
+                .param("monService", "true")
+                .param("taille", "100"),
+            dnm());
+    assertThat(ids(service)).contains(pexEnRetard).doesNotContain(corEnRetard);
+    // Sans avis à rendre (guichet), le filtre est sans effet.
+    JsonNode guichet =
+        lire(
+            get("/api/v1/demandes")
+                .param("enRetard", "true")
+                .param("monService", "true")
+                .param("taille", "100"),
+            guichet());
+    assertThat(ids(guichet)).contains(pexEnRetard, corEnRetard);
   }
 
   @Test
@@ -248,5 +277,9 @@ class DelaisTest extends TestIntegration {
 
   private static RequestPostProcessor guichet() {
     return jeton(GUICHET, "GUICHET");
+  }
+
+  private static RequestPostProcessor dnm() {
+    return jeton(DNM, "DNM");
   }
 }

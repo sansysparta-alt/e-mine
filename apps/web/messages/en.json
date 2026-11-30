@@ -173,7 +173,9 @@
       }
     },
     "langue": "Site language",
-    "espaceCourt": "My account"
+    "espaceCourt": "My account",
+    "menuOuvrir": "Open the menu",
+    "menuFermer": "Close the menu"
   },
   "mentionsLegales": {
     "titre": "Legal notice",
@@ -332,5 +334,13 @@
       }
     },
     "ecrire": "Write to support"
+  },
+  "introuvable": {
+    "titreOnglet": "Page not found",
+    "titre": "This page does not exist",
+    "description": "The address may be incomplete, or the page has moved. Check the address, or start again from the home page.",
+    "accueil": "Back to the home page",
+    "catalogue": "Browse the catalogue",
+    "verifier": "Verify a document"
   }
 }
