@@ -56,4 +56,13 @@ public final class BaseDeDonneesDeTest {
   public static Connection connexionOwner() throws SQLException {
     return DriverManager.getConnection(demarrer().getJdbcUrl(), "emine_owner", MDP_OWNER);
   }
+
+  /**
+   * Connexion superutilisateur du conteneur de test, comme {@code pnpm db:demo} (script de
+   * démonstration écrit hors application : {@code session_replication_role}). Mesures seulement.
+   */
+  public static Connection connexionSuperutilisateur() throws SQLException {
+    PostgreSQLContainer base = demarrer();
+    return DriverManager.getConnection(base.getJdbcUrl(), base.getUsername(), base.getPassword());
+  }
 }

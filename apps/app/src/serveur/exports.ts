@@ -15,9 +15,11 @@ import {
   formaterDate,
   formaterDateHeure,
   formaterGnf,
+  formaterGnfAbrege,
   formaterMois,
   formaterNombre,
 } from "@emine/ui";
+import { fichierRapportPilotage } from "@/composants/tableau-de-bord/fichier-rapport";
 import { getLocale, getTranslations } from "next-intl/server";
 import { presentationStatut } from "@/composants/demande/statut";
 import { presentationSignalement } from "@/composants/delivrance/presentation-signalement";
@@ -40,6 +42,8 @@ export type DonneesExport = { colonnes: string[]; lignes: string[][] };
 export type GraphiqueRapport = {
   etiquettes: string[];
   series: { nom: string; valeurs: number[]; libelles: string[] }[];
+  /** Barres verticales, une colonne par étiquette (évolution mensuelle, lot 7). */
+  vertical: boolean;
 };
 
 /** Écran exporté en plusieurs tableaux titrés (tableau de bord). */
@@ -48,7 +52,13 @@ export type DonneesRapport = {
   filtres: string | null;
   /** Langue de l'en-tête officiel et du pied de page du PDF. */
   langue: "fr" | "en";
-  sections: ({ titre: string; graphique?: GraphiqueRapport } & DonneesExport)[];
+  /**
+   * Sections dans l'ordre de l'écran ; sans colonne : graphique seul ; `annexe` : tableau détaillé
+   * placé après les autres sections (lot 7).
+   */
+  sections: ({ titre: string; graphique?: GraphiqueRapport; annexe: boolean } & DonneesExport)[];
+  /** Nom du fichier sans extension (« rapport-pilotage-2026-11 ») ; absent : nom de l'écran. */
+  fichier?: string;
 };
 
 /** Bornes communes avec l'API (GenerateurTableauPdf) : au-delà, filtrer la liste. */
@@ -295,8 +305,13 @@ export async function exporterTableauDeBord(
         titre: t("export.titre", { periode: libellePeriode }),
         filtres: null,
         langue: langue === "en" ? "en" : "fr",
+        fichier: fichierRapportPilotage(indicateurs.periode, indicateurs.debut, indicateurs.fin),
+        // Lot 7 (recette du lot 6-ter, constat 12) : chiffres clés, puis les graphiques (barres
+        // verticales pour les 12 mois, encaissements à part : une échelle par graphique), puis les
+        // tableaux détaillés en annexe.
         sections: [
           {
+            annexe: false,
             titre: t("export.chiffres"),
             colonnes: [t("export.indicateur"), t("export.portee"), t("export.valeur")],
             lignes: [
@@ -314,21 +329,13 @@ export async function exporterTableauDeBord(
             ],
           },
           {
-            titre: t("evolution.titre"),
-            colonnes: [
-              t("evolution.mois"),
-              t("evolution.deposees"),
-              t("evolution.delivrees"),
-              t("evolution.encaissements"),
-            ],
-            lignes: evolution.map((m) => [
-              formaterMois(m.mois, langue),
-              nombre(m.deposees),
-              nombre(m.delivrees),
-              formaterGnf(m.encaissementsGnf, langue),
-            ]),
+            annexe: false,
+            titre: t("evolution.activite"),
+            colonnes: [],
+            lignes: [],
             graphique: {
-              etiquettes: evolution.map((m) => formaterMois(m.mois, langue)),
+              vertical: true,
+              etiquettes: evolution.map((m) => formaterMois(m.mois, langue, true)),
               series: [
                 {
                   nom: t("evolution.deposees"),
@@ -344,21 +351,31 @@ export async function exporterTableauDeBord(
             },
           },
           {
-            titre: t("repartition.titre"),
-            colonnes: [
-              t("repartition.colonnes.document"),
-              t("export.delaiCatalogue"),
-              t("repartition.colonnes.enCours"),
-              t("repartition.colonnes.enRetard"),
-              t("repartition.colonnes.delivrees"),
-              t("repartition.colonnes.dansLeDelai"),
-              t("repartition.colonnes.rejetees"),
-              t("repartition.colonnes.delai"),
-              t("repartition.colonnes.encaissements"),
-            ],
-            ...(avecDelai.length > 0
-              ? {
+            annexe: false,
+            titre: t("evolution.encaissements"),
+            colonnes: [],
+            lignes: [],
+            graphique: {
+              vertical: true,
+              etiquettes: evolution.map((m) => formaterMois(m.mois, langue, true)),
+              series: [
+                {
+                  nom: t("evolution.encaissements"),
+                  valeurs: evolution.map((m) => m.encaissementsGnf),
+                  libelles: evolution.map((m) => formaterGnfAbrege(m.encaissementsGnf, langue)),
+                },
+              ],
+            },
+          },
+          ...(avecDelai.length > 0
+            ? [
+                {
+                  annexe: false,
+                  titre: t("delais.titre"),
+                  colonnes: [],
+                  lignes: [],
                   graphique: {
+                    vertical: false,
                     etiquettes: avecDelai.map((d) => libelles[d.code] ?? d.code),
                     series: [
                       {
@@ -375,8 +392,39 @@ export async function exporterTableauDeBord(
                       },
                     ],
                   },
-                }
-              : {}),
+                },
+              ]
+            : []),
+          {
+            annexe: true,
+            titre: t("evolution.titre"),
+            colonnes: [
+              t("evolution.mois"),
+              t("evolution.deposees"),
+              t("evolution.delivrees"),
+              t("evolution.encaissements"),
+            ],
+            lignes: evolution.map((m) => [
+              formaterMois(m.mois, langue),
+              nombre(m.deposees),
+              nombre(m.delivrees),
+              formaterGnf(m.encaissementsGnf, langue),
+            ]),
+          },
+          {
+            annexe: true,
+            titre: t("repartition.titre"),
+            colonnes: [
+              t("repartition.colonnes.document"),
+              t("export.delaiCatalogue"),
+              t("repartition.colonnes.enCours"),
+              t("repartition.colonnes.enRetard"),
+              t("repartition.colonnes.delivrees"),
+              t("repartition.colonnes.dansLeDelai"),
+              t("repartition.colonnes.rejetees"),
+              t("repartition.colonnes.delai"),
+              t("repartition.colonnes.encaissements"),
+            ],
             lignes: indicateurs.parDocument.map((d) => [
               libelles[d.code] ?? d.code,
               t("repartition.jours", { jours: d.delaiJours }),

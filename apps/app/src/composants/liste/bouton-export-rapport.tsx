@@ -32,16 +32,18 @@ export function BoutonExportRapport({ nom, charger }: BoutonExportRapportProps) 
         setErreur(t("echec"));
         return;
       }
+      // Le nom du fichier (« rapport-pilotage-2026-11 ») reste ici : seul le rapport part à l'API.
+      const { fichier, ...rapport } = r.valeur;
       const reponse = await fetch("/api/exports/rapport.pdf", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(r.valeur),
+        body: JSON.stringify(rapport),
       });
       if (!reponse.ok) {
         setErreur(t("echec"));
         return;
       }
-      telecharger(await reponse.blob(), `${nomFichier(nom)}.pdf`);
+      telecharger(await reponse.blob(), `${fichier ?? nomFichier(nom)}.pdf`);
     });
   }
 

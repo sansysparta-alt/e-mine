@@ -62,24 +62,29 @@ class MesuresApiTest extends TestIntegration {
   void volume() throws Exception {
     Personas.charger();
     String demo = Files.readString(Path.of("..", "db", "demo", "01-pilotage.sql"));
-    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+    try (Connection c = BaseDeDonneesDeTest.connexionSuperutilisateur();
         Statement st = c.createStatement()) {
       st.execute(demo);
       st.execute(
           """
           SET search_path = emine, public;
           SET session_replication_role = replica;
+          -- Numéro de la copie c : année d'origine - 2c (6 chiffres conservés, aucune collision
+          -- entre copies des deux années de démonstration, jamais une année réelle).
+          CREATE FUNCTION pg_temp.copie(t text, c int) RETURNS text LANGUAGE sql IMMUTABLE AS
+            $f$ SELECT substr(t, 1, 4) || (substr(t, 5, 4)::int - 2 * c) || substr(t, 9) $f$;
           DO $$
           DECLARE
             c int;
-            motif text := '^DEM-[0-9]{4}-9[0-9]{5}$';
+            -- Dossiers d'origine seulement (années 202x) : jamais les copies déjà faites.
+            motif text := '^DEM-202[0-9]-9[0-9]{5}$';
           BEGIN
             FOR c IN 10..(9 + %d) LOOP
               INSERT INTO demande (numero, type_document_id, demandeur_id, organisation_id, statut,
                      date_depot, date_recevabilite, workflow_version, motif_rejet, created_at,
                      updated_at, declaration_honneur_le, version_document_id, delai_jours,
                      signataire_profil_id, regle_delai_version, regle_remboursement_version)
-              SELECT regexp_replace(numero, '-9([0-9]{5})$', '-' || c || '\\1'), type_document_id,
+              SELECT pg_temp.copie(numero, c), type_document_id,
                      demandeur_id, organisation_id, statut, date_depot, date_recevabilite,
                      workflow_version, motif_rejet, created_at, updated_at, declaration_honneur_le,
                      version_document_id, delai_jours, signataire_profil_id, regle_delai_version,
@@ -90,16 +95,16 @@ class MesuresApiTest extends TestIntegration {
               SELECT n.id, h.ancien_statut, h.nouveau_statut, h.auteur_id, h.created_at
                 FROM historique_statut_demande h
                 JOIN demande o ON o.id = h.demande_id AND o.numero ~ motif
-                JOIN demande n ON n.numero = regexp_replace(o.numero, '-9([0-9]{5})$', '-' || c || '\\1');
+                JOIN demande n ON n.numero = pg_temp.copie(o.numero, c);
               INSERT INTO paiement (reference, demande_id, objet, moyen, montant_gnf, statut,
                      montant_recu_gnf, date_paiement, recu_numero, payeur_id, created_at, updated_at)
-              SELECT regexp_replace(p.reference, '-9([0-9]{5})$', '-' || c || '\\1'), n.id, p.objet,
+              SELECT pg_temp.copie(p.reference, c), n.id, p.objet,
                      p.moyen, p.montant_gnf, p.statut, p.montant_recu_gnf, p.date_paiement,
-                     regexp_replace(p.recu_numero, '-9([0-9]{5})$', '-' || c || '\\1'), p.payeur_id,
+                     pg_temp.copie(p.recu_numero, c), p.payeur_id,
                      p.created_at, p.updated_at
                 FROM paiement p
                 JOIN demande o ON o.id = p.demande_id AND o.numero ~ motif
-                JOIN demande n ON n.numero = regexp_replace(o.numero, '-9([0-9]{5})$', '-' || c || '\\1');
+                JOIN demande n ON n.numero = pg_temp.copie(o.numero, c);
             END LOOP;
           END $$;
           SET session_replication_role = DEFAULT;
@@ -184,7 +189,7 @@ class MesuresApiTest extends TestIntegration {
         List.of(
             new Appel(
                 "Recherche par numéro",
-                get("/api/v1/demandes").param("q", "DEM-2026-1").param("taille", "20"),
+                get("/api/v1/demandes").param("q", "DEM-2006-9000").param("taille", "20"),
                 guichet),
             new Appel(
                 "Recherche par document",

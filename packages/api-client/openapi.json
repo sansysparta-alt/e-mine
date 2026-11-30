@@ -4615,9 +4615,12 @@
             },
             "maxItems" : 3,
             "minItems" : 1
+          },
+          "vertical" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "etiquettes", "series" ]
+        "required" : [ "etiquettes", "series", "vertical" ]
       },
       "SectionExportDto" : {
         "type" : "object",
@@ -4635,7 +4638,7 @@
               "minLength" : 0
             },
             "maxItems" : 12,
-            "minItems" : 1
+            "minItems" : 0
           },
           "lignes" : {
             "type" : "array",
@@ -4650,9 +4653,12 @@
           },
           "graphique" : {
             "$ref" : "#/components/schemas/GraphiqueExportDto"
+          },
+          "annexe" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "colonnes", "graphique", "lignes", "titre" ]
+        "required" : [ "annexe", "colonnes", "graphique", "lignes", "titre" ]
       },
       "SerieGraphiqueExportDto" : {
         "type" : "object",

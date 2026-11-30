@@ -3,7 +3,9 @@ import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import fr from "../../../messages/fr.json";
+import { BarresVerticales, hauteurBarre, maximumRond } from "./barres-verticales";
 import { DelaisParDocument, documentsAvecDelai } from "./delais-par-document";
+import { fichierRapportPilotage } from "./fichier-rapport";
 import { EvolutionMensuelle } from "./evolution-mensuelle";
 
 function enFrancais(enfant: ReactNode) {
@@ -52,6 +54,70 @@ describe("évolution des 12 derniers mois (lot 6 bis)", () => {
       />,
     );
     expect(screen.getByText(/Aucune demande, délivrance ni encaissement/)).toBeVisible();
+  });
+});
+
+describe("nom du rapport de pilotage (lot 7)", () => {
+  it("porte la période : mois, année ou 30 jours jusqu'au jour de l'export", () => {
+    const fin = "2026-11-30T14:00:00Z";
+    expect(fichierRapportPilotage("mois", "2026-11-01T00:00:00Z", fin)).toBe(
+      "rapport-pilotage-2026-11",
+    );
+    expect(fichierRapportPilotage("annee", "2026-01-01T00:00:00Z", fin)).toBe(
+      "rapport-pilotage-2026",
+    );
+    expect(fichierRapportPilotage("30-jours", "2026-11-01T00:00:00Z", fin)).toBe(
+      "rapport-pilotage-30-jours-au-2026-11-30",
+    );
+  });
+});
+
+describe("barres verticales dessinées sur le serveur (lot 7)", () => {
+  it("arrondit l'échelle à un maximum lisible", () => {
+    expect(maximumRond(0)).toBe(1);
+    expect(maximumRond(7)).toBe(10);
+    expect(maximumRond(18)).toBe(20);
+    expect(maximumRond(23)).toBe(25);
+    expect(maximumRond(252_000_000)).toBe(500_000_000);
+  });
+
+  it("garde visible une petite valeur, et rien pour zéro", () => {
+    expect(hauteurBarre(0, 100)).toBe(0);
+    expect(hauteurBarre(1, 1000)).toBe(1.5);
+    expect(hauteurBarre(50, 100)).toBe(50);
+  });
+
+  it("dessine une barre par série et par mois, sans bibliothèque de graphiques", () => {
+    const { container } = render(
+      <BarresVerticales
+        series={[
+          { nom: "Demandes déposées", couleur: "#1e6fd9" },
+          { nom: "Documents délivrés", couleur: "#a8841a" },
+        ]}
+        colonnes={[
+          {
+            cle: "1",
+            etiquette: "oct.",
+            etiquetteLongue: "octobre",
+            valeurs: [4, 2],
+            libelles: ["4", "2"],
+          },
+          {
+            cle: "2",
+            etiquette: "nov.",
+            etiquetteLongue: "novembre",
+            valeurs: [8, 0],
+            libelles: ["8", "0"],
+          },
+        ]}
+        formaterAxe={String}
+      />,
+    );
+    const barres = container.querySelectorAll(".rounded-t-\\[4px\\]");
+    expect(barres).toHaveLength(4);
+    // Échelle de 0 à 10 : 8 → 80 %, 4 → 40 %.
+    expect((barres[2] as HTMLElement).style.height).toBe("80%");
+    expect((barres[0] as HTMLElement).style.height).toBe("40%");
   });
 });
 

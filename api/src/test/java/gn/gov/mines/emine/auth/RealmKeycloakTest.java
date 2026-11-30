@@ -216,6 +216,43 @@ class RealmKeycloakTest extends TestIntegration {
         .contains("telephone");
   }
 
+  @Test
+  void lInvestisseurModifieNomPrenomEtTelephoneMaisPasSonEmail() {
+    // Lot 7 (recette du lot 6-ter, constat 3) : page Keycloak « Mettre à jour mon profil ».
+    String config =
+        realm
+            .path("components")
+            .path("org.keycloak.userprofile.UserProfileProvider")
+            .get(0)
+            .path("config")
+            .path("kc.user.profile.config")
+            .get(0)
+            .asString();
+    for (JsonNode a : JsonMapper.builder().build().readTree(config).path("attributes")) {
+      String nom = a.path("name").asString();
+      if (List.of("firstName", "lastName", "telephone").contains(nom)) {
+        List<String> edit = new ArrayList<>();
+        a.path("permissions").path("edit").forEach(e -> edit.add(e.asString()));
+        assertThat(edit).as("%s modifiable par l'usager", nom).contains("user");
+      }
+    }
+    // L'e-mail est l'identifiant et l'identifiant n'est pas modifiable : Keycloak affiche l'e-mail
+    // en lecture seule sur la page de mise à jour du profil (il reste saisi à l'inscription).
+    assertThat(realm.path("registrationEmailAsUsername").asBoolean()).isTrue();
+    assertThat(realm.path("editUsernameAllowed").asBoolean()).isFalse();
+    // Action « Update Profile » : jamais désactivée (sinon Keycloak ignore kc_action) ; aucune
+    // action « Update Email » activée.
+    for (JsonNode action : realm.path("requiredActions")) {
+      String alias = action.path("alias").asString();
+      if ("UPDATE_PROFILE".equals(alias)) {
+        assertThat(action.path("enabled").asBoolean()).isTrue();
+      }
+      if ("UPDATE_EMAIL".equals(alias)) {
+        assertThat(action.path("enabled").asBoolean()).isFalse();
+      }
+    }
+  }
+
   private JsonNode client(String clientId) {
     for (JsonNode c : realm.path("clients")) {
       if (clientId.equals(c.path("clientId").asString())) {

@@ -34,6 +34,26 @@ class RegleInscriptionTest {
   }
 
   @Test
+  void lIdentiteModifiableDeLInvestisseurReprendNomPrenomEtTelephoneSansEspaces() {
+    assertThat(RegleInscription.identiteModifiable(jeton("+224 620 11 22 33")))
+        .contains(new RegleInscription.Identite("Kaba", "Aïssata", "+224620112233"));
+  }
+
+  @Test
+  void lIdentiteNEstPasRecopieePourUnAgentNiAvecUnTelephoneInvalide() {
+    Jwt agent =
+        Jwt.withTokenValue("jeton")
+            .header("alg", "none")
+            .claim("given_name", "Aïcha")
+            .claim("family_name", "Camara")
+            .claim("telephone", "+224620000902")
+            .claim("realm_access", Map.of("roles", List.of("default-roles-emine", "GUICHET")))
+            .build();
+    assertThat(RegleInscription.identiteModifiable(agent)).isEmpty();
+    assertThat(RegleInscription.identiteModifiable(jeton("+33 6 00 00 00 00"))).isEmpty();
+  }
+
+  @Test
   void unTelephoneNonGuineenResteRefuse() {
     assertThat(RegleInscription.admettre(jeton("+33 6 00 00 00 00"))).isEmpty();
     assertThat(RegleInscription.admettre(jeton("620 00 00 00"))).isEmpty();

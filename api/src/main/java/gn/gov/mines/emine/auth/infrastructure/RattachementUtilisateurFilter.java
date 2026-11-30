@@ -49,6 +49,10 @@ class RattachementUtilisateurFilter extends OncePerRequestFilter {
   private final java.util.Map<Long, java.time.Instant> connexionsNotees =
       new java.util.concurrent.ConcurrentHashMap<>();
 
+  /** Dernière identité recopiée par compte d'investisseur (nom, prénom, téléphone du jeton). */
+  private final java.util.Map<Long, RegleInscription.Identite> identitesRecopiees =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
   RattachementUtilisateurFilter(
       UtilisateurRepository utilisateurs,
       TransactionTemplate lecture,
@@ -73,6 +77,15 @@ class RattachementUtilisateurFilter extends OncePerRequestFilter {
       if (compte.isEmpty()) {
         problemes.ecrire(requete, reponse, CodeErreur.AUTH_003);
         return;
+      }
+      // Identité modifiée dans Keycloak : la fiche est recopiée puis relue, pour que cette même
+      // requête porte déjà le nouveau nom.
+      if (synchroniserIdentite(compte.get().id(), jeton.getToken())) {
+        compte = rechercher(jeton.getToken().getSubject());
+        if (compte.isEmpty()) {
+          problemes.ecrire(requete, reponse, CodeErreur.AUTH_003);
+          return;
+        }
       }
       requete.setAttribute(ATTRIBUT, compte.get());
       noterConnexion(compte.get().id(), jeton.getToken().getClaimAsInstant("auth_time"));
@@ -105,6 +118,31 @@ class RattachementUtilisateurFilter extends OncePerRequestFilter {
       // Une trace de connexion manquée ne doit jamais empêcher l'utilisateur de travailler.
       org.slf4j.LoggerFactory.getLogger(RattachementUtilisateurFilter.class)
           .warn("Date de connexion non notée pour le compte {}", id, e);
+    }
+  }
+
+  /**
+   * Recopie dans la fiche le nom, le prénom et le téléphone que l'investisseur a modifiés sur la
+   * page Keycloak « Mettre à jour mon profil » (lot 7). Comparés à la dernière valeur recopiée, en
+   * mémoire : une seule écriture par changement, jamais à chaque requête.
+   *
+   * @return vrai si la fiche a changé (à relire)
+   */
+  private boolean synchroniserIdentite(long id, org.springframework.security.oauth2.jwt.Jwt jeton) {
+    Optional<RegleInscription.Identite> identite = RegleInscription.identiteModifiable(jeton);
+    if (identite.isEmpty() || identite.get().equals(identitesRecopiees.get(id))) {
+      return false;
+    }
+    try {
+      Boolean change =
+          trace.execute(statut -> utilisateurs.synchroniserIdentite(id, identite.get()));
+      identitesRecopiees.put(id, identite.get());
+      return Boolean.TRUE.equals(change);
+    } catch (RuntimeException e) {
+      // Une recopie manquée sera retentée à la requête suivante ; l'usager continue de travailler.
+      org.slf4j.LoggerFactory.getLogger(RattachementUtilisateurFilter.class)
+          .warn("Identité non recopiée pour le compte {}", id, e);
+      return false;
     }
   }
 

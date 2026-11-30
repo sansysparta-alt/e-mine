@@ -189,8 +189,8 @@ describe("traitement en série", () => {
         maintenant={new Date("2026-11-22T10:00:00Z")}
       />,
     );
-    expect(screen.getByText("À décider")).toBeVisible();
-    expect(screen.getByText("À signer")).toBeVisible();
+    // Porteur (30/11/2026) : « À signer » pour le signataire, avant comme après la décision.
+    expect(screen.getAllByText("À signer")).toHaveLength(2);
     // Même table que partout : pas d'orange pour un dossier qui n'attend pas le profil connecté.
     expect(screen.getByText("En attente de décision")).toBeVisible();
     expect(screen.getByRole("columnheader", { name: "Statut" })).toBeInTheDocument();
