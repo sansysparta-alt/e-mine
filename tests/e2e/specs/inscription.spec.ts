@@ -71,7 +71,8 @@ test("inscription : formulaire dans l'ordre, erreurs sous les champs, e-mail, pr
   await page.locator("#termsAccepted").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Confirmez votre adresse e-mail",
+    // « e‑mail » insécable (U+2011, charte T3).
+    "Confirmez votre adresse e‑mail",
   );
   await capturer(page, "kc-confirmez-email");
 
@@ -128,5 +129,5 @@ test("mot de passe oublié : « Retour à la connexion » sous le bouton, sans g
   await expect(retour).toHaveText("Retour à la connexion");
   expect((await retour.boundingBox())?.y ?? 0).toBeGreaterThan(bouton?.y ?? 0);
   // L'identifiant ou l'e-mail : agents comme investisseurs.
-  await expect(page.getByLabel("Identifiant ou e-mail")).toBeVisible();
+  await expect(page.getByLabel("Identifiant ou e‑mail")).toBeVisible();
 });

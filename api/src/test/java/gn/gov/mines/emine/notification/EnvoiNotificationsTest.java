@@ -70,7 +70,7 @@ class EnvoiNotificationsTest extends TestIntegration {
             c -> {
               assertThat(c).contains("Complément demandé · DEM-");
               assertThat(c).contains("/demandes/" + demande);
-              assertThat(c).contains("Pièces attendues : EIES");
+              assertThat(c).contains("Pièces attendues : EIES");
             });
     // Rien de plus : une notification envoyée ne repart jamais.
     assertThat(service.envoyerDues()).isZero();

@@ -47,7 +47,9 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
             >
               e
             </span>
-            <span className="font-titre text-lg font-bold">e-mine</span>
+            {/* Sous 400 px, le mot est retiré (charte N4) : la barre garde sa marge quel que soit
+                le rendu des polices (Linux en CI) ; il reste lu par les lecteurs d'écran. */}
+            <span className="font-titre text-lg font-bold max-[399px]:sr-only">e-mine</span>
             <span className="sr-only">{t("accueilMarqueSuite")}</span>
           </Link>
           <div className="order-3 sm:order-2 sm:flex-1">
