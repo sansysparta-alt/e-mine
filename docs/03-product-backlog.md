@@ -500,7 +500,17 @@ Les 16 appels mesurés sont sous leurs seuils (rapport complet : `pnpm api:mesur
 
 **Profil de l'investisseur** : réglé dans #137 (action Update Profile active ; le premier essai échouait faute de PKCE dans l'adresse de test).
 
-**Partie B** : extrait du décret reçu (`_client/Referentiel_eMine_Decret_D2014_012.xlsx`, Q1 réglée). Questions Q2 à Q11 du plan toujours ouvertes. Ne pas commencer le lot 8 sans accord.
+**Partie B** : questions Q2 à Q11 réglées le 30/11/2026 (décisions L7 dans `docs/01` §3). Petites PR, dans cet ordre :
+
+| PR | Branche | Contenu |
+|---|---|---|
+| B1 | `us-02.11-catalogue-decret` | sigle officiel, catégories (Titres miniers CPDM, Autorisations DNM, Explosifs civils, Autres services du Ministère), service de registre, 16 fiches du décret, retraits PEX et CAR, signataires (Président sans compte), « Directeur national des Mines » partout |
+| B1b | `us-02.14-durees-validite` | durée de validité gouvernée (L7-Q6), date de fin du document, « expiré » à la vérification publique |
+| B2 | `us-02.12-circuits-decret` | avis du Comité technique (conforme), de la Commission nationale (PEI, PESI, CM, AECP), du Service juridique (désactivable), parapheur du Secrétaire général, Conseil des ministres et décret enregistrés par la CPDM, abrogation |
+| B3 | `us-02.16-delais-registres` | délais légaux et internes (L7-Q7), jours ouvrables et jours fériés, registres CPDM et DNM, récépissé, recevabilité en français, droit fixe sous 15 jours (L7-Q10) |
+| C1 | `us-01.9-organisation` | organisation, dirigeants, actionnaires, mandataire ; PESI ; superficie du PR |
+| C2 | `us-10.6-catalogue-public` | liste filtrable, fiche de détail, actes publiés (L7-Q9) ; recette A4 : adresse jamais coupée à 360 px, titres courts des accès rapides, liens des étapes 1 et 4, pied sans bande épaisse (filet fin, petite marque tricolore) |
+| C3 | `us-02.15-date-effet-demo` | date d’effet par fiche, données de démonstration refaites, notes hors V1, bilan et tableau « règle du décret → écran et test » |
 
 ### Lot 7 — Catalogue réel du Ministère
 
