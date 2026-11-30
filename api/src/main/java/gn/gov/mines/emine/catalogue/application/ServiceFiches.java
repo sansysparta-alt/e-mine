@@ -376,7 +376,7 @@ public class ServiceFiches {
       return t -> true;
     }
     String r = sansAccents(q);
-    return t -> sansAccents(t.code() + " " + t.libelleFr()).contains(r);
+    return t -> sansAccents(t.code() + " " + t.sigle() + " " + t.libelleFr()).contains(r);
   }
 
   private static String sansAccents(String s) {

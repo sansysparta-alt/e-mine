@@ -69,6 +69,8 @@ class FicheDocumentController {
                 e ->
                     new LigneFicheDto(
                         e.document().code(),
+                        e.document().sigle(),
+                        e.document().categorie(),
                         e.document().libelleFr(),
                         e.document().famille().libelle(),
                         e.document().delaiJours(),
@@ -104,6 +106,8 @@ class FicheDocumentController {
     TypeDocument d = f.document();
     return new FicheDto(
         d.code(),
+        d.sigle(),
+        d.categorie(),
         d.famille().libelle(),
         d.actif(),
         VersionDto.depuis(f.enVigueur(), List.of()).avecTarifs(d.tarifs()),
@@ -200,6 +204,8 @@ class FicheDocumentController {
    */
   record LigneFicheDto(
       String code,
+      String sigle,
+      String categorie,
       String libelleFr,
       String famille,
       int delaiJours,
@@ -220,6 +226,8 @@ class FicheDocumentController {
    */
   record FicheDto(
       String code,
+      String sigle,
+      String categorie,
       String famille,
       boolean actif,
       VersionDto enVigueur,

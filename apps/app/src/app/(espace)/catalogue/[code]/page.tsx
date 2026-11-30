@@ -24,7 +24,6 @@ import {
   TarifsAVenir,
 } from "@/composants/catalogue/fiche-version";
 import { type ActionFiche, presentationVersion } from "@/composants/catalogue/presentation";
-import { libelleWorkflowParNom } from "@/composants/referentiels";
 import { deciderFiche } from "@/serveur/actions-catalogue";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
 
@@ -67,7 +66,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
     notFound();
   }
   const t = await getTranslations("catalogue");
-  const tReferentiels = await getTranslations("referentiels");
+  const tCategories = await getTranslations("catalogue.categories");
 
   let fiche: FicheDto;
   try {
@@ -92,9 +91,11 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage
-        retour={<FilArianeApp rubrique="catalogue" courante={fiche.code} />}
-        titre={`${fiche.code} · ${v.libelleFr}`}
-        description={libelleWorkflowParNom(fiche.famille, tReferentiels)}
+        retour={<FilArianeApp rubrique="catalogue" courante={fiche.sigle} />}
+        titre={`${fiche.sigle} · ${v.libelleFr}`}
+        description={
+          tCategories.has(fiche.categorie) ? tCategories(fiche.categorie) : fiche.categorie
+        }
         actions={
           fiche.peutProposer ? (
             <Bouton asChild>

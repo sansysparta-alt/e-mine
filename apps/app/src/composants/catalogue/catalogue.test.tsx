@@ -86,6 +86,8 @@ describe("présentation des versions (US-02.2)", () => {
 
 const ligne: LigneFicheDto = {
   code: "PEX",
+  sigle: "PEX",
+  categorie: "TITRES_CPDM",
   libelleFr: "Permis d'exploitation",
   famille: "Titres miniers",
   delaiJours: 60,

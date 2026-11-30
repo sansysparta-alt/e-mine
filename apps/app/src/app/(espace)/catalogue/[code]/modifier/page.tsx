@@ -61,7 +61,7 @@ async function ContenuModifierFiche({ params }: Props) {
           />
         }
         titre={t("titre")}
-        description={`${fiche.code} · ${fiche.enVigueur.libelleFr} — ${t("versionActuelle", {
+        description={`${fiche.sigle} · ${fiche.enVigueur.libelleFr} — ${t("versionActuelle", {
           numero: fiche.enVigueur.numero,
         })}`}
       />

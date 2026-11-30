@@ -1542,7 +1542,7 @@
   "catalogue": {
     "titre": "Catalogue and fees",
     "description": {
-      "admin": "Records of the Ministry’s 15 documents: required documents, target time, signatory and fees. Each change is proposed here, then validated by the Minister before it is published.",
+      "admin": "Records of the Ministry’s documents: required documents, target time, signatory and fees. Each change is proposed here, then validated by the Minister before it is published.",
       "ministre": "Catalogue changes proposed by the administrator: validate or reject them. Nothing is published without your validation."
     },
     "chiffres": {
@@ -1556,7 +1556,7 @@
     },
     "recherche": {
       "libelle": "Search a document",
-      "exemple": "Document code or name",
+      "exemple": "Example: PESI or permit",
       "bouton": "Search"
     },
     "filtres": {
@@ -1694,7 +1694,8 @@
       "provisoires": {
         "oui": "Yes: required files, processing time and fees to be confirmed by the Ministry",
         "non": "No"
-      }
+      },
+      "versionReprise": "Published on {date} with a catalogue update. Reason: {motif}"
     },
     "decision": {
       "approuver": "Validate",

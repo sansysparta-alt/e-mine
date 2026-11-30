@@ -204,7 +204,16 @@ export function TarifsAVenir({ tarifs }: { tarifs: TarifAVenirDto[] }) {
 /** « Approuvée le 23/11/2026 par … » ou « Version initiale du catalogue ». */
 export function LigneDecision({ version }: { version: VersionDto }) {
   const t = useTranslations("catalogue.fiche");
-  if (!version.proposeePar || !version.decideeLe) return <>{t("versionInitiale")}</>;
+  if (!version.proposeePar || !version.decideeLe) {
+    // Version publiée par une reprise du catalogue (V26, V44 : décret D/2014/012) : sa date et son
+    // motif ; seule la version de l'installation (V18) est la « version initiale ».
+    if (version.decideeLe && version.motif && !version.motif.startsWith("Catalogue initial")) {
+      return (
+        <>{t("versionReprise", { date: formaterDate(version.decideeLe), motif: version.motif })}</>
+      );
+    }
+    return <>{t("versionInitiale")}</>;
+  }
   return (
     <>
       {t(`decision.${version.statut}`, {

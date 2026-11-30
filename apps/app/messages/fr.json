@@ -1542,7 +1542,7 @@
   "catalogue": {
     "titre": "Catalogue et tarifs",
     "description": {
-      "admin": "Fiches des 15 documents du Ministère : pièces, délai cible, signataire et tarifs. Chaque modification est proposée ici, puis validée par le Ministre avant d’être publiée.",
+      "admin": "Fiches des documents du Ministère : pièces, délai cible, signataire et tarifs. Chaque modification est proposée ici, puis validée par le Ministre avant d’être publiée.",
       "ministre": "Modifications du catalogue proposées par l’administrateur : validez-les ou refusez-les. Rien n’est publié sans votre validation."
     },
     "chiffres": {
@@ -1556,7 +1556,7 @@
     },
     "recherche": {
       "libelle": "Rechercher un document",
-      "exemple": "Code ou nom du document",
+      "exemple": "Exemple : PESI ou permis",
       "bouton": "Rechercher"
     },
     "filtres": {
@@ -1694,7 +1694,8 @@
       "provisoires": {
         "oui": "Oui : pièces, délai et frais à confirmer par le Ministère",
         "non": "Non"
-      }
+      },
+      "versionReprise": "Publiée le {date} avec une mise à jour du catalogue. Motif : {motif}"
     },
     "decision": {
       "approuver": "Valider",
