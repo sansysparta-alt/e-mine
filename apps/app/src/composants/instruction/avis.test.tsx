@@ -87,7 +87,7 @@ describe("avis techniques (US-05.3)", () => {
     );
   });
 
-  it("libellés de l'agent : « Avis à rendre » orange pour lui seul ; « À décider » après les avis", () => {
+  it("libellés de l'agent : « Avis à rendre » orange pour lui seul ; « À signer » après les avis", () => {
     const d = { fraisPayes: true };
     expect(
       presentationStatut({ ...d, statut: "en_instruction", aTraiterParMoi: true }, true),
@@ -97,7 +97,7 @@ describe("avis techniques (US-05.3)", () => {
     ).toMatchObject({ cle: "instruction", ton: "info" });
     expect(
       presentationStatut({ ...d, statut: "avis_rendu", aTraiterParMoi: true }, true),
-    ).toMatchObject({ cle: "aDecider", ton: "avertissement" });
+    ).toMatchObject({ cle: "aSigner", ton: "avertissement" });
     expect(
       presentationStatut({ ...d, statut: "avis_rendu", aTraiterParMoi: false }, false),
     ).toMatchObject({ cle: "instruction", ton: "info" });

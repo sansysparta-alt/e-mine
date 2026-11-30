@@ -28,8 +28,9 @@ describe("libellés de statut selon le profil (table unique)", () => {
   });
 
   it("met en orange, pour l'agent, seulement ce qu'il doit faire lui-même", () => {
+    // Porteur (30/11/2026) : pour le signataire, la décision est une signature.
     expect(presentationStatut(cas("recevable", true, true), true)).toMatchObject({
-      cle: "aDecider",
+      cle: "aSigner",
       ton: "avertissement",
     });
     expect(presentationStatut(cas("recevable", true, false), true)).toMatchObject({

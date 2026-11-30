@@ -63,8 +63,10 @@ function agent({
   // US-05.2 : sans réponse dans le délai, l'agent qui l'a demandé relance ou clôt (orange).
   if (statut === "complement_requis")
     return moi ? ["sansReponse", "avertissement"] : ["complementAttendu", "neutre"];
+  // Porteur (30/11/2026) : pour tout signataire, la décision est une signature : « À signer »,
+  // le rejet restant possible sur le même écran.
   if (statut === "recevable" || statut === "avis_rendu")
-    return moi ? ["aDecider", "avertissement"] : ["attenteDecision", "info"];
+    return moi ? ["aSigner", "avertissement"] : ["attenteDecision", "info"];
   // US-05.3 : l'avis du profil connecté est attendu (orange), sinon l'instruction suit son cours.
   if (statut === "en_instruction")
     return moi ? ["avisARendre", "avertissement"] : ["instruction", "info"];

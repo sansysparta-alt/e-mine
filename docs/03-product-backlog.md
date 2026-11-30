@@ -464,6 +464,23 @@ Médiane de 3 mesures, builds de production, poste de développement (API en mod
 
 - **Reporté au lot 7** : apostrophes droites et sigles seuls (EIES, RCCM) dans les libellés du catalogue (données de l'API).
 
+### Lot 7 — Point d'étape (30/11/2026, fin de fenêtre) — à lire pour reprendre
+
+Consignes du porteur (29/11) : partie A (finitions de la recette du lot 6-ter), puis partie B (catalogue et circuits du décret D/2014/012). Plan en piles de 3 PR au plus.
+
+| PR | Branche | Contenu | État |
+|---|---|---|---|
+| #135 | `fix/7-finitions-ecrans` | constats 1, 2, 4 à 10 de la recette, typographie T3 avec test, brouillon, file, bandeau des retards, 404 du site | **fusionnée** |
+| #136 | `tech/7-traductions-mesures` | traductions par page (≈ 30 Ko au lieu de 117 Ko sur le tableau de bord), `MesuresApiTest` (`pnpm api:mesures`, ≈ 48 000 dossiers), leçon L-17, captures sous Windows | PR ouverte (base `main`) |
+| — | `fix/7-signataire-profil-pdf` | badge « À signer » pour tous les signataires (rejet toujours possible), libellés de la file alignés ; **à faire** : profil de l'investisseur, PDF de pilotage | branche poussée, en cours |
+| — | `fix/7-site-public` | en-tête compact, grande recherche et accès rapides sur l'accueil, pied en colonnes (Services, Le portail, Professionnels, Contact), page « Accessibilité : partiellement conforme », « Scanner le QR » sur la vérification | à faire |
+
+**Reste à mesurer, poste libéré** (`pnpm dev` arrêté, sinon la mémoire sature) : `pnpm api:mesures` (seuil de 800 ms appel par appel), puis Lighthouse mobile du tableau de bord sur build de production (port 3001). Résultats à ajouter à #136.
+
+**Profil de l'investisseur (constat 3), point technique ouvert** : la fiche de l'utilisateur n'est créée qu'à la première connexion. Modifier nom, prénom et téléphone demande soit la page Keycloak « Mettre à jour mon profil » (D8 respectée, sans secret ; l'e-mail, identifiant, doit y rester en lecture seule ; l'API recopie ensuite les trois champs, avec trace), soit un appel de l'API à l'administration Keycloak (nouveau compte de service et nouveau secret : accord du porteur). Première voie retenue ; essai interrompu : la page Keycloak ne s'est pas affichée sur le poste (action `UPDATE_PROFILE` à vérifier dans le realm).
+
+**Partie B** : extrait du décret reçu (`_client/Referentiel_eMine_Decret_D2014_012.xlsx`, Q1 réglée). Questions Q2 à Q11 du plan toujours ouvertes. Ne pas commencer le lot 8 sans accord.
+
 ### Lot 7 — Catalogue réel du Ministère
 
 | ID | Story | Pts | Prio |

@@ -281,10 +281,7 @@ describe("tableau de bord des décideurs (correctifs ergonomie)", () => {
     expect(screen.getByRole("link", { name: /Encaissements/ })).toHaveTextContent(
       /45\s000\s000\sGNF/,
     );
-    expect(screen.getByRole("link", { name: /À décider ou à signer/ })).toHaveAttribute(
-      "href",
-      "/a-traiter",
-    );
+    expect(screen.getByRole("link", { name: /^À signer/ })).toHaveAttribute("href", "/a-traiter");
     expect(screen.getByRole("heading", { name: "Répartition par document" })).toBeVisible();
     expect(screen.getByRole("link", { name: /^Permis d.exploitation/ })).toHaveAttribute(
       "href",
