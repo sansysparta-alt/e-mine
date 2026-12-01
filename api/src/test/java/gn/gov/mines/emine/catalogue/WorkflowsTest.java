@@ -83,10 +83,11 @@ class WorkflowsTest extends TestIntegration {
         .andExpect(jsonPath("$.elements[0].code").value("TITRES"))
         .andExpect(jsonPath("$.elements[0].enVigueur.etat").value("en_vigueur"))
         .andExpect(jsonPath("$.elements[0].enVigueur.etapes.length()").value(6))
-        .andExpect(jsonPath("$.elements[0].documents[0].code").value("ACT"))
+        .andExpect(jsonPath("$.elements[0].documents[0].code").value("CAR"))
         .andExpect(
             jsonPath("$.elements[0].documents[0].libelleFr").value("Autorisation de carrière"))
-        .andExpect(jsonPath("$.elements[0].documents[0].actif").value(true));
+        // Retirée du catalogue par le décret D/2014/012 (V46) : la famille la garde, inactive.
+        .andExpect(jsonPath("$.elements[0].documents[0].actif").value(false));
     mvc.perform(get(EXPORT).with(ministre))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.peutProposer").value(false))

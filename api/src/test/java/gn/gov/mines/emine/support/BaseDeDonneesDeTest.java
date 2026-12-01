@@ -52,9 +52,17 @@ public final class BaseDeDonneesDeTest {
 
   /**
    * Connexion directe en propriétaire du schéma (non soumis à la RLS), pour préparer les données.
+   * Fuseau de session à l'heure de Conakry, comme les connexions de l'API ({@code
+   * connection-init-sql}) : sans cela, {@code now() - make_interval(days => n)} se calcule dans le
+   * fuseau de la JVM (Paris), traverse le changement d'heure et tombe la veille à Conakry entre 0 h
+   * et 1 h UTC (dates de test reculées d'un jour, délais faux d'un jour).
    */
   public static Connection connexionOwner() throws SQLException {
-    return DriverManager.getConnection(demarrer().getJdbcUrl(), "emine_owner", MDP_OWNER);
+    Connection c = DriverManager.getConnection(demarrer().getJdbcUrl(), "emine_owner", MDP_OWNER);
+    try (var st = c.createStatement()) {
+      st.execute("SET TIME ZONE 'Africa/Conakry'");
+    }
+    return c;
   }
 
   /**

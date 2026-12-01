@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class AvisTest extends TestIntegration {
 
-  static final String PIECES_PEX[] = {"Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société"};
+  static final String PIECES_PEX[] = {"Programme de travaux", "Capacités financières", "Périmètre"};
 
   @Autowired MockMvc mvc;
 
@@ -50,7 +50,7 @@ class AvisTest extends TestIntegration {
 
   @Test
   void leCatalogueDitQuelsAvisSontRequis() throws Exception {
-    mvc.perform(get("/api/v1/types-documents/PEX"))
+    mvc.perform(get("/api/v1/types-documents/PEI"))
         .andExpect(jsonPath("$.avisRequis[*].profil", contains("DNM", "INSPECTEUR")));
     mvc.perform(get("/api/v1/types-documents/PRE"))
         .andExpect(jsonPath("$.avisRequis[*].profil", contains("DNM", "GEOLOGUE")));
@@ -63,10 +63,10 @@ class AvisTest extends TestIntegration {
     long id = pexRecevableParLeGuichet();
     mvc.perform(get(avis(id)).with(dnm()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.requis[*].profil", contains("DNM", "INSPECTEUR")))
+        .andExpect(jsonPath("$.requis[*].profil", contains("DNM", "GEOLOGUE")))
         .andExpect(jsonPath("$.requis[0].rendu").value(false))
         .andExpect(jsonPath("$.peutRendre").value(true));
-    mvc.perform(get(avis(id)).with(jeton(GEOLOGUE, "GEOLOGUE")))
+    mvc.perform(get(avis(id)).with(jeton(INSPECTEUR, "INSPECTEUR")))
         .andExpect(jsonPath("$.peutRendre").value(false));
     // Les avis sont des pièces de travail internes : le demandeur ne voit que la décision.
     mvc.perform(get(avis(id)).with(jeton(INVESTISSEUR, "INVESTISSEUR")))
@@ -77,7 +77,7 @@ class AvisTest extends TestIntegration {
   @Test
   void chaqueProfilRequisRendUnSeulAvisMotiveEtLeDernierOuvreLaDecision() throws Exception {
     long id = pexRecevableParLeGuichet();
-    rendre(id, true, "Avis du géologue non requis.", jeton(GEOLOGUE, "GEOLOGUE"))
+    rendre(id, true, "Avis de l'inspecteur non requis.", jeton(INSPECTEUR, "INSPECTEUR"))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("DEM-012"));
     rendre(id, true, null, dnm())
@@ -91,7 +91,7 @@ class AvisTest extends TestIntegration {
         .andExpect(jsonPath("$.code").value("DEM-012"));
     mvc.perform(get(decision(id)).with(ministre())).andExpect(jsonPath("$.aDecider").value(false));
 
-    rendre(id, true, "Visite de terrain conforme au plan d'exploitation.", inspecteur())
+    rendre(id, true, "Visite de terrain conforme au plan d'exploitation.", geologue())
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("avis_rendu"));
     mvc.perform(get(avis(id)).with(ministre()))
@@ -118,8 +118,8 @@ class AvisTest extends TestIntegration {
 
   @Test
   void laDecisionEstImpossibleAvantLesAvisEtLaBaseLeGarantit() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 3_000_000);
     DemandesDeTest.changerStatut(id, "recevable");
     mvc.perform(get(decision(id)).with(ministre())).andExpect(jsonPath("$.aDecider").value(false));
     mvc.perform(
@@ -171,12 +171,12 @@ class AvisTest extends TestIntegration {
             get("/api/v1/demandes")
                 .param("groupe", "avis-a-rendre")
                 .param("taille", "100")
-                .with(jeton(GEOLOGUE, "GEOLOGUE")))
+                .with(jeton(INSPECTEUR, "INSPECTEUR")))
         .andExpect(jsonPath("$.elements[*].id", not(hasItem((int) id))));
     rendre(id, true, "Dossier technique conforme.", dnm()).andExpect(status().isOk());
     mvc.perform(get("/api/v1/demandes/" + id).with(dnm()))
         .andExpect(jsonPath("$.aTraiterParMoi").value(false));
-    mvc.perform(get("/api/v1/demandes/" + id).with(inspecteur()))
+    mvc.perform(get("/api/v1/demandes/" + id).with(geologue()))
         .andExpect(jsonPath("$.aTraiterParMoi").value(true));
   }
 
@@ -202,11 +202,11 @@ class AvisTest extends TestIntegration {
   }
 
   private long pexRecevableParLeGuichet() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
     for (String p : PIECES_PEX) {
       DemandesDeTest.piece(id, p);
     }
-    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 3_000_000);
     mvc.perform(
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
@@ -239,8 +239,8 @@ class AvisTest extends TestIntegration {
     return jeton(DNM, "DNM");
   }
 
-  private static RequestPostProcessor inspecteur() {
-    return jeton(INSPECTEUR, "INSPECTEUR");
+  private static RequestPostProcessor geologue() {
+    return jeton(GEOLOGUE, "GEOLOGUE");
   }
 
   private static RequestPostProcessor ministre() {

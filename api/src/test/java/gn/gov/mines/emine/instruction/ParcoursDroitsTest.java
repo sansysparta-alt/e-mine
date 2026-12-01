@@ -52,11 +52,11 @@ class ParcoursDroitsTest extends TestIntegration {
 
   @Test
   void apresUneDecisionFavorableLeDemandeurPaieLesDroitsEtObtientSonRecu() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    for (String p : new String[] {"Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société"}) {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    for (String p : new String[] {"Programme de travaux", "Capacités financières", "Périmètre"}) {
       DemandesDeTest.piece(id, p);
     }
-    notifierPaye(payerEnLigne(id), 5_000_000);
+    notifierPaye(payerEnLigne(id), 3_000_000);
 
     mvc.perform(
             post("/api/v1/demandes/" + id + "/recevabilite")
@@ -65,10 +65,10 @@ class ParcoursDroitsTest extends TestIntegration {
                 .content("{\"recevable\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("en_instruction"));
-    // US-05.3 : le PEX requiert les avis DNM et Inspection avant la décision.
+    // US-05.3 : le PR requiert les avis de la DNM et du géologue avant la décision.
     for (String[] agent :
         new String[][] {
-          {Personas.DNM, "DNM"}, {Personas.INSPECTEUR, "INSPECTEUR"},
+          {Personas.DNM, "DNM"}, {Personas.GEOLOGUE, "GEOLOGUE"},
         }) {
       mvc.perform(
               post("/api/v1/demandes/" + id + "/avis")
@@ -95,10 +95,10 @@ class ParcoursDroitsTest extends TestIntegration {
 
     mvc.perform(get("/api/v1/demandes/" + id + "/paiements/a-payer").with(investisseur()))
         .andExpect(jsonPath("$.objet").value("DROITS"))
-        .andExpect(jsonPath("$.montantGnf").value(15_000_000));
+        .andExpect(jsonPath("$.montantGnf").value(6_000_000));
 
     String droits = payerEnLigne(id);
-    notifierPaye(droits, 15_000_000);
+    notifierPaye(droits, 6_000_000);
 
     mvc.perform(get("/api/v1/demandes/" + id).with(investisseur()))
         .andExpect(jsonPath("$.statut").value("droits_payes"));
@@ -117,8 +117,8 @@ class ParcoursDroitsTest extends TestIntegration {
 
   @Test
   void unAutreDemandeurNePeutPasPayerLesDroitsDeLaDemande() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 3_000_000);
     DemandesDeTest.changerStatut(id, "recevable");
     DemandesDeTest.avisRendus(id);
     DemandesDeTest.changerStatut(id, "decision");

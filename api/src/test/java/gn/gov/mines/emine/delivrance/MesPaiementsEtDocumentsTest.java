@@ -44,9 +44,8 @@ class MesPaiementsEtDocumentsTest extends TestIntegration {
   @BeforeAll
   void donnees() throws Exception {
     Personas.charger();
-    demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    DemandesDeTest.pretePourLaDelivrance(
-        demande, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
+    demande = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.pretePourLaDelivrance(demande, MINISTRE, "FRAIS_DOSSIER", 3_000_000, 6_000_000L);
     mvc.perform(
             post("/api/v1/demandes/" + demande + "/delivrance").with(jeton(MINISTRE, "MINISTRE")))
         .andExpect(status().isOk());
@@ -78,14 +77,14 @@ class MesPaiementsEtDocumentsTest extends TestIntegration {
     assertThat(numero)
         .as("numéro de la demande, et son identifiant pour ouvrir le dossier")
         .startsWith("DEM-");
-    // Frais (5 000 000) et droits (15 000 000) de cette demande, retrouvés par son numéro.
+    // Frais (3 000 000) et droits (6 000 000) de cette demande, retrouvés par son numéro.
     JsonNode tous = lire("/api/v1/paiements?recherche=" + numero, usager);
     assertThat(tous.path("total").asLong()).isEqualTo(2);
     assertThat(tous.path("compteurs").path("payes").asLong()).isEqualTo(2);
-    assertThat(tous.path("compteurs").path("totalPayeGnf").asLong()).isEqualTo(20_000_000L);
+    assertThat(tous.path("compteurs").path("totalPayeGnf").asLong()).isEqualTo(9_000_000L);
     JsonNode droits = lire("/api/v1/paiements?objet=DROITS&recherche=" + numero, usager);
     assertThat(droits.path("total").asLong()).isEqualTo(1);
-    assertThat(droits.path("compteurs").path("totalPayeGnf").asLong()).isEqualTo(15_000_000L);
+    assertThat(droits.path("compteurs").path("totalPayeGnf").asLong()).isEqualTo(6_000_000L);
     JsonNode enCours = lire("/api/v1/paiements?statut=en-cours&recherche=" + numero, usager);
     assertThat(enCours.path("total").asLong()).isZero();
     assertThat(enCours.path("compteurs").path("tous").asLong())

@@ -15,7 +15,7 @@ class RegleFicheTest {
 
   private static final ContenuFiche PEX =
       new ContenuFiche(
-          "Permis d’exploitation industrielle",
+          "Permis d'exploitation",
           null,
           List.of("Étude de faisabilité", "EIES"),
           60,
@@ -28,7 +28,7 @@ class RegleFicheTest {
           null,
           List.of(),
           null,
-          "PEI",
+          "PEX",
           "TITRES_CPDM",
           "CPDM",
           false);
@@ -85,7 +85,7 @@ class RegleFicheTest {
   void lesChangementsDonnentAncienneEtNouvelleValeurDansLOrdreDeLaFiche() {
     ContenuFiche apres =
         new ContenuFiche(
-            "Permis d’exploitation industrielle",
+            "Permis d'exploitation",
             "Mining licence",
             List.of("Étude de faisabilité", "EIES"),
             45,
@@ -104,7 +104,7 @@ class RegleFicheTest {
             true);
     assertThat(RegleFiche.changements(PEX, apres))
         .containsExactly(
-            new Changement("sigle", "PEI", "PEI"),
+            new Changement("sigle", "PEX", "PEI"),
             new Changement("libelleEn", null, "Mining licence"),
             new Changement("delaiJours", "60", "45"),
             new Changement("categorie", "TITRES_CPDM", "AUTRES"),
@@ -137,7 +137,7 @@ class RegleFicheTest {
             100_000L,
             List.of(),
             null,
-            "PEI",
+            "PEX",
             "TITRES_CPDM",
             "CPDM",
             false);

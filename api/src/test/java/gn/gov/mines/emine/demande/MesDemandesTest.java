@@ -89,7 +89,7 @@ class MesDemandesTest extends TestIntegration {
     assertThat(ids(liste(INVESTISSEUR, "INVESTISSEUR", "?statut=deposee&taille=100")))
         .contains(deposeeA)
         .doesNotContain(brouillonA);
-    assertThat(ids(liste(INVESTISSEUR, "INVESTISSEUR", "?typeDocumentCode=PEX&taille=100")))
+    assertThat(ids(liste(INVESTISSEUR, "INVESTISSEUR", "?typeDocumentCode=PEI&taille=100")))
         .contains(brouillonA)
         .doesNotContain(deposeeA);
   }

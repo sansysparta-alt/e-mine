@@ -45,11 +45,13 @@ class TextesBilinguesTest extends TestIntegration {
 
   @Test
   void leCatalogueInitialEstTraduit() throws Exception {
-    mvc.perform(get("/api/v1/types-documents/PEX"))
+    mvc.perform(get("/api/v1/types-documents/PEI"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.piecesRequises[1]").value("EIES"))
-        .andExpect(jsonPath("$.piecesRequisesEn[1]").value("ESIA"))
-        .andExpect(jsonPath("$.instruitParEn").value("DNM + Inspection"));
+        .andExpect(
+            jsonPath("$.piecesRequises[1]").value("Étude d’impact environnemental et social"))
+        .andExpect(
+            jsonPath("$.piecesRequisesEn[1]").value("Environmental and social impact assessment"))
+        .andExpect(jsonPath("$.instruitParEn").value("One-stop shop (CPDM)"));
     mvc.perform(get("/api/v1/workflows/TITRES").with(jeton(ADMIN_TECH, "ADMIN_TECH")))
         .andExpect(jsonPath("$.workflow.enVigueur.libelleEn").value("Mining titles"))
         .andExpect(jsonPath("$.workflow.enVigueur.etapes[0].acteurEn").value("One-stop shop"));

@@ -97,7 +97,8 @@ class DepotTest extends TestIntegration {
 
   @Test
   void uneSeulePieceObligatoireManquanteBloqueLeDepotEtEstNommee() throws Exception {
-    long id = brouillonAvecPieces(
+    long id =
+        brouillonAvecPieces(
             "Étude de faisabilité",
             "Étude d’impact environnemental et social",
             "Statuts de la société",
@@ -113,7 +114,12 @@ class DepotTest extends TestIntegration {
   @Test
   void lesPiecesSupplementairesSontFacultatives() throws Exception {
     long id =
-        brouillonAvecPieces("Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société", "Autre pièce");
+        brouillonAvecPieces(
+            "Étude de faisabilité",
+            "Étude d’impact environnemental et social",
+            "Plan de restauration",
+            "Statuts de la société",
+            "Autre pièce");
     deposer(id, INVESTISSEUR, true).andExpect(status().isOk());
   }
 
@@ -158,7 +164,12 @@ class DepotTest extends TestIntegration {
   }
 
   /** Les trois pièces obligatoires du PEX dans le catalogue. */
-  static final String[] PIECES_PEX = {"Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société"};
+  static final String[] PIECES_PEX = {
+    "Étude de faisabilité",
+    "Étude d’impact environnemental et social",
+    "Plan de restauration",
+    "Statuts de la société"
+  };
 
   private long brouillonComplet() throws Exception {
     return brouillonAvecPieces(PIECES_PEX);
