@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useTransition } from "react";
 
 /**
  * Mise à jour sans recharger (socle, lot 6-bis R1). Une seule mécanique pour tous les écrans :
@@ -64,9 +64,18 @@ export function ActualisationPeriodique({
   intervalle?: number;
 }) {
   const router = useRouter();
+  // Pas de nouvelle relecture tant que la précédente n'est pas terminée : sur un serveur ou un
+  // réseau lent, les relectures ne s'empilent pas (lot 7, E2E fiables).
+  const [relecture, demarrer] = useTransition();
+  const enCours = useRef(false);
+  useEffect(() => {
+    enCours.current = relecture;
+  }, [relecture]);
   useEffect(() => {
     const tic = () => {
-      if (document.visibilityState === "visible" && !saisieEnCours()) actualiser(router);
+      if (document.visibilityState === "visible" && !saisieEnCours() && !enCours.current) {
+        demarrer(() => actualiser(router));
+      }
     };
     const minuterie = window.setInterval(tic, intervalle);
     const auRetour = () => {

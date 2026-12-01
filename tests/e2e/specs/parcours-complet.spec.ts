@@ -119,6 +119,8 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
       `Demande ${numero} déclarée recevable : elle part à l’instruction technique.`,
     ),
   ).toBeVisible();
+  // Rôle du guichet terminé : sa page, rafraîchie toutes les 30 s, est fermée (E2E fiables).
+  await guichet.context().close();
 
   // 3 bis. Le catalogue requiert pour le PR l'avis de la DNM et du géologue (US-05.3).
   for (const [compte, motif] of [
@@ -214,6 +216,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await expect(notification).toBeVisible();
   await notification.click();
   await expect(investisseur).toHaveURL(new RegExp(`/demandes/${id}$`));
+  await investisseur.context().close();
 
   // 9. La Brigade signale le document à son signataire : il reste authentique (US-06.8).
   // Lot 6-bis : la Brigade n'ouvre pas le dossier ; elle contrôle le document et le signale.
@@ -230,6 +233,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     .fill("Copie falsifiée présentée lors de la démonstration de bout en bout.");
   await brigade.getByRole("button", { name: "Envoyer le signalement" }).click();
   await expect(brigade.getByText(/est signalé à son signataire/)).toBeVisible();
+  await brigade.context().close();
   await visiteur.reload();
   await expect(visiteur.getByRole("heading", { name: "Document authentique" })).toBeVisible();
 
