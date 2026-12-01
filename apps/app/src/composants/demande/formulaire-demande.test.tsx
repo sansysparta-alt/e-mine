@@ -17,6 +17,7 @@ const pex: TypeDocumentDto = {
   categorie: "TITRES_CPDM",
   serviceRegistre: "CPDM",
   valeursProvisoires: false,
+  dureeValiditeMois: 6,
   libelleFr: "Permis d'exploitation",
   libelleEn: null,
   famille: { code: "TITRES", libelle: "Titres miniers" },

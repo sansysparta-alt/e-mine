@@ -125,7 +125,9 @@
       "numero": "Number",
       "delivreLe": "Issued on",
       "signataire": "Signatory",
-      "empreinte": "SHA-256 fingerprint"
+      "empreinte": "SHA-256 fingerprint",
+      "valableJusquAu": "Valid until",
+      "dureeAConfirmer": "Validity period to be confirmed by the Ministry"
     },
     "fichier": {
       "titre": "Compare the file you are shown",
@@ -160,6 +162,10 @@
         "titre": "The camera could not be opened",
         "texte": "Enter the code printed below the QR code, or try again."
       }
+    },
+    "expire": {
+      "titre": "Document expired",
+      "texte": "This document was issued by the e-mine platform, but its validity ended on {date}."
     }
   },
   "verificationRecu": {

@@ -1,5 +1,5 @@
 import { ErreurApi, verifierDocument, verifierRecu, type VerificationDto } from "@emine/api-client";
-import { Alerte, Bouton, Carte, formaterDateHeure } from "@emine/ui";
+import { Alerte, Bouton, Carte, formaterDate, formaterDateHeure } from "@emine/ui";
 import { ShieldCheck, ShieldX } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -84,41 +84,58 @@ export default async function PageVerification({ params }: Props) {
   );
 }
 
+/** Présentation de chaque statut : authentique (vert), expiré (orange, US-02.14), non valide (rouge). */
+const STATUTS = {
+  AUTHENTIQUE: {
+    cle: "authentique",
+    cadre: "border-succes bg-succes-fond",
+    icone: "text-succes",
+  },
+  EXPIRE: {
+    cle: "expire",
+    cadre: "border-avertissement bg-avertissement-fond",
+    icone: "text-avertissement",
+  },
+  NON_VALIDE: { cle: "nonValide", cadre: "border-danger bg-danger-fond", icone: "text-danger" },
+} as const;
+
 async function Resultat({ verification: v }: { verification: VerificationDto }) {
   const t = await getTranslations("verification");
+  const statut = STATUTS[v.statut as keyof typeof STATUTS] ?? STATUTS.NON_VALIDE;
   const authentique = v.statut === "AUTHENTIQUE";
   const Icone = authentique ? ShieldCheck : ShieldX;
   return (
     <>
       <section
         aria-labelledby="statut-document"
-        className={
-          authentique
-            ? "flex items-start gap-4 rounded-carte border-2 border-succes bg-succes-fond p-5"
-            : "flex items-start gap-4 rounded-carte border-2 border-danger bg-danger-fond p-5"
-        }
+        className={`flex items-start gap-4 rounded-carte border-2 p-5 ${statut.cadre}`}
       >
-        <Icone
-          aria-hidden="true"
-          className={authentique ? "size-10 shrink-0 text-succes" : "size-10 shrink-0 text-danger"}
-        />
+        <Icone aria-hidden="true" className={`size-10 shrink-0 ${statut.icone}`} />
         <div>
           <h2 id="statut-document" className="text-2xl">
-            {authentique ? t("authentique.titre") : t("nonValide.titre")}
+            {t(`${statut.cle}.titre`)}
           </h2>
-          <p className="mt-1">{authentique ? t("authentique.texte") : t("nonValide.texte")}</p>
+          <p className="mt-1">
+            {v.statut === "EXPIRE" && v.valableJusquAu
+              ? t("expire.texte", { date: formaterDate(v.valableJusquAu) })
+              : t(`${statut.cle}.texte`)}
+          </p>
         </div>
       </section>
       <Carte titre={t("details.titre")}>
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
           <dt className="font-semibold">{t("details.document")}</dt>
           <dd>
-            {v.document} ({v.codeType})
+            {v.document} ({v.sigle})
           </dd>
           <dt className="font-semibold">{t("details.numero")}</dt>
           <dd className="font-semibold">{v.numero}</dd>
           <dt className="font-semibold">{t("details.delivreLe")}</dt>
           <dd>{formaterDateHeure(v.delivreLe)}</dd>
+          <dt className="font-semibold">{t("details.valableJusquAu")}</dt>
+          <dd>
+            {v.valableJusquAu ? formaterDate(v.valableJusquAu) : t("details.dureeAConfirmer")}
+          </dd>
           {v.signataire ? (
             <>
               <dt className="font-semibold">{t("details.signataire")}</dt>

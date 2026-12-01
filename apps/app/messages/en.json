@@ -1632,7 +1632,8 @@
         "sigle": "Official acronym",
         "categorie": "Category",
         "serviceRegistre": "Register",
-        "valeursProvisoires": "Provisional values"
+        "valeursProvisoires": "Provisional values",
+        "dureeValiditeMois": "Validity period"
       },
       "changements": {
         "champ": "Item",
@@ -1684,7 +1685,8 @@
         "instruitPar": "Department that reviews the file.",
         "signataire": "Authority that decides and signs the document.",
         "avis": "Departments that give a reasoned opinion before the decision.",
-        "tarifs": "Amounts paid by the applicant, in Guinean francs."
+        "tarifs": "Amounts paid by the applicant, in Guinean francs.",
+        "dureeValiditeMois": "The issued document shows its end date; public verification then shows it as expired."
       },
       "sections": {
         "document": "Document",
@@ -1697,7 +1699,9 @@
       },
       "versionReprise": "Published on {date} with a catalogue update. Reason: {motif}",
       "publieeLe": "Published on {date}.",
-      "versionInitialeDatee": "Initial catalogue version, published on {date}."
+      "versionInitialeDatee": "Initial catalogue version, published on {date}.",
+      "mois": "{n, plural, one {# month} other {# months}}",
+      "aConfirmer": "To be confirmed by the Ministry"
     },
     "decision": {
       "approuver": "Validate",
@@ -1765,7 +1769,8 @@
         "tarifsDateEffet": "Today or later. Fees apply from this date, never before the Minister’s validation.",
         "instruitPar": "Department that reviews the file, as shown to applicants.",
         "piecesEn": "One translation per line, in the same order as the French documents. Empty: English-speaking users see the French.",
-        "sigle": "Shown everywhere instead of the technical code, which never changes. Example: PESI"
+        "sigle": "Shown everywhere instead of the technical code, which never changes. Example: PESI",
+        "dureeValiditeMois": "In months, from 1 to 600 (example: 180 for 15 years). Empty: to be confirmed by the Ministry, the document has no end date."
       },
       "actif": "This document can be requested (in the catalogue)",
       "signataireChange": {
@@ -1795,14 +1800,16 @@
         "sigle": "Enter the acronym from the decree: 2 to 5 capital letters, optionally followed by a hyphen and 1 to 4 capital letters.",
         "categorie": "Choose a category.",
         "serviceRegistre": "Choose the register.",
-        "valeursProvisoires": "Invalid choice."
+        "valeursProvisoires": "Invalid choice.",
+        "dureeValiditeMois": "Enter a number of months between 1 and 600, or leave empty."
       },
       "echec": "The proposal could not be sent",
       "indisponible": "The service is temporarily unavailable. Please try again shortly.",
       "annuler": "Cancel",
       "envoyer": "Submit to the Minister",
       "unites": {
-        "jours": "days"
+        "jours": "days",
+        "mois": "months"
       },
       "valeursProvisoires": "Provisional required files, processing time and fees, to be confirmed by the Ministry",
       "champObligatoire": "required field"

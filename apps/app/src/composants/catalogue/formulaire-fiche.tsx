@@ -115,6 +115,11 @@ export const schemaFiche = z
     categorie: z.enum(CATEGORIES_FICHE),
     serviceRegistre: z.enum(REGISTRES_FICHE),
     valeursProvisoires: z.boolean(),
+    // Vide : durée à confirmer par le Ministère (US-02.14).
+    dureeValiditeMois: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 600)),
     libelleFr: z.string().trim().min(BORNES_FICHE.libelleMin).max(BORNES_FICHE.libelleMax),
     libelleEn: z
       .string()
@@ -211,6 +216,8 @@ export function FormulaireFiche({
       categorie: enVigueur.categorie as (typeof CATEGORIES_FICHE)[number],
       serviceRegistre: enVigueur.serviceRegistre as (typeof REGISTRES_FICHE)[number],
       valeursProvisoires: enVigueur.valeursProvisoires,
+      dureeValiditeMois:
+        enVigueur.dureeValiditeMois == null ? "" : String(enVigueur.dureeValiditeMois),
       libelleFr: enVigueur.libelleFr,
       libelleEn: enVigueur.libelleEn ?? "",
       pieces: enVigueur.pieces.join("\n"),
@@ -250,6 +257,7 @@ export function FormulaireFiche({
         categorie: v.categorie,
         serviceRegistre: v.serviceRegistre,
         valeursProvisoires: v.valeursProvisoires,
+        dureeValiditeMois: v.dureeValiditeMois === "" ? null : Number(v.dureeValiditeMois),
         libelleFr: v.libelleFr,
         libelleEn: v.libelleEn || null,
         pieces: lignesPieces(v.pieces),
@@ -457,6 +465,29 @@ export function FormulaireFiche({
               </span>
             </div>
             {erreur("delaiJours")}
+          </div>
+          <div className="flex flex-col gap-1">
+            {libelle("dureeValiditeMois", false)}
+            <p id="dureeValiditeMois-aide" className="text-sm text-texte-doux">
+              {t("aide.dureeValiditeMois")}
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                id="dureeValiditeMois"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={600}
+                {...register("dureeValiditeMois")}
+                aria-invalid={errors.dureeValiditeMois ? true : undefined}
+                aria-describedby={decrit("dureeValiditeMois", true)}
+                className={`${classesChamp} sm:max-w-32`}
+              />
+              <span aria-hidden="true" className="text-texte-doux">
+                {t("unites.mois")}
+              </span>
+            </div>
+            {erreur("dureeValiditeMois")}
           </div>
           <CaseACocher {...register("valeursProvisoires")}>{t("valeursProvisoires")}</CaseACocher>
         </div>

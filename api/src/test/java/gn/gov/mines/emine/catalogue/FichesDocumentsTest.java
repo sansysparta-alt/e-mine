@@ -370,16 +370,26 @@ class FichesDocumentsTest extends TestIntegration {
   private static Map<String, Object> exc(
       int delai, String signataire, List<String> avis, boolean actif, String motif) {
     return Map.of(
-        "libelleFr", "Extrait de cadastre / non-chevauchement",
-        "pieces", List.of("Référence de la zone ou du titre"),
-        "delaiJours", delai,
-        "instruitPar", "Agent DNM",
-        "signataire", signataire,
-        "avis", avis,
-        "actif", actif,
-        "attestationGnf", 200_000,
-        "dureeValiditeMois", 6,
-        "motif", motif);
+        "libelleFr",
+        "Extrait de cadastre / non-chevauchement",
+        "pieces",
+        List.of("Référence de la zone ou du titre"),
+        "delaiJours",
+        delai,
+        "instruitPar",
+        "Agent DNM",
+        "signataire",
+        signataire,
+        "avis",
+        avis,
+        "actif",
+        actif,
+        "attestationGnf",
+        200_000,
+        "dureeValiditeMois",
+        6,
+        "motif",
+        motif);
   }
 
   private static Map<String, Object> ccc(int delai, List<String> avis, String motif) {
