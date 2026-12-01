@@ -45,8 +45,8 @@ class GenerateurDocumentPdfTest {
             .generer(
                 new ContenuDocument(
                     "PEX-2026-0001",
-                    "PEX",
-                    "Permis d'exploitation",
+                    "PEI",
+                    "Permis d’exploitation industrielle",
                     "Fodé Bangoura",
                     "Horizon Invest SARL (fictive)",
                     "DEM-2026-000001",
@@ -93,7 +93,7 @@ class GenerateurDocumentPdfTest {
       String texte = new PDFTextStripper().getText(doc).replace(' ', ' ');
       assertThat(texte)
           .contains("RÉPUBLIQUE DE GUINÉE")
-          .contains("Permis d'exploitation")
+          .contains("Permis d’exploitation industrielle")
           .contains("PEX-2026-0001")
           .contains("Fodé Bangoura")
           .contains("Horizon Invest SARL (fictive)")

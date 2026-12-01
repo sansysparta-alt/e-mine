@@ -59,11 +59,11 @@ class RapprochementTest extends TestIntegration {
 
   @Test
   void lesSeptCasDuContratSontRapprochesSansDecisionAutomatiqueHorsCasConforme() throws Exception {
-    long demandeA = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demandeA = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String conforme = virementDeclare(demandeA);
-    String inferieur = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
-    String superieur = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
-    long demandeTardive = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    String inferieur = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
+    String superieur = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
+    long demandeTardive = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String tardif = virement(demandeTardive);
     choisir(demandeTardive, "TRESORPAY"); // le virement est annulé avant d'arriver
     String csv =
@@ -175,7 +175,7 @@ class RapprochementTest extends TestIntegration {
 
   @Test
   void leReleveDExempleProposeUneLigneConformeParVirementDeclare() throws Exception {
-    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     String csv =
         mvc.perform(get("/api/v1/releves/exemple").with(fiscal()))
             .andExpect(status().isOk())

@@ -49,7 +49,7 @@ class EnvoiNotificationsTest extends TestIntegration {
 
   @Test
   void unSmsEtUnEmailEnAttenteSontEnvoyesParLesPortsDansLaLangueDuDestinataire() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     long sms = ecrire(INVESTISSEUR, "sms", demande);
     long email = ecrire(INVESTISSEUR, "email", demande);
 
@@ -78,7 +78,7 @@ class EnvoiNotificationsTest extends TestIntegration {
 
   @Test
   void unEchecEstRetenteA1Puis5Puis15MinutesPuisPasseEnEchecApresLe4eEssai() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     long id = ecrire(INVESTISSEUR, "email", demande);
     passerelles.enPanne = true;
 
@@ -104,7 +104,7 @@ class EnvoiNotificationsTest extends TestIntegration {
 
   @Test
   void unEssaiReussiApresUnEchecPasseLaNotificationEnvoyee() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     long id = ecrire(INVESTISSEUR, "sms", demande);
     passerelles.enPanne = true;
     service.envoyerDues();
@@ -118,7 +118,7 @@ class EnvoiNotificationsTest extends TestIntegration {
 
   @Test
   void lesNotificationsInternesNeSontPasEnvoyeesParSmsNiEmail() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     long id = ecrire(INVESTISSEUR, "interne", demande);
 
     assertThat(service.envoyerDues()).isZero();
@@ -129,7 +129,7 @@ class EnvoiNotificationsTest extends TestIntegration {
 
   @Test
   void unModeleInconnuNEnvoieRienEtFinitEnEchec() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     long id = ecrire(INVESTISSEUR, "email", demande);
     executer("UPDATE notification SET modele = 'MODELE_INCONNU' WHERE id = " + id);
 
@@ -140,7 +140,7 @@ class EnvoiNotificationsTest extends TestIntegration {
 
   @Test
   void chaqueDestinataireNeLitQueSesPropresNotifications() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     long id = ecrire(INVESTISSEUR, "interne", demande);
 
     assertThat(visible(INVESTISSEUR, id)).isTrue();

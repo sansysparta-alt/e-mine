@@ -62,7 +62,7 @@ class VirementTest extends TestIntegration {
 
   @Test
   void leVirementDonneLesCoordonneesLaReferenceEtUneDateLimiteASeptJours() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = choisirVirement(id);
     String corps =
         mvc.perform(get("/api/v1/paiements/" + ref).with(investisseur()))
@@ -89,7 +89,7 @@ class VirementTest extends TestIntegration {
 
   @Test
   void unPaiementEnLigneNAPasDeCoordonneesDeVirement() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref =
         reference(
             mvc.perform(
@@ -103,7 +103,7 @@ class VirementTest extends TestIntegration {
 
   @Test
   void leJustificatifEstObligatoireEtControle() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = choisirVirement(id);
     mvc.perform(multipart("/api/v1/paiements/" + ref + "/virement").with(investisseur()))
         .andExpect(status().isBadRequest());
@@ -120,7 +120,7 @@ class VirementTest extends TestIntegration {
 
   @Test
   void declarerLeVirementLeMetEnVerificationEtSortLaDemandeDesFraisAPayer() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = choisirVirement(id);
     declarer(ref, "ordre-de-virement.pdf", PDF, investisseur())
         .andExpect(status().isOk())
@@ -157,7 +157,7 @@ class VirementTest extends TestIntegration {
 
   @Test
   void unVirementDeclareNeSeRemplacePasNiNeSeDeclareDeuxFois() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = choisirVirement(id);
     declarer(ref, "ordre.pdf", PDF, investisseur()).andExpect(status().isOk());
     declarer(ref, "ordre.pdf", PDF, investisseur())
@@ -175,7 +175,7 @@ class VirementTest extends TestIntegration {
 
   @Test
   void uneReferenceExpireeNeSeDeclarePlus() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = choisirVirement(id);
     DemandesDeTest.expirerPaiement(ref);
     declarer(ref, "ordre.pdf", PDF, investisseur())
@@ -189,7 +189,7 @@ class VirementTest extends TestIntegration {
 
   @Test
   void seulLeDemandeurDeclareSonVirement() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = choisirVirement(id);
     declarer(ref, "ordre.pdf", PDF, jeton(INVESTISSEUR_2, "INVESTISSEUR"))
         .andExpect(status().isNotFound())

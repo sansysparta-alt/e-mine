@@ -46,7 +46,7 @@ class MesDemandesTest extends TestIntegration {
   @BeforeAll
   void donnees() throws Exception {
     Personas.charger();
-    brouillonA = creer(INVESTISSEUR, "PEX");
+    brouillonA = creer(INVESTISSEUR, "PEI");
     deposeeA = creer(INVESTISSEUR, "COR");
     brouillonB = creer(INVESTISSEUR_2, "PRE");
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();

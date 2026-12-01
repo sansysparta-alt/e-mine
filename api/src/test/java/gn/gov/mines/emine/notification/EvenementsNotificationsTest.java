@@ -76,7 +76,7 @@ class EvenementsNotificationsTest extends TestIntegration {
 
   @Test
   void chaqueChangementDEtapeNotifieLeDemandeurParSmsEmailEtApplication() throws Exception {
-    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(id, "deposee");
     payer(id, "FRAIS_DOSSIER", 5_000_000);
     DemandesDeTest.changerStatut(id, "recevable");
@@ -101,7 +101,7 @@ class EvenementsNotificationsTest extends TestIntegration {
     assertThat(erreurs(id)).isZero();
     assertThat(passerelles.courriels)
         .anySatisfy(c -> assertThat(c).contains("droits de 15 000 000 GNF").doesNotContain("{"))
-        .anySatisfy(c -> assertThat(c).contains("Permis d’exploitation"));
+        .anySatisfy(c -> assertThat(c).contains("Permis d’exploitation industrielle"));
   }
 
   @Test
@@ -116,7 +116,7 @@ class EvenementsNotificationsTest extends TestIntegration {
         .containsExactly(
             "DEMANDE_DEPOSEE", "PAIEMENT_CONFIRME", "DEMANDE_RECEVABLE", "DECISION_FAVORABLE");
 
-    long rejetee = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long rejetee = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     executer(
         "UPDATE demande SET statut = 'rejetee', motif_rejet = 'Périmètre en chevauchement.'"
             + " WHERE id = "
@@ -130,7 +130,7 @@ class EvenementsNotificationsTest extends TestIntegration {
   @Test
   void lesCanauxDeChaqueEvenementSontParametrables() throws Exception {
     executer("UPDATE notification_evenement SET sms = false WHERE modele = 'DEMANDE_DEPOSEE'");
-    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(id, "deposee");
 
     assertThat(compter(id, "sms")).isZero();
@@ -141,10 +141,10 @@ class EvenementsNotificationsTest extends TestIntegration {
   @Test
   void lesEvenementsDePaiementAVerifierRembourseEtReferenceProcheDeLExpirationSontNotifies()
       throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String virement = paiementVirement(id, "now() + interval '1 day'");
     // Un virement déjà déclaré (en attente du relevé) n'est jamais alerté (US-04.7, V29).
-    long declare = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long declare = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatutPaiement(
         paiementVirement(declare, "now() + interval '1 day'"), "en_attente");
 
@@ -154,7 +154,7 @@ class EvenementsNotificationsTest extends TestIntegration {
     assertThat(modeles(declare)).isEmpty();
 
     DemandesDeTest.changerStatutPaiement(virement, "en_attente", "a_verifier");
-    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String paye = paiementVirement(autre, "now() + interval '7 days'");
     DemandesDeTest.changerStatutPaiement(
         paye, "en_attente", "paye", "remboursement_demande", "rembourse");
@@ -167,7 +167,7 @@ class EvenementsNotificationsTest extends TestIntegration {
 
   @Test
   void uneReferenceTresorPayDeQuinzeMinutesNEstJamaisConcerneeParLAlerteJ2() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     executer(
         "INSERT INTO paiement (demande_id, objet, moyen, montant_gnf, payeur_id)"
             + " SELECT "
@@ -196,7 +196,7 @@ class EvenementsNotificationsTest extends TestIntegration {
 
   @Test
   void leDemandeurConsulteSesNotificationsDansSaLangueEtLesMarqueCommeLues() throws Exception {
-    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(id, "deposee");
     long notification = derniere(id);
 
@@ -250,7 +250,7 @@ class EvenementsNotificationsTest extends TestIntegration {
 
   @Test
   void lesDroitsAPayerAnnoncentLeMontantEtLActionTantQuElleEstAttendue() throws Exception {
-    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(id, "deposee");
     payer(id, "FRAIS_DOSSIER", 5_000_000);
     DemandesDeTest.changerStatut(id, "recevable");
@@ -269,7 +269,7 @@ class EvenementsNotificationsTest extends TestIntegration {
 
   @Test
   void leFiltreNonLuesNeMontreQueLesNonLuesEtLesDeuxCompteursSontDonnes() throws Exception {
-    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(id, "deposee");
     long notification = derniere(id);
     mvc.perform(post("/api/v1/notifications/" + notification + "/lue").with(investisseur()))

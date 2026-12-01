@@ -52,7 +52,7 @@ class ParcoursDroitsTest extends TestIntegration {
 
   @Test
   void apresUneDecisionFavorableLeDemandeurPaieLesDroitsEtObtientSonRecu() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     for (String p : new String[] {"Étude de faisabilité", "EIES", "Plan de restauration"}) {
       DemandesDeTest.piece(id, p);
     }
@@ -117,7 +117,7 @@ class ParcoursDroitsTest extends TestIntegration {
 
   @Test
   void unAutreDemandeurNePeutPasPayerLesDroitsDeLaDemande() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
     DemandesDeTest.changerStatut(id, "recevable");
     DemandesDeTest.avisRendus(id);

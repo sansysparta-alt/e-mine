@@ -118,7 +118,7 @@ class AvisTest extends TestIntegration {
 
   @Test
   void laDecisionEstImpossibleAvantLesAvisEtLaBaseLeGarantit() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
     DemandesDeTest.changerStatut(id, "recevable");
     mvc.perform(get(decision(id)).with(ministre())).andExpect(jsonPath("$.aDecider").value(false));
@@ -202,7 +202,7 @@ class AvisTest extends TestIntegration {
   }
 
   private long pexRecevableParLeGuichet() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     for (String p : PIECES_PEX) {
       DemandesDeTest.piece(id, p);
     }

@@ -110,14 +110,14 @@ class PassageTest extends TestIntegration {
 
   @Test
   void unDossierTermineNeSePassePas() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.pretePourLaDelivrance(id, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
     DemandesDeTest.changerStatut(id, "delivree");
     passer(id, jeton(GUICHET, "GUICHET"), "Trop tard").andExpect(status().isConflict());
   }
 
   private static long aExaminer() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
     return id;
   }

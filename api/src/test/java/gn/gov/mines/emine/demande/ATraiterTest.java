@@ -51,23 +51,23 @@ class ATraiterTest extends TestIntegration {
   @BeforeAll
   void dossiers() throws Exception {
     Personas.charger();
-    fraisDus = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
-    aExaminer = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    fraisDus = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    aExaminer = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(aExaminer, "FRAIS_DOSSIER", 5_000_000);
-    pexADecider = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    pexADecider = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(pexADecider, "FRAIS_DOSSIER", 5_000_000);
     DemandesDeTest.changerStatut(pexADecider, "recevable");
     DemandesDeTest.avisRendus(pexADecider);
-    carADecider = DemandesDeTest.deposee(INVESTISSEUR, "CAR");
+    carADecider = DemandesDeTest.deposee(INVESTISSEUR, "ACT");
     DemandesDeTest.payer(carADecider, "FRAIS_DOSSIER", 1_000_000);
     DemandesDeTest.changerStatut(carADecider, "recevable");
     DemandesDeTest.avisRendus(carADecider);
-    droitsDus = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    droitsDus = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(droitsDus, "FRAIS_DOSSIER", 5_000_000);
     DemandesDeTest.changerStatut(droitsDus, "recevable");
     DemandesDeTest.avisRendus(droitsDus);
     DemandesDeTest.changerStatut(droitsDus, "decision");
-    pexASigner = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    pexASigner = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.pretePourLaDelivrance(
         pexASigner, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
   }

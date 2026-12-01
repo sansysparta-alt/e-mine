@@ -47,7 +47,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void lesFraisAttendusSontCeuxDuBaremeSansMoyenPreselectionne() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     mvc.perform(get("/api/v1/demandes/" + id + "/paiements/a-payer").with(investisseur()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.objet").value("FRAIS_DOSSIER"))
@@ -69,7 +69,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void choisirTresorPayCreeLePaiementAuMontantDuBaremeAvecUneReferenceDeLaBase() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     choisir(id, "TRESORPAY", investisseur())
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.paiement.reference").value(matchesPattern(REFERENCE)))
@@ -81,7 +81,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void leMontantEnvoyeParLeNavigateurEstIgnore() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     mvc.perform(
             post("/api/v1/demandes/" + id + "/paiements")
                 .with(investisseur())
@@ -93,7 +93,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void changerDeMoyenAnnuleLAncienPaiementEtCreeUneNouvelleReference() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String premiere = reference(choisir(id, "TRESORPAY", investisseur()));
     String seconde = reference(choisir(id, "TRESORPAY", investisseur()));
     assertThat(seconde).isNotEqualTo(premiere);
@@ -109,7 +109,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void unObjetDejaPayeEstRefuseAvecPay001() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = reference(choisir(id, "TRESORPAY", investisseur()));
     DemandesDeTest.changerStatutPaiement(ref, "paye");
     choisir(id, "TRESORPAY", investisseur())
@@ -121,7 +121,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void leVirementCreeUneReferenceSansRedirection() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     choisir(id, "VIREMENT", investisseur())
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.paiement.moyen").value("VIREMENT"))
@@ -132,7 +132,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void lesDroitsSontAttendusApresLaDecision() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String frais = reference(choisir(id, "TRESORPAY", investisseur()));
     DemandesDeTest.changerStatutPaiement(frais, "paye");
     DemandesDeTest.changerStatut(id, "recevable");
@@ -145,7 +145,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void rienNEstAttenduPendantLInstruction() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String frais = reference(choisir(id, "TRESORPAY", investisseur()));
     DemandesDeTest.changerStatutPaiement(frais, "paye");
     DemandesDeTest.changerStatut(id, "recevable");
@@ -156,7 +156,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void personneNePaieNiNeVoitLesPaiementsDUnAutre() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = reference(choisir(id, "TRESORPAY", investisseur()));
     choisir(id, "TRESORPAY", jeton(INVESTISSEUR_2, "INVESTISSEUR"))
         .andExpect(status().isNotFound())
@@ -174,7 +174,7 @@ class ChoixMoyenPaiementTest extends TestIntegration {
 
   @Test
   void unMoyenInconnuEstRefuse() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     choisir(id, "ESPECES", investisseur())
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"));

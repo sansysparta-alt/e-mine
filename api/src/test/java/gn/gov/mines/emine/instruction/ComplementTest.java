@@ -62,7 +62,7 @@ class ComplementTest extends TestIntegration {
   @Test
   void leGuichetDemandeUnComplementEtLeDemandeurEstNotifieAvecUnDelaiDeCinqJours()
       throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     demander(id, "L'EIES fournie n'est pas signée par le bureau d'études.", "EIES")
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.ouvert").value(true))
@@ -88,7 +88,7 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void motifEtDroitsSontControles() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     demander(id, "Court")
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"))
@@ -109,7 +109,7 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void laReponseExigeChaquePieceDemandeeJointeDepuisLeComplement() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     // Pièce déjà au dossier avant le complément : elle ne vaut pas réponse.
     DemandesDeTest.piece(id, "EIES");
     demander(id, "L'EIES fournie n'est pas signée par le bureau d'études.", "EIES")
@@ -137,7 +137,7 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void unePieceDejaAuDossierEstRemplaceeEtConserveeUnePieceNouvelleSAjoute() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.piece(id, "Plan de restauration");
     long ancienne = pieces(id).get(0).path("id").asLong();
     demander(
@@ -187,7 +187,7 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void seulLeDemandeurRepondEtSeulesLesPiecesDuComplementSeRetirent() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.piece(id, "EIES");
     long ancienne = pieces(id).get(0).path("id").asLong();
     demander(id, "Merci de joindre l'étude de faisabilité complète.", "Étude de faisabilité")
@@ -209,7 +209,7 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void avantLeDelaiLAgentNePeutNiRelancerNiClore() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.complementOuvert(id, GUICHET, "deposee", 2);
     mvc.perform(post(adresse(id) + "/relance").with(guichet()))
         .andExpect(status().isConflict())
@@ -222,7 +222,7 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void apresLeDelaiLAgentRelanceAvecUnNouveauDelaiOuClotAvecUnMotif() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.complementOuvert(id, GUICHET, "deposee", 6, "EIES");
     assertThat(lire(id, guichet()).path("delaiDepasse").asBoolean()).isTrue();
     assertThat(DemandesDeTest.statutEtMotif(id)[0])
@@ -235,7 +235,7 @@ class ComplementTest extends TestIntegration {
     assertThat(Instant.parse(limite)).isAfter(Instant.now().plus(Duration.ofDays(4)));
     assertThat(lire(id, guichet()).path("delaiDepasse").asBoolean()).isFalse();
 
-    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.complementOuvert(autre, GUICHET, "deposee", 6, "EIES");
     clore(autre, "Court").andExpect(status().isBadRequest());
     clore(autre, "Aucune réponse au complément dans le délai.")
@@ -250,9 +250,9 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void leDemandeurEstRelanceUneSeuleFoisATroisJours() throws Exception {
-    long recent = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long recent = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.complementOuvert(recent, GUICHET, "deposee", 1);
-    long ancien = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long ancien = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.complementOuvert(ancien, GUICHET, "deposee", 4);
     assertThat(service.relancerAutomatiquement()).isPositive();
     service.relancerAutomatiquement();
@@ -264,9 +264,9 @@ class ComplementTest extends TestIntegration {
 
   @Test
   void unComplementSansReponseEstATraiterPourLeProfilQuiLaDemandeSeulement() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.complementOuvert(id, GUICHET, "deposee", 6);
-    long enCours = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long enCours = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.complementOuvert(enCours, GUICHET, "deposee", 1);
     JsonNode page =
         lire(

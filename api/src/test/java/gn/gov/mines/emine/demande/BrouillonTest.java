@@ -50,7 +50,7 @@ class BrouillonTest extends TestIntegration {
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.statut").value("brouillon"))
         .andExpect(jsonPath("$.numero").doesNotExist())
-        .andExpect(jsonPath("$.typeDocumentCode").value("PEX"))
+        .andExpect(jsonPath("$.typeDocumentCode").value("PEI"))
         .andExpect(jsonPath("$.demandeur.prenom").value("Fodé"))
         .andExpect(jsonPath("$.demandeur.organisation").value("Horizon Invest SARL (fictive)"));
   }

@@ -46,7 +46,7 @@ class VerificationPubliqueTest extends TestIntegration {
 
   @Test
   void unDocumentDelivreEstAuthentiquePuisNonValideApresRevocation() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.pretePourLaDelivrance(id, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
     JsonNode document =
         JSON.readTree(
@@ -66,7 +66,7 @@ class VerificationPubliqueTest extends TestIntegration {
             .andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(jsonPath("$.statut").value("AUTHENTIQUE"))
             .andExpect(jsonPath("$.numero").value(document.path("numero").asString()))
-            .andExpect(jsonPath("$.document").value("Permis d’exploitation"))
+            .andExpect(jsonPath("$.document").value("Permis d’exploitation industrielle"))
             .andExpect(jsonPath("$.signataire").value("Ministre"))
             .andExpect(
                 jsonPath("$.empreinteSha256").value(document.path("empreinteSha256").asString()))

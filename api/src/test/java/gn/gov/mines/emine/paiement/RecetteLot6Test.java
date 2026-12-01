@@ -63,13 +63,13 @@ class RecetteLot6Test extends TestIntegration {
   @Test
   void lesVirementsDeclaresAttendusSurLeProchainReleveSontAnnonces() throws Exception {
     long avant = aVerifier().path("virementsAttendus").asLong();
-    virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     assertThat(aVerifier().path("virementsAttendus").asLong()).isEqualTo(avant + 1);
   }
 
   @Test
   void uneLigneSansReferenceSAssocieAUnVirementChoisiDansLaListe() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virementDeclare(demande);
     long montant = montantDu(ref);
     long ligne = ligneImportee("21/11/2026;VIREMENT SANS REFERENCE;" + montant + ";C");
@@ -131,7 +131,7 @@ class RecetteLot6Test extends TestIntegration {
 
   @Test
   void leResponsableFiscalProposeUnRemboursementQueLeDirecteurDecide() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virementDeclare(demande);
     long montant = montantDu(ref);
     ligneImportee("23/11/2026;VIR " + ref + ";" + montant + ";C");

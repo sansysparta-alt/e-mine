@@ -97,7 +97,7 @@ class DelivranceTest extends TestIntegration {
     try (PDDocument doc = Loader.loadPDF(pdf)) {
       assertThat(new PDFTextStripper().getText(doc))
           .contains(numero)
-          .contains("Permis d’exploitation")
+          .contains("Permis d’exploitation industrielle")
           .contains("Le Ministre")
           .contains("Dossier conforme.");
     }
@@ -109,7 +109,7 @@ class DelivranceTest extends TestIntegration {
     mvc.perform(post(adresse(id, "delivrance")).with(ministre())).andExpect(status().isOk());
     mvc.perform(get(adresse(id, "document")).with(investisseur()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.codeType").value("PEX"));
+        .andExpect(jsonPath("$.codeType").value("PEI"));
     mvc.perform(get(adresse(id, "document/contenu") + "?inline=true").with(investisseur()))
         .andExpect(status().isOk())
         .andExpect(header().string("Content-Type", "application/pdf"))
@@ -154,7 +154,7 @@ class DelivranceTest extends TestIntegration {
     mvc.perform(post(adresse(id, "delivrance")).with(ministre()))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DEM-001"));
-    long nonPrete = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long nonPrete = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     mvc.perform(post(adresse(nonPrete, "delivrance")).with(ministre()))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DEM-001"));
@@ -164,7 +164,7 @@ class DelivranceTest extends TestIntegration {
   }
 
   private static long pexPret() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.pretePourLaDelivrance(id, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
     return id;
   }

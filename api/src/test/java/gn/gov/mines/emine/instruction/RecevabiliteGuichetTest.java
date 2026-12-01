@@ -75,7 +75,7 @@ class RecevabiliteGuichetTest extends TestIntegration {
 
   @Test
   void unePieceObligatoireSansFichierEstRefuseeAvecDem007() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.piece(id, "Étude de faisabilité");
     DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
     mvc.perform(get(adresse(id)).with(guichet()))
@@ -173,7 +173,7 @@ class RecevabiliteGuichetTest extends TestIntegration {
 
   /** PEX déposé par l'investisseur avec ses trois pièces obligatoires, frais payés ou non. */
   private static long pexComplete(boolean fraisPayes) throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     for (String p : new String[] {"Étude de faisabilité", "EIES", "Plan de restauration"}) {
       DemandesDeTest.piece(id, p);
     }

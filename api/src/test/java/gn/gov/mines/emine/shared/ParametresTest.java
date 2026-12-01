@@ -70,7 +70,7 @@ class ParametresTest extends TestIntegration {
 
   @Test
   void laRegleDesDelaisEstProposeeValideeEtAppliqueeAuxSeulesNouvellesDemandes() throws Exception {
-    long avant = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long avant = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     int initiale = regleDuDepot(avant);
     mvc.perform(get(DELAIS).with(ministre))
         .andExpect(status().isOk())
@@ -102,7 +102,7 @@ class ParametresTest extends TestIntegration {
         .andExpect(jsonPath("$.enVigueur.seuilProchePourcent").value(25))
         .andExpect(jsonPath("$.versions[0].etat").value("en_vigueur"))
         .andExpect(jsonPath("$.versions[1].etat").value("remplacee"));
-    long apres = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long apres = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     assertThat(regleDuDepot(avant)).isEqualTo(initiale);
     assertThat(regleDuDepot(apres)).isEqualTo(v);
 
@@ -144,7 +144,7 @@ class ParametresTest extends TestIntegration {
     canaux(admin, "DEMANDE_DEPOSEE", false, false, true)
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[?(@.modele == 'DEMANDE_DEPOSEE')].email").value(false));
-    long demande = DemandesDeTest.brouillon(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(demande, "deposee");
     assertThat(canauxEnvoyes(demande, "DEMANDE_DEPOSEE")).containsExactly("interne");
     assertThat(dernierAudit("notification_evenement")).isEqualTo("ADMIN_TECH");

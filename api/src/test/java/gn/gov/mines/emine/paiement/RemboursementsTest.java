@@ -68,7 +68,7 @@ class RemboursementsTest extends TestIntegration {
 
   @Test
   void unDoublonRembourseSuitLeCircuitDemandeValideExecute() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virementDeclare(demande);
     ligneImportee("26/11/2026;VIR " + ref + ";5000000;C");
     long doublon = ligneImportee("27/11/2026;VIR " + ref + " BIS;5000000;C");
@@ -108,14 +108,14 @@ class RemboursementsTest extends TestIntegration {
 
   @Test
   void toutSommeRecueSansContrepartieEstProposeeAuRemboursement() throws Exception {
-    String superieur = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String superieur = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     long ligneSup = ligneImportee("26/11/2026;VIR " + superieur + ";6000000;C");
     decider(ligneSup, "{\"decision\":\"VALIDER\"}").andExpect(status().isNoContent());
     mvc.perform(get("/api/v1/remboursements/" + remboursementDeLaLigne(ligneSup)).with(fiscal()))
         .andExpect(jsonPath("$.motif").value("excedent"))
         .andExpect(jsonPath("$.montantGnf").value(1_000_000));
 
-    long demandeInf = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demandeInf = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String inferieur = virementDeclare(demandeInf);
     long ligneInf = ligneImportee("26/11/2026;VIR " + inferieur + ";4000000;C");
     decider(
@@ -138,7 +138,7 @@ class RemboursementsTest extends TestIntegration {
 
   @Test
   void unRefusEstMotiveEtTrace() throws Exception {
-    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     ligneImportee("26/11/2026;VIR " + ref + ";5000000;C");
     long doublon = ligneImportee("27/11/2026;VIR " + ref + " TER;5000000;C");
     decider(doublon, "{\"decision\":\"REMBOURSER\"}").andExpect(status().isNoContent());
@@ -165,7 +165,7 @@ class RemboursementsTest extends TestIntegration {
   @Test
   void laRegleV14GouverneLeRemboursementDesFraisSurRejet() throws Exception {
     // Règle initiale : pas de remboursement des frais d'une demande rejetée.
-    long avant = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long avant = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(avant, "FRAIS_DOSSIER", 5_000_000);
     rejeter(avant);
     assertThat(remboursementsDeLaDemande(avant)).isZero();
@@ -193,7 +193,7 @@ class RemboursementsTest extends TestIntegration {
 
       // La demande déjà déposée garde la règle de son dépôt.
       assertThat(remboursementsDeLaDemande(avant)).isZero();
-      long apres = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+      long apres = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
       DemandesDeTest.payer(apres, "FRAIS_DOSSIER", 5_000_000);
       rejeter(apres);
       assertThat(remboursementsDeLaDemande(apres)).isEqualTo(1);
@@ -214,7 +214,7 @@ class RemboursementsTest extends TestIntegration {
    */
   @Test
   void leDirecteurValideLesPropositionsDuResponsableFiscal() throws Exception {
-    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     ligneImportee("26/11/2026;VIR " + ref + ";5000000;C");
     long doublon = ligneImportee("27/11/2026;VIR " + ref + " QUATER;5000000;C");
     decider(doublon, "{\"decision\":\"REMBOURSER\"}").andExpect(status().isNoContent());
@@ -251,7 +251,7 @@ class RemboursementsTest extends TestIntegration {
   /** Séparation des tâches, contrôlée par l'API (PAY-018) et par la base (V34). */
   @Test
   void celuiQuiProposeUnRemboursementNeLeDecidePas() throws Exception {
-    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = virementDeclare(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     long id;
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         PreparedStatement ps =

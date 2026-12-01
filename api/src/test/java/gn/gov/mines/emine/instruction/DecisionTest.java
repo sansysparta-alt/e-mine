@@ -45,7 +45,7 @@ class DecisionTest extends TestIntegration {
 
   @Test
   void leMinistreSignataireDuPexRendUneDecisionFavorableLesDroitsSontAttendus() throws Exception {
-    long id = recevable("PEX", "FRAIS_DOSSIER", 5_000_000);
+    long id = recevable("PEI", "FRAIS_DOSSIER", 5_000_000);
     mvc.perform(get(adresse(id)).with(ministre()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.aDecider").value(true))
@@ -74,7 +74,7 @@ class DecisionTest extends TestIntegration {
 
   @Test
   void leDirecteurNePeutPasDeciderDunDocumentSigneParLeMinistreDem008() throws Exception {
-    long id = recevable("PEX", "FRAIS_DOSSIER", 5_000_000);
+    long id = recevable("PEI", "FRAIS_DOSSIER", 5_000_000);
     mvc.perform(get(adresse(id)).with(directeur()))
         .andExpect(jsonPath("$.peutDecider").value(false));
     decider(id, true, null, directeur())
@@ -86,7 +86,7 @@ class DecisionTest extends TestIntegration {
 
   @Test
   void leDirecteurDecideDuneAutorisationDeCarriereQuIlSigne() throws Exception {
-    long id = recevable("CAR", "FRAIS_DOSSIER", 1_000_000);
+    long id = recevable("ACT", "FRAIS_DOSSIER", 1_000_000);
     decider(id, true, "Dossier complet et conforme.", directeur())
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("decision"));
@@ -107,7 +107,7 @@ class DecisionTest extends TestIntegration {
 
   @Test
   void unRejetExigeUnMotifPuisRejetteLaDemandeAvecCeMotif() throws Exception {
-    long id = recevable("PEX", "FRAIS_DOSSIER", 5_000_000);
+    long id = recevable("PEI", "FRAIS_DOSSIER", 5_000_000);
     decider(id, false, "  ", ministre())
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"))
@@ -126,11 +126,11 @@ class DecisionTest extends TestIntegration {
 
   @Test
   void uneDemandeQuiNestPasRecevableNePeutPasEtreDecideeDem001() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     decider(id, true, null, ministre())
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DEM-001"));
-    long decidee = recevable("PEX", "FRAIS_DOSSIER", 5_000_000);
+    long decidee = recevable("PEI", "FRAIS_DOSSIER", 5_000_000);
     decider(decidee, true, null, ministre()).andExpect(status().isOk());
     decider(decidee, false, "Revirement après la décision.", ministre())
         .andExpect(status().isConflict())
@@ -139,7 +139,7 @@ class DecisionTest extends TestIntegration {
 
   @Test
   void sansLeDroitSignerLaDecisionEstRefuseePerm001() throws Exception {
-    long id = recevable("PEX", "FRAIS_DOSSIER", 5_000_000);
+    long id = recevable("PEI", "FRAIS_DOSSIER", 5_000_000);
     decider(id, true, null, jeton(GUICHET, "GUICHET"))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("PERM-001"));
@@ -151,8 +151,8 @@ class DecisionTest extends TestIntegration {
 
   @Test
   void laFileDesDecisionsNeMontreQueLesDocumentsDuSignataire() throws Exception {
-    long pex = recevable("PEX", "FRAIS_DOSSIER", 5_000_000);
-    long car = recevable("CAR", "FRAIS_DOSSIER", 1_000_000);
+    long pex = recevable("PEI", "FRAIS_DOSSIER", 5_000_000);
+    long car = recevable("ACT", "FRAIS_DOSSIER", 1_000_000);
     mvc.perform(
             get("/api/v1/demandes")
                 .param("statut", "avis_rendu")

@@ -49,7 +49,7 @@ class RecuTest extends TestIntegration {
 
   @Test
   void leRecuDUnPaiementConfirmeEstUnPdfAvecSonNumeroEtSonMontant() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = payerEtConfirmer(demande);
     byte[] pdf =
         mvc.perform(get("/api/v1/paiements/" + ref + "/recu").with(investisseur()))
@@ -87,7 +87,7 @@ class RecuTest extends TestIntegration {
    */
   @Test
   void leQrDuRecuMeneASaVerificationPubliqueSansDonneePersonnelle() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = payerEtConfirmer(demande);
     byte[] pdf =
         mvc.perform(get("/api/v1/paiements/" + ref + "/recu").with(investisseur()))
@@ -134,7 +134,7 @@ class RecuTest extends TestIntegration {
 
   @Test
   void leRecuSAfficheDansLeVisualiseurAvecInline() throws Exception {
-    String ref = payerEtConfirmer(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEtConfirmer(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     mvc.perform(get("/api/v1/paiements/" + ref + "/recu?inline=true").with(investisseur()))
         .andExpect(status().isOk())
         .andExpect(header().string("Content-Type", "application/pdf"))
@@ -149,7 +149,7 @@ class RecuTest extends TestIntegration {
 
   @Test
   void pasDeRecuAvantLaConfirmation() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = payer(demande);
     mvc.perform(get("/api/v1/paiements/" + ref + "/recu").with(investisseur()))
         .andExpect(status().isConflict())
@@ -158,7 +158,7 @@ class RecuTest extends TestIntegration {
 
   @Test
   void unAutreInvestisseurNObtientPasLeRecu() throws Exception {
-    String ref = payerEtConfirmer(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEtConfirmer(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     mvc.perform(
             get("/api/v1/paiements/" + ref + "/recu").with(jeton(INVESTISSEUR_2, "INVESTISSEUR")))
         .andExpect(status().isNotFound())

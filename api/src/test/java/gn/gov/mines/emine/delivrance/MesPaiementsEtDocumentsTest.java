@@ -44,7 +44,7 @@ class MesPaiementsEtDocumentsTest extends TestIntegration {
   @BeforeAll
   void donnees() throws Exception {
     Personas.charger();
-    demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.pretePourLaDelivrance(
         demande, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
     mvc.perform(
