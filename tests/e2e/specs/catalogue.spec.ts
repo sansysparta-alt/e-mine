@@ -29,7 +29,7 @@ async function proposerDelai(admin: Page, jours: number, motif: string) {
   await admin.getByRole("link", { name: /CCC · Copie certifiée conforme/ }).click();
   await admin.getByRole("link", { name: "Proposer une modification" }).click();
   await admin.getByLabel(/Délai cible/).fill(String(jours));
-  await admin.getByLabel(/Objet de la modification/).fill(motif);
+  await admin.getByLabel(/Motif de la modification/).fill(motif);
   await admin.getByRole("button", { name: "Soumettre au Ministre" }).click();
   await expect(admin.getByText(/est envoyée au Ministre pour validation/)).toBeVisible();
   await expect(admin.getByText("En attente de validation").first()).toBeVisible();

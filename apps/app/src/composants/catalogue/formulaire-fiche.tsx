@@ -313,6 +313,12 @@ export function FormulaireFiche({
 
   return (
     <form onSubmit={handleSubmit(envoyer)} noValidate className="flex flex-col gap-6">
+      <p className="text-sm text-texte-doux">
+        <span aria-hidden="true" className="text-danger">
+          *
+        </span>{" "}
+        {t("champObligatoire")}
+      </p>
       <Alerte nature="info" titre={t("circuit.titre")}>
         {t("circuit.texte")}
       </Alerte>
@@ -452,6 +458,7 @@ export function FormulaireFiche({
             </div>
             {erreur("delaiJours")}
           </div>
+          <CaseACocher {...register("valeursProvisoires")}>{t("valeursProvisoires")}</CaseACocher>
         </div>
       </Carte>
 
@@ -555,7 +562,6 @@ export function FormulaireFiche({
               {erreur("tarifsDateEffet")}
             </div>
           ) : null}
-          <CaseACocher {...register("valeursProvisoires")}>{t("valeursProvisoires")}</CaseACocher>
         </div>
       </Carte>
 
@@ -591,13 +597,16 @@ export function FormulaireFiche({
         </Alerte>
       ) : null}
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Bouton asChild variante="secondaire">
-          <Link href={`/catalogue/${code}`}>{t("annuler")}</Link>
-        </Bouton>
+      <div className="flex flex-col items-start gap-3 sm:items-end">
         <Bouton type="submit" taille="grande" disabled={enCours}>
           {t("envoyer")}
         </Bouton>
+        <Link
+          href={`/catalogue/${code}`}
+          className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+        >
+          {t("annuler")}
+        </Link>
       </div>
     </form>
   );

@@ -81,7 +81,7 @@
       "toutAfficher": "Show the whole catalogue",
       "aucun": {
         "titre": "No document matches “{recherche}”",
-        "conseil": "Try another word, or the document code shown on your file. The full catalogue is still available."
+        "conseil": "Try another word, or the document acronym (example: PR). The full catalogue is still available."
       }
     },
     "categories": {

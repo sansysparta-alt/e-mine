@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { FormulaireFiche } from "@/composants/catalogue/formulaire-fiche";
 import { proposerFiche } from "@/serveur/actions-catalogue";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
+import { sigleFiche } from "@/composants/catalogue/sigle-fiche";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
 
 type Props = { params: Promise<{ code: string }> };
@@ -14,7 +15,7 @@ type Props = { params: Promise<{ code: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const t = await getTranslations("catalogue.formulaire");
-  return { title: `${code} · ${t("titre")}` };
+  return { title: `${await sigleFiche(code)} · ${t("titre")}` };
 }
 
 /**
@@ -56,7 +57,7 @@ async function ContenuModifierFiche({ params }: Props) {
         retour={
           <FilArianeApp
             rubrique="catalogue"
-            parents={[{ libelle: code, href: `/catalogue/${code}` }]}
+            parents={[{ libelle: fiche.sigle, href: `/catalogue/${code}` }]}
             courante={t("titre")}
           />
         }

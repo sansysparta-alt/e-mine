@@ -1622,7 +1622,7 @@
         "signataire": "Signatory",
         "avis": "Required technical opinions",
         "actif": "Open to requests",
-        "motif": "Purpose of the change",
+        "motif": "Reason for the change",
         "fraisDossierGnf": "Filing fee",
         "droitsGnf": "Duties",
         "attestationGnf": "Single payment (certificate)",
@@ -1695,7 +1695,9 @@
         "oui": "Yes: required files, processing time and fees to be confirmed by the Ministry",
         "non": "No"
       },
-      "versionReprise": "Published on {date} with a catalogue update. Reason: {motif}"
+      "versionReprise": "Published on {date} with a catalogue update. Reason: {motif}",
+      "publieeLe": "Published on {date}.",
+      "versionInitialeDatee": "Initial catalogue version, published on {date}."
     },
     "decision": {
       "approuver": "Validate",
@@ -1802,7 +1804,8 @@
       "unites": {
         "jours": "days"
       },
-      "valeursProvisoires": "Provisional required files, processing time and fees, to be confirmed by the Ministry"
+      "valeursProvisoires": "Provisional required files, processing time and fees, to be confirmed by the Ministry",
+      "champObligatoire": "required field"
     },
     "categories": {
       "TITRES_CPDM": "Mining titles (CPDM)",

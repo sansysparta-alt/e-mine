@@ -202,8 +202,17 @@ export function TarifsAVenir({ tarifs }: { tarifs: TarifAVenirDto[] }) {
 }
 
 /** « Approuvée le 23/11/2026 par … » ou « Version initiale du catalogue ». */
-export function LigneDecision({ version }: { version: VersionDto }) {
+export function LigneDecision({
+  version,
+  court = false,
+}: {
+  version: VersionDto;
+  court?: boolean;
+}) {
   const t = useTranslations("catalogue.fiche");
+  if (court && version.decideeLe) {
+    return <>{t("publieeLe", { date: formaterDate(version.decideeLe) })}</>;
+  }
   if (!version.proposeePar || !version.decideeLe) {
     // Version publiée par une reprise du catalogue (V26, V44 : décret D/2014/012) : sa date et son
     // motif ; seule la version de l'installation (V18) est la « version initiale ».
@@ -212,7 +221,11 @@ export function LigneDecision({ version }: { version: VersionDto }) {
         <>{t("versionReprise", { date: formaterDate(version.decideeLe), motif: version.motif })}</>
       );
     }
-    return <>{t("versionInitiale")}</>;
+    return version.decideeLe ? (
+      <>{t("versionInitialeDatee", { date: formaterDate(version.decideeLe) })}</>
+    ) : (
+      <>{t("versionInitiale")}</>
+    );
   }
   return (
     <>

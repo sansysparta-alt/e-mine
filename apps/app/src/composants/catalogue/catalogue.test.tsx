@@ -298,7 +298,7 @@ describe("proposition d'une modification (US-02.2)", () => {
     });
     expect(screen.getByText("Changement de signataire")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Géologue (DNG)"));
-    fireEvent.change(screen.getByLabelText(/Objet de la modification/), {
+    fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté du 20/11/2026 : délai réduit" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
@@ -382,7 +382,7 @@ describe("tarifs versionnés (US-02.3)", () => {
   it("un montant changé exige une date d'entrée en vigueur, envoyée avec la proposition", async () => {
     const proposer = formulaire();
     fireEvent.change(screen.getByLabelText(/^Frais de dossier/), { target: { value: "6000000" } });
-    fireEvent.change(screen.getByLabelText(/Objet de la modification/), {
+    fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté de test : frais revus" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));

@@ -81,7 +81,7 @@
       "toutAfficher": "Afficher tout le catalogue",
       "aucun": {
         "titre": "Aucun document ne correspond à « {recherche} »",
-        "conseil": "Essayez un autre mot, ou le code du document indiqué sur votre dossier. Le catalogue complet reste consultable."
+        "conseil": "Essayez un autre mot, ou le sigle du document (exemple : PR). Le catalogue complet reste consultable."
       }
     },
     "categories": {

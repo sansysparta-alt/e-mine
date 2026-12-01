@@ -15,6 +15,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
+import { sigleFiche } from "@/composants/catalogue/sigle-fiche";
 import { DecisionVersion } from "@/composants/catalogue/decision-version";
 import { LigneMotif } from "@/composants/gouvernance/gouvernance";
 import {
@@ -35,7 +36,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const t = await getTranslations("catalogue");
-  return { title: `${code} · ${t("titre")}` };
+  return { title: `${await sigleFiche(code)} · ${t("titre")}` };
 }
 
 /** Seuil à partir duquel l'attente d'une décision est signalée (règle commune des dates). */
@@ -181,8 +182,8 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
       ) : null}
 
       <Carte titre={t("fiche.enVigueur.titre", { numero: v.numero })}>
-        <p className="mb-2 text-sm text-texte-doux">
-          <LigneDecision version={v} />
+        <p className="mb-4 text-sm text-texte-doux">
+          <LigneDecision version={v} court />
         </p>
         <ContenuFiche version={v} />
         {fiche.tarifsAVenir.length ? (

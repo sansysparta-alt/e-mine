@@ -1622,7 +1622,7 @@
         "signataire": "Signataire",
         "avis": "Avis techniques requis",
         "actif": "Disponible à la demande",
-        "motif": "Objet de la modification",
+        "motif": "Motif de la modification",
         "fraisDossierGnf": "Frais de dossier",
         "droitsGnf": "Droits",
         "attestationGnf": "Paiement unique (attestation)",
@@ -1695,7 +1695,9 @@
         "oui": "Oui : pièces, délai et frais à confirmer par le Ministère",
         "non": "Non"
       },
-      "versionReprise": "Publiée le {date} avec une mise à jour du catalogue. Motif : {motif}"
+      "versionReprise": "Publiée le {date} avec une mise à jour du catalogue. Motif : {motif}",
+      "publieeLe": "Publiée le {date}.",
+      "versionInitialeDatee": "Version initiale du catalogue, publiée le {date}."
     },
     "decision": {
       "approuver": "Valider",
@@ -1802,7 +1804,8 @@
       "unites": {
         "jours": "jours"
       },
-      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère"
+      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère",
+      "champObligatoire": "champ obligatoire"
     },
     "categories": {
       "TITRES_CPDM": "Titres miniers (CPDM)",
