@@ -1686,7 +1686,7 @@
         "signataire": "Autorité qui décide et signe le document.",
         "avis": "Services qui rendent un avis motivé avant la décision.",
         "tarifs": "Montants payés par l’usager, en francs guinéens.",
-        "dureeValiditeMois": "Le document délivré porte sa date de fin ; la vérification publique le dit expiré ensuite."
+        "dureeValiditeMois": "Le document délivré porte sa date de fin. Après cette date, la vérification publique l’indique comme expiré."
       },
       "sections": {
         "document": "Document",
@@ -1701,7 +1701,7 @@
       "publieeLe": "Publiée le {date}.",
       "versionInitialeDatee": "Version initiale du catalogue, publiée le {date}.",
       "mois": "{n, plural, one {# mois} other {# mois}}",
-      "aConfirmer": "À confirmer par le Ministère"
+      "aConfirmer": "À confirmer par le Ministère (aucune date de fin tant qu’elle n’est pas fixée)"
     },
     "decision": {
       "approuver": "Valider",
@@ -1770,7 +1770,7 @@
         "instruitPar": "Service qui examine le dossier, tel qu’affiché aux usagers.",
         "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français.",
         "sigle": "Affiché partout à la place du code technique, qui ne change jamais. Exemple : PESI",
-        "dureeValiditeMois": "En mois, de 1 à 600 (exemple : 180 pour 15 ans). Vide : à confirmer par le Ministère, le document n’a pas de date de fin."
+        "dureeValiditeMois": "En mois, de 1 à 600. Exemple : 180 pour 15 ans. Laissez vide si la durée reste à confirmer : le document n’aura pas de date de fin."
       },
       "actif": "Ce document peut être demandé (au catalogue)",
       "signataireChange": {
@@ -1811,7 +1811,7 @@
         "jours": "jours",
         "mois": "mois"
       },
-      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère",
+      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère (hors durée de validité)",
       "champObligatoire": "champ obligatoire"
     },
     "categories": {

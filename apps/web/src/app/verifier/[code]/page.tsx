@@ -118,7 +118,9 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
           <p className="mt-1">
             {v.statut === "EXPIRE" && v.valableJusquAu
               ? t("expire.texte", { date: formaterDate(v.valableJusquAu) })
-              : t(`${statut.cle}.texte`)}
+              : authentique && v.valableJusquAu
+                ? t("authentique.texteDate", { date: formaterDate(v.valableJusquAu) })
+                : t(`${statut.cle}.texte`)}
           </p>
         </div>
       </section>
@@ -146,7 +148,8 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
           <dd className="text-sm break-all text-texte-doux">{v.empreinteSha256}</dd>
         </dl>
       </Carte>
-      {authentique ? (
+      {/* Un document expiré reste authentique : son fichier se compare aussi (US-02.14). */}
+      {authentique || v.statut === "EXPIRE" ? (
         <Carte titre={t("fichier.titre")}>
           <VerifierFichier empreinteAttendue={v.empreinteSha256} />
         </Carte>

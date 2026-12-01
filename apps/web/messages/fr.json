@@ -105,7 +105,8 @@
     },
     "authentique": {
       "titre": "Document authentique",
-      "texte": "Ce document a bien été délivré par la plateforme e-mine et n’a pas été révoqué."
+      "texte": "Ce document a bien été délivré par la plateforme e-mine et n’a pas été révoqué.",
+      "texteDate": "Ce document a bien été délivré par la plateforme e-mine, n’a pas été révoqué et reste valable jusqu’au {date}."
     },
     "nonValide": {
       "titre": "NON VALIDE",
@@ -165,7 +166,7 @@
     },
     "expire": {
       "titre": "Document expiré",
-      "texte": "Ce document a bien été délivré par la plateforme e-mine, mais sa validité a pris fin le {date}."
+      "texte": "Ce document a bien été délivré par la plateforme e-mine, mais il n’est plus valable depuis le {date}."
     }
   },
   "verificationRecu": {

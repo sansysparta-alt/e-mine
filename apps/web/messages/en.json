@@ -105,7 +105,8 @@
     },
     "authentique": {
       "titre": "Authentic document",
-      "texte": "This document was issued by the e-mine platform and has not been revoked."
+      "texte": "This document was issued by the e-mine platform and has not been revoked.",
+      "texteDate": "This document was issued by the e-mine platform, has not been revoked and remains valid until {date}."
     },
     "nonValide": {
       "titre": "NOT VALID",
@@ -165,7 +166,7 @@
     },
     "expire": {
       "titre": "Document expired",
-      "texte": "This document was issued by the e-mine platform, but its validity ended on {date}."
+      "texte": "This document was issued by the e-mine platform, but it has no longer been valid since {date}."
     }
   },
   "verificationRecu": {
