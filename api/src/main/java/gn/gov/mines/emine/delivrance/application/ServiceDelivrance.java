@@ -127,6 +127,10 @@ public class ServiceDelivrance {
             .decisionFavorable(demandeId)
             .orElseThrow(() -> new ErreurMetier(CodeErreur.DEM_001, Map.of("id", demandeId)));
     String signataireNom = (moi.prenom() + " " + moi.nom()).strip();
+    java.time.Instant delivreLe = horloge.instant();
+    java.time.LocalDate valideJusquAu =
+        gn.gov.mines.emine.delivrance.domaine.RegleValidite.finDeValidite(
+            delivreLe, type.dureeValiditeMois());
     byte[] pdf =
         generateur.generer(
             new ContenuDocument(
@@ -140,9 +144,10 @@ public class ServiceDelivrance {
                 decision.observations(),
                 type.signataire(),
                 signataireNom,
-                horloge.instant(),
+                delivreLe,
                 proprietes.urlVerification(code),
-                code));
+                code,
+                valideJusquAu));
     DocumentSigne signe;
     try {
       signe =
@@ -166,7 +171,8 @@ public class ServiceDelivrance {
         signe.niveau() + ";certificat-sha256=" + signe.empreinteCertificat(),
         signe.signeLe(),
         empreinte,
-        code);
+        code,
+        valideJusquAu);
     return registre.parDemande(demandeId).orElseThrow();
   }
 

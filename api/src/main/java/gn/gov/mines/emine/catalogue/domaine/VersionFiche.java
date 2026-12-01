@@ -54,6 +54,8 @@ public record VersionFiche(
    * @param categorie catégorie du catalogue ({@link #CATEGORIES})
    * @param serviceRegistre service qui tient le registre : {@code CPDM} ou {@code DNM}
    * @param valeursProvisoires pièces, délai et frais provisoires, à confirmer par le Ministère
+   * @param dureeValiditeMois durée de validité du document délivré, en mois ; {@code null} : à
+   *     confirmer (V47)
    */
   public record ContenuFiche(
       String libelleFr,
@@ -72,7 +74,8 @@ public record VersionFiche(
       String sigle,
       String categorie,
       String serviceRegistre,
-      boolean valeursProvisoires) {
+      boolean valeursProvisoires,
+      Integer dureeValiditeMois) {
 
     /** Catégories du catalogue selon le décret D/2014/012 (V44), dans l'ordre d'affichage. */
     public static final List<String> CATEGORIES =

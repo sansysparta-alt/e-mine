@@ -94,6 +94,11 @@ class FichesDocumentsTest extends TestIntegration {
                   "avis", List.of(),
                   "actif", true,
                   "motif", "Retour au catalogue initial après les tests"));
+      propo.put(
+          "dureeValiditeMois",
+          initiale.get("dureeValiditeMois").isNull()
+              ? null
+              : initiale.get("dureeValiditeMois").asInt());
       for (String m : List.of("fraisDossierGnf", "droitsGnf", "attestationGnf")) {
         propo.put(m, initiale.get(m).isNull() ? null : initiale.get(m).asLong());
       }
@@ -373,6 +378,7 @@ class FichesDocumentsTest extends TestIntegration {
         "avis", avis,
         "actif", actif,
         "attestationGnf", 200_000,
+        "dureeValiditeMois", 6,
         "motif", motif);
   }
 
@@ -394,6 +400,8 @@ class FichesDocumentsTest extends TestIntegration {
         true,
         "attestationGnf",
         150_000,
+        "dureeValiditeMois",
+        6,
         "motif",
         motif);
   }

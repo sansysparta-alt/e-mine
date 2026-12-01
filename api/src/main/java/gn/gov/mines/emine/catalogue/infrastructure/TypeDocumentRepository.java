@@ -44,6 +44,10 @@ public class TypeDocumentRepository {
     return dsl.fetchExists(TYPE_DOCUMENT, TYPE_DOCUMENT.SIGLE.eq(sigle));
   }
 
+  private static Integer entier(Short n) {
+    return n == null ? null : n.intValue();
+  }
+
   /** Documents actifs du catalogue (public). */
   public List<TypeDocument> listerActifs() {
     return lister(TYPE_DOCUMENT.ACTIF.isTrue());
@@ -74,6 +78,7 @@ public class TypeDocumentRepository {
             TYPE_DOCUMENT.CATEGORIE,
             TYPE_DOCUMENT.SERVICE_REGISTRE,
             TYPE_DOCUMENT.VALEURS_PROVISOIRES,
+            TYPE_DOCUMENT.DUREE_VALIDITE_MOIS,
             PROFIL.CODE,
             WORKFLOW.CODE,
             WORKFLOW.LIBELLE)
@@ -114,7 +119,8 @@ public class TypeDocumentRepository {
                     r.get(TYPE_DOCUMENT.SIGLE),
                     r.get(TYPE_DOCUMENT.CATEGORIE),
                     r.get(TYPE_DOCUMENT.SERVICE_REGISTRE),
-                    r.get(TYPE_DOCUMENT.VALEURS_PROVISOIRES)));
+                    r.get(TYPE_DOCUMENT.VALEURS_PROVISOIRES),
+                    entier(r.get(TYPE_DOCUMENT.DUREE_VALIDITE_MOIS))));
   }
 
   /**
@@ -148,7 +154,8 @@ public class TypeDocumentRepository {
             VERSION_DOCUMENT.SIGLE,
             VERSION_DOCUMENT.CATEGORIE,
             VERSION_DOCUMENT.SERVICE_REGISTRE,
-            VERSION_DOCUMENT.VALEURS_PROVISOIRES)
+            VERSION_DOCUMENT.VALEURS_PROVISOIRES,
+            VERSION_DOCUMENT.DUREE_VALIDITE_MOIS)
         .from(VERSION_DOCUMENT)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(VERSION_DOCUMENT.TYPE_DOCUMENT_ID))
@@ -182,7 +189,8 @@ public class TypeDocumentRepository {
                     r.get(VERSION_DOCUMENT.SIGLE),
                     r.get(VERSION_DOCUMENT.CATEGORIE),
                     r.get(VERSION_DOCUMENT.SERVICE_REGISTRE),
-                    r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES)));
+                    r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES),
+                    entier(r.get(VERSION_DOCUMENT.DUREE_VALIDITE_MOIS))));
   }
 
   private static TypeDocument.Tarifs tarifs(Map<ObjetPaiement, Long> t) {

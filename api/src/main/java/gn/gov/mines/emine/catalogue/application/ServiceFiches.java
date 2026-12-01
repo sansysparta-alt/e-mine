@@ -197,7 +197,8 @@ public class ServiceFiches {
       String sigle,
       String categorie,
       String serviceRegistre,
-      Boolean valeursProvisoires) {}
+      Boolean valeursProvisoires,
+      Integer dureeValiditeMois) {}
 
   /**
    * Propose une nouvelle version de la fiche (administrateur) : DOC-008 si une proposition attend
@@ -280,7 +281,9 @@ public class ServiceFiches {
             sigle,
             categorie,
             registre,
-            p.valeursProvisoires() == null ? actuel.valeursProvisoires() : p.valeursProvisoires());
+            p.valeursProvisoires() == null ? actuel.valeursProvisoires() : p.valeursProvisoires(),
+            // Vide : durée à confirmer par le Ministère (le formulaire l'envoie toujours).
+            p.dureeValiditeMois());
     if (!RegleFiche.memesObjets(actuel, contenu)) {
       throw champInvalide(
           "tarifs",

@@ -38,19 +38,22 @@ class VerificationController {
         .cacheControl(CacheControl.noStore())
         .body(
             new VerificationDto(
-                v.authentique() ? "AUTHENTIQUE" : "NON_VALIDE",
+                !v.authentique() ? "NON_VALIDE" : v.expire() ? "EXPIRE" : "AUTHENTIQUE",
                 v.numero(),
                 v.codeType(),
                 v.document(),
                 v.delivreLe(),
                 v.signataire(),
-                v.empreinteSha256()));
+                v.empreinteSha256(),
+                v.valableJusquAu()));
   }
 
   /**
    * Résultat public.
    *
-   * @param statut {@code AUTHENTIQUE} ou {@code NON_VALIDE} (révoqué)
+   * @param statut {@code AUTHENTIQUE}, {@code EXPIRE} (date de validité passée, US-02.14) ou {@code
+   *     NON_VALIDE} (révoqué)
+   * @param valableJusquAu dernier jour de validité ; vide : durée à confirmer par le Ministère
    * @param signataire fonction du signataire au catalogue (aucun nom de personne)
    */
   record VerificationDto(
@@ -60,5 +63,6 @@ class VerificationController {
       String document,
       Instant delivreLe,
       @Schema(nullable = true) String signataire,
-      String empreinteSha256) {}
+      String empreinteSha256,
+      @Schema(nullable = true) java.time.LocalDate valableJusquAu) {}
 }

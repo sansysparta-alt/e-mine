@@ -68,6 +68,8 @@ class VerificationPubliqueTest extends TestIntegration {
             .andExpect(jsonPath("$.numero").value(document.path("numero").asString()))
             .andExpect(jsonPath("$.document").value("Permis de recherche"))
             .andExpect(jsonPath("$.signataire").value("Ministre"))
+            // Durée de validité du PR à confirmer par le Ministère (L7-Q6) : pas de date de fin.
+            .andExpect(jsonPath("$.valableJusquAu").doesNotExist())
             .andExpect(
                 jsonPath("$.empreinteSha256").value(document.path("empreinteSha256").asString()))
             .andReturn()
@@ -95,6 +97,52 @@ class VerificationPubliqueTest extends TestIntegration {
             .getResponse()
             .getContentAsString();
     assertThat(apres).as("le motif n'est pas public").doesNotContain("Siguiri");
+  }
+
+  /**
+   * US-02.14 : un document dont la date de validité est passée est « expiré » ; le dernier jour
+   * compte encore. Un document révoqué reste « non valide », expiré ou non.
+   */
+  @Test
+  void unDocumentAuDelaDeSaDateDeValiditeEstExpire() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.pretePourLaDelivrance(id, MINISTRE, "FRAIS_DOSSIER", 3_000_000, 6_000_000L);
+    JsonNode document =
+        JSON.readTree(
+            mvc.perform(
+                    post("/api/v1/demandes/" + id + "/delivrance")
+                        .with(jeton(MINISTRE, "MINISTRE")))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    String url = document.path("urlVerification").asString();
+    String code = url.substring(url.lastIndexOf('/') + 1);
+    String hier =
+        java.time.LocalDate.now(java.time.ZoneId.of("Africa/Conakry")).minusDays(1).toString();
+    try (java.sql.Connection c = gn.gov.mines.emine.support.BaseDeDonneesDeTest.connexionOwner();
+        java.sql.PreparedStatement ps =
+            c.prepareStatement(
+                "UPDATE document_delivre SET valide_jusqu_au = ?::date WHERE code_qr = ?")) {
+      ps.setString(1, hier);
+      ps.setString(2, code);
+      ps.executeUpdate();
+    }
+    mvc.perform(get("/api/v1/verification/" + code))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.statut").value("EXPIRE"))
+        .andExpect(jsonPath("$.valableJusquAu").value(hier));
+    String aujourdhui = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Conakry")).toString();
+    try (java.sql.Connection c = gn.gov.mines.emine.support.BaseDeDonneesDeTest.connexionOwner();
+        java.sql.PreparedStatement ps =
+            c.prepareStatement(
+                "UPDATE document_delivre SET valide_jusqu_au = ?::date WHERE code_qr = ?")) {
+      ps.setString(1, aujourdhui);
+      ps.setString(2, code);
+      ps.executeUpdate();
+    }
+    mvc.perform(get("/api/v1/verification/" + code))
+        .andExpect(jsonPath("$.statut").value("AUTHENTIQUE"));
   }
 
   @Test

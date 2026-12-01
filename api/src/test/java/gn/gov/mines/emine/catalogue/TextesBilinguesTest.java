@@ -149,6 +149,7 @@ class TextesBilinguesTest extends TestIntegration {
     p.put("signataire", "Directeur national des Mines");
     p.put("avis", List.of());
     p.put("actif", true);
+    p.put("dureeValiditeMois", 6);
     p.put("attestationGnf", 250_000);
     p.put("motif", "Traduction anglaise de la fiche (test)");
     return mvc.perform(

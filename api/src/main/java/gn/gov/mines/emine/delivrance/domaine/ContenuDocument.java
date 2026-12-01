@@ -33,4 +33,5 @@ public record ContenuDocument(
     String signataireNom,
     Instant delivreLe,
     String urlVerification,
-    String codeVerification) {}
+    String codeVerification,
+    java.time.LocalDate valideJusquAu) {}

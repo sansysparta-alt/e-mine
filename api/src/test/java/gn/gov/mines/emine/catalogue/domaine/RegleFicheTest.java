@@ -31,7 +31,8 @@ class RegleFicheTest {
           "PEX",
           "TITRES_CPDM",
           "CPDM",
-          false);
+          false,
+          6);
 
   @Test
   void lesPiecesEnAnglaisSontToutesTraduitesOuAucune() {
@@ -62,7 +63,8 @@ class RegleFicheTest {
                         PEX.sigle(),
                         PEX.categorie(),
                         PEX.serviceRegistre(),
-                        false))
+                        false,
+                        6))
                 .stream()
                 .map(RegleFiche.Changement::champ))
         .containsExactly("piecesEn", "instruitParEn");
@@ -101,7 +103,8 @@ class RegleFicheTest {
             "PEI",
             "AUTRES",
             "DNM",
-            true);
+            true,
+            12);
     assertThat(RegleFiche.changements(PEX, apres))
         .containsExactly(
             new Changement("sigle", "PEX", "PEI"),
@@ -113,6 +116,7 @@ class RegleFicheTest {
             new Changement("avis", "Agent DNM", "Agent DNM · Géologue (DNG)"),
             new Changement("actif", "true", "false"),
             new Changement("droitsGnf", "15000000", "16000000"),
+            new Changement("dureeValiditeMois", "6", "12"),
             new Changement("valeursProvisoires", "false", "true"));
     assertThat(RegleFiche.changeTarifs(PEX, apres)).isTrue();
     assertThat(RegleFiche.memesObjets(PEX, apres)).isTrue();
@@ -140,7 +144,8 @@ class RegleFicheTest {
             "PEX",
             "TITRES_CPDM",
             "CPDM",
-            false);
+            false,
+            6);
     assertThat(RegleFiche.memesObjets(PEX, avecAttestation)).isFalse();
   }
 
