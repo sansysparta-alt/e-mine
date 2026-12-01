@@ -513,10 +513,10 @@ Les 16 appels mesurés sont sous leurs seuils (rapport complet : `pnpm api:mesur
 | C2 | `us-10.6-catalogue-public` | liste filtrable, fiche de détail, actes publiés (L7-Q9) ; recette A4 : adresse jamais coupée à 360 px, titres courts des accès rapides, liens des étapes 1 et 4, pied sans bande épaisse (filet fin, petite marque tricolore) |
 | C3 | `us-02.15-date-effet-demo` | date d’effet par fiche, données de démonstration refaites, notes hors V1, bilan et tableau « règle du décret → écran et test » |
 
-**Point d’étape du 30/11/2026 (fin de fenêtre) — à lire pour reprendre.** #138 (performance) et #139 (site public, A4) fusionnées. **B1 en PR brouillon** (`us-02.11-catalogue-decret`) :
+**Point d’étape du 30/11/2026 (fin de fenêtre) — à lire pour reprendre.** #138 (performance) et #139 (site public, A4) fusionnées. **B1 prête : #140** (`us-02.11-catalogue-decret`) :
 
 - Fait : V44 (sigle officiel, catégorie, service de registre, valeurs provisoires ; 12 nouvelles fiches et une nouvelle version publiée de chaque fiche existante ; « Président de la République » enregistré par la CPDM, sans compte ; « Directeur national des Mines » partout, `fn_titre_officiel` pour les documents anciens ; apostrophes ’ du catalogue) ; API, formulaire et fiche de l’administrateur (sigle et catégorie au lieu du code et du circuit, motif des versions de reprise), catalogue public par catégorie. Suite complète du back verte (534 tests), tests du front verts (application 356, site 22, socle 100), lint et types verts.
-- Reste avant de passer la PR en « prête » : captures de l’administration du catalogue (liste, fiche PSI, formulaire `/catalogue/PSI/modifier` : spec temporaire `tests/e2e/specs/zz-captures-catalogue.spec.ts`, non versionnée) et du catalogue public (`vitrine`), relecture par `relecteur-ecrans`, toutes les specs E2E (un composant commun est touché : `packages/ui/src/signataires.ts`, textes partagés), puis le parcours complet sur la base de dev (V44 appliquée au démarrage de l’API).
+- Fait aussi (1/12) : captures relues par `relecteur-ecrans` et corrigées (sigle partout, motif sans référence interne par V45, formulaire), toutes les specs E2E vertes (24, dont le parcours du catalogue adapté aux 28 fiches).
 - Ensuite, dans l’ordre : B1c (retrait de PEX et CAR, bascule des tests, du parcours E2E et des données de démonstration), B1b, B2, B3, C1, C2, C3.
 - Sur le poste : Docker Desktop à relancer ; après la fusion de B1, `pnpm api:client` n’est pas nécessaire (client versionné), redémarrer l’API pour appliquer V44.
 
