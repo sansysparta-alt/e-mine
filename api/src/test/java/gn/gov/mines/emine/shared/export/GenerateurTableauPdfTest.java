@@ -21,7 +21,7 @@ class GenerateurTableauPdfTest {
     List<String> colonnes = List.of("Document", "En cours", "Encaissements", "Délai", "Taux");
     List<List<String>> lignes =
         List.of(
-            List.of("Permis d'exploitation", "8", "185 000 000 GNF", "1,1 j", "100 %"),
+            List.of("Permis d’exploitation industrielle", "8", "185 000 000 GNF", "1,1 j", "100 %"),
             List.of("Carte d'orpailleur", "12", "0 GNF", "—", "—"));
     // « — » (aucune valeur) n'empêche pas une colonne d'être numérique : seules les cellules
     // chiffrées comptent ; le nom du document reste à gauche.

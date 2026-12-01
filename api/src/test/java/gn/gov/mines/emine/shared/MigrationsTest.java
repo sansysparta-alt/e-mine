@@ -51,8 +51,12 @@ class MigrationsTest extends TestIntegration {
   @Test
   void aucuneDonneeFictiveDansLesMigrations() throws SQLException {
     // La base est partagée par toute la suite : on ne compte que les lignes écrites par Flyway.
+    // installed_on (sans fuseau) est écrit par Flyway à l'heure de la JVM : on l'interprète
+    // dans ce fuseau, et non dans celui de la session de test (heure de Conakry).
     String parLesMigrations =
-        " WHERE created_at <= (SELECT max(installed_on) FROM flyway_schema_history)";
+        " WHERE created_at <= (SELECT max(installed_on) AT TIME ZONE '"
+            + java.time.ZoneId.systemDefault().getId()
+            + "' FROM flyway_schema_history)";
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         Statement st = c.createStatement()) {
       for (String table : List.of("organisation", "utilisateur", "titre", "demande", "paiement")) {
@@ -91,7 +95,7 @@ class MigrationsTest extends TestIntegration {
           st.executeQuery(
               "INSERT INTO demande (type_document_id, demandeur_id, statut) SELECT id, "
                   + utilisateur
-                  + ", 'deposee' FROM type_document WHERE code = 'PEX' RETURNING numero");
+                  + ", 'deposee' FROM type_document WHERE code = 'PEI' RETURNING numero");
       rs.next();
       assertThat(rs.getString(1)).matches("DEM-" + Year.now().getValue() + "-\\d{6}");
       c.rollback();
@@ -108,7 +112,7 @@ class MigrationsTest extends TestIntegration {
           st.executeQuery(
               "INSERT INTO demande (type_document_id, demandeur_id) SELECT id, "
                   + utilisateur
-                  + " FROM type_document WHERE code = 'PEX' RETURNING id, numero");
+                  + " FROM type_document WHERE code = 'PEI' RETURNING id, numero");
       rs.next();
       long id = rs.getLong(1);
       assertThat(rs.getString(2)).isNull();

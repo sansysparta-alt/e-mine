@@ -75,18 +75,27 @@ class RecevabiliteGuichetTest extends TestIntegration {
 
   @Test
   void unePieceObligatoireSansFichierEstRefuseeAvecDem007() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.piece(id, "Étude de faisabilité");
     DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
     mvc.perform(get(adresse(id)).with(guichet()))
         .andExpect(
-            jsonPath("$.piecesManquantes", containsInAnyOrder("EIES", "Plan de restauration")));
+            jsonPath(
+                "$.piecesManquantes",
+                containsInAnyOrder(
+                    "Étude d’impact environnemental et social",
+                    "Plan de restauration",
+                    "Statuts de la société")));
     declarer(id, true, null, guichet())
         .andExpect(status().isUnprocessableContent())
         .andExpect(jsonPath("$.code").value("DEM-007"))
         .andExpect(
             jsonPath(
-                "$.details.piecesManquantes", containsInAnyOrder("EIES", "Plan de restauration")));
+                "$.details.piecesManquantes",
+                containsInAnyOrder(
+                    "Étude d’impact environnemental et social",
+                    "Plan de restauration",
+                    "Statuts de la société")));
     assertThat(DemandesDeTest.statutEtMotif(id)[0]).isEqualTo("deposee");
   }
 
@@ -173,8 +182,14 @@ class RecevabiliteGuichetTest extends TestIntegration {
 
   /** PEX déposé par l'investisseur avec ses trois pièces obligatoires, frais payés ou non. */
   private static long pexComplete(boolean fraisPayes) throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
-    for (String p : new String[] {"Étude de faisabilité", "EIES", "Plan de restauration"}) {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    for (String p :
+        new String[] {
+          "Étude de faisabilité",
+          "Étude d’impact environnemental et social",
+          "Plan de restauration",
+          "Statuts de la société"
+        }) {
       DemandesDeTest.piece(id, p);
     }
     if (fraisPayes) {

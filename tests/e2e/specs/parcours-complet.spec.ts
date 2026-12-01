@@ -2,7 +2,7 @@ import { type APIRequestContext, type Browser, expect, type Page, test } from "@
 
 /**
  * Démonstration V1 de bout en bout (docs/07 §1, US-07.4), avec les personas fictives du seed :
- * l'investisseur dépose un PEX et paie les frais (TrésorPay simulé) ; le guichet le déclare
+ * l'investisseur dépose un permis de recherche (PR) et paie les frais (TrésorPay simulé) ; le guichet le déclare
  * recevable ; le DNM et l'Inspection rendent leur avis motivé (requis par le catalogue, US-05.3) ;
  * le Ministre (signataire du catalogue) décide au vu des avis ; l'investisseur paie les droits ; le
  * Ministre signe et délivre ; n'importe qui vérifie le QR (« Document authentique ») ; la Brigade
@@ -33,7 +33,7 @@ const COMPTES = {
   investisseur: "f.bangoura@horizon-invest.test",
   guichet: "a.camara@e-mine.test",
   dnm: "n.sow@e-mine.test",
-  inspecteur: "f.barry@e-mine.test",
+  geologue: "m.keita@e-mine.test",
   ministre: "i.soumah@e-mine.test",
   brigade: "a.conde@e-mine.test",
 } as const;
@@ -75,9 +75,9 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   // 1. L'investisseur dépose un permis d'exploitation avec ses pièces obligatoires.
   const investisseur = await connecter(browser, COMPTES.investisseur);
   await investisseur.goto("/demandes/nouvelle");
-  await investisseur.locator("#typeDocumentCode").selectOption("PEX");
+  await investisseur.locator("#typeDocumentCode").selectOption("PRE");
   await investisseur.getByRole("button", { name: "Enregistrer et continuer" }).click();
-  for (const piece of ["Étude de faisabilité", "EIES", "Plan de restauration"]) {
+  for (const piece of ["Programme de travaux", "Capacités financières", "Périmètre"]) {
     await investisseur.getByLabel(`Fichier pour la pièce « ${piece} »`).setInputFiles(pdf(piece));
     await expect(investisseur.getByText(`Pièce « ${piece}.pdf » ajoutée.`)).toBeVisible();
   }
@@ -118,10 +118,10 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     ),
   ).toBeVisible();
 
-  // 3 bis. Le catalogue requiert pour le PEX l'avis du DNM et de l'Inspection (US-05.3).
+  // 3 bis. Le catalogue requiert pour le PR l'avis de la DNM et du géologue (US-05.3).
   for (const [compte, motif] of [
-    [COMPTES.dnm, "Étude de faisabilité et EIES conformes au code minier."],
-    [COMPTES.inspecteur, "Visite du site conforme au plan d’exploitation déposé."],
+    [COMPTES.dnm, "Programme de travaux et capacités financières conformes au code minier."],
+    [COMPTES.geologue, "Périmètre et programme de recherche géologiquement cohérents."],
   ] as const) {
     const agent = await connecter(browser, compte);
     await agent.goto("/a-traiter?groupe=avis-a-rendre");
@@ -138,14 +138,14 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     await agent.context().close();
   }
 
-  // 4. Le Ministre, signataire du PEX au catalogue (D4), rend une décision favorable.
+  // 4. Le Ministre, signataire du PR au catalogue (D4), rend une décision favorable.
   const ministre = await connecter(browser, COMPTES.ministre);
   // Recette du lot 6-ter : la file du signataire s'intitule « Documents à signer ».
   await expect(ministre.getByRole("heading", { name: /Documents à signer/ })).toBeVisible();
   await ministre.goto(`/demandes/${id}?file=tout`);
   await expect(ministre.getByRole("heading", { name: "Avis techniques (2/2)" })).toBeVisible();
   await ministre.getByRole("radio", { name: /Décision favorable/ }).check();
-  await expect(ministre.getByText(/payer les droits \(15\s000\s000\sGNF\)/).first()).toBeVisible();
+  await expect(ministre.getByText(/payer les droits \(6\s000\s000\sGNF\)/).first()).toBeVisible();
   await ministre.getByRole("button", { name: "Enregistrer la décision…" }).click();
   await ministre.getByRole("button", { name: "Confirmer la décision" }).click();
   await expect(
@@ -162,7 +162,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await ministre.getByRole("button", { name: "Signer et délivrer", exact: true }).click();
   await expect(
     ministre.getByText(
-      new RegExp(`Document PEX-\\d{4}-\\d{4} signé et délivré pour la demande ${numero}`),
+      new RegExp(`Document PRE-\\d{4}-\\d{4} signé et délivré pour la demande ${numero}`),
     ),
   ).toBeVisible();
 

@@ -46,7 +46,7 @@ class MesDemandesTest extends TestIntegration {
   @BeforeAll
   void donnees() throws Exception {
     Personas.charger();
-    brouillonA = creer(INVESTISSEUR, "PEX");
+    brouillonA = creer(INVESTISSEUR, "PEI");
     deposeeA = creer(INVESTISSEUR, "COR");
     brouillonB = creer(INVESTISSEUR_2, "PRE");
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
@@ -89,7 +89,7 @@ class MesDemandesTest extends TestIntegration {
     assertThat(ids(liste(INVESTISSEUR, "INVESTISSEUR", "?statut=deposee&taille=100")))
         .contains(deposeeA)
         .doesNotContain(brouillonA);
-    assertThat(ids(liste(INVESTISSEUR, "INVESTISSEUR", "?typeDocumentCode=PEX&taille=100")))
+    assertThat(ids(liste(INVESTISSEUR, "INVESTISSEUR", "?typeDocumentCode=PEI&taille=100")))
         .contains(brouillonA)
         .doesNotContain(deposeeA);
   }

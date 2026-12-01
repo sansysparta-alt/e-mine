@@ -166,7 +166,7 @@ class JournalAuditTest extends TestIntegration {
   }
 
   private static String corpsBrouillon(String superficie) {
-    return "{\"typeDocumentCode\":\"PEX\",\"superficieHa\":" + superficie + "}";
+    return "{\"typeDocumentCode\":\"PEI\",\"superficieHa\":" + superficie + "}";
   }
 
   private static RequestPostProcessor admin() {

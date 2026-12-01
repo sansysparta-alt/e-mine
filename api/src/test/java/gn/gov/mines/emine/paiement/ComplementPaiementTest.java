@@ -63,7 +63,7 @@ class ComplementPaiementTest extends TestIntegration {
 
   @Test
   void leComplementEstDemandeSansRejeterPuisPayeEtLaRecetteCompteeUneFois() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String initial = virementDeclare(demande);
     long montantDu = montantDu(initial);
     long ligne = ligneImportee("18/11/2026;VIR " + initial + ";" + (montantDu - 1_000_000) + ";C");
@@ -167,7 +167,7 @@ class ComplementPaiementTest extends TestIntegration {
 
   @Test
   void laBaseRefuseUnComplementQuiNeRegleePasExactementLeReste() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String initial = virementDeclare(demande);
     long montantDu = montantDu(initial);
     long ligne = ligneImportee("18/11/2026;VIR " + initial + ";" + (montantDu - 500_000) + ";C");
@@ -182,7 +182,7 @@ class ComplementPaiementTest extends TestIntegration {
   @Test
   void echeanceDepasseeLeResponsableFiscalPeutRejeterEtLaSommeEstProposeeAuRemboursement()
       throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String initial = virementDeclare(demande);
     long montantDu = montantDu(initial);
     long recu = montantDu - 2_000_000;

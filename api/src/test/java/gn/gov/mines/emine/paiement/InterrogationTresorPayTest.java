@@ -119,7 +119,7 @@ class InterrogationTresorPayTest extends TestIntegration {
 
   @Test
   void uneReferenceDeVirementNonDeclareeExpireASaDateLimite() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref;
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         PreparedStatement ps =
@@ -138,7 +138,7 @@ class InterrogationTresorPayTest extends TestIntegration {
   }
 
   private String paiementEnLigne() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String corps =
         mvc.perform(
                 post("/api/v1/demandes/" + demande + "/paiements")

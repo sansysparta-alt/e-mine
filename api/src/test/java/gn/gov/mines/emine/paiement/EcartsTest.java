@@ -60,7 +60,7 @@ class EcartsTest extends TestIntegration {
 
   @Test
   void unMontantSuperieurSeValideEtConfirmeLePaiement() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virementDeclare(demande);
     long ligne = ligneImportee("26/11/2026;VIR " + ref + ";6000000;C");
     JsonNode element = element(ligne);
@@ -84,7 +84,7 @@ class EcartsTest extends TestIntegration {
 
   @Test
   void unMontantInferieurSeRejetteAvecUnMotifCommuniqueAuDemandeur() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virementDeclare(demande);
     long ligne = ligneImportee("26/11/2026;VIR " + ref + ";4000000;C");
     // US-04.12 : demander le complément est proposé avant le rejet.
@@ -117,7 +117,7 @@ class EcartsTest extends TestIntegration {
 
   @Test
   void uneLigneSansReferenceSAssocieAuVirementDuMemeMontant() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virementDeclare(demande);
     long ligne =
         ligneImportee("26/11/2026;VIR SOCIETE SANS REF " + UNIQUE.incrementAndGet() + ";5000000;C");
@@ -139,7 +139,7 @@ class EcartsTest extends TestIntegration {
 
   @Test
   void unDoublonSeClasseAvecUnMotif() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virementDeclare(demande);
     ligneImportee("26/11/2026;VIR " + ref + ";5000000;C");
     long doublon = ligneImportee("27/11/2026;VIR " + ref + " BIS;5000000;C");
@@ -155,7 +155,7 @@ class EcartsTest extends TestIntegration {
 
   @Test
   void unPaiementEnLigneAuMontantDivergentSeDecideSansLigneDeReleve() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref =
         reference(
             mvc.perform(

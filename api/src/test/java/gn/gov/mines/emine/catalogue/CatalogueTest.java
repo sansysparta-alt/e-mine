@@ -27,16 +27,18 @@ class CatalogueTest extends TestIntegration {
 
   @Test
   void leCatalogueEstPublicEtSuitLeDecret() throws Exception {
-    // Décret D/2014/012 (V44) : 16 fiches du décret et 8 autres services en vigueur, plus PEX et
-    // CAR jusqu'à leur retrait (B1c) ; CEX et KIM désactivées pour la V1 (V26).
+    // Décret D/2014/012 : 16 fiches du décret et 8 autres services en vigueur (V44) ; PEX et CAR
+    // retirées, remplacées (V46) ; CEX et KIM désactivées pour la V1 (V26).
     mvc.perform(get("/api/v1/types-documents"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(26)))
+        .andExpect(jsonPath("$", hasSize(24)))
+        .andExpect(jsonPath("$[*].code", not(hasItem("PEX"))))
+        .andExpect(jsonPath("$[*].code", not(hasItem("CAR"))))
         .andExpect(jsonPath("$[*].code", not(hasItem("CEX"))))
         .andExpect(jsonPath("$[*].code", not(hasItem("KIM"))))
         // Titres miniers de la CPDM en tête, puis autorisations de la DNM, explosifs, autres.
         .andExpect(jsonPath("$[0].categorie").value("TITRES_CPDM"))
-        .andExpect(jsonPath("$[25].categorie").value("AUTRES"));
+        .andExpect(jsonPath("$[23].categorie").value("AUTRES"));
   }
 
   @Test

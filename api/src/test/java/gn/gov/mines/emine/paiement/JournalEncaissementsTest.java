@@ -55,7 +55,7 @@ class JournalEncaissementsTest extends TestIntegration {
   @Test
   void lesRecettesDuJourEtLesFraisRemboursesFontLeSolde() throws Exception {
     JsonNode avant = totaux();
-    long demandeA = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demandeA = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(demandeA, "FRAIS_DOSSIER", 5_000_000);
     long demandeB = DemandesDeTest.deposee(INVESTISSEUR, "EXC");
     DemandesDeTest.payer(demandeB, "ATTESTATION", 200_000);
@@ -106,7 +106,7 @@ class JournalEncaissementsTest extends TestIntegration {
 
   @Test
   void lExportCsvReprendLesLignesEtLeTotalDeLEcran() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(demande, "FRAIS_DOSSIER", 5_000_000);
     JsonNode t = totaux();
     byte[] octets =

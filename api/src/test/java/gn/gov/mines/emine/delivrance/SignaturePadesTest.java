@@ -49,7 +49,7 @@ class SignaturePadesTest {
             .generer(
                 new ContenuDocument(
                     "CAR-2026-0001",
-                    "CAR",
+                    "ACT",
                     "Autorisation de carrière",
                     "Fodé Bangoura",
                     null,

@@ -358,7 +358,7 @@ class RevocationTest extends TestIntegration {
 
   /** Autorisation de carrière délivrée, signée par le Directeur national (catalogue, D4). */
   private long documentDelivre() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "CAR");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "ACT");
     DemandesDeTest.pretePourLaDelivrance(id, DIRECTEUR, "FRAIS_DOSSIER", 1_000_000, null);
     mvc.perform(post("/api/v1/demandes/" + id + "/delivrance").with(directeur()))
         .andExpect(status().isOk());

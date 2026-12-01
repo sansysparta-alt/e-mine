@@ -182,7 +182,7 @@ class RlsTest extends TestIntegration {
                                 DEMANDE.TYPE_DOCUMENT_ID,
                                 dsl.select(TYPE_DOCUMENT.ID)
                                     .from(TYPE_DOCUMENT)
-                                    .where(TYPE_DOCUMENT.CODE.eq("PEX"))
+                                    .where(TYPE_DOCUMENT.CODE.eq("PEI"))
                                     .fetchOne(TYPE_DOCUMENT.ID))
                             .execute()))
         .rootCause()

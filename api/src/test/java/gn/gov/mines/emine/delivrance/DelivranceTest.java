@@ -73,7 +73,7 @@ class DelivranceTest extends TestIntegration {
             .andExpect(status().isOk())
             .andExpect(
                 jsonPath("$.numero")
-                    .value(matchesPattern("PEX-" + Year.now().getValue() + "-\\d{4}")))
+                    .value(matchesPattern("PRE-" + Year.now().getValue() + "-\\d{4}")))
             .andExpect(jsonPath("$.valide").value(true))
             .andExpect(jsonPath("$.signataire").value("Ibrahima Soumah"))
             .andExpect(
@@ -97,7 +97,7 @@ class DelivranceTest extends TestIntegration {
     try (PDDocument doc = Loader.loadPDF(pdf)) {
       assertThat(new PDFTextStripper().getText(doc))
           .contains(numero)
-          .contains("Permis d’exploitation")
+          .contains("Permis de recherche")
           .contains("Le Ministre")
           .contains("Dossier conforme.");
     }
@@ -109,12 +109,12 @@ class DelivranceTest extends TestIntegration {
     mvc.perform(post(adresse(id, "delivrance")).with(ministre())).andExpect(status().isOk());
     mvc.perform(get(adresse(id, "document")).with(investisseur()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.codeType").value("PEX"));
+        .andExpect(jsonPath("$.codeType").value("PRE"));
     mvc.perform(get(adresse(id, "document/contenu") + "?inline=true").with(investisseur()))
         .andExpect(status().isOk())
         .andExpect(header().string("Content-Type", "application/pdf"))
         .andExpect(
-            header().string("Content-Disposition", matchesPattern("inline; filename=\"PEX-.*\"")))
+            header().string("Content-Disposition", matchesPattern("inline; filename=\"PRE-.*\"")))
         .andExpect(header().string("Cache-Control", "no-store"));
     mvc.perform(get(adresse(id, "document/contenu")).with(investisseur()))
         .andExpect(header().string("Content-Disposition", matchesPattern("attachment; .*")));
@@ -154,7 +154,7 @@ class DelivranceTest extends TestIntegration {
     mvc.perform(post(adresse(id, "delivrance")).with(ministre()))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DEM-001"));
-    long nonPrete = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long nonPrete = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
     mvc.perform(post(adresse(nonPrete, "delivrance")).with(ministre()))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DEM-001"));
@@ -164,8 +164,8 @@ class DelivranceTest extends TestIntegration {
   }
 
   private static long pexPret() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
-    DemandesDeTest.pretePourLaDelivrance(id, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.pretePourLaDelivrance(id, MINISTRE, "FRAIS_DOSSIER", 3_000_000, 6_000_000L);
     return id;
   }
 

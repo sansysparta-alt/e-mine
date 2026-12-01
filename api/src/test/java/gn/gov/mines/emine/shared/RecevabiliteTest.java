@@ -24,7 +24,7 @@ class RecevabiliteTest extends TestIntegration {
   @Test
   void payerLesFraisNeRendPlusLaDemandeRecevable() throws SQLException {
     try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
-      long demande = demandeDeposee(c, "PEX");
+      long demande = demandeDeposee(c, "PEI");
       payer(c, demande, "FRAIS_DOSSIER", 5_000_000);
       assertThat(statut(c, demande)).isEqualTo("deposee");
     }
@@ -33,7 +33,7 @@ class RecevabiliteTest extends TestIntegration {
   @Test
   void leGuichetDeclareRecevableUneDemandeDontLesFraisSontPayes() throws SQLException {
     try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
-      long demande = demandeDeposee(c, "PEX");
+      long demande = demandeDeposee(c, "PEI");
       payer(c, demande, "FRAIS_DOSSIER", 5_000_000);
       changerStatut(c, demande, "recevable");
       assertThat(statut(c, demande)).isEqualTo("recevable");
@@ -43,7 +43,7 @@ class RecevabiliteTest extends TestIntegration {
   @Test
   void sansFraisPayesLaRecevabiliteEstRefuseeAvecDem006() throws SQLException {
     try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
-      long demande = demandeDeposee(c, "PEX");
+      long demande = demandeDeposee(c, "PEI");
       assertThatThrownBy(() -> changerStatut(c, demande, "recevable"))
           .isInstanceOfSatisfying(
               PSQLException.class,
@@ -67,7 +67,7 @@ class RecevabiliteTest extends TestIntegration {
   void lePaiementDesDroitsFaitToujoursPasserADroitsPayes() throws Exception {
     gn.gov.mines.emine.support.Personas.charger();
     try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
-      long demande = demandeDeposee(c, "PEX");
+      long demande = demandeDeposee(c, "PEI");
       payer(c, demande, "FRAIS_DOSSIER", 5_000_000);
       changerStatut(c, demande, "recevable");
       changerStatut(c, demande, "en_instruction");

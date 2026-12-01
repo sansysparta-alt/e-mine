@@ -67,20 +67,20 @@ class IndicateursTest extends TestIntegration {
     // PEX : délai de 60 jours au catalogue, compté depuis le paiement des frais, jour du paiement
     // inclus (RegleDelais). Frais payés il y a 60 jours = 61 jours → en retard ; 59 → 60 jours,
     // dernier jour ; 58 → dans le délai. Déposé il y a 100 jours sans frais : délai non commencé.
-    enRetard = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    enRetard = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.fraisPayesIlYA(enRetard, 60);
-    dansLeDelai = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    dansLeDelai = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.fraisPayesIlYA(dansLeDelai, 58);
-    aLaLimite = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    aLaLimite = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.fraisPayesIlYA(aLaLimite, 59);
-    sansFrais = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    sansFrais = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     deposeeIlYA(sansFrais, 100);
 
-    traiteParLeGuichet = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    traiteParLeGuichet = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(traiteParLeGuichet, "FRAIS_DOSSIER", 5_000_000);
     changerStatutPar(traiteParLeGuichet, GUICHET, "recevable");
 
-    delivree = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    delivree = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     deposeeIlYA(delivree, 10);
     DemandesDeTest.pretePourLaDelivrance(
         delivree, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);

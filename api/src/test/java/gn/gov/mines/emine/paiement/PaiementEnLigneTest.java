@@ -50,7 +50,7 @@ class PaiementEnLigneTest extends TestIntegration {
 
   @Test
   void laSessionEstOuverteAvecLeMontantDuBaremeEtLAdresseDeRetourDEmine() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String reponse =
         payer(id)
             .andExpect(status().isCreated())
@@ -75,7 +75,7 @@ class PaiementEnLigneTest extends TestIntegration {
 
   @Test
   void tresorPayIndisponibleDonnePay003SansConsommerDeTentative() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     passerelle.definirIndisponible(true);
     payer(id)
         .andExpect(status().isServiceUnavailable())
@@ -89,7 +89,7 @@ class PaiementEnLigneTest extends TestIntegration {
 
   @Test
   void troisTentativesParJourPuisPay002() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     for (int i = 0; i < 3; i++) {
       payer(id).andExpect(status().isCreated());
     }
@@ -103,11 +103,11 @@ class PaiementEnLigneTest extends TestIntegration {
 
   @Test
   void lesTentativesSeComptentParDemande() throws Exception {
-    long premiere = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long premiere = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     for (int i = 0; i < 3; i++) {
       payer(premiere);
     }
-    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     payer(autre).andExpect(status().isCreated());
   }
 

@@ -60,7 +60,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void notificationPayeeConfirmeLePaiementEtLaBaseAttribueLeRecu() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = payerEnLigne(demande);
     mvc.perform(get("/api/v1/demandes/" + demande).with(jeton(INVESTISSEUR, "INVESTISSEUR")))
         .andExpect(jsonPath("$.fraisPayes").value(false));
@@ -93,7 +93,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void laMemeTransactionRecueDeuxFoisNestTraiteeQuUneFois() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     String transaction = transaction();
     notifier(transaction, ref, "PAYE", 5_000_000, SECRET_TRESORPAY, maintenant())
         .andExpect(status().isOk());
@@ -107,7 +107,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void signatureInvalideRefuseeAvecPay004JournaliseeEtSansEffet() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     long refusesAvant = notificationsRefusees();
     notifier(transaction(), ref, "PAYE", 5_000_000, "secret-pirate", maintenant())
         .andExpect(status().isUnauthorized())
@@ -118,7 +118,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void notificationTropAncienneRefuseeAntiRejeu() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     notifier(
             transaction(),
             ref,
@@ -133,7 +133,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void marchandInconnuRefuse() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     byte[] corps = corps(transaction(), ref, "PAYE", 5_000_000);
     String h = Long.toString(maintenant());
     mvc.perform(
@@ -149,7 +149,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void montantDivergentMetLePaiementAVerifier() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     notifier(transaction(), ref, "PAYE", 4_999_000, SECRET_TRESORPAY, maintenant())
         .andExpect(status().isOk());
     assertThat(DemandesDeTest.statutPaiement(ref)).isEqualTo("a_verifier");
@@ -157,7 +157,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void unRefusLaisseUneNouvelleTentativePossible() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = payerEnLigne(demande);
     notifier(transaction(), ref, "REFUSE", 5_000_000, SECRET_TRESORPAY, maintenant())
         .andExpect(status().isOk());
@@ -174,7 +174,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void unAbandonAnnuleLePaiement() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     notifier(transaction(), ref, "ANNULE", 5_000_000, SECRET_TRESORPAY, maintenant())
         .andExpect(status().isOk());
     assertThat(DemandesDeTest.statutPaiement(ref)).isEqualTo("annule");
@@ -191,7 +191,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void notificationSurUnPaiementDejaCloSansEffet() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ancien = payerEnLigne(demande);
     payerEnLigne(demande); // changement d'avis : l'ancien est annulé
     notifier(transaction(), ancien, "PAYE", 5_000_000, SECRET_TRESORPAY, maintenant())
@@ -202,7 +202,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void lesDroitsPayesFontPasserLaDemandeADroitsPayes() throws Exception {
-    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String frais = payerEnLigne(demande);
     notifier(transaction(), frais, "PAYE", 5_000_000, SECRET_TRESORPAY, maintenant());
     DemandesDeTest.changerStatut(demande, "recevable");
@@ -218,7 +218,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void leContexteSystemeNeSurvitPasALaNotification() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     notifier(transaction(), ref, "PAYE", 5_000_000, SECRET_TRESORPAY, maintenant())
         .andExpect(status().isOk());
     // Même fil, juste après : une transaction ordinaire est anonyme, la RLS ne montre rien.
@@ -236,7 +236,7 @@ class NotificationTresorPayTest extends TestIntegration {
 
   @Test
   void leTraitementEstJournaliseAuNomDuSystemeSansUtilisateur() throws Exception {
-    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEX"));
+    String ref = payerEnLigne(DemandesDeTest.deposee(INVESTISSEUR, "PEI"));
     UUID id;
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         PreparedStatement ps = c.prepareStatement("SELECT id FROM paiement WHERE reference = ?")) {

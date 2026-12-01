@@ -43,7 +43,7 @@ class SuiviTest extends TestIntegration {
 
   @Test
   void leDemandeurSuitSaDemandeEtapeParEtapeAvecLesDates() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     mvc.perform(get(suivi(id)).with(jeton(INVESTISSEUR, "INVESTISSEUR")))
         .andExpect(status().isOk())
         .andExpect(
@@ -89,7 +89,7 @@ class SuiviTest extends TestIntegration {
    */
   @Test
   void leTempsALEtapeRepartAChaqueChangementDEtape() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.deposeeIlYA(id, 10);
     DemandesDeTest.statutIlYA(id, "deposee", 10);
     assertThat(joursALEtape(id)).as("déposée, frais à payer").isEqualTo(10);
@@ -123,7 +123,7 @@ class SuiviTest extends TestIntegration {
 
   @Test
   void unAutreUsagerNeVoitPasLaFrise() throws Exception {
-    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     mvc.perform(get(suivi(id)).with(jeton(INVESTISSEUR_2, "INVESTISSEUR")))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("DEM-002"));

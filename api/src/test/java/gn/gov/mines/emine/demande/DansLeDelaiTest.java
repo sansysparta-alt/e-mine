@@ -46,15 +46,15 @@ class DansLeDelaiTest extends TestIntegration {
     JsonNode avant = indicateurs(ministre, "mois");
     // Délivré dans le délai (1 jour) ; délivré hors délai (frais payés il y a 70 jours : 71 jours
     // pour un délai de 60) ; rejeté (hors du pourcentage, compté à part).
-    long aTemps = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long aTemps = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.pretePourLaDelivrance(aTemps, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
     DemandesDeTest.changerStatut(aTemps, "delivree");
-    long enRetardDelivre = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long enRetardDelivre = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.pretePourLaDelivrance(
         enRetardDelivre, MINISTRE, "FRAIS_DOSSIER", 5_000_000, 15_000_000L);
     DemandesDeTest.fraisPayesIlYA(enRetardDelivre, 70);
     DemandesDeTest.changerStatut(enRetardDelivre, "delivree");
-    long rejetee = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    long rejetee = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         PreparedStatement ps =
             c.prepareStatement(
@@ -84,7 +84,7 @@ class DansLeDelaiTest extends TestIntegration {
     for (JsonNode d : apres.path("parDocument")) {
       dansLeDelaiParDocument += d.path("delivreesDansLeDelai").asLong();
       rejeteesParDocument += d.path("rejetees").asLong();
-      if ("PEX".equals(d.path("code").asString())) {
+      if ("PEI".equals(d.path("code").asString())) {
         pex = d;
       }
     }

@@ -60,19 +60,19 @@ class DelaisTest extends TestIntegration {
     Personas.charger();
     // PEX : 60 jours au catalogue (seuil « proche » : 12). Frais payés il y a N jours = N + 1
     // jours de traitement (jour du paiement compté).
-    pexProche = fraisPayesIlYA("PEX", 49); // 50 jours : reste 10 ≤ 12
-    pexLarge = fraisPayesIlYA("PEX", 39); // 40 jours : reste 20
-    pexDernierJour = fraisPayesIlYA("PEX", 59); // 60 jours : reste 0, dernier jour
-    pexEnRetard = fraisPayesIlYA("PEX", 60); // 61 jours : dépassé de 1
+    pexProche = fraisPayesIlYA("PEI", 49); // 50 jours : reste 10 ≤ 12
+    pexLarge = fraisPayesIlYA("PEI", 39); // 40 jours : reste 20
+    pexDernierJour = fraisPayesIlYA("PEI", 59); // 60 jours : reste 0, dernier jour
+    pexEnRetard = fraisPayesIlYA("PEI", 60); // 61 jours : dépassé de 1
     // COR : 5 jours (seuil 2).
     corProche = fraisPayesIlYA("COR", 2); // 3 jours : reste 2
     corLarge = fraisPayesIlYA("COR", 1); // 2 jours : reste 3
     corEnRetard = fraisPayesIlYA("COR", 10); // 11 jours : dépassé de 6 (aucun avis DNM requis)
     // Complément ouvert il y a 10 jours, sans réponse : 50 - 10 = 40 jours décomptés, reste 20.
-    pexComplement = fraisPayesIlYA("PEX", 49);
+    pexComplement = fraisPayesIlYA("PEI", 49);
     DemandesDeTest.complementOuvert(pexComplement, GUICHET, "deposee", 10);
     // Droits attendus depuis 10 jours (décision favorable) : 56 - 10 = 46 jours, reste 14.
-    pexDroits = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    pexDroits = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.payer(pexDroits, "FRAIS_DOSSIER", 5_000_000);
     DemandesDeTest.changerStatut(pexDroits, "recevable");
     DemandesDeTest.avisRendus(pexDroits);
@@ -80,7 +80,7 @@ class DelaisTest extends TestIntegration {
     DemandesDeTest.fraisPayesIlYA(pexDroits, 55);
     DemandesDeTest.statutIlYA(pexDroits, "decision", 10);
     // Déposé il y a 100 jours, frais jamais payés : le délai n'a pas commencé.
-    sansFrais = DemandesDeTest.deposee(INVESTISSEUR, "PEX");
+    sansFrais = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.deposeeIlYA(sansFrais, 100);
   }
 
@@ -120,7 +120,7 @@ class DelaisTest extends TestIntegration {
 
   @Test
   void unDossierTermineOuUnBrouillonNAPasDeJoursRestants() throws Exception {
-    long brouillon = DemandesDeTest.brouillon(INVESTISSEUR, "PEX");
+    long brouillon = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     mvc.perform(get("/api/v1/demandes/" + brouillon).with(jeton(INVESTISSEUR, "INVESTISSEUR")))
         .andExpect(jsonPath("$.joursRestants").isEmpty())
         .andExpect(jsonPath("$.procheDepassement").value(false));
