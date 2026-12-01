@@ -95,6 +95,14 @@ class CatalogueTest extends TestIntegration {
                 assertThat(t.categorie()).isNotEqualTo("AUTRES");
               });
     }
+    // Durée de validité du document délivré (L7-Q6) : celle du titre ; à confirmer (vide) pour PR,
+    // CM et AR ; 6 mois pour les autres.
+    assertThat(catalogue.trouverActif("PEI").orElseThrow().dureeValiditeMois()).isEqualTo(180);
+    assertThat(catalogue.trouverActif("PSI").orElseThrow().dureeValiditeMois()).isEqualTo(60);
+    assertThat(catalogue.trouverActif("PRE").orElseThrow().dureeValiditeMois()).isNull();
+    assertThat(catalogue.trouverActif("CMI").orElseThrow().dureeValiditeMois()).isNull();
+    assertThat(catalogue.trouverActif("PRC").orElseThrow().dureeValiditeMois()).isNull();
+    assertThat(catalogue.trouverActif("EXB").orElseThrow().dureeValiditeMois()).isEqualTo(6);
     // « Directeur général » n'existe pas (R10) : plus aucune fiche ne le porte.
     assertThat(catalogue.lister()).noneMatch(t -> t.signataire().equals("Directeur général"));
     // Les explosifs sont une famille à part ; COR reste parmi les autres services (L7-Q5).

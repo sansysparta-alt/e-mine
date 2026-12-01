@@ -60,7 +60,8 @@ class SignaturePadesTest {
                     "Sékou Kouyaté",
                     MAINTENANT,
                     "http://localhost:3000/verifier/abc",
-                    "abc"));
+                    "abc",
+                    java.time.LocalDate.of(2027, 5, 31)));
     signe =
         signataire(CertificatDeTest.chemin().toString(), "pkcs12")
             .signer(

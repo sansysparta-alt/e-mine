@@ -1632,7 +1632,8 @@
         "sigle": "Sigle officiel",
         "categorie": "Catégorie",
         "serviceRegistre": "Registre",
-        "valeursProvisoires": "Valeurs provisoires"
+        "valeursProvisoires": "Valeurs provisoires",
+        "dureeValiditeMois": "Durée de validité"
       },
       "changements": {
         "champ": "Élément",
@@ -1684,7 +1685,8 @@
         "instruitPar": "Service qui examine le dossier.",
         "signataire": "Autorité qui décide et signe le document.",
         "avis": "Services qui rendent un avis motivé avant la décision.",
-        "tarifs": "Montants payés par l’usager, en francs guinéens."
+        "tarifs": "Montants payés par l’usager, en francs guinéens.",
+        "dureeValiditeMois": "Le document délivré porte sa date de fin. Après cette date, la vérification publique l’indique comme expiré."
       },
       "sections": {
         "document": "Document",
@@ -1697,7 +1699,9 @@
       },
       "versionReprise": "Publiée le {date} avec une mise à jour du catalogue. Motif : {motif}",
       "publieeLe": "Publiée le {date}.",
-      "versionInitialeDatee": "Version initiale du catalogue, publiée le {date}."
+      "versionInitialeDatee": "Version initiale du catalogue, publiée le {date}.",
+      "mois": "{n, plural, one {# mois} other {# mois}}",
+      "aConfirmer": "À confirmer par le Ministère (aucune date de fin tant qu’elle n’est pas fixée)"
     },
     "decision": {
       "approuver": "Valider",
@@ -1765,7 +1769,8 @@
         "tarifsDateEffet": "Aujourd’hui ou plus tard. Les tarifs s’appliquent à cette date, jamais avant la validation du Ministre.",
         "instruitPar": "Service qui examine le dossier, tel qu’affiché aux usagers.",
         "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français.",
-        "sigle": "Affiché partout à la place du code technique, qui ne change jamais. Exemple : PESI"
+        "sigle": "Affiché partout à la place du code technique, qui ne change jamais. Exemple : PESI",
+        "dureeValiditeMois": "En mois, de 1 à 600. Exemple : 180 pour 15 ans. Laissez vide si la durée reste à confirmer : le document n’aura pas de date de fin."
       },
       "actif": "Ce document peut être demandé (au catalogue)",
       "signataireChange": {
@@ -1795,16 +1800,18 @@
         "sigle": "Saisissez le sigle du décret : 2 à 5 majuscules, éventuellement suivies d’un tiret et de 1 à 4 majuscules.",
         "categorie": "Choisissez une catégorie.",
         "serviceRegistre": "Choisissez le registre.",
-        "valeursProvisoires": "Choix invalide."
+        "valeursProvisoires": "Choix invalide.",
+        "dureeValiditeMois": "Saisissez un nombre de mois entre 1 et 600, ou laissez vide."
       },
       "echec": "La proposition n’a pas pu être envoyée",
       "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
       "annuler": "Annuler",
       "envoyer": "Soumettre au Ministre",
       "unites": {
-        "jours": "jours"
+        "jours": "jours",
+        "mois": "mois"
       },
-      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère",
+      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère (hors durée de validité)",
       "champObligatoire": "champ obligatoire"
     },
     "categories": {

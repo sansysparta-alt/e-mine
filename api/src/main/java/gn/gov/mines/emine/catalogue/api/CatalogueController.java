@@ -53,6 +53,7 @@ class CatalogueController {
    * @param categorie catégorie du décret : TITRES_CPDM, AUTORISATIONS_DNM, EXPLOSIFS, AUTRES
    * @param serviceRegistre service qui tient le registre : CPDM ou DNM
    * @param valeursProvisoires pièces, délai et frais provisoires, à confirmer par le Ministère
+   * @param dureeValiditeMois durée de validité du document délivré, en mois ; vide : à confirmer
    */
   record TypeDocumentDto(
       String code,
@@ -71,7 +72,8 @@ class CatalogueController {
       String sigle,
       String categorie,
       String serviceRegistre,
-      boolean valeursProvisoires) {
+      boolean valeursProvisoires,
+      @Schema(nullable = true) Integer dureeValiditeMois) {
 
     record Famille(String code, String libelle) {}
 
@@ -107,7 +109,8 @@ class CatalogueController {
           t.sigle(),
           t.categorie(),
           t.serviceRegistre(),
-          t.valeursProvisoires());
+          t.valeursProvisoires(),
+          t.dureeValiditeMois());
     }
   }
 }

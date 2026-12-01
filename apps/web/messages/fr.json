@@ -105,7 +105,8 @@
     },
     "authentique": {
       "titre": "Document authentique",
-      "texte": "Ce document a bien été délivré par la plateforme e-mine et n’a pas été révoqué."
+      "texte": "Ce document a bien été délivré par la plateforme e-mine et n’a pas été révoqué.",
+      "texteDate": "Ce document a bien été délivré par la plateforme e-mine, n’a pas été révoqué et reste valable jusqu’au {date}."
     },
     "nonValide": {
       "titre": "NON VALIDE",
@@ -125,7 +126,9 @@
       "numero": "Numéro",
       "delivreLe": "Délivré le",
       "signataire": "Signataire",
-      "empreinte": "Empreinte SHA-256"
+      "empreinte": "Empreinte SHA-256",
+      "valableJusquAu": "Valable jusqu’au",
+      "dureeAConfirmer": "Durée de validité à confirmer par le Ministère"
     },
     "fichier": {
       "titre": "Comparer le fichier que l’on vous présente",
@@ -160,6 +163,10 @@
         "titre": "La caméra n’a pas pu être ouverte",
         "texte": "Saisissez le code imprimé sous le QR, ou réessayez."
       }
+    },
+    "expire": {
+      "titre": "Document expiré",
+      "texte": "Ce document a bien été délivré par la plateforme e-mine, mais il n’est plus valable depuis le {date}."
     }
   },
   "verificationRecu": {

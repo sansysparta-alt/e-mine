@@ -42,7 +42,8 @@ public record TypeDocument(
     String sigle,
     String categorie,
     String serviceRegistre,
-    boolean valeursProvisoires) {
+    boolean valeursProvisoires,
+    Integer dureeValiditeMois) {
 
   public TypeDocument {
     piecesRequises = List.copyOf(piecesRequises);

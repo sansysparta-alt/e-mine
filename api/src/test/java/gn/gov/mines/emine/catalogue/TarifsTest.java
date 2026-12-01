@@ -181,7 +181,9 @@ class TarifsTest extends TestIntegration {
     p.put("pieces", List.of("Certificat d'expertise", "Déclaration en douane"));
     p.put("delaiJours", 3);
     p.put("instruitPar", "DNM + Fiscalité");
-    p.put("signataire", "Directeur général");
+    // Intitulé en vigueur (R10) : la version publiée reste conforme au décret pour les autres
+    // tests.
+    p.put("signataire", "Directeur national des Mines");
     p.put("avis", List.of("DNM"));
     p.put("actif", true);
     p.put("fraisDossierGnf", frais);

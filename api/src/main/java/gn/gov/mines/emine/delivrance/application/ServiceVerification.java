@@ -38,15 +38,21 @@ public class ServiceVerification {
    * @param document libellé du document au catalogue
    * @param signataire fonction du signataire au catalogue (D4), jamais le nom d'une personne
    * @param empreinteSha256 empreinte du PDF délivré, pour comparer un fichier
+   * @param valableJusquAu dernier jour de validité (US-02.14), {@code null} si la durée est à
+   *     confirmer
+   * @param expire document authentique dont la date de validité est passée
    */
   public record Verification(
       boolean authentique,
       String numero,
       String codeType,
+      String sigle,
       String document,
       Instant delivreLe,
       String signataire,
-      String empreinteSha256) {}
+      String empreinteSha256,
+      java.time.LocalDate valableJusquAu,
+      boolean expire) {}
 
   /** DOC-007 si le code est mal formé ou inconnu (même réponse dans les deux cas). */
   @Transactional(readOnly = true)
@@ -57,14 +63,20 @@ public class ServiceVerification {
     }
     DocumentDelivre d = registre.parCode(normalise).orElseThrow(ServiceVerification::introuvable);
     TypeDocument type = catalogue.trouver(d.codeType()).orElse(null);
+    java.time.LocalDate fin = registre.valideJusquAu(normalise).orElse(null);
     return new Verification(
         d.valide(),
         d.numero(),
         d.codeType(),
+        type == null ? d.codeType() : type.sigle(),
         type == null ? d.codeType() : type.libelleFr(),
         d.delivreLe(),
         type == null ? null : type.signataire(),
-        d.empreinteSha256());
+        d.empreinteSha256(),
+        fin,
+        d.valide()
+            && gn.gov.mines.emine.delivrance.domaine.RegleValidite.expire(
+                fin, java.time.Instant.now()));
   }
 
   private static ErreurMetier introuvable() {

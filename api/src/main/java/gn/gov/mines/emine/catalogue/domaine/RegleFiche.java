@@ -110,6 +110,11 @@ public final class RegleFiche {
     ajouter(c, "attestationGnf", texte(avant.attestationGnf()), texte(apres.attestationGnf()));
     ajouter(
         c,
+        "dureeValiditeMois",
+        texteEntier(avant.dureeValiditeMois()),
+        texteEntier(apres.dureeValiditeMois()));
+    ajouter(
+        c,
         "valeursProvisoires",
         String.valueOf(avant.valeursProvisoires()),
         String.valueOf(apres.valeursProvisoires()));
@@ -131,6 +136,10 @@ public final class RegleFiche {
     return (avant.fraisDossierGnf() == null) == (apres.fraisDossierGnf() == null)
         && (avant.droitsGnf() == null) == (apres.droitsGnf() == null)
         && (avant.attestationGnf() == null) == (apres.attestationGnf() == null);
+  }
+
+  private static String texteEntier(Integer n) {
+    return n == null ? null : String.valueOf(n);
   }
 
   private static String texte(Long montant) {

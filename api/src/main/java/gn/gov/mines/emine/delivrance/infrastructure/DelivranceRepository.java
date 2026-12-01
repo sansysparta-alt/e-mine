@@ -71,7 +71,8 @@ public class DelivranceRepository {
       String signature,
       Instant horodatage,
       String empreinte,
-      String code) {
+      String code,
+      java.time.LocalDate valideJusquAu) {
     return dsl.insertInto(DOCUMENT_DELIVRE)
         .set(DOCUMENT_DELIVRE.NUMERO, numero)
         .set(DOCUMENT_DELIVRE.TYPE_DOCUMENT_ID, typeDocumentId)
@@ -82,6 +83,7 @@ public class DelivranceRepository {
         .set(DOCUMENT_DELIVRE.EMPREINTE_SHA256, empreinte)
         .set(DOCUMENT_DELIVRE.CODE_QR, code)
         .set(DOCUMENT_DELIVRE.DELIVRE_LE, horodatage)
+        .set(DOCUMENT_DELIVRE.VALIDE_JUSQU_AU, valideJusquAu)
         .returning(DOCUMENT_DELIVRE.ID)
         .fetchOne(DOCUMENT_DELIVRE.ID);
   }
@@ -199,6 +201,14 @@ public class DelivranceRepository {
   }
 
   /** Document du registre par son code de vérification, s'il existe. */
+  /** Dernier jour de validité du document (V47), vide si la durée est à confirmer. */
+  public Optional<java.time.LocalDate> valideJusquAu(String code) {
+    return dsl.select(DOCUMENT_DELIVRE.VALIDE_JUSQU_AU)
+        .from(DOCUMENT_DELIVRE)
+        .where(DOCUMENT_DELIVRE.CODE_QR.eq(code))
+        .fetchOptional(DOCUMENT_DELIVRE.VALIDE_JUSQU_AU);
+  }
+
   public Optional<DocumentDelivre> parCode(String code) {
     return selection().where(DOCUMENT_DELIVRE.CODE_QR.eq(code)).fetchOptional(this::document);
   }

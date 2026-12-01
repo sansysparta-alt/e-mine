@@ -151,7 +151,8 @@ class FicheDocumentController {
                 p.sigle(),
                 p.categorie(),
                 p.serviceRegistre(),
-                p.valeursProvisoires())));
+                p.valeursProvisoires(),
+                p.dureeValiditeMois())));
   }
 
   @PostMapping("/{code}/versions/{numero}/approbation")
@@ -268,7 +269,8 @@ class FicheDocumentController {
       String sigle,
       String categorie,
       String serviceRegistre,
-      boolean valeursProvisoires) {
+      boolean valeursProvisoires,
+      @Schema(nullable = true) Integer dureeValiditeMois) {
 
     /**
      * Montants réellement appliqués aujourd'hui (un barème approuvé dont la date d'effet n'est pas
@@ -302,7 +304,8 @@ class FicheDocumentController {
           sigle,
           categorie,
           serviceRegistre,
-          valeursProvisoires);
+          valeursProvisoires,
+          dureeValiditeMois);
     }
 
     static VersionDto depuis(VersionFiche v, List<RegleFiche.Changement> changements) {
@@ -336,7 +339,8 @@ class FicheDocumentController {
           c.sigle(),
           c.categorie(),
           c.serviceRegistre(),
-          c.valeursProvisoires());
+          c.valeursProvisoires(),
+          c.dureeValiditeMois());
     }
   }
 
@@ -353,6 +357,8 @@ class FicheDocumentController {
    * @param categorie TITRES_CPDM, AUTORISATIONS_DNM, EXPLOSIFS ou AUTRES
    * @param serviceRegistre CPDM ou DNM
    * @param valeursProvisoires pièces, délai et frais à confirmer par le Ministère
+   * @param dureeValiditeMois durée de validité du document délivré, en mois (1 à 600) ; vide : à
+   *     confirmer
    */
   record PropositionDto(
       @NotBlank @Size(min = 3, max = 150) String libelleFr,
@@ -375,7 +381,8 @@ class FicheDocumentController {
       @Schema(nullable = true) @Size(max = 10) String sigle,
       @Schema(nullable = true) String categorie,
       @Schema(nullable = true) String serviceRegistre,
-      @Schema(nullable = true) Boolean valeursProvisoires) {}
+      @Schema(nullable = true) Boolean valeursProvisoires,
+      @Schema(nullable = true) @Min(1) @Max(600) Integer dureeValiditeMois) {}
 
   /** Montant le plus élevé accepté au barème : mille milliards de GNF (garde-fou de saisie). */
   static final long MONTANT_MAX = 1_000_000_000_000L;

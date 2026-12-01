@@ -65,6 +65,13 @@ public class GenerateurDocumentPdf {
     contexte.setVariable("decisionLe", DATE.format(document.decisionLe()));
     contexte.setVariable("delivreLe", DATE_HEURE.format(document.delivreLe()));
     contexte.setVariable(
+        "valideJusquAu",
+        document.valideJusquAu() == null
+            ? null
+            : document
+                .valideJusquAu()
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+    contexte.setVariable(
         "qr",
         "data:image/png;base64,"
             + Base64.getEncoder()

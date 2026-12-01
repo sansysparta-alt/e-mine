@@ -38,6 +38,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -65,51 +66,64 @@ class FichesDocumentsTest extends TestIntegration {
 
   long excAvant;
 
+  /** Version en vigueur de chaque fiche touchée, au début des tests (restaurée à la fin). */
+  final Map<String, JsonNode> enVigueurAuDebut = new java.util.HashMap<>();
+
   @BeforeAll
   void donnees() throws Exception {
     Personas.charger();
     excAvant = DemandesDeTest.deposee(INVESTISSEUR, "EXC");
+    for (String code : List.of("EXC", "CCC")) {
+      enVigueurAuDebut.put(code, fiche(code).get("enVigueur"));
+    }
   }
 
   @AfterAll
   void restaurer() throws Exception {
-    // Remet EXC et CCC comme au catalogue initial, par le même circuit.
+    // Republie, par le même circuit, la version en vigueur au début : les autres classes de test
+    // retrouvent le catalogue tel qu'il était, quel que soit l'ordre d'exécution.
     for (String code : List.of("EXC", "CCC")) {
-      var v1 =
-          json.readTree(
-                  mvc.perform(get(FICHES + "/" + code).with(admin))
-                      .andReturn()
-                      .getResponse()
-                      .getContentAsString())
-              .get("historique");
-      var initiale = v1.get(v1.size() - 1);
-      var propo =
-          new java.util.HashMap<String, Object>(
-              Map.of(
-                  "libelleFr", initiale.get("libelleFr").asString(),
-                  "pieces", json.convertValue(initiale.get("pieces"), List.class),
-                  "delaiJours", initiale.get("delaiJours").asInt(),
-                  "instruitPar", initiale.get("instruitPar").asString(),
-                  "signataire", initiale.get("signataire").asString(),
-                  "avis", List.of(),
-                  "actif", true,
-                  "motif", "Retour au catalogue initial après les tests"));
+      JsonNode v = enVigueurAuDebut.get(code);
+      var propo = new java.util.HashMap<String, Object>();
+      for (String champ :
+          List.of(
+              "libelleFr",
+              "libelleEn",
+              "instruitPar",
+              "instruitParEn",
+              "signataire",
+              "sigle",
+              "categorie",
+              "serviceRegistre")) {
+        propo.put(
+            champ, v.get(champ) == null || v.get(champ).isNull() ? null : v.get(champ).asString());
+      }
+      propo.put("pieces", json.convertValue(v.get("pieces"), List.class));
+      propo.put("piecesEn", json.convertValue(v.get("piecesEn"), List.class));
+      propo.put("delaiJours", v.get("delaiJours").asInt());
+      propo.put("actif", v.get("actif").asBoolean());
+      propo.put("valeursProvisoires", v.get("valeursProvisoires").asBoolean());
+      propo.put(
+          "dureeValiditeMois",
+          v.get("dureeValiditeMois").isNull() ? null : v.get("dureeValiditeMois").asInt());
       for (String m : List.of("fraisDossierGnf", "droitsGnf", "attestationGnf")) {
-        propo.put(m, initiale.get(m).isNull() ? null : initiale.get(m).asLong());
+        propo.put(m, v.get(m) == null || v.get(m).isNull() ? null : v.get(m).asLong());
       }
-      var r =
-          mvc.perform(
-                  post(FICHES + "/" + code + "/versions")
-                      .with(admin)
-                      .contentType(MediaType.APPLICATION_JSON)
-                      .content(json.writeValueAsString(propo)))
-              .andReturn()
-              .getResponse();
-      if (r.getStatus() == 201) {
-        int n = json.readTree(r.getContentAsString()).get("numero").asInt();
-        mvc.perform(post(FICHES + "/" + code + "/versions/" + n + "/approbation").with(ministre));
-      }
+      propo.put("avis", v.get("avis").findValuesAsString("code"));
+      propo.put("motif", "Retour à la fiche en vigueur avant les tests");
+      int n = numero(proposer(admin, code, propo));
+      mvc.perform(post(FICHES + "/" + code + "/versions/" + n + "/approbation").with(ministre))
+          .andExpect(status().isNoContent());
     }
+  }
+
+  private JsonNode fiche(String code) throws Exception {
+    return json.readTree(
+        mvc.perform(get(FICHES + "/" + code).with(admin))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString());
   }
 
   @Test
@@ -342,8 +356,27 @@ class FichesDocumentsTest extends TestIntegration {
   void lesReferencesDuFormulaire() throws Exception {
     mvc.perform(get(FICHES + "/references").with(admin))
         .andExpect(jsonPath("$.signataires[0]").value("Ministre"))
+        .andExpect(jsonPath("$.signataires", hasItem("Directeur national des Mines")))
+        // Intitulés retirés (R10, V48) : gardés pour l'historique, plus proposés.
+        .andExpect(jsonPath("$.signataires", not(hasItem("Directeur général"))))
+        .andExpect(jsonPath("$.signataires", not(hasItem("Directeur national"))))
         .andExpect(jsonPath("$.profilsAvis[*].code", hasItem("GEOLOGUE")))
         .andExpect(jsonPath("$.profilsAvis[*].code", not(hasItem("GUICHET"))));
+    var titreRetire = new java.util.HashMap<>(ccc(4, List.of(), "Ancien intitulé du Directeur"));
+    titreRetire.put("signataire", "Directeur général");
+    proposer(admin, "CCC", titreRetire)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+    // Garde-fou en base, même hors de l'API.
+    assertThatThrownBy(
+            () ->
+                jdbc.update(
+                    "INSERT INTO version_document (type_document_id, numero, libelle_fr, pieces_cles,"
+                        + " delai_jours, instruit_par, signe_par, actif, motif, proposee_par)"
+                        + " SELECT id, 999, 'x', 'x', 1, 'x', 'Directeur général', true,"
+                        + " 'Garde-fou du test', 1 FROM type_document WHERE code = 'CCC'"))
+        .rootCause()
+        .hasMessageContaining("retiré");
   }
 
   private ResultActions proposer(RequestPostProcessor qui, String code, Map<String, Object> p)
@@ -365,15 +398,26 @@ class FichesDocumentsTest extends TestIntegration {
   private static Map<String, Object> exc(
       int delai, String signataire, List<String> avis, boolean actif, String motif) {
     return Map.of(
-        "libelleFr", "Extrait de cadastre / non-chevauchement",
-        "pieces", List.of("Référence de la zone ou du titre"),
-        "delaiJours", delai,
-        "instruitPar", "Agent DNM",
-        "signataire", signataire,
-        "avis", avis,
-        "actif", actif,
-        "attestationGnf", 200_000,
-        "motif", motif);
+        "libelleFr",
+        "Extrait de cadastre / non-chevauchement",
+        "pieces",
+        List.of("Référence de la zone ou du titre"),
+        "delaiJours",
+        delai,
+        "instruitPar",
+        "Agent DNM",
+        "signataire",
+        signataire,
+        "avis",
+        avis,
+        "actif",
+        actif,
+        "attestationGnf",
+        200_000,
+        "dureeValiditeMois",
+        6,
+        "motif",
+        motif);
   }
 
   private static Map<String, Object> ccc(int delai, List<String> avis, String motif) {
@@ -394,6 +438,8 @@ class FichesDocumentsTest extends TestIntegration {
         true,
         "attestationGnf",
         150_000,
+        "dureeValiditeMois",
+        6,
         "motif",
         motif);
   }

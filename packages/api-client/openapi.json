@@ -4519,9 +4519,15 @@
           },
           "valeursProvisoires" : {
             "type" : [ "boolean", "null" ]
+          },
+          "dureeValiditeMois" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1
           }
         },
-        "required" : [ "actif", "attestationGnf", "avis", "categorie", "delaiJours", "droitsGnf", "fraisDossierGnf", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "pieces", "piecesEn", "serviceRegistre", "sigle", "signataire", "tarifsDateEffet", "valeursProvisoires" ]
+        "required" : [ "actif", "attestationGnf", "avis", "categorie", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "pieces", "piecesEn", "serviceRegistre", "sigle", "signataire", "tarifsDateEffet", "valeursProvisoires" ]
       },
       "PropositionCreeeDto" : {
         "type" : "object",
@@ -5251,6 +5257,9 @@
           "codeType" : {
             "type" : "string"
           },
+          "sigle" : {
+            "type" : "string"
+          },
           "document" : {
             "type" : "string"
           },
@@ -5263,9 +5272,13 @@
           },
           "empreinteSha256" : {
             "type" : "string"
+          },
+          "valableJusquAu" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
           }
         },
-        "required" : [ "codeType", "delivreLe", "document", "empreinteSha256", "numero", "signataire", "statut" ]
+        "required" : [ "codeType", "delivreLe", "document", "empreinteSha256", "numero", "sigle", "signataire", "statut", "valableJusquAu" ]
       },
       "VerificationRecuDto" : {
         "type" : "object",
@@ -5410,9 +5423,13 @@
           },
           "valeursProvisoires" : {
             "type" : "boolean"
+          },
+          "dureeValiditeMois" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
           }
         },
-        "required" : [ "avisRequis", "categorie", "code", "delaiJours", "famille", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "piecesRequises", "piecesRequisesEn", "renouvelable", "serviceRegistre", "sigle", "signataire", "tarifs", "valeursProvisoires" ]
+        "required" : [ "avisRequis", "categorie", "code", "delaiJours", "dureeValiditeMois", "famille", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "piecesRequises", "piecesRequisesEn", "renouvelable", "serviceRegistre", "sigle", "signataire", "tarifs", "valeursProvisoires" ]
       },
       "PageMesSignalementsDto" : {
         "type" : "object",
@@ -6527,9 +6544,13 @@
           },
           "valeursProvisoires" : {
             "type" : "boolean"
+          },
+          "dureeValiditeMois" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
           }
         },
-        "required" : [ "actif", "attestationGnf", "avis", "categorie", "changements", "decideeLe", "decideePar", "delaiJours", "droitsGnf", "fraisDossierGnf", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "motifRefus", "numero", "pieces", "piecesEn", "proposeeLe", "proposeePar", "serviceRegistre", "sigle", "signataire", "statut", "tarifsDateEffet", "valeursProvisoires" ]
+        "required" : [ "actif", "attestationGnf", "avis", "categorie", "changements", "decideeLe", "decideePar", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "motifRefus", "numero", "pieces", "piecesEn", "proposeeLe", "proposeePar", "serviceRegistre", "sigle", "signataire", "statut", "tarifsDateEffet", "valeursProvisoires" ]
       },
       "ReferencesDto" : {
         "type" : "object",

@@ -17,6 +17,7 @@ function useValeur() {
   const tCategories = useTranslations("catalogue.categories");
   const tRegistres = useTranslations("catalogue.registres");
   return (champ: string, valeur: string | null | undefined) => {
+    if ((valeur == null || valeur === "") && champ === "dureeValiditeMois") return t("aConfirmer");
     if (valeur == null || valeur === "") return t("vide");
     if (champ === "actif") return valeur === "true" ? t("actif.oui") : t("actif.non");
     if (champ === "valeursProvisoires")
@@ -24,6 +25,7 @@ function useValeur() {
     if (champ === "categorie") return tCategories.has(valeur) ? tCategories(valeur) : valeur;
     if (champ === "serviceRegistre") return tRegistres.has(valeur) ? tRegistres(valeur) : valeur;
     if (champ === "delaiJours") return t("jours", { n: Number(valeur) });
+    if (champ === "dureeValiditeMois") return t("mois", { n: Number(valeur) });
     if (CHAMPS_MONTANT.includes(champ)) return formaterGnf(Number(valeur));
     return valeur;
   };
@@ -138,6 +140,14 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
                 </ul>,
               )
             : null}
+          {ligne(
+            "dureeValiditeMois",
+            valeur(
+              "dureeValiditeMois",
+              version.dureeValiditeMois == null ? null : String(version.dureeValiditeMois),
+            ),
+            t("aide.dureeValiditeMois"),
+          )}
           {ligne("categorie", valeur("categorie", version.categorie))}
           {ligne("serviceRegistre", valeur("serviceRegistre", version.serviceRegistre))}
           {ligne(

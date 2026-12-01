@@ -56,7 +56,8 @@ class GenerateurDocumentPdfTest {
                     "Ibrahima Soumah",
                     Instant.parse("2026-11-22T09:30:00Z"),
                     URL,
-                    "0123456789abcdef0123456789abcdef"));
+                    "0123456789abcdef0123456789abcdef",
+                    java.time.LocalDate.of(2027, 5, 31)));
   }
 
   @Test
@@ -101,6 +102,7 @@ class GenerateurDocumentPdfTest {
           .contains("Le Ministre")
           .contains("Ibrahima Soumah")
           .contains("21/11/2026")
+          .contains("Valable jusqu’au 31/05/2027")
           .contains("Respecter le plan de restauration.")
           .contains("sans valeur légale")
           // Ligatures contextuelles de Carlito (« ti », « tt ») neutralisées : texte copiable.

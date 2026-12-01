@@ -169,6 +169,9 @@
           <div>N°</div>
           <div class="numero" th:text="${d.numero}">PEX-2026-0001</div>
           <div th:text="'Délivré le ' + ${delivreLe}">Délivré le 21/11/2026</div>
+          <div th:if="${valideJusquAu}" th:text="'Valable jusqu’au ' + ${valideJusquAu}">
+            Valable jusqu’au 31/05/2027
+          </div>
         </td>
       </tr>
     </table>

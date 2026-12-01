@@ -125,6 +125,9 @@ public class VersionDocumentRepository {
         .set(VERSION_DOCUMENT.SERVICE_REGISTRE, c.serviceRegistre())
         .set(VERSION_DOCUMENT.VALEURS_PROVISOIRES, c.valeursProvisoires())
         .set(
+            VERSION_DOCUMENT.DUREE_VALIDITE_MOIS,
+            c.dureeValiditeMois() == null ? null : c.dureeValiditeMois().shortValue())
+        .set(
             VERSION_DOCUMENT.SIGNATAIRE_PROFIL_ID,
             DSL.select(TITRE_SIGNATAIRE.PROFIL_ID)
                 .from(TITRE_SIGNATAIRE)
@@ -177,10 +180,11 @@ public class VersionDocumentRepository {
         .fetch(r -> new TarifAVenir(r.value1().getLiteral(), r.value2(), r.value3()));
   }
 
-  /** Titres de signataire possibles (D4), dans l'ordre. */
+  /** Titres de signataire possibles (D4), dans l'ordre, sans les intitulés retirés (R10, V48). */
   public List<String> titresSignataires() {
     return dsl.select(TITRE_SIGNATAIRE.LIBELLE)
         .from(TITRE_SIGNATAIRE)
+        .where(TITRE_SIGNATAIRE.RETIRE.isFalse())
         .orderBy(TITRE_SIGNATAIRE.ORDRE)
         .fetch(TITRE_SIGNATAIRE.LIBELLE);
   }
@@ -214,6 +218,10 @@ public class VersionDocumentRepository {
         .as("nom_" + u.getName());
   }
 
+  private static Integer entier(Short n) {
+    return n == null ? null : n.intValue();
+  }
+
   private static VersionFiche version(Record r, Map<Short, Profil> profils) {
     String proposant = r.get("nom_proposant", String.class);
     String decideur = r.get("nom_decideur", String.class);
@@ -237,7 +245,8 @@ public class VersionDocumentRepository {
             r.get(VERSION_DOCUMENT.SIGLE),
             r.get(VERSION_DOCUMENT.CATEGORIE),
             r.get(VERSION_DOCUMENT.SERVICE_REGISTRE),
-            r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES)),
+            r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES),
+            entier(r.get(VERSION_DOCUMENT.DUREE_VALIDITE_MOIS))),
         r.get(VERSION_DOCUMENT.MOTIF),
         proposant == null || proposant.isBlank() ? null : proposant,
         r.get(VERSION_DOCUMENT.PROPOSEE_LE),
