@@ -63,7 +63,7 @@ class ErreursTest extends TestIntegration {
           st.executeQuery(
               "INSERT INTO demande (type_document_id, demandeur_id)"
                   + " SELECT td.id, u.id FROM type_document td, utilisateur u"
-                  + " WHERE td.code = 'PEX' AND u.keycloak_id = '"
+                  + " WHERE td.code = 'PEI' AND u.keycloak_id = '"
                   + Personas.INVESTISSEUR
                   + "' RETURNING id");
       rs.next();

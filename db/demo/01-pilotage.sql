@@ -18,7 +18,7 @@ SET search_path = emine, public;
 DO $$
 DECLARE
   -- Documents de la démonstration et poids relatifs (les plus demandés d'abord).
-  codes    text[] := ARRAY['CAR','PEX','AEA','PRE','COR','PRC','AGC','PME','AEX','ARF','CCC','EXC','CES'];
+  codes    text[] := ARRAY['ACT','ACP','AEA','PRE','COR','PRC','AGC','PME','AEX','ARF','CCC','EXC','CES'];
   poids    int[]  := ARRAY[  14,    10,   10,    8,    8,    6,    6,    6,    5,    5,    4,    4,    3];
   total    int;
   demandeuse bigint;
