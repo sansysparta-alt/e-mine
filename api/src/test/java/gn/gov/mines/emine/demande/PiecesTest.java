@@ -227,7 +227,7 @@ class PiecesTest extends TestIntegration {
                 post("/api/v1/demandes")
                     .with(jeton(INVESTISSEUR, "INVESTISSEUR"))
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"typeDocumentCode\": \"PEX\"}"))
+                    .content("{\"typeDocumentCode\": \"PEI\"}"))
             .andExpect(status().isCreated())
             .andReturn()
             .getResponse()

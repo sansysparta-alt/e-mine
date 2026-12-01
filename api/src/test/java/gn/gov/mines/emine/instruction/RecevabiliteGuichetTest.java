@@ -174,7 +174,7 @@ class RecevabiliteGuichetTest extends TestIntegration {
   /** PEX déposé par l'investisseur avec ses trois pièces obligatoires, frais payés ou non. */
   private static long pexComplete(boolean fraisPayes) throws Exception {
     long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    for (String p : new String[] {"Étude de faisabilité", "EIES", "Plan de restauration"}) {
+    for (String p : new String[] {"Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société"}) {
       DemandesDeTest.piece(id, p);
     }
     if (fraisPayes) {

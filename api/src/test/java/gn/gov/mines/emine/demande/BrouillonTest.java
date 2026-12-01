@@ -46,7 +46,7 @@ class BrouillonTest extends TestIntegration {
 
   @Test
   void lInvestisseurCreeUnBrouillonSansNumero() throws Exception {
-    creer("{\"typeDocumentCode\": \"PEX\"}")
+    creer("{\"typeDocumentCode\": \"PEI\"}")
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.statut").value("brouillon"))
         .andExpect(jsonPath("$.numero").doesNotExist())
@@ -57,7 +57,7 @@ class BrouillonTest extends TestIntegration {
 
   @Test
   void leBrouillonSEnregistreEtSeRelit() throws Exception {
-    long id = idCree("{\"typeDocumentCode\": \"PEX\"}");
+    long id = idCree("{\"typeDocumentCode\": \"PEI\"}");
     long conakry = prefecture("Conakry");
     mvc.perform(
             put("/api/v1/demandes/" + id)
@@ -79,7 +79,7 @@ class BrouillonTest extends TestIntegration {
 
   @Test
   void unAutreInvestisseurNeVoitNiNeModifieLeBrouillon() throws Exception {
-    long id = idCree("{\"typeDocumentCode\": \"PEX\"}");
+    long id = idCree("{\"typeDocumentCode\": \"PEI\"}");
     mvc.perform(get("/api/v1/demandes/" + id).with(jeton(INVESTISSEUR_2, "INVESTISSEUR")))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("DEM-002"));
@@ -94,7 +94,7 @@ class BrouillonTest extends TestIntegration {
 
   @Test
   void unAgentInterneNeVoitPasLeBrouillonEtNePeutPasDeposer() throws Exception {
-    long id = idCree("{\"typeDocumentCode\": \"PEX\"}");
+    long id = idCree("{\"typeDocumentCode\": \"PEI\"}");
     // Règle du socle : un brouillon reste privé à son auteur (correctifs ergonomie).
     mvc.perform(get("/api/v1/demandes/" + id).with(jeton(GUICHET, "GUICHET")))
         .andExpect(status().isNotFound())
@@ -103,7 +103,7 @@ class BrouillonTest extends TestIntegration {
             post("/api/v1/demandes")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"typeDocumentCode\": \"PEX\"}"))
+                .content("{\"typeDocumentCode\": \"PEI\"}"))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("PERM-001"));
   }
@@ -119,7 +119,7 @@ class BrouillonTest extends TestIntegration {
             put("/api/v1/demandes/" + id)
                 .with(jeton(INVESTISSEUR, "INVESTISSEUR"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"typeDocumentCode\": \"PEX\"}"))
+                .content("{\"typeDocumentCode\": \"PEI\"}"))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DEM-003"));
   }
@@ -164,7 +164,7 @@ class BrouillonTest extends TestIntegration {
 
   @Test
   void desReferencesInvalidesDonnentVal001() throws Exception {
-    creer("{\"typeDocumentCode\": \"PEX\", \"prefectureId\": 32000}")
+    creer("{\"typeDocumentCode\": \"PEI\", \"prefectureId\": 32000}")
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"))
         .andExpect(jsonPath("$.details.champs[0].champ").value("prefectureId"));

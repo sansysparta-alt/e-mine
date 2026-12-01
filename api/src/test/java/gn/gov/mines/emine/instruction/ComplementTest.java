@@ -111,7 +111,7 @@ class ComplementTest extends TestIntegration {
   void laReponseExigeChaquePieceDemandeeJointeDepuisLeComplement() throws Exception {
     long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     // Pièce déjà au dossier avant le complément : elle ne vaut pas réponse.
-    DemandesDeTest.piece(id, "EIES");
+    DemandesDeTest.piece(id, "Étude d’impact environnemental et social");
     demander(id, "L'EIES fournie n'est pas signée par le bureau d'études.", "EIES")
         .andExpect(status().isOk());
     repondre(id, null)
@@ -188,7 +188,7 @@ class ComplementTest extends TestIntegration {
   @Test
   void seulLeDemandeurRepondEtSeulesLesPiecesDuComplementSeRetirent() throws Exception {
     long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    DemandesDeTest.piece(id, "EIES");
+    DemandesDeTest.piece(id, "Étude d’impact environnemental et social");
     long ancienne = pieces(id).get(0).path("id").asLong();
     demander(id, "Merci de joindre l'étude de faisabilité complète.", "Étude de faisabilité")
         .andExpect(status().isOk());

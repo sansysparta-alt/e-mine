@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class AvisTest extends TestIntegration {
 
-  static final String PIECES_PEX[] = {"Étude de faisabilité", "EIES", "Plan de restauration"};
+  static final String PIECES_PEX[] = {"Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société"};
 
   @Autowired MockMvc mvc;
 

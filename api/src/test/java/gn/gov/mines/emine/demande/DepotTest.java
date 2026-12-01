@@ -97,7 +97,11 @@ class DepotTest extends TestIntegration {
 
   @Test
   void uneSeulePieceObligatoireManquanteBloqueLeDepotEtEstNommee() throws Exception {
-    long id = brouillonAvecPieces("Étude de faisabilité", "EIES", "Autre pièce");
+    long id = brouillonAvecPieces(
+            "Étude de faisabilité",
+            "Étude d’impact environnemental et social",
+            "Statuts de la société",
+            "Autre pièce");
     deposer(id, INVESTISSEUR, true)
         .andExpect(status().isUnprocessableContent())
         .andExpect(jsonPath("$.code").value("DEM-004"))
@@ -109,7 +113,7 @@ class DepotTest extends TestIntegration {
   @Test
   void lesPiecesSupplementairesSontFacultatives() throws Exception {
     long id =
-        brouillonAvecPieces("Étude de faisabilité", "EIES", "Plan de restauration", "Autre pièce");
+        brouillonAvecPieces("Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société", "Autre pièce");
     deposer(id, INVESTISSEUR, true).andExpect(status().isOk());
   }
 
@@ -154,7 +158,7 @@ class DepotTest extends TestIntegration {
   }
 
   /** Les trois pièces obligatoires du PEX dans le catalogue. */
-  static final String[] PIECES_PEX = {"Étude de faisabilité", "EIES", "Plan de restauration"};
+  static final String[] PIECES_PEX = {"Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société"};
 
   private long brouillonComplet() throws Exception {
     return brouillonAvecPieces(PIECES_PEX);
@@ -166,7 +170,7 @@ class DepotTest extends TestIntegration {
                 post("/api/v1/demandes")
                     .with(jeton(INVESTISSEUR, "INVESTISSEUR"))
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"typeDocumentCode\": \"PEX\"}")))
+                    .content("{\"typeDocumentCode\": \"PEI\"}")))
             .path("id")
             .asLong();
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();

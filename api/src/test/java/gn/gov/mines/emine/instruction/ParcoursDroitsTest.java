@@ -53,7 +53,7 @@ class ParcoursDroitsTest extends TestIntegration {
   @Test
   void apresUneDecisionFavorableLeDemandeurPaieLesDroitsEtObtientSonRecu() throws Exception {
     long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    for (String p : new String[] {"Étude de faisabilité", "EIES", "Plan de restauration"}) {
+    for (String p : new String[] {"Étude de faisabilité", "Étude d’impact environnemental et social", "Plan de restauration", "Statuts de la société"}) {
       DemandesDeTest.piece(id, p);
     }
     notifierPaye(payerEnLigne(id), 5_000_000);
