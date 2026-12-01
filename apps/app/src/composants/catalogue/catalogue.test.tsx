@@ -86,6 +86,8 @@ describe("présentation des versions (US-02.2)", () => {
 
 const ligne: LigneFicheDto = {
   code: "PEX",
+  sigle: "PEX",
+  categorie: "TITRES_CPDM",
   libelleFr: "Permis d'exploitation",
   famille: "Titres miniers",
   delaiJours: 60,
@@ -199,6 +201,10 @@ describe("décision sur une proposition (US-02.4)", () => {
 const enVigueur: VersionDto = {
   numero: 2,
   statut: "publiee",
+  sigle: "PEX",
+  categorie: "TITRES_CPDM",
+  serviceRegistre: "CPDM",
+  valeursProvisoires: false,
   libelleFr: "Permis d'exploitation",
   libelleEn: null,
   pieces: ["Étude de faisabilité", "EIES"],
@@ -229,6 +235,10 @@ describe("proposition d'une modification (US-02.2)", () => {
       "Plan de restauration",
     ]);
     const base = {
+      sigle: "PEX",
+      categorie: "TITRES_CPDM",
+      serviceRegistre: "CPDM",
+      valeursProvisoires: false,
       libelleFr: "Permis d'exploitation",
       libelleEn: "",
       delaiJours: "60",
@@ -245,6 +255,9 @@ describe("proposition d'une modification (US-02.2)", () => {
       instruitParEn: "",
     };
     expect(schemaFiche.safeParse({ ...base, pieces: "EIES" }).success).toBe(true);
+    // Sigle du décret (V44) : majuscules, tiret facultatif.
+    expect(schemaFiche.safeParse({ ...base, pieces: "EIES", sigle: "AEXP-A" }).success).toBe(true);
+    expect(schemaFiche.safeParse({ ...base, pieces: "EIES", sigle: "pex" }).success).toBe(false);
     // Anglais (US-02.9) : une traduction par pièce, dans le même ordre, ou aucune.
     const deux = "EIES\nPlan";
     expect(schemaFiche.safeParse({ ...base, pieces: deux, piecesEn: "ESIA\nPlan" }).success).toBe(
@@ -285,7 +298,7 @@ describe("proposition d'une modification (US-02.2)", () => {
     });
     expect(screen.getByText("Changement de signataire")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Géologue (DNG)"));
-    fireEvent.change(screen.getByLabelText(/Objet de la modification/), {
+    fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté du 20/11/2026 : délai réduit" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
@@ -369,7 +382,7 @@ describe("tarifs versionnés (US-02.3)", () => {
   it("un montant changé exige une date d'entrée en vigueur, envoyée avec la proposition", async () => {
     const proposer = formulaire();
     fireEvent.change(screen.getByLabelText(/^Frais de dossier/), { target: { value: "6000000" } });
-    fireEvent.change(screen.getByLabelText(/Objet de la modification/), {
+    fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté de test : frais revus" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));

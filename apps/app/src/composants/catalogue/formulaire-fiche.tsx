@@ -96,8 +96,25 @@ export function baremeApprouve(
   };
 }
 
+/** Catégories du catalogue selon le décret D/2014/012 (V44), dans l'ordre d'affichage. */
+export const CATEGORIES_FICHE = [
+  "TITRES_CPDM",
+  "AUTORISATIONS_DNM",
+  "EXPLOSIFS",
+  "AUTRES",
+] as const;
+/** Services qui tiennent un registre. */
+export const REGISTRES_FICHE = ["CPDM", "DNM"] as const;
+
 export const schemaFiche = z
   .object({
+    sigle: z
+      .string()
+      .trim()
+      .regex(/^[A-Z]{2,5}(-[A-Z]{1,4})?$/),
+    categorie: z.enum(CATEGORIES_FICHE),
+    serviceRegistre: z.enum(REGISTRES_FICHE),
+    valeursProvisoires: z.boolean(),
     libelleFr: z.string().trim().min(BORNES_FICHE.libelleMin).max(BORNES_FICHE.libelleMax),
     libelleEn: z
       .string()
@@ -175,6 +192,8 @@ export function FormulaireFiche({
 }: FormulaireFicheProps) {
   const t = useTranslations("catalogue.formulaire");
   const tChamps = useTranslations("catalogue.fiche.champs");
+  const tCategories = useTranslations("catalogue.categories");
+  const tRegistres = useTranslations("catalogue.registres");
   const router = useRouter();
   const [erreurApi, setErreurApi] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -188,6 +207,10 @@ export function FormulaireFiche({
   } = useForm<Saisie, unknown, Valeurs>({
     resolver: zodResolver(schemaFiche),
     defaultValues: {
+      sigle: enVigueur.sigle,
+      categorie: enVigueur.categorie as (typeof CATEGORIES_FICHE)[number],
+      serviceRegistre: enVigueur.serviceRegistre as (typeof REGISTRES_FICHE)[number],
+      valeursProvisoires: enVigueur.valeursProvisoires,
       libelleFr: enVigueur.libelleFr,
       libelleEn: enVigueur.libelleEn ?? "",
       pieces: enVigueur.pieces.join("\n"),
@@ -223,6 +246,10 @@ export function FormulaireFiche({
     setErreurApi(null);
     demarrer(async () => {
       const r = await proposer(code, {
+        sigle: v.sigle,
+        categorie: v.categorie,
+        serviceRegistre: v.serviceRegistre,
+        valeursProvisoires: v.valeursProvisoires,
         libelleFr: v.libelleFr,
         libelleEn: v.libelleEn || null,
         pieces: lignesPieces(v.pieces),
@@ -286,12 +313,71 @@ export function FormulaireFiche({
 
   return (
     <form onSubmit={handleSubmit(envoyer)} noValidate className="flex flex-col gap-6">
+      <p className="text-sm text-texte-doux">
+        <span aria-hidden="true" className="text-danger">
+          *
+        </span>{" "}
+        {t("champObligatoire")}
+      </p>
       <Alerte nature="info" titre={t("circuit.titre")}>
         {t("circuit.texte")}
       </Alerte>
 
       <Carte titre={t("sections.document")}>
         <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
+            {libelle("sigle")}
+            <p id="sigle-aide" className="text-sm text-texte-doux">
+              {t("aide.sigle")}
+            </p>
+            <input
+              id="sigle"
+              autoCapitalize="characters"
+              spellCheck={false}
+              {...register("sigle")}
+              aria-invalid={errors.sigle ? true : undefined}
+              aria-describedby={decrit("sigle", true)}
+              className={`${classesChamp} sm:max-w-40`}
+            />
+            {erreur("sigle")}
+          </div>
+          {/* Catégorie et registre côte à côte à l'ordinateur (charte F4). */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-4">
+            <div className="flex flex-col gap-1">
+              {libelle("categorie")}
+              <select
+                id="categorie"
+                {...register("categorie")}
+                aria-invalid={errors.categorie ? true : undefined}
+                aria-describedby={decrit("categorie")}
+                className={classesChamp}
+              >
+                {CATEGORIES_FICHE.map((c) => (
+                  <option key={c} value={c}>
+                    {tCategories(c)}
+                  </option>
+                ))}
+              </select>
+              {erreur("categorie")}
+            </div>
+            <div className="flex flex-col gap-1">
+              {libelle("serviceRegistre")}
+              <select
+                id="serviceRegistre"
+                {...register("serviceRegistre")}
+                aria-invalid={errors.serviceRegistre ? true : undefined}
+                aria-describedby={decrit("serviceRegistre")}
+                className={classesChamp}
+              >
+                {REGISTRES_FICHE.map((r) => (
+                  <option key={r} value={r}>
+                    {tRegistres(r)}
+                  </option>
+                ))}
+              </select>
+              {erreur("serviceRegistre")}
+            </div>
+          </div>
           <div className="flex flex-col gap-1">
             {libelle("libelleFr")}
             <input
@@ -372,6 +458,7 @@ export function FormulaireFiche({
             </div>
             {erreur("delaiJours")}
           </div>
+          <CaseACocher {...register("valeursProvisoires")}>{t("valeursProvisoires")}</CaseACocher>
         </div>
       </Carte>
 
@@ -510,13 +597,16 @@ export function FormulaireFiche({
         </Alerte>
       ) : null}
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Bouton asChild variante="secondaire">
-          <Link href={`/catalogue/${code}`}>{t("annuler")}</Link>
-        </Bouton>
+      <div className="flex flex-col items-start gap-3 sm:items-end">
         <Bouton type="submit" taille="grande" disabled={enCours}>
           {t("envoyer")}
         </Bouton>
+        <Link
+          href={`/catalogue/${code}`}
+          className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+        >
+          {t("annuler")}
+        </Link>
       </div>
     </form>
   );

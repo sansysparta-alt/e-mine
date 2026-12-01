@@ -44,11 +44,16 @@ public record VersionFiche(
    * Contenu d'une fiche.
    *
    * @param pieces pièces requises, dans l'ordre
-   * @param signataire titre du signataire (D4) : Ministre, Directeur général…
+   * @param signataire titre du signataire (D4) : Ministre, Directeur national des Mines…
    * @param avis profils qui rendent un avis technique avant la décision, dans l'ordre
    * @param actif document proposé au dépôt
    * @param fraisDossierGnf barème en GNF entiers (US-02.3), {@code null} si le document n'a pas cet
    *     objet de paiement ; de même pour les droits et l'attestation
+   * @param sigle sigle officiel affiché partout (PR, PESI, AECP…, décision L7-Q4) ; le code
+   *     technique ne change jamais
+   * @param categorie catégorie du catalogue ({@link #CATEGORIES})
+   * @param serviceRegistre service qui tient le registre : {@code CPDM} ou {@code DNM}
+   * @param valeursProvisoires pièces, délai et frais provisoires, à confirmer par le Ministère
    */
   public record ContenuFiche(
       String libelleFr,
@@ -63,7 +68,18 @@ public record VersionFiche(
       Long droitsGnf,
       Long attestationGnf,
       List<String> piecesEn,
-      String instruitParEn) {
+      String instruitParEn,
+      String sigle,
+      String categorie,
+      String serviceRegistre,
+      boolean valeursProvisoires) {
+
+    /** Catégories du catalogue selon le décret D/2014/012 (V44), dans l'ordre d'affichage. */
+    public static final List<String> CATEGORIES =
+        List.of("TITRES_CPDM", "AUTORISATIONS_DNM", "EXPLOSIFS", "AUTRES");
+
+    /** Services qui tiennent un registre (décret D/2014/012). */
+    public static final List<String> SERVICES_REGISTRE = List.of("CPDM", "DNM");
 
     public ContenuFiche {
       pieces = List.copyOf(pieces);

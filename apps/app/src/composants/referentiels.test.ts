@@ -60,7 +60,7 @@ describe("référentiels traduits (bilingue FR / EN)", () => {
     expect(libelleDocument({ libelleFr: "Sans traduction", libelleEn: null }, "en")).toBe(
       "Sans traduction",
     );
-    expect(libelleSignataire("Directeur général", tEn)).toBe("Director General");
+    expect(libelleSignataire("Directeur général", tEn)).toBe("National Director of Mines");
     expect(libelleWorkflowParNom("Titres miniers", tEn)).toBe("Mining titles");
   });
 

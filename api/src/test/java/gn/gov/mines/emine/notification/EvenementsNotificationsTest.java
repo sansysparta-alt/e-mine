@@ -101,7 +101,7 @@ class EvenementsNotificationsTest extends TestIntegration {
     assertThat(erreurs(id)).isZero();
     assertThat(passerelles.courriels)
         .anySatisfy(c -> assertThat(c).contains("droits de 15 000 000 GNF").doesNotContain("{"))
-        .anySatisfy(c -> assertThat(c).contains("Permis d'exploitation"));
+        .anySatisfy(c -> assertThat(c).contains("Permis d’exploitation"));
   }
 
   @Test

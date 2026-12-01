@@ -1542,7 +1542,7 @@
   "catalogue": {
     "titre": "Catalogue et tarifs",
     "description": {
-      "admin": "Fiches des 15 documents du Ministère : pièces, délai cible, signataire et tarifs. Chaque modification est proposée ici, puis validée par le Ministre avant d’être publiée.",
+      "admin": "Fiches des documents du Ministère : pièces, délai cible, signataire et tarifs. Chaque modification est proposée ici, puis validée par le Ministre avant d’être publiée.",
       "ministre": "Modifications du catalogue proposées par l’administrateur : validez-les ou refusez-les. Rien n’est publié sans votre validation."
     },
     "chiffres": {
@@ -1556,7 +1556,7 @@
     },
     "recherche": {
       "libelle": "Rechercher un document",
-      "exemple": "Code ou nom du document",
+      "exemple": "Exemple : PESI ou permis",
       "bouton": "Rechercher"
     },
     "filtres": {
@@ -1622,13 +1622,17 @@
         "signataire": "Signataire",
         "avis": "Avis techniques requis",
         "actif": "Disponible à la demande",
-        "motif": "Objet de la modification",
+        "motif": "Motif de la modification",
         "fraisDossierGnf": "Frais de dossier",
         "droitsGnf": "Droits",
         "attestationGnf": "Paiement unique (attestation)",
         "tarifsDateEffet": "Entrée en vigueur des tarifs",
         "piecesEn": "Pièces requises en anglais",
-        "instruitParEn": "Instruit par, en anglais"
+        "instruitParEn": "Instruit par, en anglais",
+        "sigle": "Sigle officiel",
+        "categorie": "Catégorie",
+        "serviceRegistre": "Registre",
+        "valeursProvisoires": "Valeurs provisoires"
       },
       "changements": {
         "champ": "Élément",
@@ -1686,7 +1690,14 @@
         "document": "Document",
         "circuit": "Instruction et signature",
         "tarifs": "Tarifs"
-      }
+      },
+      "provisoires": {
+        "oui": "Oui : pièces, délai et frais à confirmer par le Ministère",
+        "non": "Non"
+      },
+      "versionReprise": "Publiée le {date} avec une mise à jour du catalogue. Motif : {motif}",
+      "publieeLe": "Publiée le {date}.",
+      "versionInitialeDatee": "Version initiale du catalogue, publiée le {date}."
     },
     "decision": {
       "approuver": "Valider",
@@ -1753,7 +1764,8 @@
         "tarifs": "Montants en francs guinéens entiers. Un paiement garde le montant en vigueur à sa création.",
         "tarifsDateEffet": "Aujourd’hui ou plus tard. Les tarifs s’appliquent à cette date, jamais avant la validation du Ministre.",
         "instruitPar": "Service qui examine le dossier, tel qu’affiché aux usagers.",
-        "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français."
+        "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français.",
+        "sigle": "Affiché partout à la place du code technique, qui ne change jamais. Exemple : PESI"
       },
       "actif": "Ce document peut être demandé (au catalogue)",
       "signataireChange": {
@@ -1779,7 +1791,11 @@
         "attestationGnf": "Saisissez un montant entier positif en GNF.",
         "tarifsDateEffet": "Choisissez une date d’entrée en vigueur à partir d’aujourd’hui.",
         "piecesEn": "Traduisez chaque pièce, une par ligne et dans le même ordre (sans virgule), ou laissez vide.",
-        "instruitParEn": "Laissez vide ou saisissez 2 à 150 caractères."
+        "instruitParEn": "Laissez vide ou saisissez 2 à 150 caractères.",
+        "sigle": "Saisissez le sigle du décret : 2 à 5 majuscules, éventuellement suivies d’un tiret et de 1 à 4 majuscules.",
+        "categorie": "Choisissez une catégorie.",
+        "serviceRegistre": "Choisissez le registre.",
+        "valeursProvisoires": "Choix invalide."
       },
       "echec": "La proposition n’a pas pu être envoyée",
       "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
@@ -1787,7 +1803,19 @@
       "envoyer": "Soumettre au Ministre",
       "unites": {
         "jours": "jours"
-      }
+      },
+      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère",
+      "champObligatoire": "champ obligatoire"
+    },
+    "categories": {
+      "TITRES_CPDM": "Titres miniers (CPDM)",
+      "AUTORISATIONS_DNM": "Autorisations (DNM)",
+      "EXPLOSIFS": "Explosifs civils",
+      "AUTRES": "Autres services du Ministère"
+    },
+    "registres": {
+      "CPDM": "Registre de la CPDM",
+      "DNM": "Registre de la DNM"
     }
   },
   "workflows": {
@@ -2036,9 +2064,10 @@
     },
     "signataires": {
       "ministre": "Ministre",
-      "directeurGeneral": "Directeur général",
+      "directeurGeneral": "Directeur national des Mines",
       "directeurNational": "Directeur national des Mines",
-      "chefBne": "Chef du BNE"
+      "chefBne": "Chef du BNE",
+      "president": "Président de la République"
     },
     "workflows": {
       "TITRES": "Titres miniers",

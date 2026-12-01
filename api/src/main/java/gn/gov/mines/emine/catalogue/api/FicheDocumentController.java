@@ -69,6 +69,8 @@ class FicheDocumentController {
                 e ->
                     new LigneFicheDto(
                         e.document().code(),
+                        e.document().sigle(),
+                        e.document().categorie(),
                         e.document().libelleFr(),
                         e.document().famille().libelle(),
                         e.document().delaiJours(),
@@ -104,6 +106,8 @@ class FicheDocumentController {
     TypeDocument d = f.document();
     return new FicheDto(
         d.code(),
+        d.sigle(),
+        d.categorie(),
         d.famille().libelle(),
         d.actif(),
         VersionDto.depuis(f.enVigueur(), List.of()).avecTarifs(d.tarifs()),
@@ -143,7 +147,11 @@ class FicheDocumentController {
                 p.tarifsDateEffet(),
                 p.motif(),
                 p.piecesEn(),
-                p.instruitParEn())));
+                p.instruitParEn(),
+                p.sigle(),
+                p.categorie(),
+                p.serviceRegistre(),
+                p.valeursProvisoires())));
   }
 
   @PostMapping("/{code}/versions/{numero}/approbation")
@@ -196,6 +204,8 @@ class FicheDocumentController {
    */
   record LigneFicheDto(
       String code,
+      String sigle,
+      String categorie,
       String libelleFr,
       String famille,
       int delaiJours,
@@ -216,6 +226,8 @@ class FicheDocumentController {
    */
   record FicheDto(
       String code,
+      String sigle,
+      String categorie,
       String famille,
       boolean actif,
       VersionDto enVigueur,
@@ -252,7 +264,11 @@ class FicheDocumentController {
       @Schema(nullable = true) String motifRefus,
       List<ChangementFicheDto> changements,
       List<String> piecesEn,
-      @Schema(nullable = true) String instruitParEn) {
+      @Schema(nullable = true) String instruitParEn,
+      String sigle,
+      String categorie,
+      String serviceRegistre,
+      boolean valeursProvisoires) {
 
     /**
      * Montants réellement appliqués aujourd'hui (un barème approuvé dont la date d'effet n'est pas
@@ -282,7 +298,11 @@ class FicheDocumentController {
           motifRefus,
           changements,
           piecesEn,
-          instruitParEn);
+          instruitParEn,
+          sigle,
+          categorie,
+          serviceRegistre,
+          valeursProvisoires);
     }
 
     static VersionDto depuis(VersionFiche v, List<RegleFiche.Changement> changements) {
@@ -312,7 +332,11 @@ class FicheDocumentController {
               .map(x -> new ChangementFicheDto(x.champ(), x.avant(), x.apres()))
               .toList(),
           c.piecesEn(),
-          c.instruitParEn());
+          c.instruitParEn(),
+          c.sigle(),
+          c.categorie(),
+          c.serviceRegistre(),
+          c.valeursProvisoires());
     }
   }
 
@@ -325,6 +349,10 @@ class FicheDocumentController {
    * @param instruitParEn service instructeur en anglais, facultatif
    * @param avis codes des profils qui rendent un avis technique, dans l'ordre
    * @param motif objet de la modification ; motif de la désactivation si {@code actif = false}
+   * @param sigle sigle officiel (V44) ; absent : inchangé (de même pour les trois champs suivants)
+   * @param categorie TITRES_CPDM, AUTORISATIONS_DNM, EXPLOSIFS ou AUTRES
+   * @param serviceRegistre CPDM ou DNM
+   * @param valeursProvisoires pièces, délai et frais à confirmer par le Ministère
    */
   record PropositionDto(
       @NotBlank @Size(min = 3, max = 150) String libelleFr,
@@ -343,7 +371,11 @@ class FicheDocumentController {
       @NotBlank @Size(min = 10, max = 2000) String motif,
       @Schema(nullable = true) @Size(max = RegleFiche.PIECES_MAX)
           List<@Size(max = RegleFiche.PIECE_MAX) String> piecesEn,
-      @Schema(nullable = true) @Size(max = 150) String instruitParEn) {}
+      @Schema(nullable = true) @Size(max = 150) String instruitParEn,
+      @Schema(nullable = true) @Size(max = 10) String sigle,
+      @Schema(nullable = true) String categorie,
+      @Schema(nullable = true) String serviceRegistre,
+      @Schema(nullable = true) Boolean valeursProvisoires) {}
 
   /** Montant le plus élevé accepté au barème : mille milliards de GNF (garde-fou de saisie). */
   static final long MONTANT_MAX = 1_000_000_000_000L;

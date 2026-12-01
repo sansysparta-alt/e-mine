@@ -13,6 +13,10 @@ import { depuisDemande, schemaBrouillon, versBrouillonDto } from "./schema";
 
 const pex: TypeDocumentDto = {
   code: "PEX",
+  sigle: "PEX",
+  categorie: "TITRES_CPDM",
+  serviceRegistre: "CPDM",
+  valeursProvisoires: false,
   libelleFr: "Permis d'exploitation",
   libelleEn: null,
   famille: { code: "TITRES", libelle: "Titres miniers" },

@@ -38,7 +38,11 @@ public record TypeDocument(
     List<AvisRequis> avisRequis,
     boolean actif,
     List<String> piecesRequisesEn,
-    String instruitParEn) {
+    String instruitParEn,
+    String sigle,
+    String categorie,
+    String serviceRegistre,
+    boolean valeursProvisoires) {
 
   public TypeDocument {
     piecesRequises = List.copyOf(piecesRequises);

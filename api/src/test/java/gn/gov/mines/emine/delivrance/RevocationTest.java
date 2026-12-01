@@ -46,9 +46,9 @@ class RevocationTest extends TestIntegration {
   private String brigade;
 
   /** Titre officiel du directeur des personas (seed) : l'autorité affichée à l'usager. */
-  private static final String TITRE_ATTENDU = "Directeur national";
+  private static final String TITRE_ATTENDU = "Directeur national des Mines";
 
-  private static final String TITRE_ATTENDU_EN = "National Director";
+  private static final String TITRE_ATTENDU_EN = "National Director of Mines";
 
   @BeforeAll
   void personas() throws Exception {

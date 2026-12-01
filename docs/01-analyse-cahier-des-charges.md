@@ -174,6 +174,27 @@ Transmises par le porteur du projet après la recette du lot 5. Les modalités d
 
 **Encore inconnus** (valeurs provisoires paramétrables, à confirmer par le Ministère) : critère qui distingue le PE semi-industriel du PE industriel, pièces requises, délais et frais des nouveaux actes.
 
+### Décisions du lot 7 : catalogue et circuits selon le décret D/2014/012 (30/11/2026)
+
+Référence confirmée par le Ministère : l'extrait du décret D/2014/012/PRG/SGG (`_client/`, hors Git). Ordre des sources en cas de conflit : décret et Code minier, puis cahier des charges, puis décisions notées ici. Recommandations de Claude acceptées par le porteur le 30/11/2026, avec deux précisions (Q5, Q7). Toutes les valeurs restent paramétrables et versionnées. Ces décisions **remplacent V1-8 et V1-9 pour le circuit des titres présidentiels** (l'Assemblée nationale n'intervient pas ; la CPDM enregistre l'avis de la Commission nationale, le Conseil des ministres et le décret) et **précisent V1-12** (Q6).
+
+| # | Décision | Conséquence |
+|---|---|---|
+| L7-Q2 | **Explosifs civils : une famille de 4 fiches**, une par signataire (D4) : importation, transport, manutention et stockage (Ministre) ; achat ; construction du dépôt de stockage ; carte de boutefeu (Directeur national des Mines) | 13 titres du décret → 16 fiches |
+| L7-Q3 | **Copie de l'AR** : l'AR est délivrée et enregistrée par la DNM ; sa copie est portée automatiquement au registre de la CPDM, sans fiche à part | Registres (B3) |
+| L7-Q4 | **Sigle officiel** dans la fiche versionnée, affiché partout (PR, AR, PESI, AECP…) ; les codes techniques à 3 lettres restent et ne sont jamais renommés (V1-14) ; nouveaux documents numérotés avec le sigle (`PESI-2026-0001`), documents déjà délivrés inchangés | B1 |
+| L7-Q5 | **Fiches hors décret** : PRE devient PR, PRC devient AR, AEA passe à la DNM (nouvelles versions) ; PEX retirée (remplacée par PEI, PESI, CM) et CAR retirée (remplacée par AECP, AECT), par une nouvelle version motivée, les demandes en cours vont à leur terme ; **COR gardée** dans « Autres services du Ministère » (elle ne remplace pas la carte de prospecteur ; pas de retrait sans confirmation du Ministère) ; CES, AGC, AEX, ARF, CCC, EXC, PME gardées dans « Autres services du Ministère » ; CEX et KIM restent désactivées (V1-7) | B1 |
+| L7-Q6 | **Durée de validité d'un titre = durée du titre** : PEI 15 ans, PESI 5 ans ; PR, CM et AR « à confirmer » (pages 11 à 56 du décret manquantes) ; 6 mois pour les autres documents ; toutes gouvernées | Précise V1-12 (US-02.14) |
+| L7-Q7 | **Délais légaux** modifiables seulement par le circuit de gouvernance (administrateur, Ministre), avec la référence du texte obligatoire. **Délais internes** réglés par le responsable du service, appliqués aux nouveaux dossiers, tracés, leur somme ne dépassant jamais le délai légal : le Directeur national des Mines pour la DNM ; pour la CPDM, **pas de nouveau profil** : l'administrateur attribue à un agent CPDM désigné le droit de régler les délais internes de la CPDM (valeur provisoire, à confirmer par le Ministère). **Calendrier des jours fériés** tenu par l'administrateur (délais en jours ouvrables du décret) | B3 |
+| L7-Q8 | **Acteurs sans compte** (Comité technique des titres, Commission nationale des Mines, Service juridique, Conseil des ministres) : le service instructeur enregistre leurs avis avec une copie jointe ; le Secrétaire général vérifie leur présence avant le parapheur ; l'avis du Service juridique pour le PR est enregistré par la CPDM. L'avis du Comité technique est un **avis conforme** : défavorable, il n'ouvre que le rejet motivé | B2 |
+| L7-Q9 | **Publication des actes signés** : notice seulement (type, numéro, société titulaire, substance, préfecture, date) avec un lien vers la vérification publique, sans le PDF signé ; **aucune publication** des explosifs (AEXP) ni des substances chimiques (AUSC) ; aucun nom de personne physique (carte de prospecteur, AEA individuelle) | C2 |
+| L7-Q10 | **Droit fixe à payer sous 15 jours ouvrables** : aucune décision automatique ; rappel à l'usager 5 jours ouvrables avant l'échéance, puis dossier signalé « Délai de paiement dépassé » ; la CPDM prononce le rejet motivé | B3 |
+| L7-Q11 | **Capitaux 100 % guinéens (PESI)** : actionnaires de l'organisation (nom, nationalité, part en %), obligatoires pour un PESI ; la CPDM confirme le contrôle, la plateforme ne décide pas | C1 (US-01.9) |
+| L7-SC | **Secrétariat central** (enregistre les dépôts adressés à la CPDM pour le Ministre) : rôle confié à la CPDM, qui enregistre le dépôt au nom du Secrétariat central, sans nouveau profil | B3 |
+| L7-SUP | **Superficie maximale du PR** : 500 km² (bauxite et fer), 100 km² (autres substances) ; la troisième catégorie de **16 km²** est marquée « à confirmer » et n'est pas appliquée | C1 |
+
+Hors V1 (notés dans `docs/03`) : convention minière (Cour suprême, ratification par l'Assemblée), cartographie et chevauchements, bornage, dépenses minimales, renouvellement et rétrocession, rapports périodiques, caution de réhabilitation.
+
 Restent ouverts : points 5 à 9, 11 à 15, et 17 à 23 (choix provisoires appliqués et paramétrables). Point 16 : corrigé de notre côté (V4), à porter à la connaissance du Ministère. Décisions D6 à D10 (stack, forge, Keycloak, hébergement, méthode) : voir [02-stack-technique.md §5](02-stack-technique.md).
 
 ## 4. Risques

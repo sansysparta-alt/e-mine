@@ -25,11 +25,12 @@ async function connecter(browser: Browser, email: string): Promise<Page> {
 
 /** L'administrateur propose un nouveau délai pour la copie certifiée conforme (CCC). */
 async function proposerDelai(admin: Page, jours: number, motif: string) {
-  await admin.goto("/catalogue");
+  // 28 fiches depuis le décret D/2014/012 (V44) : la fiche se trouve par la recherche de la liste.
+  await admin.goto("/catalogue?q=CCC");
   await admin.getByRole("link", { name: /CCC · Copie certifiée conforme/ }).click();
   await admin.getByRole("link", { name: "Proposer une modification" }).click();
   await admin.getByLabel(/Délai cible/).fill(String(jours));
-  await admin.getByLabel(/Objet de la modification/).fill(motif);
+  await admin.getByLabel(/Motif de la modification/).fill(motif);
   await admin.getByRole("button", { name: "Soumettre au Ministre" }).click();
   await expect(admin.getByText(/est envoyée au Ministre pour validation/)).toBeVisible();
   await expect(admin.getByText("En attente de validation").first()).toBeVisible();

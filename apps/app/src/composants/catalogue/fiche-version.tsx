@@ -8,12 +8,21 @@ import { useTranslations } from "next-intl";
 import { libelleProfil, libelleSignataire } from "../referentiels";
 import { Fragment } from "react";
 
-/** Valeur d'un champ en texte, traduite pour l'activation et le délai. */
+/**
+ * Valeur d'un champ en texte, traduite pour l'activation, le délai, la catégorie et le registre
+ * (un code n'est jamais affiché seul, charte T6).
+ */
 function useValeur() {
   const t = useTranslations("catalogue.fiche");
+  const tCategories = useTranslations("catalogue.categories");
+  const tRegistres = useTranslations("catalogue.registres");
   return (champ: string, valeur: string | null | undefined) => {
     if (valeur == null || valeur === "") return t("vide");
     if (champ === "actif") return valeur === "true" ? t("actif.oui") : t("actif.non");
+    if (champ === "valeursProvisoires")
+      return valeur === "true" ? t("provisoires.oui") : t("provisoires.non");
+    if (champ === "categorie") return tCategories.has(valeur) ? tCategories(valeur) : valeur;
+    if (champ === "serviceRegistre") return tRegistres.has(valeur) ? tRegistres(valeur) : valeur;
     if (champ === "delaiJours") return t("jours", { n: Number(valeur) });
     if (CHAMPS_MONTANT.includes(champ)) return formaterGnf(Number(valeur));
     return valeur;
@@ -79,6 +88,7 @@ export function TableauChangements({
 export function ContenuFiche({ version }: { version: VersionDto }) {
   const t = useTranslations("catalogue.fiche");
   const tReferentiels = useTranslations("referentiels");
+  const valeur = useValeur();
   const ligne = (cle: string, contenu: React.ReactNode, aide?: string) => (
     <div className="flex flex-col gap-1 border-b border-bordure py-3 last:border-0 sm:flex-row sm:gap-6">
       <dt className="sm:w-60 sm:shrink-0">
@@ -103,6 +113,7 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
       {groupe(
         t("sections.document"),
         <>
+          {ligne("sigle", version.sigle)}
           {ligne("libelleFr", version.libelleFr)}
           {version.libelleEn
             ? ligne("libelleEn", <span lang="en">{version.libelleEn}</span>)
@@ -127,6 +138,12 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
                 </ul>,
               )
             : null}
+          {ligne("categorie", valeur("categorie", version.categorie))}
+          {ligne("serviceRegistre", valeur("serviceRegistre", version.serviceRegistre))}
+          {ligne(
+            "valeursProvisoires",
+            valeur("valeursProvisoires", String(version.valeursProvisoires)),
+          )}
           {ligne("actif", version.actif ? t("actif.oui") : t("actif.non"))}
         </>,
       )}
@@ -185,9 +202,31 @@ export function TarifsAVenir({ tarifs }: { tarifs: TarifAVenirDto[] }) {
 }
 
 /** « Approuvée le 23/11/2026 par … » ou « Version initiale du catalogue ». */
-export function LigneDecision({ version }: { version: VersionDto }) {
+export function LigneDecision({
+  version,
+  court = false,
+}: {
+  version: VersionDto;
+  court?: boolean;
+}) {
   const t = useTranslations("catalogue.fiche");
-  if (!version.proposeePar || !version.decideeLe) return <>{t("versionInitiale")}</>;
+  if (court && version.decideeLe) {
+    return <>{t("publieeLe", { date: formaterDate(version.decideeLe) })}</>;
+  }
+  if (!version.proposeePar || !version.decideeLe) {
+    // Version publiée par une reprise du catalogue (V26, V44 : décret D/2014/012) : sa date et son
+    // motif ; seule la version de l'installation (V18) est la « version initiale ».
+    if (version.decideeLe && version.motif && !version.motif.startsWith("Catalogue initial")) {
+      return (
+        <>{t("versionReprise", { date: formaterDate(version.decideeLe), motif: version.motif })}</>
+      );
+    }
+    return version.decideeLe ? (
+      <>{t("versionInitialeDatee", { date: formaterDate(version.decideeLe) })}</>
+    ) : (
+      <>{t("versionInitiale")}</>
+    );
+  }
   return (
     <>
       {t(`decision.${version.statut}`, {

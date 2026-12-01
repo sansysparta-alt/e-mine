@@ -193,7 +193,11 @@ public class ServiceFiches {
       LocalDate tarifsDateEffet,
       String motif,
       List<String> piecesEn,
-      String instruitParEn) {}
+      String instruitParEn,
+      String sigle,
+      String categorie,
+      String serviceRegistre,
+      Boolean valeursProvisoires) {}
 
   /**
    * Propose une nouvelle version de la fiche (administrateur) : DOC-008 si une proposition attend
@@ -238,6 +242,24 @@ public class ServiceFiches {
       throw champInvalide(
           "avis", "Seuls les profils qui instruisent rendent un avis, une fois chacun.");
     }
+    ContenuFiche actuel = fiche.enVigueur().contenu();
+    // Champs du décret (V44) : absents de la proposition, ils gardent la valeur en vigueur.
+    String sigle = p.sigle() == null ? actuel.sigle() : p.sigle().strip();
+    if (!RegleFiche.sigleValide(sigle)) {
+      throw champInvalide(
+          "sigle", "Sigle de 2 à 5 majuscules, éventuellement suivi de -A à -ABCD.");
+    }
+    if (!sigle.equals(actuel.sigle()) && typesDocuments.sigleUtilise(sigle)) {
+      throw champInvalide("sigle", "Ce sigle désigne déjà un autre document du catalogue.");
+    }
+    String categorie = p.categorie() == null ? actuel.categorie() : p.categorie();
+    if (!ContenuFiche.CATEGORIES.contains(categorie)) {
+      throw champInvalide("categorie", "Catégorie inconnue du catalogue.");
+    }
+    String registre = p.serviceRegistre() == null ? actuel.serviceRegistre() : p.serviceRegistre();
+    if (!ContenuFiche.SERVICES_REGISTRE.contains(registre)) {
+      throw champInvalide("serviceRegistre", "Registre : CPDM ou DNM.");
+    }
     ContenuFiche contenu =
         new ContenuFiche(
             p.libelleFr().strip(),
@@ -254,8 +276,11 @@ public class ServiceFiches {
             piecesEn,
             p.instruitParEn() == null || p.instruitParEn().isBlank()
                 ? null
-                : p.instruitParEn().strip());
-    ContenuFiche actuel = fiche.enVigueur().contenu();
+                : p.instruitParEn().strip(),
+            sigle,
+            categorie,
+            registre,
+            p.valeursProvisoires() == null ? actuel.valeursProvisoires() : p.valeursProvisoires());
     if (!RegleFiche.memesObjets(actuel, contenu)) {
       throw champInvalide(
           "tarifs",
@@ -351,7 +376,7 @@ public class ServiceFiches {
       return t -> true;
     }
     String r = sansAccents(q);
-    return t -> sansAccents(t.code() + " " + t.libelleFr()).contains(r);
+    return t -> sansAccents(t.code() + " " + t.sigle() + " " + t.libelleFr()).contains(r);
   }
 
   private static String sansAccents(String s) {

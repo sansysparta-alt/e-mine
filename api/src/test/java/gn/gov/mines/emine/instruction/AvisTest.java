@@ -139,7 +139,7 @@ class AvisTest extends TestIntegration {
   @Test
   void unDocumentSansAvisRequisEstDecideDesLaRecevabilite() throws Exception {
     long id = DemandesDeTest.deposee(INVESTISSEUR, "COR");
-    DemandesDeTest.piece(id, "Pièce d'identité");
+    DemandesDeTest.piece(id, "Pièce d’identité");
     DemandesDeTest.piece(id, "Photo");
     DemandesDeTest.piece(id, "Site de rattachement");
     DemandesDeTest.payer(id, "FRAIS_DOSSIER", 100_000);
