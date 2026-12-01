@@ -279,7 +279,7 @@ describe("proposition d'une modification (US-02.2)", () => {
         code="PEX"
         enVigueur={enVigueur}
         aujourdhui="2026-11-23"
-        signataires={["Ministre", "Directeur général"]}
+        signataires={["Ministre", "Directeur national des Mines"]}
         profilsAvis={[
           { code: "DNM", libelle: "Agent DNM" },
           { code: "GEOLOGUE", libelle: "Géologue (DNG)" },
@@ -296,7 +296,7 @@ describe("proposition d'une modification (US-02.2)", () => {
 
     fireEvent.change(screen.getByLabelText(/Délai cible/), { target: { value: "45" } });
     fireEvent.change(screen.getByLabelText(/Signataire/), {
-      target: { value: "Directeur général" },
+      target: { value: "Directeur national des Mines" },
     });
     expect(screen.getByText("Changement de signataire")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Géologue (DNG)"));
@@ -309,7 +309,7 @@ describe("proposition d'une modification (US-02.2)", () => {
         "PEX",
         expect.objectContaining({
           delaiJours: 45,
-          signataire: "Directeur général",
+          signataire: "Directeur national des Mines",
           avis: ["DNM", "GEOLOGUE"],
           pieces: ["Étude de faisabilité", "EIES"],
           actif: true,

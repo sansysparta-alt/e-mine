@@ -180,10 +180,11 @@ public class VersionDocumentRepository {
         .fetch(r -> new TarifAVenir(r.value1().getLiteral(), r.value2(), r.value3()));
   }
 
-  /** Titres de signataire possibles (D4), dans l'ordre. */
+  /** Titres de signataire possibles (D4), dans l'ordre, sans les intitulés retirés (R10, V48). */
   public List<String> titresSignataires() {
     return dsl.select(TITRE_SIGNATAIRE.LIBELLE)
         .from(TITRE_SIGNATAIRE)
+        .where(TITRE_SIGNATAIRE.RETIRE.isFalse())
         .orderBy(TITRE_SIGNATAIRE.ORDRE)
         .fetch(TITRE_SIGNATAIRE.LIBELLE);
   }
