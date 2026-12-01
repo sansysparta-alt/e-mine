@@ -1,4 +1,5 @@
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
+import { allerA, attendreHydratation } from "./outils/hydratation";
 
 /**
  * Démonstration V1 de bout en bout (docs/07 §1, US-07.4), avec les personas fictives du seed :
@@ -55,6 +56,7 @@ async function connecter(browser: Browser, email: string): Promise<Page> {
   await page.locator("#password").fill(MOT_DE_PASSE);
   await page.locator("#kc-login").click();
   await expect(page).toHaveURL(/\/tableau-de-bord/);
+  await attendreHydratation(page);
   return page;
 }
 
@@ -74,7 +76,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 }) => {
   // 1. L'investisseur dépose un permis d'exploitation avec ses pièces obligatoires.
   const investisseur = await connecter(browser, COMPTES.investisseur);
-  await investisseur.goto("/demandes/nouvelle");
+  await allerA(investisseur, "/demandes/nouvelle");
   await investisseur.locator("#typeDocumentCode").selectOption("PRE");
   await investisseur.getByRole("button", { name: "Enregistrer et continuer" }).click();
   for (const piece of ["Programme de travaux", "Capacités financières", "Périmètre"]) {
@@ -103,12 +105,12 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   // 3. L'agent du guichet déclare la demande recevable.
   const guichet = await connecter(browser, COMPTES.guichet);
   // Le dossier figure dans sa file « À traiter », action attendue « À examiner ».
-  await guichet.goto("/a-traiter");
+  await allerA(guichet, "/a-traiter");
   await expect(
     guichet.getByRole("row", { name: new RegExp(numero ?? "") }).getByText("À examiner"),
   ).toBeVisible();
   // Traitement en série : la fiche s'ouvre dans la file, puis le dossier suivant (ou la file).
-  await guichet.goto(`/demandes/${id}?file=a-examiner`);
+  await allerA(guichet, `/demandes/${id}?file=a-examiner`);
   await expect(guichet.getByRole("navigation", { name: "Traitement en série" })).toBeVisible();
   await guichet.getByLabel(/J’ai ouvert et vérifié chaque pièce jointe/).check();
   await guichet.getByRole("button", { name: "Déclarer recevable" }).click();
@@ -117,6 +119,8 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
       `Demande ${numero} déclarée recevable : elle part à l’instruction technique.`,
     ),
   ).toBeVisible();
+  // Rôle du guichet terminé : sa page, rafraîchie toutes les 30 s, est fermée (E2E fiables).
+  await guichet.context().close();
 
   // 3 bis. Le catalogue requiert pour le PR l'avis de la DNM et du géologue (US-05.3).
   for (const [compte, motif] of [
@@ -124,11 +128,11 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     [COMPTES.geologue, "Périmètre et programme de recherche géologiquement cohérents."],
   ] as const) {
     const agent = await connecter(browser, compte);
-    await agent.goto("/a-traiter?groupe=avis-a-rendre");
+    await allerA(agent, "/a-traiter?groupe=avis-a-rendre");
     await expect(
       agent.getByRole("row", { name: new RegExp(numero ?? "") }).getByText("Avis à rendre"),
     ).toBeVisible();
-    await agent.goto(`/demandes/${id}?file=avis-a-rendre`);
+    await allerA(agent, `/demandes/${id}?file=avis-a-rendre`);
     await agent.getByRole("radio", { name: "Favorable", exact: true }).check();
     await agent.getByRole("textbox", { name: /Motivation/ }).fill(motif);
     await agent.getByRole("button", { name: "Enregistrer mon avis" }).click();
@@ -142,7 +146,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   const ministre = await connecter(browser, COMPTES.ministre);
   // Recette du lot 6-ter : la file du signataire s'intitule « Documents à signer ».
   await expect(ministre.getByRole("heading", { name: /Documents à signer/ })).toBeVisible();
-  await ministre.goto(`/demandes/${id}?file=tout`);
+  await allerA(ministre, `/demandes/${id}?file=tout`);
   await expect(ministre.getByRole("heading", { name: "Avis techniques (2/2)" })).toBeVisible();
   await ministre.getByRole("radio", { name: /Décision favorable/ }).check();
   await expect(ministre.getByText(/payer les droits \(6\s000\s000\sGNF\)/).first()).toBeVisible();
@@ -153,11 +157,11 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   ).toBeVisible();
 
   // 5. L'investisseur paie les droits.
-  await investisseur.goto(`/demandes/${id}`);
+  await allerA(investisseur, `/demandes/${id}`);
   await payerParTresorPay(investisseur, /Payer les droits/);
 
   // 6. Le Ministre signe et délivre le document (PDF/A, QR, PAdES).
-  await ministre.goto(`/demandes/${id}?file=a-signer`);
+  await allerA(ministre, `/demandes/${id}?file=a-signer`);
   await ministre.getByRole("button", { name: "Signer et délivrer…" }).click();
   await ministre.getByRole("button", { name: "Signer et délivrer", exact: true }).click();
   await expect(
@@ -167,7 +171,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   ).toBeVisible();
 
   // 7. L'investisseur voit son document ; n'importe qui le vérifie par le QR.
-  await investisseur.goto(`/demandes/${id}`);
+  await allerA(investisseur, `/demandes/${id}`);
   await expect(investisseur.getByText("Valide", { exact: true })).toBeVisible();
   await investisseur.getByRole("button", { name: "Voir le document" }).click();
   // Lecteur PDF du socle (pdf.js) : pages rendues dans le panneau, compteur « Page X sur Y ».
@@ -205,19 +209,20 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     m.To.some((d) => d.Address.endsWith("@sms.test")),
   );
   expect(sms.length).toBe(2);
-  await investisseur.goto("/notifications");
+  await allerA(investisseur, "/notifications");
   const notification = investisseur.getByRole("link", {
     name: new RegExp(`Document délivré · ${numero}$`),
   });
   await expect(notification).toBeVisible();
   await notification.click();
   await expect(investisseur).toHaveURL(new RegExp(`/demandes/${id}$`));
+  await investisseur.context().close();
 
   // 9. La Brigade signale le document à son signataire : il reste authentique (US-06.8).
   // Lot 6-bis : la Brigade n'ouvre pas le dossier ; elle contrôle le document et le signale.
   const brigade = await connecter(browser, COMPTES.brigade);
   expect((await brigade.goto(`/demandes/${id}`))?.status()).toBe(404);
-  await brigade.goto(`/controle-documents?q=${numero}`);
+  await allerA(brigade, `/controle-documents?q=${numero}`);
   await brigade.getByRole("link", { name: "Contrôler" }).first().click();
   await expect(brigade).toHaveURL(new RegExp(`/controle-documents/${id}$`));
   await expect(brigade.getByRole("button", { name: "Révoquer…" })).toHaveCount(0);
@@ -228,13 +233,14 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     .fill("Copie falsifiée présentée lors de la démonstration de bout en bout.");
   await brigade.getByRole("button", { name: "Envoyer le signalement" }).click();
   await expect(brigade.getByText(/est signalé à son signataire/)).toBeVisible();
+  await brigade.context().close();
   await visiteur.reload();
   await expect(visiteur.getByRole("heading", { name: "Document authentique" })).toBeVisible();
 
   // 10. Le signataire (le Ministre) révoque le document depuis le signalement.
-  await ministre.goto("/signalements");
+  await allerA(ministre, "/signalements");
   await expect(ministre.getByText(numero ?? "DEM-").first()).toBeVisible();
-  await ministre.goto(`/demandes/${id}`);
+  await allerA(ministre, `/demandes/${id}`);
   await ministre.getByRole("button", { name: "Révoquer le document…" }).click();
   await ministre
     .getByLabel(/Motif de la révocation/)

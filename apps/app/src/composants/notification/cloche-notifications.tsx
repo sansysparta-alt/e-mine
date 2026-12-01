@@ -46,20 +46,22 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
   const [generation, setGeneration] = useState(0);
   useActualisation(() => setGeneration((g) => g + 1));
   useEffect(() => {
-    let actif = true;
+    // Une relecture remplace la précédente (annulée) : sur un serveur lent, rien ne s'empile.
+    const annulation = new AbortController();
     void (async () => {
       try {
-        const reponse = await fetch("/api/notifications/non-lues", { cache: "no-store" });
+        const reponse = await fetch("/api/notifications/non-lues", {
+          cache: "no-store",
+          signal: annulation.signal,
+        });
         if (!reponse.ok) return;
         const corps = (await reponse.json()) as { nombre?: number };
-        if (actif && typeof corps.nombre === "number") setNonLues(corps.nombre);
+        if (typeof corps.nombre === "number") setNonLues(corps.nombre);
       } catch {
-        // Hors ligne ou API indisponible : la cloche reste utilisable, sans pastille à jour.
+        // Annulée, hors ligne ou API indisponible : la cloche reste utilisable.
       }
     })();
-    return () => {
-      actif = false;
-    };
+    return () => annulation.abort();
   }, [chemin, generation]);
 
   // Panneau : relu à chaque ouverture ; fermé par Échap (focus rendu à la cloche) ou un clic ailleurs.

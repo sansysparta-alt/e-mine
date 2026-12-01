@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useTransition } from "react";
 
 /**
  * Mise à jour sans recharger (socle, lot 6-bis R1). Une seule mécanique pour tous les écrans :
@@ -19,6 +19,15 @@ type Rafraichissable = Pick<ReturnType<typeof useRouter>, "refresh">;
 export function actualiser(router: Rafraichissable): void {
   router.refresh();
   if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENEMENT_ACTUALISATION));
+}
+
+/**
+ * Relit la page seule, sans prévenir le gabarit : réservé à une attente qui interroge un statut à
+ * intervalle court (confirmation d'un paiement). Relire aussi la cloche et les compteurs à chaque
+ * tour triplerait les requêtes ; le gabarit est actualisé par l'action suivante ou toutes les 30 s.
+ */
+export function relirePage(router: Rafraichissable): void {
+  router.refresh();
 }
 
 /** Rappelle `relire` à chaque actualisation (action, intervalle, retour sur l'onglet). */
@@ -55,9 +64,18 @@ export function ActualisationPeriodique({
   intervalle?: number;
 }) {
   const router = useRouter();
+  // Pas de nouvelle relecture tant que la précédente n'est pas terminée : sur un serveur ou un
+  // réseau lent, les relectures ne s'empilent pas (lot 7, E2E fiables).
+  const [relecture, demarrer] = useTransition();
+  const enCours = useRef(false);
+  useEffect(() => {
+    enCours.current = relecture;
+  }, [relecture]);
   useEffect(() => {
     const tic = () => {
-      if (document.visibilityState === "visible" && !saisieEnCours()) actualiser(router);
+      if (document.visibilityState === "visible" && !saisieEnCours() && !enCours.current) {
+        demarrer(() => actualiser(router));
+      }
     };
     const minuterie = window.setInterval(tic, intervalle);
     const auRetour = () => {

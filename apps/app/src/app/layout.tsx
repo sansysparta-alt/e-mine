@@ -2,6 +2,7 @@ import { LienEvitement } from "@emine/ui";
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { MarqueHydratation } from "@/composants/marque-hydratation";
 import { TraductionsClient } from "@/i18n/traductions-client";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export default async function Disposition({ children }: { children: ReactNode })
         {/* Lot 7 : plus toutes les traductions à chaque page ; celles de la page d'erreur ici,
             celles du gabarit et de chaque page là où elles servent (TraductionsClient). */}
         <TraductionsClient espaces={["etats"]}>{children}</TraductionsClient>
+        <MarqueHydratation />
       </body>
     </html>
   );

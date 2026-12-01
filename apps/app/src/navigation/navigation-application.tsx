@@ -80,17 +80,16 @@ export function NavigationApplication({
   const [generation, setGeneration] = useState(0);
   useActualisation(() => setGeneration((g) => g + 1));
   useEffect(() => {
-    let actif = true;
-    fetch("/api/navigation/compteurs", { cache: "no-store" })
+    // Une relecture remplace la précédente (annulée) : sur un serveur lent, rien ne s'empile.
+    const annulation = new AbortController();
+    fetch("/api/navigation/compteurs", { cache: "no-store", signal: annulation.signal })
       .then(async (r) => {
-        if (r.ok && actif) setCompteurs((await r.json()) as Record<string, number>);
+        if (r.ok) setCompteurs((await r.json()) as Record<string, number>);
       })
       .catch(() => {
-        // Hors ligne : les derniers compteurs connus restent affichés.
+        // Annulée ou hors ligne : les derniers compteurs connus restent affichés.
       });
-    return () => {
-      actif = false;
-    };
+    return () => annulation.abort();
   }, [chemin, generation]);
 
   // Recherche globale : seulement les écrans que ce profil peut ouvrir.
