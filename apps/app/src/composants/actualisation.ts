@@ -21,6 +21,15 @@ export function actualiser(router: Rafraichissable): void {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENEMENT_ACTUALISATION));
 }
 
+/**
+ * Relit la page seule, sans prévenir le gabarit : réservé à une attente qui interroge un statut à
+ * intervalle court (confirmation d'un paiement). Relire aussi la cloche et les compteurs à chaque
+ * tour triplerait les requêtes ; le gabarit est actualisé par l'action suivante ou toutes les 30 s.
+ */
+export function relirePage(router: Rafraichissable): void {
+  router.refresh();
+}
+
 /** Rappelle `relire` à chaque actualisation (action, intervalle, retour sur l'onglet). */
 export function useActualisation(relire: () => void): void {
   const rappel = useRef(relire);

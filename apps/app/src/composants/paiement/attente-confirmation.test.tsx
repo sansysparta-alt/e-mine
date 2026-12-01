@@ -15,6 +15,11 @@ function afficher() {
   );
 }
 
+/** Avance le temps tour par tour : chaque relecture programme la suivante une fois finie. */
+function avancer(ms: number) {
+  for (let t = 0; t < ms; t += INTERVALLE_MS) act(() => vi.advanceTimersByTime(INTERVALLE_MS));
+}
+
 describe("AttenteConfirmation (US-04.3)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -25,9 +30,9 @@ describe("AttenteConfirmation (US-04.3)", () => {
   it("relit le statut toutes les 2 s pendant 10 s, puis explique l'attente sans inviter à repayer", () => {
     afficher();
     expect(screen.getByRole("status")).toHaveTextContent("Confirmation de votre paiement");
-    act(() => vi.advanceTimersByTime(INTERVALLE_MS * 2));
+    avancer(INTERVALLE_MS * 2);
     expect(refresh).toHaveBeenCalledTimes(2);
-    act(() => vi.advanceTimersByTime(ATTENTE_MAX_MS));
+    avancer(ATTENTE_MAX_MS);
     expect(screen.getByText("Confirmation en attente")).toBeInTheDocument();
     expect(screen.getByText(/Ne payez pas une seconde fois/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Retour à la demande" })).toHaveAttribute(
@@ -35,13 +40,13 @@ describe("AttenteConfirmation (US-04.3)", () => {
       "/demandes/42",
     );
     const appels = refresh.mock.calls.length;
-    act(() => vi.advanceTimersByTime(INTERVALLE_MS * 5));
+    avancer(INTERVALLE_MS * 5);
     expect(refresh).toHaveBeenCalledTimes(appels);
   });
 
   it("relance l'attente sur « Actualiser »", () => {
     afficher();
-    act(() => vi.advanceTimersByTime(ATTENTE_MAX_MS + INTERVALLE_MS));
+    avancer(ATTENTE_MAX_MS + INTERVALLE_MS);
     act(() => screen.getByRole("button", { name: "Actualiser" }).click());
     expect(screen.getByRole("status")).toHaveTextContent("Confirmation de votre paiement");
   });

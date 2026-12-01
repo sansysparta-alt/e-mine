@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { attendreHydratation } from "./outils/hydratation";
 
 /**
  * Porte d'entrée de l'application : une seule page de connexion (Keycloak, thème e-mine) à
@@ -58,6 +59,8 @@ test("connexion, menu sous l'avatar, anglais, puis déconnexion avec message", a
   await expect(page).toHaveTitle(/· e-mine$/);
   await expect(page.getByRole("button", { name: "Se déconnecter" })).toHaveCount(0);
 
+  // Le menu de l'avatar est un composant client : on l'ouvre une fois l'application hydratée.
+  await attendreHydratation(page);
   const menu = page.getByRole("button", { name: /Menu de l’utilisateur/ });
   await menu.click();
   await expect(page.getByRole("menuitem", { name: "Mon profil" })).toBeFocused();
