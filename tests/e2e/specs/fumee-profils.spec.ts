@@ -110,11 +110,15 @@ for (const { profil, email } of PROFILS) {
       for (const texte of erreursAffichees) {
         anomalies.push(`${chemin} : erreur affichée « ${texte.replace(/\s+/g, " ").trim()} »`);
       }
+      // `caret: "initial"` : par défaut, la capture de Playwright écrit `caret-color` dans le style de
+      // chaque champ ; prise avant la fin de l'hydratation (premier affichage en développement), React
+      // signalait un écart avec le HTML du serveur (leçon L-23, `docs/09-lecons-recette.md`).
       if (CAPTURES) {
         mkdirSync(`${DOSSIER_CAPTURES}${profil}`, { recursive: true });
         await page.screenshot({
           path: `${DOSSIER_CAPTURES}${profil}/${nomCapture(chemin)}-bureau.png`,
           fullPage: true,
+          caret: "initial",
         });
       }
       await page.setViewportSize(MOBILE);
@@ -127,6 +131,7 @@ for (const { profil, email } of PROFILS) {
         await page.screenshot({
           path: `${DOSSIER_CAPTURES}${profil}/${nomCapture(chemin)}-mobile.png`,
           fullPage: true,
+          caret: "initial",
         });
       }
       await page.setViewportSize(BUREAU);
