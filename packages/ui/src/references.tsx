@@ -2,11 +2,11 @@ import { Fragment, type ReactNode } from "react";
 
 /**
  * Références métier (socle, lot 6-bis R3) : DEM-2026-000016, PAY-2026-000027, REC-…, RMB-…,
- * OR-…, numéros de documents (AUT-CARR-2026-000003). Un navigateur coupe une ligne après un trait
+ * OR-…, numéros de documents (AUT-CARR-2026-000003, AEXP-A-2026-0001). Un navigateur coupe une ligne après un trait
  * d'union : une référence dans une phrase serait coupée en deux. On l'entoure d'un élément
  * insécable, sans changer son texte (copier-coller intact).
  */
-export const MOTIF_REFERENCE = /\b[A-Z]{2,5}(?:-[A-Z0-9]{2,8})*-\d{4}-\d{3,}\b/g;
+export const MOTIF_REFERENCE = /\b[A-Z]{2,5}(?:-[A-Z0-9]{1,8})*-\d{4}-\d{3,}\b/g;
 
 /** Texte dont chaque référence est insécable ; tout autre contenu est rendu tel quel. */
 export function avecReferences(contenu: ReactNode): ReactNode {

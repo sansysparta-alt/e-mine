@@ -73,7 +73,7 @@ class DelivranceTest extends TestIntegration {
             .andExpect(status().isOk())
             .andExpect(
                 jsonPath("$.numero")
-                    .value(matchesPattern("PRE-" + Year.now().getValue() + "-\\d{4}")))
+                    .value(matchesPattern("PR-" + Year.now().getValue() + "-\\d{4}")))
             .andExpect(jsonPath("$.valide").value(true))
             .andExpect(jsonPath("$.signataire").value("Ibrahima Soumah"))
             .andExpect(
@@ -114,7 +114,7 @@ class DelivranceTest extends TestIntegration {
         .andExpect(status().isOk())
         .andExpect(header().string("Content-Type", "application/pdf"))
         .andExpect(
-            header().string("Content-Disposition", matchesPattern("inline; filename=\"PRE-.*\"")))
+            header().string("Content-Disposition", matchesPattern("inline; filename=\"PR-.*\"")))
         .andExpect(header().string("Cache-Control", "no-store"));
     mvc.perform(get(adresse(id, "document/contenu")).with(investisseur()))
         .andExpect(header().string("Content-Disposition", matchesPattern("attachment; .*")));

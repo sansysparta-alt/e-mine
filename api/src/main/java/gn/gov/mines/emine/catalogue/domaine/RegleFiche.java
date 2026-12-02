@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -145,6 +146,12 @@ public final class RegleFiche {
   private static String texte(Long montant) {
     return montant == null ? null : String.valueOf(montant);
   }
+
+  /**
+   * Préfixes des numéros de demande, de paiement, de reçu et de remboursement : un sigle ne les
+   * reprend pas, il préfixe les numéros des documents délivrés (V49).
+   */
+  public static final Set<String> SIGLES_RESERVES = Set.of("DEM", "PAY", "REC", "RMB");
 
   /** Sigle officiel : 2 à 5 majuscules, suivies au besoin d'un tiret et de 1 à 4 majuscules. */
   public static boolean sigleValide(String sigle) {

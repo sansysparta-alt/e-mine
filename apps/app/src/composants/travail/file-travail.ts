@@ -142,7 +142,8 @@ const RESULTATS = [
 ] as const;
 export type ResultatAction = (typeof RESULTATS)[number];
 const NUMERO = /^DEM-\d{4}-\d{6}$/;
-const NUMERO_DOCUMENT = /^[A-Z]{3}-\d{4}-\d{4,}$/;
+// Code à 3 lettres (documents d'avant V49) ou sigle officiel (PESI-2026-0001, AEXP-A-2026-0001).
+const NUMERO_DOCUMENT = /^[A-Z]{2,5}(-[A-Z]{1,4})?-\d{4}-\d{4,}$/;
 
 /** Action qui vient d'être menée (message de confirmation), lue dans l'adresse et validée. */
 export type ActionFaite = { numero: string; resultat: ResultatAction; document?: string };

@@ -111,7 +111,9 @@ export const schemaFiche = z
     sigle: z
       .string()
       .trim()
-      .regex(/^[A-Z]{2,5}(-[A-Z]{1,4})?$/),
+      .regex(/^[A-Z]{2,5}(-[A-Z]{1,4})?$/)
+      // Préfixes des numéros de demande et de paiement (V49).
+      .refine((v) => !["DEM", "PAY", "REC", "RMB"].includes(v)),
     categorie: z.enum(CATEGORIES_FICHE),
     serviceRegistre: z.enum(REGISTRES_FICHE),
     valeursProvisoires: z.boolean(),

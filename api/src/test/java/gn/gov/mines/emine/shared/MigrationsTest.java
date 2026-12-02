@@ -67,10 +67,11 @@ class MigrationsTest extends TestIntegration {
       ResultSet rs =
           // Compteurs créés par les autres tests de la suite (base partagée) : demandes, paiements,
           // reçus, remboursements (V32) et documents délivrés (un compteur par code du catalogue,
-          // V10).
+          // V10, puis par sigle, V49).
           st.executeQuery(
               "SELECT count(*) FROM compteur WHERE cle NOT IN ('DEM', 'PAY', 'REC', 'RMB')"
-                  + " AND cle NOT IN (SELECT code FROM type_document)");
+                  + " AND cle NOT IN (SELECT code FROM type_document)"
+                  + " AND cle NOT IN (SELECT sigle FROM version_document)");
       rs.next();
       assertThat(rs.getInt(1)).as("compteurs amorcés").isZero();
     }
@@ -129,29 +130,84 @@ class MigrationsTest extends TestIntegration {
   }
 
   @Test
-  void v10LaBaseNumeroteLesDocumentsDelivresParCodeEtParAnnee() throws SQLException {
+  void v49LaBaseNumeroteLesDocumentsDelivresParSigleEtParAnnee() throws SQLException {
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         Statement st = c.createStatement()) {
       c.setAutoCommit(false);
-      long signataire = creerUtilisateur(st, "v10.signataire@exemple.test");
+      long signataire = creerUtilisateur(st, "v49.signataire@exemple.test");
       String insertion =
           "INSERT INTO document_delivre (type_document_id, signataire_id, signature_hsm,"
               + " horodatage, empreinte_sha256) SELECT id, "
               + signataire
               + ", 'test', now(), repeat('a', 64) FROM type_document WHERE code = '%s'"
               + " RETURNING numero";
-      ResultSet rs = st.executeQuery(insertion.formatted("CAR"));
-      rs.next();
-      String premier = rs.getString(1);
-      rs = st.executeQuery(insertion.formatted("CAR"));
-      rs.next();
-      String second = rs.getString(1);
       String annee = String.valueOf(Year.now().getValue());
-      assertThat(premier).matches("CAR-" + annee + "-\\d{4}");
-      assertThat(Integer.parseInt(second.substring(9)))
-          .isEqualTo(Integer.parseInt(premier.substring(9)) + 1);
+      String premier = premiereValeur(st, insertion.formatted("PSI"));
+      String second = premiereValeur(st, insertion.formatted("PSI"));
+      assertThat(premier).matches("PESI-" + annee + "-\\d{4}");
+      assertThat(Integer.parseInt(second.substring(10)))
+          .isEqualTo(Integer.parseInt(premier.substring(10)) + 1);
+      // Sigle à suffixe : le numéro garde le tiret du sigle.
+      assertThat(premiereValeur(st, insertion.formatted("EXA")))
+          .matches("AEXP-A-" + annee + "-\\d{4}");
       c.rollback();
     }
+  }
+
+  @Test
+  void v49UnDocumentPrendLeSigleDeLaVersionGardeeParSaDemande() throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        Statement st = c.createStatement()) {
+      c.setAutoCommit(false);
+      long demandeur = creerUtilisateur(st, "v49.demandeur@exemple.test");
+      long signataire = creerUtilisateur(st, "v49.signataire2@exemple.test");
+      // Version de la fiche PRE antérieure au décret (V44) : son sigle était encore le code.
+      String ancienne =
+          premiereValeur(
+              st,
+              "SELECT v.id FROM version_document v JOIN type_document td"
+                  + " ON td.id = v.type_document_id WHERE td.code = 'PRE' AND v.sigle = 'PRE'"
+                  + " ORDER BY v.id LIMIT 1");
+      String demande =
+          premiereValeur(
+              st,
+              "INSERT INTO demande (type_document_id, demandeur_id, version_document_id)"
+                  + " SELECT id, "
+                  + demandeur
+                  + ", "
+                  + ancienne
+                  + " FROM type_document WHERE code = 'PRE' RETURNING id");
+      String numero =
+          premiereValeur(
+              st,
+              "INSERT INTO document_delivre (type_document_id, demande_id, signataire_id,"
+                  + " signature_hsm, horodatage, empreinte_sha256) SELECT id, "
+                  + demande
+                  + ", "
+                  + signataire
+                  + ", 'test', now(), repeat('a', 64) FROM type_document WHERE code = 'PRE'"
+                  + " RETURNING numero");
+      assertThat(numero).matches("PRE-" + Year.now().getValue() + "-\\d{4}");
+      c.rollback();
+    }
+  }
+
+  @Test
+  void v49UnSigleNeReprendPasLePrefixeDesDemandesEtDesPaiements() throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        Statement st = c.createStatement()) {
+      c.setAutoCommit(false);
+      assertThatThrownBy(
+              () -> st.execute("UPDATE type_document SET sigle = 'PAY' WHERE code = 'PSI'"))
+          .hasMessageContaining("type_document_sigle_reserve_check");
+      c.rollback();
+    }
+  }
+
+  private static String premiereValeur(Statement st, String sql) throws SQLException {
+    ResultSet rs = st.executeQuery(sql);
+    rs.next();
+    return rs.getString(1);
   }
 
   @Test

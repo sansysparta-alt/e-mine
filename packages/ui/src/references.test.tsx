@@ -34,6 +34,11 @@ describe("références jamais coupées (lot 6-bis, R3)", () => {
     expect(avecReferences("Aucune référence ici")).toBe("Aucune référence ici");
   });
 
+  it("protège un numéro de document dont le sigle finit par une seule lettre", () => {
+    const { container } = render(<p>{avecReferences("Autorisation AEXP-A-2026-0001 délivrée")}</p>);
+    expect(container.querySelector("span.whitespace-nowrap")?.textContent).toBe("AEXP-A-2026-0001");
+  });
+
   it("s'applique au titre d'une fenêtre", () => {
     render(
       <Dialogue ouvert titre="Valider le remboursement RMB-2026-000002">
