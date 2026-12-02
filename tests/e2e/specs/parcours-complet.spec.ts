@@ -5,6 +5,8 @@ import { allerA, attendreHydratation } from "./outils/hydratation";
  * Démonstration V1 de bout en bout (docs/07 §1, US-07.4), avec les personas fictives du seed :
  * l'investisseur dépose un permis de recherche (PR) et paie les frais (TrésorPay simulé) ; le guichet le déclare
  * recevable ; le DNM et l'Inspection rendent leur avis motivé (requis par le catalogue, US-05.3) ;
+ * le guichet enregistre les avis des instances sans compte (Comité technique des titres, Service
+ * juridique), avec leur copie, et le Secrétaire général transmet le dossier (US-02.13) ;
  * le Ministre (signataire du catalogue) décide au vu des avis ; l'investisseur paie les droits ; le
  * Ministre signe et délivre ; n'importe qui vérifie le QR (« Document authentique ») ; la Brigade
  * anti-fraude signale le document, qui reste authentique ; son signataire (le Ministre) le révoque
@@ -35,6 +37,7 @@ const COMPTES = {
   guichet: "a.camara@e-mine.test",
   dnm: "n.sow@e-mine.test",
   geologue: "m.keita@e-mine.test",
+  secretaireGeneral: "s.toure@e-mine.test",
   ministre: "i.soumah@e-mine.test",
   brigade: "a.conde@e-mine.test",
 } as const;
@@ -141,6 +144,36 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     ).toBeVisible();
     await agent.context().close();
   }
+
+  // 3 ter. Les instances consultées n'ont pas de compte : le guichet unique (CPDM), service
+  //    instructeur du PR, enregistre leurs avis avec la copie signée (US-02.13, fiche du dépôt).
+  const instructeur = await connecter(browser, COMPTES.guichet);
+  await allerA(instructeur, `/demandes/${id}`);
+  for (const instance of ["Comité technique des titres", "Service juridique"]) {
+    await instructeur.getByRole("radio", { name: instance }).check();
+    await instructeur.getByRole("radio", { name: "Favorable", exact: true }).check();
+    await instructeur.getByLabel("Date de l’avis").fill(new Date().toISOString().slice(0, 10));
+    await instructeur
+      .getByRole("textbox", { name: /Motif de l’avis/ })
+      .fill("Avis favorable de démonstration : dossier conforme au décret.");
+    await instructeur.getByLabel("Copie de l’avis signé").setInputFiles(pdf("Avis"));
+    await instructeur.getByRole("button", { name: "Enregistrer l’avis" }).click();
+    // Dernier avis enregistré : le formulaire disparaît, la liste des avis fait foi.
+    await expect(instructeur.getByRole("radio", { name: instance })).toHaveCount(0);
+  }
+  await expect(
+    instructeur.getByRole("heading", { name: "Avis des instances consultées (2/2)" }),
+  ).toBeVisible();
+  await instructeur.context().close();
+
+  // 3 quater. Le Secrétaire général ne signe rien : il transmet le dossier au Ministre.
+  const secretaire = await connecter(browser, COMPTES.secretaireGeneral);
+  await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);
+  await secretaire.getByRole("radio", { name: /Transmettre au signataire/ }).check();
+  await secretaire.getByRole("button", { name: "Transmettre au signataire" }).click();
+  await secretaire.getByRole("button", { name: "Confirmer", exact: true }).click();
+  await expect(secretaire.getByText(`Demande ${numero} transmise au signataire.`)).toBeVisible();
+  await secretaire.context().close();
 
   // 4. Le Ministre, signataire du PR au catalogue (D4), rend une décision favorable.
   const ministre = await connecter(browser, COMPTES.ministre);
