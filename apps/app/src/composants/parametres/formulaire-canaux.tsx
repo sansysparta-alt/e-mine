@@ -93,43 +93,48 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
             </h3>
             <p className="text-sm text-texte-doux">{t(`groupes.${groupe}.description`)}</p>
             <div className="overflow-x-auto">
-              {/* Largeurs communes : les colonnes des canaux s'alignent d'un groupe à l'autre. Sur un
-                  téléphone, elles gardent juste la case (44 px) et le libellé passe en petit corps :
-                  aucun mot n'est coupé, même « Remboursement » à 320 px (L-26). */}
-              <table className="w-full table-fixed border-collapse text-left">
+              {/* Bureau : un vrai tableau, colonnes de même largeur d'un groupe à l'autre. Téléphone :
+                  chaque ligne passe en grille, le libellé seul sur toute la largeur puis les trois
+                  cases en trois colonnes égales. Rien ne dépend de la largeur des mots, donc de la
+                  police : aucun mot coupé, aucun débordement, à 320 px comme à 375 (L-26). */}
+              <table className="block w-full border-collapse text-left sm:table sm:table-fixed">
                 <caption className="sr-only">{t(`groupes.${groupe}.legende`)}</caption>
-                <colgroup>
+                <colgroup className="hidden sm:table-column-group">
                   <col />
                   {CANAUX.map((c) => (
-                    <col key={c} className="w-11 sm:w-32" />
+                    <col key={c} className="w-32" />
                   ))}
                 </colgroup>
-                <thead>
-                  <tr className="border-b border-bordure text-xs text-texte-doux sm:text-sm">
-                    <th scope="col" className="py-2 pr-2 font-semibold sm:pr-4">
+                <thead className="block sm:table-header-group">
+                  <tr className="grid grid-cols-3 border-b border-bordure text-xs text-texte-doux sm:table-row sm:text-sm">
+                    <th scope="col" className="hidden py-2 pr-4 font-semibold sm:table-cell">
                       {t("evenement")}
                     </th>
                     {CANAUX.map((c) => (
                       <th
                         key={c}
                         scope="col"
-                        className="px-0 py-2 text-center font-semibold sm:px-2"
+                        className="px-1 py-2 text-center font-semibold sm:px-2"
                       >
                         {t(`canal.${c}`)}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="block sm:table-row-group">
                   {evenements.map((l) => (
-                    <tr key={l.modele} className="border-b border-bordure last:border-0">
-                      <th scope="row" className="py-2 pr-2 font-normal break-words sm:pr-4">
-                        <span className="text-sm font-semibold text-navy sm:text-base">
-                          {libelle(l)}
-                        </span>
+                    <tr
+                      key={l.modele}
+                      className="grid grid-cols-3 border-b border-bordure last:border-0 sm:table-row"
+                    >
+                      <th
+                        scope="row"
+                        className="col-span-3 pt-2 font-normal break-words sm:py-2 sm:pr-4"
+                      >
+                        <span className="font-semibold text-navy">{libelle(l)}</span>
                       </th>
                       {CANAUX.map((c) => (
-                        <td key={c} className="px-0 py-1 text-center sm:px-2">
+                        <td key={c} className="px-1 py-1 text-center sm:px-2">
                           <CaseACocher
                             checked={c === "interne" ? true : l[c]}
                             disabled={!modifiable || c === "interne"}

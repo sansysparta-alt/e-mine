@@ -80,10 +80,12 @@ test("catalogue : l'administrateur propose, le Ministre approuve, le catalogue p
 });
 
 /**
- * L-26 : l'écran des canaux (US-02.7, US-07.8) reste lisible sur un téléphone. Les colonnes des
- * canaux ont une largeur fixe : à 320 et 375 px, le libellé de l'événement garde sa place et ne passe
- * jamais sous les cases, aucun mot n'y est coupé (« Remboursement ») et le tableau ne déborde pas de
- * sa carte. Les captures laissent le curseur tel quel : la console reste sans erreur (L-23).
+ * L-26 : l'écran des canaux (US-02.7, US-07.8) reste lisible sur un téléphone, quelle que soit la
+ * police (celles de Linux, en CI, sont plus larges que celles de Windows). À 320 et 375 px, avec la
+ * police du poste puis avec un texte élargi de 15 % (marge) : aucun élément ne déborde de sa carte,
+ * aucun mot n'est coupé (« Remboursement »), le libellé de l'événement garde au moins 96 px et ne
+ * recouvre aucune case. Les captures laissent le curseur tel quel : la console reste sans erreur
+ * (L-23). Chaque échec nomme l'élément fautif et l'écart en pixels.
  */
 test("canaux des notifications : à 320 et 375 px, le libellé garde sa place à côté des cases", async ({
   browser,
@@ -95,49 +97,82 @@ test("canaux des notifications : à 320 et 375 px, le libellé garde sa place à
   });
   admin.on("pageerror", (e) => erreursConsole.push(e.message.slice(0, 200)));
   await admin.goto("/parametres");
-  const tableaux = admin.locator("section[aria-labelledby^='canaux-'] table");
-  await expect(tableaux.first()).toBeVisible();
+  await expect(admin.locator("section[aria-labelledby^='canaux-'] table").first()).toBeVisible();
   await capturerCanaux(admin, "bureau");
   for (const largeur of [375, 320]) {
     await admin.setViewportSize({ width: largeur, height: 800 });
     await capturerCanaux(admin, String(largeur));
-    for (const tableau of await tableaux.all()) {
-      // Le tableau tient dans sa carte : aucun défilement horizontal caché.
-      const deborde = await tableau.evaluate((t) => {
-        const cadre = t.parentElement as HTMLElement;
-        return cadre.scrollWidth > cadre.clientWidth + 1;
-      });
-      expect(deborde, `tableau des canaux débordant à ${largeur} px`).toBe(false);
-      // Aucun mot plus large que sa cellule : il serait coupé au milieu (`break-words`).
-      const motsCoupes = await tableau.evaluate((t) => {
-        const contexte = document.createElement("canvas").getContext("2d");
-        if (!contexte) return ["mesure impossible"];
-        return [...t.querySelectorAll("th")].flatMap((cellule) => {
-          const texte = (cellule.querySelector("span") ?? cellule) as HTMLElement;
-          const style = getComputedStyle(texte);
-          contexte.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-          const marges = getComputedStyle(cellule);
-          const place =
-            cellule.clientWidth - parseFloat(marges.paddingLeft) - parseFloat(marges.paddingRight);
-          return (texte.textContent ?? "")
-            .split(/\s+/)
-            .filter((mot) => contexte.measureText(mot).width > place + 0.5);
-        });
-      });
-      expect(motsCoupes, `mots coupés à ${largeur} px`).toEqual([]);
-      for (const ligne of await tableau.locator("tbody tr").all()) {
-        const libelle = await ligne.locator("th[scope=row]").boundingBox();
-        const premiereCase = await ligne.locator("td").first().boundingBox();
-        expect(libelle && premiereCase).toBeTruthy();
-        if (!libelle || !premiereCase) continue;
-        // Le libellé garde une vraie colonne (au moins 96 px) et s'arrête avant la première case.
-        expect(libelle.width, `libellé écrasé à ${largeur} px`).toBeGreaterThanOrEqual(96);
-        expect(libelle.x + libelle.width).toBeLessThanOrEqual(premiereCase.x + 1);
-      }
-    }
+    expect(await anomaliesCanaux(admin), `police du poste, ${largeur} px`).toEqual([]);
   }
+  // Marge : un texte 15 % plus large (police de repli plus large) ne casse rien.
+  const elargi = await admin.addStyleTag({
+    content: "section[aria-labelledby^='canaux-'] * { letter-spacing: 0.15em !important; }",
+  });
+  for (const largeur of [375, 320]) {
+    await admin.setViewportSize({ width: largeur, height: 800 });
+    expect(await anomaliesCanaux(admin), `texte élargi, ${largeur} px`).toEqual([]);
+  }
+  await elargi.evaluate((style) => style.remove());
   expect(erreursConsole, "erreurs dans la console de /parametres").toEqual([]);
 });
+
+/**
+ * Anomalies de mise en page des tableaux des canaux, décrites pour le message d'échec : élément qui
+ * déborde de la carte (et de combien), mot plus large que sa cellule, libellé écrasé ou qui recouvre
+ * une case.
+ */
+async function anomaliesCanaux(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const anomalies: string[] = [];
+    const nom = (e: Element) =>
+      `<${e.tagName.toLowerCase()}> « ${(e.textContent ?? "").trim().slice(0, 40)} »`;
+    const contexte = document.createElement("canvas").getContext("2d");
+    if (!contexte) return ["mesure du texte impossible"];
+    const espacement = (style: CSSStyleDeclaration, mot: string) =>
+      style.letterSpacing === "normal" ? 0 : parseFloat(style.letterSpacing) * mot.length;
+    for (const tableau of document.querySelectorAll("section[aria-labelledby^='canaux-'] table")) {
+      const cadre = (tableau.parentElement as HTMLElement).getBoundingClientRect();
+      for (const e of tableau.querySelectorAll("th, td, th span, td label")) {
+        const r = e.getBoundingClientRect();
+        if (r.width === 0) continue;
+        const ecart = Math.max(r.right - cadre.right, cadre.left - r.left);
+        if (ecart > 0.5) anomalies.push(`${nom(e)} déborde de la carte de ${ecart.toFixed(1)} px`);
+      }
+      for (const cellule of tableau.querySelectorAll("th")) {
+        if (cellule.clientWidth === 0) continue; // cachée à cette largeur
+        const texte = (cellule.querySelector("span") ?? cellule) as HTMLElement;
+        const style = getComputedStyle(texte);
+        contexte.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const marges = getComputedStyle(cellule);
+        const place =
+          cellule.clientWidth - parseFloat(marges.paddingLeft) - parseFloat(marges.paddingRight);
+        for (const mot of (texte.textContent ?? "").split(/\s+/)) {
+          const largeurMot = contexte.measureText(mot).width + espacement(style, mot);
+          if (largeurMot > place + 0.5)
+            anomalies.push(
+              `mot « ${mot} » coupé : ${largeurMot.toFixed(1)} px pour ${place.toFixed(1)} px`,
+            );
+        }
+      }
+      for (const ligne of tableau.querySelectorAll("tbody tr")) {
+        const libelle = ligne.querySelector("th[scope=row]")?.getBoundingClientRect();
+        if (!libelle) continue;
+        if (libelle.width < 96)
+          anomalies.push(`${nom(ligne)} : libellé écrasé (${libelle.width.toFixed(1)} px)`);
+        for (const c of ligne.querySelectorAll("td")) {
+          const r = c.getBoundingClientRect();
+          const recouvre =
+            libelle.left < r.right - 0.5 &&
+            r.left < libelle.right - 0.5 &&
+            libelle.top < r.bottom - 0.5 &&
+            r.top < libelle.bottom - 0.5;
+          if (recouvre) anomalies.push(`${nom(ligne)} : le libellé recouvre une case`);
+        }
+      }
+    }
+    return anomalies;
+  });
+}
 
 /** Capture de l'écran des canaux (`E2E_CAPTURES=1`), à la largeur courante. */
 async function capturerCanaux(page: Page, largeur: string) {

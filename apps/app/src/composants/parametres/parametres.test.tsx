@@ -177,15 +177,16 @@ describe("canaux des notifications (US-02.7)", () => {
     );
     expect(screen.getAllByText(/téléphone du destinataire/)).toHaveLength(1);
     expect(within(agents).queryByText(/téléphone/)).not.toBeInTheDocument();
-    // Colonnes des canaux de même largeur dans les deux tableaux (alignées d'un groupe à l'autre).
+    // Bureau : colonnes des canaux de même largeur dans les deux tableaux (alignées d’un groupe à
+    // l’autre) ; sur un téléphone, chaque ligne passe en grille (L-26, catalogue.spec.ts).
     for (const groupe of [demandeurs, agents]) {
       const table = within(groupe).getByRole("table");
-      expect(table).toHaveClass("table-fixed");
+      expect(table).toHaveClass("sm:table-fixed");
       expect(
         Array.from(table.querySelectorAll("col"))
           .slice(1)
           .map((c) => c.className),
-      ).toEqual(["w-11 sm:w-32", "w-11 sm:w-32", "w-11 sm:w-32"]);
+      ).toEqual(["w-32", "w-32", "w-32"]);
     }
   });
 
