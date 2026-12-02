@@ -135,6 +135,8 @@ Avant chaque recette : tableau de relecture règle par règle (skill `ecran`, §
 - **Quand demander** : écart au cahier des charges, changement de périmètre, dépense, sécurité ou données, décision difficile à défaire, acteur ou étape du circuit du Ministère non écrits.
 - **Jamais seul** : fusionner dans `main`, toucher un secret (créer, lire, modifier une vraie valeur), supprimer des données, engager une dépense, ajouter un service externe ou une dépendance hors stack.
 
+**Fusion** : une PR vers `main` qui ne touche que `docs/` est fusionnée automatiquement par GitHub quand la CI obligatoire (back, front, E2E, Gitleaks) est verte ; toute autre PR attend la recette et la fusion du porteur (étiquette `fusion-manuelle` pour garder une PR de documentation à la main ; `docs/02` §6, 02/12/2026).
+
 **Git** : une branche et une PR par story (`us-xx.y-<sujet>`, `fix/…`, `tech/…`), Conventional Commits en français avec l'ID de story ; **piles de 3 PR au plus** (base indiquée dans la PR), recette intermédiaire après la première pile ; Claude pousse sa branche et ouvre la PR, puis enchaîne sans attendre la fusion.
 
 **Contrôles**
