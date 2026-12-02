@@ -1,5 +1,33 @@
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 import { allerA, attendreHydratation } from "./outils/hydratation";
+
+const DOSSIER_CAPTURES = fileURLToPath(
+  new URL(`../captures/${process.env.E2E_DOSSIER ?? "parcours"}/`, import.meta.url),
+);
+
+/**
+ * Captures 1280 et 375 px de l'écran courant (`E2E_CAPTURES=1`) : états qui n'existent qu'au
+ * milieu du parcours (renvoi en attente, notification traitée à côté de la nouvelle).
+ */
+async function capturer(page: Page, nom: string) {
+  if (process.env.E2E_CAPTURES !== "1") return;
+  mkdirSync(DOSSIER_CAPTURES, { recursive: true });
+  const taille = page.viewportSize() ?? { width: 1280, height: 800 };
+  await page.screenshot({
+    path: `${DOSSIER_CAPTURES}${nom}-bureau.png`,
+    fullPage: true,
+    caret: "initial",
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: `${DOSSIER_CAPTURES}${nom}-mobile.png`,
+    fullPage: true,
+    caret: "initial",
+  });
+  await page.setViewportSize(taille);
+}
 
 /**
  * Démonstration V1 de bout en bout (docs/07 §1, US-07.4), avec les personas fictives du seed :
@@ -210,7 +238,9 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await expect(
     service.getByText(new RegExp(`Motif du renvoi\\s: ${motifRenvoi.replace(/\s/g, "\\s")}`)),
   ).toBeVisible();
+  await capturer(service, "guichet-notifications-renvoi");
   await ouvrirNotification(service, `Dossier renvoyé par le Secrétaire général · ${numero}`, id);
+  await capturer(service, "guichet-dossier-renvoye-a-traiter");
   await service.getByRole("button", { name: "Présenter de nouveau au Secrétaire général" }).click();
   await expect(
     service.getByText(`Demande ${numero} présentée de nouveau au Secrétaire général.`),
@@ -220,6 +250,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   // La première présentation est « Traitée » ; la nouvelle porte l'action.
   await allerA(secretaire, "/notifications");
   await expect(secretaire.getByText(/^Traité\s: aucune action/).first()).toBeVisible();
+  await capturer(secretaire, "sg-notifications-traitee-et-nouvelle");
   await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
   await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);
   await secretaire.getByRole("radio", { name: /Transmettre au signataire/ }).check();
