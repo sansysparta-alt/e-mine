@@ -112,7 +112,8 @@ test("canaux des notifications : à 320 et 375 px, le libellé garde sa place à
     await admin.setViewportSize({ width: largeur, height: 800 });
     expect(await anomaliesCanaux(admin), `texte élargi, ${largeur} px`).toEqual([]);
   }
-  await elargi.evaluate((style) => style.remove());
+  // `addStyleTag` rend un `ElementHandle<Node>` : retrait par le parent, propre au type `Node`.
+  await elargi.evaluate((style) => style.parentNode?.removeChild(style));
   expect(erreursConsole, "erreurs dans la console de /parametres").toEqual([]);
 });
 
