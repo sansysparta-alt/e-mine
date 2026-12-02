@@ -288,7 +288,8 @@ class RedacteurNotificationsTest {
             "À faire\u00a0: vérifier les pièces, puis déclarer le dossier recevable ou demander"
                 + " un complément.");
     assertThat(premierParagraphe(redigerApplication("COMPLEMENT_RECU", "fr", CONTENU_MAX)))
-        .isEqualTo("À faire\u00a0: vérifier les pièces reçues, puis reprendre l’examen du dossier.");
+        .isEqualTo(
+            "À faire\u00a0: vérifier les pièces reçues, puis reprendre l’examen du dossier.");
   }
 
   /** La liste dit quel dossier arrive : sigle, document dans la langue, demandeur. */
