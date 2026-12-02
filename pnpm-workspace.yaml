@@ -12,3 +12,6 @@ allowBuilds:
 # les versions 7.x à 11.0.0 tirées par ESLint et typescript-eslint passent à la version corrigée.
 overrides:
   "minimatch@>=7.0.0 <11.0.1": "11.0.9"
+  # Alerte Dependabot n° 2, GHSA-ghv9-86vm-4v8m (cross-spawn : injection de commande sous Windows
+  # via des fichiers .bat/.cmd), tiré par ESLint et orval (outils de développement).
+  "cross-spawn@>=7.0.0 <7.1.0": "7.1.0"
