@@ -11,10 +11,10 @@ const RACINE = join(__dirname, "../../..");
 const SKILL = join(RACINE, ".claude/skills/ecran/SKILL.md");
 const CLAUDE = join(RACINE, "CLAUDE.md");
 
-/** Section « Charte des écrans » de CLAUDE.md (lot 6-ter). */
+/** Section « Charte des écrans » de la skill `ecran` (lot 6-ter, déplacée de CLAUDE.md le 02/12). */
 function charte(): string {
-  const texte = readFileSync(CLAUDE, "utf8");
-  const debut = texte.indexOf("## Charte des écrans");
+  const texte = readFileSync(SKILL, "utf8");
+  const debut = texte.indexOf("## 3. Charte des écrans");
   const fin = texte.indexOf("\n## ", debut + 1);
   return debut < 0 ? "" : texte.slice(debut, fin < 0 ? undefined : fin);
 }
@@ -34,7 +34,13 @@ function nomsCites(texte: string): string[] {
   return [...new Set(noms)];
 }
 
-describe("charte des écrans de CLAUDE.md (lot 6-ter)", () => {
+describe("charte des écrans de la skill « ecran » (lot 6-ter)", () => {
+  it("CLAUDE.md renvoie à la charte de la skill au lieu de la recopier", () => {
+    const claude = readFileSync(CLAUDE, "utf8");
+    expect(claude).toContain("skill `ecran`, § 3");
+    expect(claude).not.toContain("**Identité (I)**");
+  });
+
   it("reprend les règles de recette R1 à R11 et les exigences d'ergonomie E1 à E10", () => {
     const texte = charte();
     expect(texte).not.toBe("");

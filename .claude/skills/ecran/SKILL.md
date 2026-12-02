@@ -37,7 +37,68 @@ Chaque écran est soigné dès la première version : la recette du porteur du p
 
 ## 3. Charte des écrans
 
-La charte unique (identité, navigation, formulaires, boutons, textes, données, états, listes, qualité mesurée) est dans **`CLAUDE.md`, « Charte des écrans »** : codes I, N, F, B, T, D, S, L, Q, avec les règles de recette R1 à R11 et les exigences d'ergonomie E1 à E10 du porteur. Elle fait foi ; ce fichier n'en garde que la mise en œuvre (§ 1 et 2) et la procédure (§ 5 et 6).
+_Déplacée de `CLAUDE.md` le 02/12/2026 (elle n'est plus chargée à chaque session, seulement avec cette skill)._
+
+Une seule charte pour **tout écran, existant ou nouveau** : site public, pages de connexion (Keycloak), application, e-mails et PDF. Niveau visé : celui des grandes plateformes (GOV.UK, Stripe, GitHub, Linear). Chaque règle a un code, repris dans le **tableau de relecture** livré avant chaque recette (§ 6). Les règles de recette R1 à R11 et les exigences d'ergonomie E1 à E10 du porteur y sont reprises (entre parenthèses). Composants et noms de code : § 1 et 2 ci-dessus.
+
+**Identité (I)**
+- **I1 En-tête** : « République de Guinée · Travail – Justice – Solidarité · Ministère des Mines et de la Géologie » sur une ligne (repli propre à 375 px), puis la **bande aux couleurs nationales** (rouge, jaune, vert), identique sur le site, la connexion et l'application. Aucun logo officiel (règle 3).
+- **I2 Pied de page** commun au site : liens utiles (Catalogue, Vérifier un document, Aide), contact de l'assistance, choix de langue, mentions légales, conditions d'utilisation, confidentialité, mention « démonstration », bande aux couleurs nationales.
+- **I3 Langue** : choix toujours à la même place (site : à côté de « Accéder à mon espace » et au pied ; connexion : en haut ; application : menu de l'utilisateur) ; nom de chaque langue dans sa langue (E8).
+- **I4 Titre d'onglet** propre à chaque page : « <Page> · e-mine ».
+
+**Navigation (N)**
+- **N1 Page active** : un seul style sur le site et l’application (`classesLienNavigation`) : fond légèrement plus clair aux coins arrondis sur toute la ligne, texte en gras, icône dans la couleur d'accent, `aria-current="page"` ; jamais de barre latérale colorée.
+- **N2 Menu replié** : chaque icône affiche le nom de sa page en info-bulle, au survol **et** au focus clavier (rien seulement au survol, E5).
+- **N3 Repères** : lien d'évitement « Aller au contenu » en premier ; fil d'Ariane sur chaque page de détail ; focus toujours visible ; « Où suis-je, que dois-je faire, que se passe-t-il ensuite » (E2).
+- **N4 Barre du haut** : à 375 px, aucun texte coupé ; un titre qui ne tient pas est retiré (le titre de la page suffit).
+- **N5 Cloche** pour tous ; une notification ouvre l'écran qui la concerne selon le profil (R2).
+
+**Formulaires (F)**
+- **F1 Libellé** au-dessus du champ ; **astérisque collé au libellé** (« Prénom * »), jamais seul sur sa ligne ; « * champ obligatoire » une fois, en haut.
+- **F2 Aide** courte sous le libellé, avec un exemple concret (« Exemple : +224 620 00 00 00 ») ; exemples de recherche de 30 caractères au plus.
+- **F3 Erreur** sous le champ concerné, liée au champ (`aria-describedby`, `aria-invalid`), qui dit comment corriger ; jamais un message brut (E3).
+- **F4 Ordre et groupement** : ordre naturel de saisie ; champs liés sur une ligne à l'ordinateur (Prénom et Nom), un par ligne à 375 px.
+- **F5 Saisie assistée** : `type` et `autocomplete` justes (email, tel, given-name, new-password…) ; mot de passe : règles affichées avant la saisie, bouton « Afficher ».
+- **F6 Montants** saisis avec espaces (`ChampMontant`, R4) ; motifs avec aperçu avant confirmation (`ChampMotif`).
+
+**Boutons et actions (B)**
+- **B1 Un bouton principal** par écran ou par bloc, verbe précis (« Créer mon compte », « Déposer ma demande », jamais « Valider » seul) ; **un seul bouton par action** (R6).
+- **B2 Lien secondaire** (retour, annuler) sous le bouton principal, sans guillemets ni chevrons : « Retour à la connexion ».
+- **B3 Actions sensibles** confirmées, avec aperçu de ce qui sera envoyé ; cibles de 44 px (E5, E9).
+- **B4 Retour immédiat** : état de chargement sur le bouton, succès confirmé, écran à jour sans recharger (R1, E7).
+
+**Textes (T)**
+- **T1 Pour le profil connecté** : français correct, vouvoiement, phrases courtes, sans jargon ni code ; aucune phrase qui ne le concerne pas ; aucun clic inutile (E2, R9).
+- **T2 Accords** au singulier comme au pluriel, phrase entière (R5).
+- **T3 Typographie** : majuscule au premier mot seulement, guillemets « » pour citer un libellé, apostrophe ’, espaces insécables avant « : ; ? ! ».
+- **T4 Intitulés** officiels (« Directeur national des Mines », « Ministre », « Secrétaire général » : R10) ; libellés distincts pour des étapes distinctes (R11) ; statuts identiques partout (E9).
+- **T5 Bilingue** : tout texte en FR et EN, e-mails, PDF et pages Keycloak compris ; termes anglais du lexique (E8).
+- **T6 Un code n'est jamais affiché seul**, toujours avec son nom (R9).
+
+**Données (D)**
+- **D1 Montants** avec espaces et « GNF » (« 1 250 000 GNF »), débits « − 15 000 GNF » ; alignés à droite dans les tableaux et les PDF, chiffres tabulaires (R4).
+- **D2 Références** (DEM-, PAY-, REC-, RMB-, OR-, numéros de documents) insécables (R3), copiables (`BoutonCopier`).
+- **D3 Dates** JJ/MM/AAAA, heure de Conakry ; jamais un « aujourd'hui » seul ; temps d'attente à l'étape affiché à part.
+- **D4 Aucun doublon** d'information sur un écran (R7, E1) ; chaque montant ou statut s'explique lui-même (R9).
+- **D5 Tableaux de bord** : période sur chaque carte, carte qui ouvre la liste filtrée, chiffres calculés par l'API.
+
+**États (S)**
+- **S1 Chargement** : squelettes, jamais d'écran blanc (E3).
+- **S2 Vide** : dit pourquoi et propose l'action suivante par un bouton, jamais « Aucun élément » seul.
+- **S3 Premier usage** : un nouvel utilisateur voit un message de bienvenue, les premières étapes et l'action principale (« Déposer ma première demande ») ; aucun texte qui suppose un historique.
+- **S4 Erreur** expliquée, avec la solution ; jamais un message brut de l'API (E3).
+- **S5 Succès** confirmé, écran à jour sans recharger (R1).
+
+**Listes (L)**
+- **L1** Recherche instantanée, filtres métier avec leur nombre, tri, pagination, compteurs qui suivent les filtres (E4).
+- **L2** Ligne entière cliquable (vrai lien) ; un seul badge par ligne (`BadgeStatut`) ; colonne Actions jamais vide ; export CSV et PDF pour les agents (R8).
+
+**Qualité mesurée (Q)**
+- **Q1 Accessibilité** WCAG 2.1 AA (2.2 visé) : contrastes, clavier, lecteur d'écran ; **aucune violation axe** (`tests/e2e/specs/vitrine.spec.ts`, en CI) (E5).
+- **Q2 Mobile** : utilisable à 375 px, sans défilement horizontal ni texte coupé (E6).
+- **Q3 Performance** : page ≤ 3 s (cahier des charges ; objectif 2 s, E7), API ≤ 800 ms, recherche < 300 ms ; **Lighthouse ≥ 90** en performance, accessibilité et bonnes pratiques (`pnpm --filter @emine/e2e lighthouse`).
+- **Q4 Cohérence** : un seul système de composants, même élément = même forme, même place, même libellé (E1) ; toute donnée paramétrable passe par le circuit de validation (E9) ; une exigence incohérente est signalée avec une meilleure proposition (E10).
 
 ## 4. Exemples de la charte (lot 6-ter)
 
@@ -56,7 +117,7 @@ La charte unique (identité, navigation, formulaires, boutons, textes, données,
 
 ## 6. Relecture de la charte avant chaque recette
 
-Avant d'envoyer une recette au porteur, **relire soi-même chaque écran créé ou modifié** avec la charte de `CLAUDE.md`, sur les captures 1280 et 375 px (`pnpm recette:captures`, et pour le site, la connexion et l'investisseur : `E2E_CAPTURES=1 E2E_DOSSIER=apres pnpm --filter @emine/e2e exec playwright test vitrine`), puis livrer le tableau :
+Avant d'envoyer une recette au porteur, **relire soi-même chaque écran créé ou modifié** avec la charte du § 3, sur les captures 1280 et 375 px (`pnpm recette:captures`, et pour le site, la connexion et l'investisseur : `E2E_CAPTURES=1 E2E_DOSSIER=apres pnpm --filter @emine/e2e exec playwright test vitrine`), puis livrer le tableau :
 
 | Règle | Respectée | Écrans | Remarque |
 |---|---|---|---|

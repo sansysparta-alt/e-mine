@@ -7,7 +7,7 @@ description: Clôture d'un sprint ou d'un lot e-mine (contrôles finaux, docs/08
 
 ## 1. Contrôles finaux
 
-1. CI de chaque PR du sprint : `gh pr checks <n>` ; corriger tout échec sur sa branche.
+1. CI de chaque PR du sprint : `gh pr checks <n>` (par le sous-agent `executant`) ; corriger tout échec sur sa branche.
 2. Dernière branche de la pile : `pnpm e2e:fumee` si les services tournent (sinon l'E2E de la CI fait foi).
 3. Contrôler qu'aucune PR n'a d'ordre de fusion ambigu (base de chaque PR empilée).
 
@@ -44,4 +44,5 @@ description: Clôture d'un sprint ou d'un lot e-mine (contrôles finaux, docs/08
 ## 4. Rendre la main
 
 1. Dernière commande : `git switch main && git pull --ff-only` : la copie de travail est sur `main` à jour (le porteur lance `pnpm dev` depuis ce dossier). Si une branche avec migration a été sortie, vérifier `flyway_schema_history`.
-2. Terminer par : « Fusionne les PR dans cet ordre, fais les étapes de `docs/08`, puis tape `/clear` avant le sprint suivant. »
+2. Réécrire `.passation.md` : « Aucun sprint en cours » + PR à fusionner dans l'ordre + renvoi à `docs/08`.
+3. Terminer par : « Fusionne les PR dans cet ordre, fais les étapes de `docs/08`, puis tape `/clear` avant le sprint suivant. »
