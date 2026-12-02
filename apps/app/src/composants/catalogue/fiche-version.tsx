@@ -181,7 +181,11 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
             "instances",
             version.instances.length
               ? version.instances
-                  .map((i) => (langue === "en" && i.libelleEn ? i.libelleEn : i.libelle))
+                  .map(
+                    (i) =>
+                      (langue === "en" && i.libelleEn ? i.libelleEn : i.libelle) +
+                      (i.conforme ? ` (${t("conforme")})` : ""),
+                  )
                   .join(" · ")
               : t("aucuneInstance"),
             t("aide.instances"),

@@ -118,7 +118,7 @@ describe("avis des instances consultées et parapheur du SG (US-02.13)", () => {
         renvoyer={renvoyer}
       />,
     );
-    expect(screen.getByText(/Vous ne signez pas/)).toBeInTheDocument();
+    expect(screen.getByText(/le signataire \(Ministre\) pourra décider/)).toBeInTheDocument();
     fireEvent.click(
       screen.getByLabelText(/Renvoyer au service instructeur/, { selector: "input" }),
     );

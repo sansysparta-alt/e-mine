@@ -2,7 +2,7 @@
 
 import type { EtatCircuitDto, LigneInstanceDto, VisaParapheurDto } from "@emine/api-client";
 import { Alerte, Bouton, cn, Dialogue, type DocumentAffiche, formaterDate } from "@emine/ui";
-import { CircleCheck, CircleX, Clock, Eye, FileUp, Send, Undo2 } from "@emine/ui/icones";
+import { CircleCheck, CircleX, Clock, Eye, FileUp, Send } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
@@ -311,12 +311,7 @@ export function EnregistrerAvisInstance({
           </span>
         </legend>
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {(
-            [
-              { valeur: "favorable", Icone: CircleCheck },
-              { valeur: "defavorable", Icone: CircleX },
-            ] as const
-          ).map(({ valeur, Icone }) => (
+          {(["favorable", "defavorable"] as const).map((valeur) => (
             <label
               key={valeur}
               className={cn(
@@ -335,7 +330,6 @@ export function EnregistrerAvisInstance({
                 }}
                 className="size-5 accent-royal"
               />
-              <Icone aria-hidden="true" className="size-5" />
               {t(valeur)}
             </label>
           ))}
@@ -515,14 +509,12 @@ export function ParapheurSecretaireGeneral({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-texte-doux">{t("role", { signataire })}</p>
       <fieldset
         className="flex flex-col gap-3"
         aria-describedby={erreurAction ? `${id}-erreur-action` : undefined}
       >
         <legend className="mb-2 font-semibold">{t("choix")}</legend>
         {(["transmettre", "renvoyer"] as const).map((a) => {
-          const Icone = a === "transmettre" ? Send : Undo2;
           const choisi = action === a;
           return (
             <label
@@ -545,10 +537,7 @@ export function ParapheurSecretaireGeneral({
                 className="mt-1 size-5 shrink-0 accent-royal"
               />
               <span className="flex flex-col gap-1">
-                <span className="flex items-center gap-2 font-semibold">
-                  <Icone aria-hidden="true" className="size-5" />
-                  {t(`options.${a}`)}
-                </span>
+                <span className="font-semibold">{t(`options.${a}`)}</span>
                 <span className="text-sm text-texte-doux">
                   {t(`options.${a}Aide`, { signataire })}
                 </span>

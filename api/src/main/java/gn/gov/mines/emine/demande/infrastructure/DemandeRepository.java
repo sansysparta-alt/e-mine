@@ -715,6 +715,17 @@ public class DemandeRepository {
               .where(DOCUMENT_DELIVRE.DEMANDE_ID.eq(DEMANDE.ID))
               .and(DOCUMENT_DELIVRE.STATUT.eq(StatutDocument.non_valide)));
 
+  /** Sigle officiel de la fiche du dépôt (L7-Q4), à défaut celui de la fiche en vigueur. */
+  static final Field<String> SIGLE =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(VERSION_DOCUMENT.SIGLE)
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              TYPE_DOCUMENT.SIGLE,
+              TYPE_DOCUMENT.CODE)
+          .as("sigle_document");
+
   /** La fiche du dépôt demande l'avis d'au moins une instance consultée (V50). */
   static final Field<Boolean> INSTANCES_REQUISES =
       DSL.coalesce(
@@ -894,6 +905,7 @@ public class DemandeRepository {
             DEMANDE.DATE_DEPOT,
             DEMANDE.MOTIF_REJET,
             TYPE_DOCUMENT.CODE,
+            SIGLE,
             UTILISATEUR.ID,
             UTILISATEUR.PRENOM,
             UTILISATEUR.NOM,
@@ -938,6 +950,7 @@ public class DemandeRepository {
         r.get(DEMANDE.NUMERO),
         r.get(DEMANDE.STATUT).getLiteral(),
         r.get(TYPE_DOCUMENT.CODE),
+        r.get(SIGLE),
         new DemandeDetail.Demandeur(
             r.get(UTILISATEUR.ID),
             r.get(UTILISATEUR.PRENOM),

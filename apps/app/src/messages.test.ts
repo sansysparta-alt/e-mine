@@ -20,6 +20,19 @@ describe("traductions de l'application", () => {
     expect(ecartsTypographie(fr, en)).toEqual([]);
   });
 
+  it("temps d'attente : jamais « aujourd'hui » seul, la date ou une durée (charte D3)", () => {
+    for (const [messages, mot] of [
+      [fr, "aujourd"],
+      [en, "today"],
+    ] as const) {
+      const dates = messages.dates as Record<string, string>;
+      const fautifs = ["attente", "attenteMinistere", "attenteVous", "attenteDemandeur", "depuis"]
+        .filter((c) => dates[c]?.toLowerCase().includes(mot) || dates[c]?.includes("hier"))
+        .map((c) => `dates.${c}`);
+      expect(fautifs).toEqual([]);
+    }
+  });
+
   it("aucun texte vide", () => {
     const valeurs = (o: object): unknown[] =>
       Object.values(o).flatMap((v) => (typeof v === "object" && v ? valeurs(v) : [v]));

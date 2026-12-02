@@ -121,6 +121,8 @@ class CircuitDecretTest extends TestIntegration {
         .andExpect(jsonPath("$.parapheur").value("en-attente-avis"));
     mvc.perform(get(chemin(id, "")).with(guichet()))
         .andExpect(jsonPath("$.etapeCircuit").value("avis-instances"))
+        // Sigle officiel de la fiche du dépôt, affiché à la place du code (L7-Q4).
+        .andExpect(jsonPath("$.sigle").value("PR"))
         .andExpect(jsonPath("$.aTraiterParMoi").value(true));
     // L'avis du Service juridique pour le PR est enregistré par la CPDM, pas par la DNM.
     enregistrer(id, "SERVICE_JURIDIQUE", true, jeton(DNM, "DNM"))

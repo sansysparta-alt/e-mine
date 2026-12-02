@@ -243,7 +243,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
                 <option value="">{t("document.choisir")}</option>
                 {documents.map((d) => (
                   <option key={d.code} value={d.code}>
-                    {libelleDocument(d, langue)} ({d.code})
+                    {libelleDocument(d, langue)} ({d.sigle})
                   </option>
                 ))}
               </select>
@@ -316,7 +316,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
               </dd>
               <dt className="font-semibold">{t("document.type")}</dt>
               <dd>
-                {libelleDocument(document, langue)} ({document.code})
+                {libelleDocument(document, langue)} ({document.sigle})
               </dd>
               <dt className="font-semibold">{t("document.prefecture")}</dt>
               <dd>{demande.prefectureNom ?? t("document.nonPrecise")}</dd>

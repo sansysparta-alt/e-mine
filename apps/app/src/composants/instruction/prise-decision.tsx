@@ -2,7 +2,6 @@
 
 import type { ResultatDecisionDto } from "@emine/api-client";
 import { Alerte, Bouton, cn, Dialogue, formaterGnf } from "@emine/ui";
-import { CircleCheck, CircleX } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -46,7 +45,6 @@ type Sens = "favorable" | "rejet";
 export function PriseDecision({
   demandeId,
   numero,
-  signataire,
   droitsGnf,
   decider,
   serie,
@@ -121,7 +119,6 @@ export function PriseDecision({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-texte-doux">{t("signataire", { signataire })}</p>
       {favorablePossible ? null : (
         <Alerte nature="avertissement" titre={t("avisConforme.titre")}>
           {t("avisConforme.texte")}
@@ -134,7 +131,6 @@ export function PriseDecision({
         <legend className="mb-2 font-semibold">{t("sens")}</legend>
         <div className="grid grid-cols-1 gap-3">
           {sensPossibles.map((s) => {
-            const Icone = s === "favorable" ? CircleCheck : CircleX;
             const choisi = sens === s;
             return (
               <label
@@ -157,13 +153,8 @@ export function PriseDecision({
                   className="mt-1 size-5 shrink-0 accent-royal"
                 />
                 <span className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 font-semibold">
-                    <Icone
-                      aria-hidden="true"
-                      className={cn("size-5", s === "favorable" ? "text-succes" : "text-danger")}
-                    />
-                    {t(`options.${s}`)}
-                  </span>
+                  {/* Un seul signe par option : le bouton radio (pas d'icône à côté). */}
+                  <span className="font-semibold">{t(`options.${s}`)}</span>
                   <span className="text-sm text-texte-doux">{t(`options.${s}Aide`)}</span>
                 </span>
               </label>

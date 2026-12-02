@@ -57,6 +57,7 @@ function demande(id: number, statut: string, numero: string | null): DemandeDto 
     delaiDemarre: true,
     documentRevoque: false,
     etapeCircuit: null,
+    sigle: "PEX",
     avancement: null,
   };
 }

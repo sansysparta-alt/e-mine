@@ -136,16 +136,39 @@ async function ContenuATraiter({ searchParams }: Props) {
           taille: String(p.taille),
         }}
       />
-      <FiltresPastilles
-        libelle={t("filtre")}
-        options={groupes.map((g) => ({
-          valeur: g.cle,
-          libelle: t(`groupes.${g.cle}`),
-          href: adresse(g.cle),
-          actif: g.cle === p.groupe.cle,
-          nombre: totaux[g.cle] ?? 0,
-        }))}
-      />
+      {/* Charte L1 : « Tout » est la somme des files d'action ; les files d'information (frais
+          attendus) sont à part, pour ne pas laisser croire qu'elles en font partie. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+        <FiltresPastilles
+          libelle={t("filtre")}
+          options={groupes
+            .filter((g) => g.actionnable)
+            .map((g) => ({
+              valeur: g.cle,
+              libelle: t(`groupes.${g.cle}`),
+              href: adresse(g.cle),
+              actif: g.cle === p.groupe.cle,
+              nombre: totaux[g.cle] ?? 0,
+            }))}
+        />
+        {groupes.some((g) => !g.actionnable) ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-texte-doux">{t("pourInformation")}</span>
+            <FiltresPastilles
+              libelle={t("pourInformation")}
+              options={groupes
+                .filter((g) => !g.actionnable)
+                .map((g) => ({
+                  valeur: g.cle,
+                  libelle: t(`groupes.${g.cle}`),
+                  href: adresse(g.cle),
+                  actif: g.cle === p.groupe.cle,
+                  nombre: totaux[g.cle] ?? 0,
+                }))}
+            />
+          </div>
+        ) : null}
+      </div>
       {resultat.total === 0 ? (
         <EtatVide
           icone={Inbox}

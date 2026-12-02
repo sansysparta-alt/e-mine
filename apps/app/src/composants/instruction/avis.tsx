@@ -129,7 +129,7 @@ export function RendreAvis({ demandeId, numero, rendre, serie }: RendreAvisProps
           </span>
         </legend>
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {options.map(({ valeur, Icone }) => (
+          {options.map(({ valeur }) => (
             <label
               key={valeur}
               className={cn(
@@ -148,7 +148,6 @@ export function RendreAvis({ demandeId, numero, rendre, serie }: RendreAvisProps
                 }}
                 className="size-5 accent-royal"
               />
-              <Icone aria-hidden="true" className="size-5" />
               {t(valeur)}
             </label>
           ))}

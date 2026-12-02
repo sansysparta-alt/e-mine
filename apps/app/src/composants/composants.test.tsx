@@ -46,6 +46,7 @@ function demande(partiel: Partial<DemandeDto>): DemandeDto {
     delaiDemarre: true,
     documentRevoque: false,
     etapeCircuit: null,
+    sigle: "PEX",
     avancement: null,
     ...partiel,
   };

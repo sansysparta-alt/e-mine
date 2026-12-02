@@ -65,7 +65,7 @@ async function ContenuPaiementDemande({ params }: Props) {
   const langue = await getLocale();
   const description = [
     demande.numero,
-    document ? `${libelleDocument(document, langue)} (${document.code})` : null,
+    document ? `${libelleDocument(document, langue)} (${demande.sigle})` : null,
   ]
     .filter(Boolean)
     .join(" · ");

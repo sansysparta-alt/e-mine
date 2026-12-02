@@ -138,9 +138,9 @@ for (const { profil, email } of PROFILS) {
       ...[...(await adressesDuMenu(page)), ...PAGES_HORS_MENU].filter(
         (c) => CHEMINS.length === 0 || CHEMINS.some((prefixe) => c.startsWith(prefixe)),
       ),
-      // Fiche précise demandée pour les captures (« /demandes/42 », « /catalogue/PRE/modifier ») :
+      // Fiche ou file précise demandée pour les captures (« /demandes/42 », « /a-traiter?groupe=x ») :
       // ouverte directement, même hors du menu.
-      ...CHEMINS.filter((c) => /^\/[^/]+\/[^/]+/.test(c)),
+      ...CHEMINS.filter((c) => /^\/[^/?]+(\/[^/]+|\?)/.test(c)),
     ];
     for (const chemin of aVisiter) {
       if (visitees.has(chemin)) continue;

@@ -34,6 +34,8 @@ record DemandeDto(
     @Schema(nullable = true) String numero,
     String statut,
     String typeDocumentCode,
+    @Schema(description = "Sigle officiel du document (PR, PESI…), affiché à la place du code")
+        String sigle,
     Demandeur demandeur,
     @Schema(nullable = true) Short prefectureId,
     @Schema(nullable = true) String prefectureNom,
@@ -92,6 +94,7 @@ record DemandeDto(
         d.numero(),
         d.statut(),
         d.typeDocumentCode(),
+        d.sigle(),
         new Demandeur(
             d.demandeur().prenom(),
             d.demandeur().nom(),

@@ -437,7 +437,7 @@
       "agentFraisAttendus": "The filing fee has not been paid yet: you can declare the request admissible once it is paid. If the file cannot succeed, declare it inadmissible and give the reason.",
       "demandeurAttenteGuichet": "Filing fee paid. The one-stop shop officer is now reviewing your file; you will be informed of the decision.",
       "agentAttenteDecision": "Admissible request: the signatory’s decision ({signataire}) is awaited.",
-      "signataireDecider": "This request is admissible and you are its signatory. Review the file and the attached documents below, then sign your decision, favourable or rejection.",
+      "signataireDecider": "This request is admissible and you are its signatory. Review the file and the attachments below, then record your decision, favourable or rejection.",
       "signataireDelivrer": "The duties are paid: you can sign and issue the document. Check the file one last time.",
       "agentSansReponse": "The applicant did not answer in time: send a reminder or close the file.",
       "agentAttenteAvis": "The request is under technical review: the opinions required by the catalogue are pending.",
@@ -454,10 +454,13 @@
       "agentDroitsVerification": "The applicant has declared payment of the duties: it is being checked by the finance department.",
       "agentAvisInstances": "The document’s record requires the opinion of bodies that have no account. Record each opinion received, with its date, grounds and the copy of the signed opinion.",
       "agentAttenteAvisInstances": "The opinions of the consulted bodies are awaited; the processing department records them.",
-      "sgViser": "All required opinions are recorded. Check the file, then forward it to the signatory or send it back to the processing department.",
+      "sgViser": "All required opinions are recorded. Check the file before the signatory’s decision ({signataire}), then forward it to them or send it back to the processing department. You do not sign.",
       "agentAttenteVisa": "The file is being reviewed by the Secretary General, before the signatory’s decision ({signataire}).",
       "agentPresenter": "The Secretary General sent the file back to your department. Read the reason, do what is needed, then submit it again.",
-      "agentAttenteRenvoi": "The Secretary General sent the file back to the processing department, which will submit it to them again."
+      "agentAttenteRenvoi": "The Secretary General sent the file back to the processing department, which will submit it to them again.",
+      "demandeurAvisInstances": "You have nothing to do for now. The Ministry is collecting the opinions required for your file; the steps shown in the tracking follow, up to the signatory’s decision ({signataire}).",
+      "demandeurVisa": "You have nothing to do for now. The Secretary General is checking your file; the signatory ({signataire}) will then make their decision.",
+      "demandeurReprise": "You have nothing to do for now. The Ministry is resuming the check of your file before the signatory’s decision ({signataire})."
     },
     "fraisPayes": "Fee paid",
     "paiements": {
@@ -884,7 +887,6 @@
       }
     },
     "decision": {
-      "signataire": "You decide as the signatory designated in the catalogue for this document: {signataire}.",
       "sens": "Your decision",
       "sensRequis": "Choose a decision: approval or rejection.",
       "options": {
@@ -1012,7 +1014,7 @@
       }
     },
     "circuit": {
-      "titre": "{enregistres, plural, =0 {Opinions of the consulted bodies (none of {requis})} one {Opinions of the consulted bodies (# of {requis})} other {Opinions of the consulted bodies (# of {requis})}}",
+      "titre": "Opinions of consulted bodies ({enregistres}/{requis})",
       "enregistresPar": {
         "CPDM": "These bodies have no account: their opinions are recorded by the one-stop shop (CPDM), with a copy of the signed opinion.",
         "DNM": "These bodies have no account: their opinions are recorded by the National Directorate of Mines, with a copy of the signed opinion."
@@ -1053,7 +1055,6 @@
       },
       "parapheur": {
         "titre": "Secretary General’s review",
-        "role": "You check the file and the required opinions before the signatory’s decision ({signataire}). You do not sign.",
         "choix": "Your action",
         "choixRequis": "Choose: forward to the signatory or send back to the processing department.",
         "options": {
@@ -1524,7 +1525,8 @@
       "passeNFois": "{nombre, plural, one {Skipped # time} other {Skipped # times}}",
       "bloqueCourt": "Blocked · skipped {nombre, plural, one {# time} other {# times}}"
     },
-    "commencerSignataire": "{nombre, plural, one {View the document to sign} other {View the documents to sign}}"
+    "commencerSignataire": "{nombre, plural, one {View the document to sign} other {View the documents to sign}}",
+    "pourInformation": "For information:"
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1569,16 +1571,16 @@
   "dates": {
     "deposeeLe": "Submitted on {date}",
     "creeeLe": "Created on {date}",
-    "attente": "{jours, plural, =0 {Waiting since today} one {Waiting for # day} other {Waiting for # days}}",
+    "attente": "{jours, plural, =0 {Waiting for less than a day} one {Waiting for # day} other {Waiting for # days}}",
     "etapeDepuis": "At this step since",
     "horsDelai": "Catalogue time limit exceeded",
     "echeance": "{jours, plural, =0 {Due today} one {Due in # day} other {Due in # days}}",
     "delaiSuspendu": "Deadline suspended (additional information)",
     "delaiSuspenduDroits": "Time limit paused (duties due)",
-    "attenteMinistere": "{jours, plural, =0 {With the Ministry since today} one {With the Ministry for # day} other {With the Ministry for # days}}",
-    "attenteVous": "{jours, plural, =0 {Awaiting your action since today} one {Awaiting your action for # day} other {Awaiting your action for # days}}",
-    "attenteDemandeur": "{jours, plural, =0 {With the applicant since today} one {With the applicant for # day} other {With the applicant for # days}}",
-    "depuis": "{jours, plural, =0 {Since today, {heure}} =1 {Since yesterday, {heure}} other {Since {date} (# days)}}"
+    "attenteMinistere": "{jours, plural, =0 {With the Ministry for less than a day} one {With the Ministry for # day} other {With the Ministry for # days}}",
+    "attenteVous": "{jours, plural, =0 {Awaiting your action for less than a day} one {Awaiting your action for # day} other {Awaiting your action for # days}}",
+    "attenteDemandeur": "{jours, plural, =0 {With the applicant for less than a day} one {With the applicant for # day} other {With the applicant for # days}}",
+    "depuis": "{jours, plural, =0 {Since {date} at {heure} (less than a day)} one {Since {date} at {heure} (# day)} other {Since {date} (# days)}}"
   },
   "suivi": {
     "titre": "Request tracking",
@@ -1610,8 +1612,8 @@
       "avis": "Opinions pending: {profils}",
       "examenTechnique": "Technical review by the departments",
       "decision": "Decision pending: {signataire}",
-      "avisInstances": "Opinions awaited: {instances}",
-      "visa": "File checked before the decision: {signataire}",
+      "avisInstances": "{nombre, plural, one {# opinion awaited} other {# opinions awaited}}",
+      "visa": "Before the decision: {signataire}",
       "renvoi": "File being reworked by the processing department"
     }
   },
