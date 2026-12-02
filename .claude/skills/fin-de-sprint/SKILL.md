@@ -34,6 +34,8 @@ description: Clôture d'un sprint ou d'un lot e-mine (contrôles finaux, docs/08
 
 ## 3. Compte rendu (un seul message, court)
 
+Chaque PR a déjà son compte rendu en trois lignes (modèle `.github/pull_request_template.md`) ; celui du sprint les rassemble, sans détail technique (renvoi au corps des PR et à `docs/03`).
+
 - **Fait et prouvé** : critère d'acceptation ↔ test qui le prouve ↔ PR.
 - **Non fait** ou partiel, et pourquoi.
 - **Décisions prises seul** (renvoi au journal `docs/02` §6).

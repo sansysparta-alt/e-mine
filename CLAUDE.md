@@ -139,6 +139,8 @@ Avant chaque recette : tableau de relecture règle par règle (skill `ecran`, §
 
 **Git** : une branche et une PR par story (`us-xx.y-<sujet>`, `fix/…`, `tech/…`), Conventional Commits en français avec l'ID de story ; **piles de 3 PR au plus** (base indiquée dans la PR), recette intermédiaire après la première pile ; Claude pousse sa branche et ouvre la PR, puis enchaîne sans attendre la fusion.
 
+**Compte rendu de PR** (modèle `.github/pull_request_template.md`) : trois lignes, reprises telles quelles dans la réponse au porteur : 1) ce qui change ; 2) ce qui est déjà vérifié par les tests et la CI ; 3) ce que le porteur doit contrôler dans le navigateur, avec le compte et l'URL, ou « rien à contrôler ». Les détails techniques vont dans le corps de la PR ou `docs/03`, jamais dans la réponse.
+
 **Contrôles**
 - À chaque story : lint et tests **des modules touchés**, corrigés jusqu'au vert ; relire son diff ; **contre-épreuve** (une erreur volontaire fait échouer un test, puis l'annuler).
 - **Avant chaque push**, dès qu'un **texte partagé** (messages, notifications, erreurs), un **composant commun** (`packages/ui`) ou le **thème Keycloak** est touché : **suite complète du back et toutes les specs E2E** (`pnpm dev` arrêté : `pnpm verifier:complet` ; puis services démarrés : `pnpm e2e`) ; un écran mobile garde de la marge (contrôle à 320 px). Serveurs lancés pour un test : arrêtés après (L-17).
