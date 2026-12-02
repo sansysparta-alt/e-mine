@@ -65,6 +65,7 @@ function dossier(id: number, statut: string, fraisPayes = true): DemandeDto {
     motifSuspension: null,
     delaiDemarre: true,
     documentRevoque: false,
+    etapeCircuit: null,
     avancement: null,
   };
 }

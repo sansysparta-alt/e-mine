@@ -56,8 +56,8 @@ public class ServiceDecision {
    * @param peutDecider l'utilisateur courant est ce signataire et la demande est à décider
    * @param droitsGnf droits à payer après une décision favorable, vide s'il n'y en a pas
    * @param decision dernière décision rendue, s'il y en a une
-   * @param favorablePossible faux si un avis conforme est défavorable (Comité technique des
-   *     titres) : seul le rejet motivé reste possible
+   * @param favorablePossible faux si un avis conforme est défavorable (Comité technique des titres)
+   *     : seul le rejet motivé reste possible
    */
   public record EtatDecision(
       boolean aDecider,

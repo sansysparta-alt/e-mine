@@ -16,9 +16,8 @@ import java.util.Set;
  *       son avis sur les demandes à l'instruction (US-05.3) ;
  *   <li>tout agent qui instruit : relancer ou clore les compléments demandés par son profil restés
  *       sans réponse dans le délai (US-05.2) ;
- *   <li>agent d'un service instructeur (CPDM, DNM) : enregistrer les avis des instances
- *       consultées et présenter de nouveau les dossiers renvoyés par le Secrétaire général
- *       (US-02.13) ;
+ *   <li>agent d'un service instructeur (CPDM, DNM) : enregistrer les avis des instances consultées
+ *       et présenter de nouveau les dossiers renvoyés par le Secrétaire général (US-02.13) ;
  *   <li>Secrétaire général (droit « viser ») : transmettre au signataire ou renvoyer les dossiers
  *       au parapheur (US-02.13) ;
  *   <li>signataire (droit « signer », profil interne) : décider puis signer, seulement pour les
@@ -31,8 +30,9 @@ public final class RegleATraiter {
 
   private RegleATraiter() {}
 
-  /** Groupes « à traiter » du profil, dans l'ordre d'affichage. */
   /**
+   * Groupes « à traiter » du profil, dans l'ordre d'affichage.
+   *
    * @param rendDesAvis le catalogue désigne ce profil pour au moins un avis technique
    * @param serviceInstructeur le profil est celui des agents d'un service instructeur (CPDM, DNM)
    */

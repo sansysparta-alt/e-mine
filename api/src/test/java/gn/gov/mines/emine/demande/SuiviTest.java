@@ -54,6 +54,9 @@ class SuiviTest extends TestIntegration {
                     "paiement-frais",
                     "controle",
                     "instruction",
+                    // US-02.13 : avis des instances consultées et parapheur du Secrétaire général.
+                    "avis-instances",
+                    "visa",
                     "decision",
                     "paiement-droits",
                     "signe")))
@@ -68,12 +71,23 @@ class SuiviTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 "$.etapes[*].etat",
-                contains("faite", "faite", "faite", "faite", "faite", "faite", "en-cours")))
+                contains(
+                    "faite",
+                    "faite",
+                    "faite",
+                    "faite",
+                    "faite",
+                    "faite",
+                    "faite",
+                    "faite",
+                    "en-cours")))
         .andExpect(jsonPath("$.etapes[1].date").value(notNullValue()))
         .andExpect(jsonPath("$.etapes[2].date").value(nullValue()))
         .andExpect(jsonPath("$.etapes[3].date").value(notNullValue()))
         .andExpect(jsonPath("$.etapes[4].date").value(notNullValue()))
-        .andExpect(jsonPath("$.etapes[5].date").value(notNullValue()));
+        .andExpect(jsonPath("$.etapes[5].date").value(notNullValue()))
+        .andExpect(jsonPath("$.etapes[6].date").value(notNullValue()))
+        .andExpect(jsonPath("$.etapes[7].date").value(notNullValue()));
   }
 
   @Test

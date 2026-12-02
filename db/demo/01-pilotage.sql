@@ -75,9 +75,14 @@ BEGIN
         idx := idx + 1;
       END LOOP;
       SELECT * INTO td FROM type_document WHERE code = codes[idx];
+      -- Dossiers déposés avant le circuit du décret dans la plateforme (V50, US-02.13) : la
+      -- dernière fiche sans avis d'instance ni parapheur, celle de leur dépôt (aucun avis
+      -- d'instance n'est inventé) ; à défaut, la fiche en vigueur.
       SELECT * INTO ver FROM version_document
-       WHERE type_document_id = td.id AND statut = 'publiee' AND actif
-       ORDER BY numero DESC LIMIT 1;
+       WHERE type_document_id = td.id AND statut IN ('publiee', 'remplacee') AND actif
+       ORDER BY (cardinality(avis_instances) = 0 AND NOT visa_secretaire_general) DESC,
+                (statut = 'publiee') DESC, numero DESC
+       LIMIT 1;
       CONTINUE WHEN ver.id IS NULL;
 
       depot := date_trunc('month', now() AT TIME ZONE 'Africa/Conakry') AT TIME ZONE 'Africa/Conakry'

@@ -134,9 +134,14 @@ for (const { profil, email } of PROFILS) {
 
     await stabiliser(page);
     const visitees = new Set<string>();
-    const aVisiter = [...(await adressesDuMenu(page)), ...PAGES_HORS_MENU].filter(
-      (c) => CHEMINS.length === 0 || CHEMINS.some((prefixe) => c.startsWith(prefixe)),
-    );
+    const aVisiter = [
+      ...[...(await adressesDuMenu(page)), ...PAGES_HORS_MENU].filter(
+        (c) => CHEMINS.length === 0 || CHEMINS.some((prefixe) => c.startsWith(prefixe)),
+      ),
+      // Fiche précise demandée pour les captures (« /demandes/42 », « /catalogue/PRE/modifier ») :
+      // ouverte directement, même hors du menu.
+      ...CHEMINS.filter((c) => /^\/[^/]+\/[^/]+/.test(c)),
+    ];
     for (const chemin of aVisiter) {
       if (visitees.has(chemin)) continue;
       visitees.add(chemin);

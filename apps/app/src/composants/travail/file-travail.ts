@@ -8,6 +8,8 @@ export const CLES_GROUPE = [
   "tout",
   "a-examiner",
   "avis-a-rendre",
+  "avis-instances",
+  "au-parapheur",
   "sans-reponse",
   "frais-attendus",
   "a-decider",
@@ -48,6 +50,9 @@ export type CompteurATraiter = { total: number; groupes: { cle: string; nombre: 
 const CLES_AGENT: readonly string[] = [
   "a-examiner",
   "avis-a-rendre",
+  // US-02.13 : avis des instances consultées (service instructeur), parapheur du SG.
+  "avis-instances",
+  "au-parapheur",
   "sans-reponse",
   "a-decider",
   "a-signer",
@@ -139,6 +144,9 @@ const RESULTATS = [
   "en_instruction",
   "avis",
   "avis_rendu",
+  "transmise",
+  "renvoyee",
+  "presentee",
 ] as const;
 export type ResultatAction = (typeof RESULTATS)[number];
 const NUMERO = /^DEM-\d{4}-\d{6}$/;

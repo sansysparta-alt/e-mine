@@ -451,7 +451,13 @@
       },
       "demandeurPaiementVerification": "Your payment is being checked by the finance department. A transfer is confirmed once the bank statement is received; you will be notified. There is nothing for you to do for now.",
       "agentPaiementVerification": "The applicant has declared payment of the filing fee: it is being checked by the finance department. You can declare the request admissible once it is confirmed.",
-      "agentDroitsVerification": "The applicant has declared payment of the duties: it is being checked by the finance department."
+      "agentDroitsVerification": "The applicant has declared payment of the duties: it is being checked by the finance department.",
+      "agentAvisInstances": "The document’s record requires the opinion of bodies that have no account. Record each opinion received, with its date, grounds and the copy of the signed opinion.",
+      "agentAttenteAvisInstances": "The opinions of the consulted bodies are awaited; the processing department records them.",
+      "sgViser": "All required opinions are recorded. Check the file, then forward it to the signatory or send it back to the processing department.",
+      "agentAttenteVisa": "The file is being reviewed by the Secretary General, before the signatory’s decision ({signataire}).",
+      "agentPresenter": "The Secretary General sent the file back to your department. Read the reason, do what is needed, then submit it again.",
+      "agentAttenteRenvoi": "The Secretary General sent the file back to the processing department, which will submit it to them again."
     },
     "fraisPayes": "Fee paid",
     "paiements": {
@@ -916,6 +922,10 @@
         "par": "By",
         "motif": "Reason",
         "observations": "Remarks"
+      },
+      "avisConforme": {
+        "titre": "Only a reasoned rejection is possible",
+        "texte": "The Technical Committee on Mining Titles gave an unfavourable opinion. Its opinion is binding: the decision can only be a reasoned rejection."
       }
     },
     "complement": {
@@ -999,6 +1009,87 @@
           "court": "Give the grounds for your opinion in at least 10 characters: the signatory will read them.",
           "long": "The grounds exceed 2000 characters: please shorten them."
         }
+      }
+    },
+    "circuit": {
+      "titre": "{enregistres, plural, =0 {Opinions of the consulted bodies (none of {requis})} one {Opinions of the consulted bodies (# of {requis})} other {Opinions of the consulted bodies (# of {requis})}}",
+      "enregistresPar": {
+        "CPDM": "These bodies have no account: their opinions are recorded by the one-stop shop (CPDM), with a copy of the signed opinion.",
+        "DNM": "These bodies have no account: their opinions are recorded by the National Directorate of Mines, with a copy of the signed opinion."
+      },
+      "conforme": "binding opinion",
+      "attendu": "opinion awaited",
+      "favorable": "favourable",
+      "defavorable": "unfavourable",
+      "enregistre": "Opinion of {date}, recorded by {agent} on {le}",
+      "voirCopie": "View the copy of the opinion",
+      "enregistrer": {
+        "titre": "Record an opinion",
+        "obligatoires": "* required field",
+        "instance": "Consulted body",
+        "sens": "Opinion",
+        "favorable": "Favourable",
+        "defavorable": "Unfavourable",
+        "date": "Date of the opinion",
+        "motif": "Grounds of the opinion",
+        "motifAide": "Summarise the body’s opinion, 10 to 2,000 characters. Example: work programme compliant, sufficient budget.",
+        "fichier": "Copy of the signed opinion",
+        "fichierAide": "PDF, JPG or PNG, 10 MB at most. The copy stays internal to the Ministry.",
+        "choisi": "Selected file: {nom}",
+        "bouton": "Record the opinion",
+        "enCours": "Recording…",
+        "echec": "The opinion was not recorded",
+        "succes": "Opinion recorded: {instance}",
+        "succesSuite": "It can no longer be changed. Once all required opinions are recorded, the file goes to the Secretary General if they must review it, otherwise to the signatory.",
+        "erreurs": {
+          "instance": "Choose the body whose opinion you are recording.",
+          "sens": "Choose the opinion: favourable or unfavourable.",
+          "date": "Enter the date of the opinion, as DD/MM/YYYY.",
+          "dateFuture": "The date of the opinion cannot be after today.",
+          "fichier": "Attach the copy of the signed opinion (PDF, JPG or PNG).",
+          "format": "This file is not accepted: choose a PDF, JPG or PNG.",
+          "taille": "This file exceeds 10 MB: reduce it or scan it at a lower resolution."
+        }
+      },
+      "parapheur": {
+        "titre": "Secretary General’s review",
+        "role": "You check the file and the required opinions before the signatory’s decision ({signataire}). You do not sign.",
+        "choix": "Your action",
+        "choixRequis": "Choose: forward to the signatory or send back to the processing department.",
+        "options": {
+          "transmettre": "Forward to the signatory",
+          "transmettreAide": "The file is complete: the signatory ({signataire}) will be able to decide.",
+          "renvoyer": "Send back to the processing department",
+          "renvoyerAide": "The department reworks what you indicate, then submits the file to you again."
+        },
+        "motif": "Reason for sending back",
+        "motifAide": "State precisely what must be redone, 10 to 2,000 characters. Example: copy of the legal opinion unreadable.",
+        "apercu": "Preview: the processing department will read this reason",
+        "boutonTransmettre": "Forward to the signatory",
+        "boutonRenvoyer": "Send back to the processing department",
+        "enCours": "Sending…",
+        "echec": "The action was not recorded",
+        "confirmation": {
+          "titreTransmission": "Forward request {numero} to the signatory?",
+          "titreRenvoi": "Send request {numero} back to the processing department?",
+          "transmission": "The signatory ({signataire}) will be able to make their decision. This action is logged.",
+          "renvoi": "The processing department will read this reason. This action is logged.",
+          "annuler": "Cancel",
+          "confirmer": "Confirm"
+        },
+        "historique": "Secretary General’s review",
+        "actions": {
+          "transmise": "Forwarded to the signatory by {auteur} on {date}",
+          "renvoyee": "Sent back to the processing department by {auteur} on {date}, for this reason:",
+          "presentee": "Submitted again by {auteur} on {date}"
+        }
+      },
+      "presenter": {
+        "explication": "The Secretary General sent this file back to you. Do what is needed, then submit it to them again.",
+        "motif": "Reason for sending back",
+        "bouton": "Submit again to the Secretary General",
+        "enCours": "Sending…",
+        "echec": "The file was not submitted"
       }
     }
   },
@@ -1332,7 +1423,9 @@
       "a-decider": "Decisions to sign",
       "a-signer": "To sign and issue",
       "sans-reponse": "No answer",
-      "avis-a-rendre": "Opinions to give"
+      "avis-a-rendre": "Opinions to give",
+      "avis-instances": "Opinions of consulted bodies",
+      "au-parapheur": "For review"
     },
     "commencer": "{nombre, plural, one {Start processing (#)} other {Start processing (#)}}",
     "continuer": "{nombre, plural, one {Continue: # file left} other {Continue: # files left}}",
@@ -1350,7 +1443,9 @@
       "a-decider": "Admissible requests you sign: sign your decision, favourable or rejection.",
       "a-signer": "Duties paid: sign and issue the document.",
       "sans-reponse": "Additional information requested by your service with no answer after the 5-day deadline: remind the applicant or close the file.",
-      "avis-a-rendre": "Requests under review for which the catalogue requires your service’s opinion: give a reasoned opinion, or request additional information."
+      "avis-a-rendre": "Requests under review for which the catalogue requires your service’s opinion: give a reasoned opinion, or request additional information.",
+      "avis-instances": "Requests for which your department records the opinions of the Technical Committee, the National Mining Commission or the Legal Department, and files sent back by the Secretary General.",
+      "au-parapheur": "Files of a document signed by the Minister or the President of the Republic, with all required opinions: forward to the signatory or send back to the processing department."
     },
     "colonnes": {
       "numero": "Number",
@@ -1368,7 +1463,9 @@
       "a-decider": "No decision to sign",
       "a-signer": "No document to sign",
       "description": "New files will appear here as soon as they await your action.",
-      "recherche": "No file matches this search"
+      "recherche": "No file matches this search",
+      "avis-instances": "No opinion to record",
+      "au-parapheur": "No file for review"
     },
     "fait": {
       "recevable": "Request {numero} declared admissible.",
@@ -1380,7 +1477,10 @@
       "relance": "Applicant reminded for request {numero}: new 5-day deadline.",
       "en_instruction": "Request {numero} declared admissible: it moves on to technical review.",
       "avis": "Opinion saved for request {numero}.",
-      "avis_rendu": "Opinion saved for request {numero}: all opinions are in, the decision now lies with the signatory."
+      "avis_rendu": "Opinion saved for request {numero}: all opinions are in, the decision now lies with the signatory.",
+      "transmise": "Request {numero} forwarded to the signatory.",
+      "renvoyee": "Request {numero} sent back to the processing department.",
+      "presentee": "Request {numero} submitted again to the Secretary General."
     },
     "serie": {
       "libelle": "Batch processing",
@@ -1392,7 +1492,9 @@
         "frais-attendus": "Fee pending",
         "a-decider": "Decisions to sign",
         "a-signer": "Documents to sign and issue",
-        "signataire": "Documents to sign"
+        "signataire": "Documents to sign",
+        "avis-instances": "Opinions of consulted bodies",
+        "au-parapheur": "Files for review"
       },
       "progression": "{titre}: {position} of {total}",
       "progressionHorsFile": "{titre}: {reste}",
@@ -1455,7 +1557,13 @@
       "sansReponse": "No answer",
       "avisARendre": "Opinion to give",
       "documentRevoque": "Document revoked",
-      "paiementEnVerification": "Payment being checked"
+      "paiementEnVerification": "Payment being checked",
+      "avisInstancesAEnregistrer": "Opinions to record",
+      "avisInstancesAttendus": "Opinions awaited",
+      "aViser": "To review",
+      "auParapheur": "Under review",
+      "aPresenter": "To submit again",
+      "renvoye": "Sent back to the department"
     }
   },
   "dates": {
@@ -1482,7 +1590,9 @@
       "instruction": "Review",
       "decision": "Decision",
       "paiement-droits": "Duties payment",
-      "signe": "Signed document"
+      "signe": "Signed document",
+      "avis-instances": "Opinions of consulted bodies",
+      "visa": "Secretary General’s review"
     },
     "etats": {
       "faiteLe": "on {date}",
@@ -1499,7 +1609,10 @@
     "precisions": {
       "avis": "Opinions pending: {profils}",
       "examenTechnique": "Technical review by the departments",
-      "decision": "Decision pending: {signataire}"
+      "decision": "Decision pending: {signataire}",
+      "avisInstances": "Opinions awaited: {instances}",
+      "visa": "File checked before the decision: {signataire}",
+      "renvoi": "File being reworked by the processing department"
     }
   },
   "notifications": {
@@ -1633,7 +1746,9 @@
         "categorie": "Category",
         "serviceRegistre": "Register",
         "valeursProvisoires": "Provisional values",
-        "dureeValiditeMois": "Validity period"
+        "dureeValiditeMois": "Validity period",
+        "instances": "Opinions of consulted bodies",
+        "visaSecretaireGeneral": "Secretary General’s review"
       },
       "changements": {
         "champ": "Item",
@@ -1686,7 +1801,9 @@
         "signataire": "Authority that decides and signs the document.",
         "avis": "Departments that give a reasoned opinion before the decision.",
         "tarifs": "Amounts paid by the applicant, in Guinean francs.",
-        "dureeValiditeMois": "The issued document shows its end date. After that date, public verification shows it as expired."
+        "dureeValiditeMois": "The issued document shows its end date. After that date, public verification shows it as expired.",
+        "instances": "Bodies with no account: their opinion is recorded by the processing department, with its copy, before the decision.",
+        "visaSecretaireGeneral": "Follows the signatory: documents of the Minister and of the President of the Republic go through the Secretary General before the decision."
       },
       "sections": {
         "document": "Document",
@@ -1701,7 +1818,13 @@
       "publieeLe": "Published on {date}.",
       "versionInitialeDatee": "Initial catalogue version, published on {date}.",
       "mois": "{n, plural, one {# month} other {# months}}",
-      "aConfirmer": "To be confirmed by the Ministry (no end date until it is set)"
+      "aConfirmer": "To be confirmed by the Ministry (no end date until it is set)",
+      "aucuneInstance": "No consulted body",
+      "conforme": "binding opinion",
+      "visa": {
+        "oui": "Yes, before the signatory’s decision",
+        "non": "No"
+      }
     },
     "decision": {
       "approuver": "Validate",
@@ -1770,7 +1893,8 @@
         "instruitPar": "Department that reviews the file, as shown to applicants.",
         "piecesEn": "One translation per line, in the same order as the French documents. Empty: English-speaking users see the French.",
         "sigle": "Shown everywhere instead of the technical code, which never changes. Example: PESI",
-        "dureeValiditeMois": "In months, from 1 to 600. Example: 180 for 15 years. Leave empty if the period is still to be confirmed: the document will have no end date."
+        "dureeValiditeMois": "In months, from 1 to 600. Example: 180 for 15 years. Leave empty if the period is still to be confirmed: the document will have no end date.",
+        "instances": "Their opinions are recorded by the processing department (CPDM or DNM), with the copy of the signed opinion. An unfavourable opinion of the Technical Committee only allows a reasoned rejection."
       },
       "actif": "This document can be requested (in the catalogue)",
       "signataireChange": {
@@ -1812,7 +1936,11 @@
         "mois": "months"
       },
       "valeursProvisoires": "Provisional required files, processing time and fees, to be confirmed by the Ministry (validity period excluded)",
-      "champObligatoire": "required field"
+      "champObligatoire": "required field",
+      "visa": {
+        "avec": "Documents of this signatory go through the Secretary General’s review before the decision.",
+        "sans": "Documents of this signatory do not go through the Secretary General’s review."
+      }
     },
     "categories": {
       "TITRES_CPDM": "Mining titles (CPDM)",

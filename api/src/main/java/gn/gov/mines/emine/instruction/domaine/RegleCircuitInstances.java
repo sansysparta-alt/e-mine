@@ -25,7 +25,8 @@ import java.util.Set;
 public final class RegleCircuitInstances {
 
   /** Statuts où les avis des instances s'enregistrent (avant la décision). */
-  public static final Set<String> STATUTS_AVIS = Set.of("recevable", "en_instruction", "avis_rendu");
+  public static final Set<String> STATUTS_AVIS =
+      Set.of("recevable", "en_instruction", "avis_rendu");
 
   /** Dernière action du parapheur : transmis au signataire. */
   public static final String TRANSMISE = "transmise";

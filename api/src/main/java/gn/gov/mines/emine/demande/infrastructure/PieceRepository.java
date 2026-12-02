@@ -20,8 +20,8 @@ public class PieceRepository {
   private final DSLContext dsl;
 
   /**
-   * Pièces du dossier : le justificatif d'un virement (US-04.7) appartient au paiement, la copie
-   * de l'avis d'une instance (US-02.13) au circuit interne du Ministère.
+   * Pièces du dossier : le justificatif d'un virement (US-04.7) appartient au paiement, la copie de
+   * l'avis d'une instance (US-02.13) au circuit interne du Ministère.
    */
   private static final org.jooq.Condition PIECES_DU_DOSSIER =
       PIECE_JOINTE.TYPE_PIECE.notIn(Piece.JUSTIFICATIF_VIREMENT, Piece.COPIE_AVIS_INSTANCE);

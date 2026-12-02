@@ -18,6 +18,8 @@ const pex: TypeDocumentDto = {
   serviceRegistre: "CPDM",
   valeursProvisoires: false,
   dureeValiditeMois: 6,
+  avisInstances: [],
+  visaSecretaireGeneral: false,
   libelleFr: "Permis d'exploitation",
   libelleEn: null,
   famille: { code: "TITRES", libelle: "Titres miniers" },
@@ -65,6 +67,7 @@ function demande(partiel: Partial<DemandeDto> = {}): DemandeDto {
     motifSuspension: null,
     delaiDemarre: true,
     documentRevoque: false,
+    etapeCircuit: null,
     avancement: null,
     ...partiel,
   };

@@ -82,6 +82,8 @@ class RecevabiliteTest extends TestIntegration {
                 + demande);
       }
       changerStatut(c, demande, "avis_rendu");
+      // US-02.13 : avis des instances consultées et parapheur du Secrétaire général (V51).
+      gn.gov.mines.emine.support.DemandesDeTest.circuitDuDecret(demande);
       changerStatut(c, demande, "decision");
       payer(c, demande, "DROITS", 15_000_000);
       assertThat(statut(c, demande)).isEqualTo("droits_payes");

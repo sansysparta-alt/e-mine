@@ -230,11 +230,21 @@ public class VersionDocumentRepository {
 
   private Map<Short, VersionFiche.InstanceConsultee> instancesParId() {
     Map<Short, VersionFiche.InstanceConsultee> parId = new java.util.LinkedHashMap<>();
-    dsl.select(INSTANCE_AVIS.ID, INSTANCE_AVIS.CODE, INSTANCE_AVIS.LIBELLE_FR)
+    dsl.select(
+            INSTANCE_AVIS.ID,
+            INSTANCE_AVIS.CODE,
+            INSTANCE_AVIS.LIBELLE_FR,
+            INSTANCE_AVIS.LIBELLE_EN,
+            INSTANCE_AVIS.CONFORME)
         .from(INSTANCE_AVIS)
         .orderBy(INSTANCE_AVIS.ORDRE)
         .fetch()
-        .forEach(r -> parId.put(r.value1(), new VersionFiche.InstanceConsultee(r.value2(), r.value3())));
+        .forEach(
+            r ->
+                parId.put(
+                    r.value1(),
+                    new VersionFiche.InstanceConsultee(
+                        r.value2(), r.value3(), r.value4(), r.value5())));
     return parId;
   }
 

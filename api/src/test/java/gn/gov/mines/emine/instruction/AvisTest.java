@@ -102,6 +102,8 @@ class AvisTest extends TestIntegration {
                 .value("Plan de restauration insuffisant sur la zone nord."))
         .andExpect(jsonPath("$.requis[0].auteur").value("Nènè Sow"))
         .andExpect(jsonPath("$.requis[1].favorable").value(true));
+    // US-02.13 : avis des instances consultées et parapheur du Secrétaire général (V51).
+    DemandesDeTest.circuitDuDecret(id);
     mvc.perform(get(decision(id)).with(ministre()))
         .andExpect(jsonPath("$.aDecider").value(true))
         .andExpect(jsonPath("$.peutDecider").value(true));
@@ -158,9 +160,12 @@ class AvisTest extends TestIntegration {
   void laFileATraiterDonneAuxAvisLeurGroupeEtLaissExamenAuGuichet() throws Exception {
     long id = pexRecevableParLeGuichet();
     mvc.perform(get("/api/v1/demandes/a-traiter").with(dnm()))
-        .andExpect(jsonPath("$.groupes[*].cle", contains("avis-a-rendre", "sans-reponse")));
+        .andExpect(
+            jsonPath(
+                "$.groupes[*].cle", contains("avis-a-rendre", "avis-instances", "sans-reponse")));
     mvc.perform(get("/api/v1/demandes/a-traiter").with(jeton(GUICHET, "GUICHET")))
-        .andExpect(jsonPath("$.groupes[*].cle", contains("a-examiner", "sans-reponse")));
+        .andExpect(
+            jsonPath("$.groupes[*].cle", contains("a-examiner", "avis-instances", "sans-reponse")));
     mvc.perform(
             get("/api/v1/demandes")
                 .param("groupe", "avis-a-rendre")

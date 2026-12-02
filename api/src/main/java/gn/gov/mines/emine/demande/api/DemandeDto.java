@@ -65,6 +65,14 @@ record DemandeDto(
         boolean documentRevoque,
     @Schema(
             nullable = true,
+            allowableValues = {"avis-instances", "renvoi", "visa"},
+            description =
+                "Demande qui attend la décision (US-02.13) : avis des instances consultées à"
+                    + " enregistrer, dossier renvoyé par le Secrétaire général au service"
+                    + " instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon")
+        String etapeCircuit,
+    @Schema(
+            nullable = true,
             description =
                 "Étape en cours dans le circuit (« Étape 3 sur 6 »), d'après la frise de suivi ;"
                     + " dernière étape pour une demande délivrée ; absente pour un brouillon, une"
@@ -110,6 +118,7 @@ record DemandeDto(
         d.motifSuspension(),
         d.delaiDemarre(),
         d.documentRevoque(),
+        d.circuit() == null ? null : d.circuit().etapeEnCours(),
         d.avancement() == null
             ? null
             : new Avancement(d.avancement().etape(), d.avancement().total()));

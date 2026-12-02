@@ -80,9 +80,9 @@ public final class RegleFiche {
    *
    * @param champ {@code sigle}, {@code libelleFr}, {@code libelleEn}, {@code pieces}, {@code
    *     piecesEn}, {@code delaiJours}, {@code instruitPar}, {@code instruitParEn}, {@code
-   *     signataire}, {@code avis}, {@code instances}, {@code categorie}, {@code serviceRegistre}, {@code actif},
-   *     {@code fraisDossierGnf}, {@code droitsGnf}, {@code attestationGnf} (montants en GNF
-   *     entiers) ou {@code valeursProvisoires}
+   *     signataire}, {@code avis}, {@code instances}, {@code categorie}, {@code serviceRegistre},
+   *     {@code actif}, {@code fraisDossierGnf}, {@code droitsGnf}, {@code attestationGnf} (montants
+   *     en GNF entiers) ou {@code valeursProvisoires}
    * @param avant valeur de la fiche de référence, en texte ({@code null} si vide)
    * @param apres valeur proposée, en texte ({@code null} si vide)
    */

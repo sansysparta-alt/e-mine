@@ -85,7 +85,8 @@ class ATraiterTest extends TestIntegration {
   @Test
   void leGuichetExamineLesDemandesDontLesFraisSontPayes() throws Exception {
     Map<String, List<Long>> groupes = verifierCoherence(jeton(GUICHET, "GUICHET"));
-    assertThat(groupes.keySet()).containsExactly("a-examiner", "sans-reponse");
+    // US-02.13 : le guichet (CPDM) enregistre aussi les avis des instances consultées.
+    assertThat(groupes.keySet()).containsExactly("a-examiner", "avis-instances", "sans-reponse");
     assertThat(groupes.get("a-examiner")).contains(aExaminer).doesNotContain(fraisDus, pexADecider);
   }
 

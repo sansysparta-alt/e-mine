@@ -28,8 +28,8 @@ public enum GroupeATraiter {
   AVIS_A_RENDRE("avis-a-rendre"),
   /**
    * Agent du service instructeur de la fiche (CPDM, DNM) : avis d'une instance consultée à
-   * enregistrer (Comité technique, Commission nationale, Service juridique), ou dossier renvoyé
-   * par le Secrétaire général à présenter de nouveau (US-02.13).
+   * enregistrer (Comité technique, Commission nationale, Service juridique), ou dossier renvoyé par
+   * le Secrétaire général à présenter de nouveau (US-02.13).
    */
   AVIS_INSTANCES("avis-instances"),
   /**

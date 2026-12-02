@@ -131,15 +131,9 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION fn_version_document_publier() FROM PUBLIC;
 
--- Reprise des versions existantes (champ nouveau, encadrée comme V41 et V47) : le parapheur suit
--- l'intitulé du signataire de chaque version. Les demandes déjà déposées gardent leur version, mais
--- aucune n'exige d'avis d'instance : seules les nouvelles versions ci-dessous en demandent.
-ALTER TABLE version_document DISABLE TRIGGER USER;
-UPDATE version_document v
-   SET visa_secretaire_general = ts.visa_secretaire_general
-  FROM titre_signataire ts
- WHERE ts.libelle = fn_titre_officiel(v.signe_par) AND ts.visa_secretaire_general;
-ALTER TABLE version_document ENABLE TRIGGER USER;
+-- Versions existantes : inchangées (parapheur et avis d'instance à faux et vide). Une demande garde
+-- la fiche de son dépôt : les dossiers déjà déposés vont à leur terme sans ces nouvelles étapes ;
+-- seules les nouvelles versions ci-dessous les demandent.
 
 -- 3. Valeurs initiales : une nouvelle version publiée et motivée des fiches concernées --------------
 ALTER TABLE version_document DISABLE TRIGGER trg_version_document_controle;

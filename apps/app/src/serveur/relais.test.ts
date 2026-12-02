@@ -1,4 +1,4 @@
-import { identifiant, origineAutorisee } from "./relais";
+import { codeInstance, identifiant, origineAutorisee } from "./relais";
 
 describe("relais BFF", () => {
   const app = "http://localhost:3001";
@@ -25,5 +25,11 @@ describe("relais BFF", () => {
     expect(identifiant("42")).toBe("42");
     expect(identifiant("../admin")).toBeNull();
     expect(identifiant("1;2")).toBeNull();
+  });
+
+  it("ne relaie que des codes d'instance consultée (US-02.13)", () => {
+    expect(codeInstance("COMITE_TECHNIQUE")).toBe("COMITE_TECHNIQUE");
+    expect(codeInstance("../copie")).toBeNull();
+    expect(codeInstance("comite")).toBeNull();
   });
 });

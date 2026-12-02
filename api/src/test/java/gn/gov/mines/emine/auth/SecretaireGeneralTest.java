@@ -53,7 +53,7 @@ class SecretaireGeneralTest extends TestIntegration {
                     + " JOIN permission pm ON pm.id = pp.permission_id"
                     + " WHERE p.code = 'SECRETAIRE_GENERAL' ORDER BY pm.code",
                 String.class))
-        .containsExactly("CADASTRE_LECTURE", "CONSULTER", "VERIFIER");
+        .containsExactly("CADASTRE_LECTURE", "CONSULTER", "VERIFIER", "VISER");
   }
 
   @Test

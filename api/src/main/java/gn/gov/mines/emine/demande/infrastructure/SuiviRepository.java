@@ -76,13 +76,11 @@ public class SuiviRepository {
     Field<Instant> instancesLe =
         DSL.field(
             "(SELECT c.dernier_avis_le FROM fn_circuit_instances({0}) c)",
-            SQLDataType.INSTANT,
-            DEMANDE.ID);
+            SQLDataType.INSTANT, DEMANDE.ID);
     Field<Instant> visaLe =
         DSL.field(
             "(SELECT c.transmise_le FROM fn_circuit_instances({0}) c)",
-            SQLDataType.INSTANT,
-            DEMANDE.ID);
+            SQLDataType.INSTANT, DEMANDE.ID);
     Field<StatutDemande> origine =
         DSL.field(
             DSL.select(COMPLEMENT.STATUT_ORIGINE)

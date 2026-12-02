@@ -372,8 +372,7 @@ class FichesDocumentsTest extends TestIntegration {
                 "$.instances[*].code",
                 contains("COMITE_TECHNIQUE", "COMMISSION_NATIONALE", "SERVICE_JURIDIQUE")))
         .andExpect(
-            jsonPath(
-                "$.signatairesAvecVisa", contains("Ministre", "Président de la République")));
+            jsonPath("$.signatairesAvecVisa", contains("Ministre", "Président de la République")));
     var titreRetire = new java.util.HashMap<>(ccc(4, List.of(), "Ancien intitulé du Directeur"));
     titreRetire.put("signataire", "Directeur général");
     proposer(admin, "CCC", titreRetire)
@@ -393,9 +392,9 @@ class FichesDocumentsTest extends TestIntegration {
 
   @Test
   @Order(13)
-  void lAdministrateurActiveLeServiceJuridiqueParUneVersionValideeParLeMinistre()
-      throws Exception {
-    var invalide = new java.util.HashMap<>(ccc(3, List.of("DNM"), "Instance inconnue du référentiel"));
+  void lAdministrateurActiveLeServiceJuridiqueParUneVersionValideeParLeMinistre() throws Exception {
+    var invalide =
+        new java.util.HashMap<>(ccc(3, List.of("DNM"), "Instance inconnue du référentiel"));
     invalide.put("instances", List.of("CONSEIL_INCONNU"));
     proposer(admin, "CCC", invalide)
         .andExpect(status().isBadRequest())
@@ -409,7 +408,8 @@ class FichesDocumentsTest extends TestIntegration {
         // Document du Directeur national des Mines : pas de parapheur du Secrétaire général.
         .andExpect(jsonPath("$.proposition.visaSecretaireGeneral").value(false));
     // Rien ne change avant l'approbation du Ministre.
-    mvc.perform(get("/api/v1/types-documents/CCC")).andExpect(jsonPath("$.avisInstances").isEmpty());
+    mvc.perform(get("/api/v1/types-documents/CCC"))
+        .andExpect(jsonPath("$.avisInstances").isEmpty());
     mvc.perform(post(FICHES + "/CCC/versions/" + n + "/approbation").with(ministre))
         .andExpect(status().isNoContent());
     mvc.perform(get("/api/v1/types-documents/CCC"))

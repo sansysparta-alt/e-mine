@@ -29,6 +29,11 @@ export type PriseDecisionProps = {
   ) => Promise<ResultatAction<ResultatDecisionDto>>;
   /** Traitement en série : après la décision, le dossier suivant de la file s'ouvre. */
   serie?: ContexteSerie | null;
+  /**
+   * Faux si un avis conforme est défavorable (Comité technique des titres, US-02.13) : seul le
+   * rejet motivé est proposé.
+   */
+  favorablePossible?: boolean;
 };
 
 type Sens = "favorable" | "rejet";
@@ -45,12 +50,14 @@ export function PriseDecision({
   droitsGnf,
   decider,
   serie,
+  favorablePossible = true,
 }: PriseDecisionProps) {
   const t = useTranslations("instruction.decision");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
   const router = useRouter();
-  const [sens, setSens] = useState<Sens | null>(null);
+  const [sens, setSens] = useState<Sens | null>(favorablePossible ? null : "rejet");
+  const sensPossibles: readonly Sens[] = favorablePossible ? ["favorable", "rejet"] : ["rejet"];
   const [erreurSens, setErreurSens] = useState(false);
   const [motif, setMotif] = useState("");
   const [erreurChamp, setErreurChamp] = useState<string | undefined>();
@@ -115,13 +122,18 @@ export function PriseDecision({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-texte-doux">{t("signataire", { signataire })}</p>
+      {favorablePossible ? null : (
+        <Alerte nature="avertissement" titre={t("avisConforme.titre")}>
+          {t("avisConforme.texte")}
+        </Alerte>
+      )}
       <fieldset
         className="flex flex-col gap-3"
         aria-describedby={erreurSens ? `${id}-erreur-sens` : undefined}
       >
         <legend className="mb-2 font-semibold">{t("sens")}</legend>
         <div className="grid grid-cols-1 gap-3">
-          {(["favorable", "rejet"] as const).map((s) => {
+          {sensPossibles.map((s) => {
             const Icone = s === "favorable" ? CircleCheck : CircleX;
             const choisi = sens === s;
             return (

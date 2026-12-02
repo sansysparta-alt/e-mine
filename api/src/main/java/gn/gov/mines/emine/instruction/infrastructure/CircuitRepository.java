@@ -19,9 +19,9 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
- * Avis des instances consultées et parapheur du Secrétaire général (V51), lus et écrits sous la
- * RLS de l'appelant (profils internes). Les gardes (service instructeur, étape, parapheur) sont
- * aussi en base ; un avis ou un visa enregistré ne se modifie pas.
+ * Avis des instances consultées et parapheur du Secrétaire général (V51), lus et écrits sous la RLS
+ * de l'appelant (profils internes). Les gardes (service instructeur, étape, parapheur) sont aussi
+ * en base ; un avis ou un visa enregistré ne se modifie pas.
  */
 @Repository
 public class CircuitRepository {
@@ -139,6 +139,7 @@ public class CircuitRepository {
 
   /** La demande attend la décision du signataire (même règle que la base, V51). */
   public boolean attendDecision(long demandeId) {
-    return Boolean.TRUE.equals(dsl.select(Routines.fnAttendDecision(demandeId)).fetchOne(0, Boolean.class));
+    return Boolean.TRUE.equals(
+        dsl.select(Routines.fnAttendDecision(demandeId)).fetchOne(0, Boolean.class));
   }
 }

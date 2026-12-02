@@ -226,7 +226,9 @@ CREATE TRIGGER trg_visa_sg_fige BEFORE UPDATE OR DELETE ON visa_secretaire_gener
 CREATE TRIGGER trg_visa_sg_audit AFTER INSERT ON visa_secretaire_general
   FOR EACH ROW EXECUTE FUNCTION fn_audit();
 
--- Décision du signataire (favorable ou rejet) : avis des instances, parapheur, avis conforme.
+-- Décision du signataire (favorable ou rejet) : avis des instances, parapheur, avis conforme. Le
+-- trigger s'exécute après celui des avis techniques (V13, ordre alphabétique des noms) : un dossier
+-- sans ses avis techniques est d'abord refusé pour eux (DEM-011).
 CREATE FUNCTION fn_demande_circuit_decision() RETURNS trigger LANGUAGE plpgsql AS
 $$
 BEGIN
@@ -248,7 +250,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER trg_demande_circuit_decision BEFORE UPDATE OF statut ON demande
+CREATE TRIGGER trg_demande_decision_circuit BEFORE UPDATE OF statut ON demande
   FOR EACH ROW EXECUTE FUNCTION fn_demande_circuit_decision();
 
 -- 7. Droit « viser » du Secrétaire général (il consulte tout, vise, ne signe ni n'instruit) -------
@@ -290,13 +292,15 @@ REVOKE ALL ON FUNCTION fn_circuit_instances(bigint) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_circuit_instances(bigint) TO emine_app;
 
 -- Étape du circuit en cours d'une demande qui attend la décision (listes et frise, US-07.6) :
--- « avis-instances » tant qu'un avis manque, « visa » tant que le Secrétaire général n'a pas
--- transmis, vide sinon. Même visibilité que la demande.
+-- « avis-instances » tant qu'un avis manque, « renvoi » quand le Secrétaire général a renvoyé le
+-- dossier au service instructeur, « visa » tant qu'il ne l'a pas transmis, vide sinon. Même
+-- visibilité que la demande.
 CREATE FUNCTION fn_circuit_etape_en_cours(p_demande bigint) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = emine, pg_temp AS
 $$
   SELECT CASE
            WHEN fn_avis_instances_manquants(d.id) > 0 THEN 'avis-instances'
+           WHEN fn_visa_requis(d.id) AND fn_dernier_visa(d.id) = 'renvoyee' THEN 'renvoi'
            WHEN fn_visa_requis(d.id) AND fn_dernier_visa(d.id) IS DISTINCT FROM 'transmise'
              THEN 'visa'
          END

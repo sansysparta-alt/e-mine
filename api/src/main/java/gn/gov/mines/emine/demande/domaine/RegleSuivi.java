@@ -91,9 +91,9 @@ public final class RegleSuivi {
    *
    * @param instancesRequises la fiche demande l'avis d'au moins une instance consultée
    * @param visaRequis le dossier passe par le parapheur du Secrétaire général
-   * @param etapeEnCours pour une demande qui attend la décision : {@code avis-instances} tant
-   *     qu'un avis manque, {@code visa} tant que le Secrétaire général n'a pas transmis, {@code
-   *     null} ensuite
+   * @param etapeEnCours pour une demande qui attend la décision : {@code avis-instances} tant qu'un
+   *     avis manque, {@code visa} tant que le Secrétaire général n'a pas transmis, {@code null}
+   *     ensuite
    * @param instancesLe dernier avis d'instance enregistré, {@code null} s'il n'y en a pas
    * @param visaLe transmission au signataire, {@code null} s'il n'y en a pas
    */
@@ -263,7 +263,7 @@ public final class RegleSuivi {
     if (c.instancesRequises() && "avis-instances".equals(c.etapeEnCours())) {
       return Etape.AVIS_INSTANCES.ordinal();
     }
-    if (c.visaRequis() && "visa".equals(c.etapeEnCours())) {
+    if (c.visaRequis() && ("visa".equals(c.etapeEnCours()) || "renvoi".equals(c.etapeEnCours()))) {
       return Etape.VISA.ordinal();
     }
     return Etape.DECISION.ordinal();

@@ -33,7 +33,12 @@ class RegleFicheTest {
           "CPDM",
           false,
           6,
-          List.of(new VersionFiche.InstanceConsultee("COMITE_TECHNIQUE", "Comité technique des titres")),
+          List.of(
+              new VersionFiche.InstanceConsultee(
+                  "COMITE_TECHNIQUE",
+                  "Comité technique des titres",
+                  "Technical Committee on Mining Titles",
+                  true)),
           true);
 
   @Test
@@ -110,8 +115,13 @@ class RegleFicheTest {
             true,
             12,
             List.of(
-                new VersionFiche.InstanceConsultee("COMITE_TECHNIQUE", "Comité technique des titres"),
-                new VersionFiche.InstanceConsultee("SERVICE_JURIDIQUE", "Service juridique")),
+                new VersionFiche.InstanceConsultee(
+                    "COMITE_TECHNIQUE",
+                    "Comité technique des titres",
+                    "Technical Committee on Mining Titles",
+                    true),
+                new VersionFiche.InstanceConsultee(
+                    "SERVICE_JURIDIQUE", "Service juridique", "Legal Department", false)),
             false);
     assertThat(RegleFiche.changements(PEX, apres))
         .containsExactly(

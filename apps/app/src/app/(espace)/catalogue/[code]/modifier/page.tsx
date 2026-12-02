@@ -73,6 +73,8 @@ async function ContenuModifierFiche({ params }: Props) {
         aujourdhui={dateDuJour()}
         signataires={references.signataires}
         profilsAvis={references.profilsAvis}
+        instances={references.instances}
+        signatairesAvecVisa={references.signatairesAvecVisa}
         proposer={proposerFiche}
       />
     </div>

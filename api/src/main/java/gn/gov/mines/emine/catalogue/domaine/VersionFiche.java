@@ -99,9 +99,12 @@ public record VersionFiche(
 
   /**
    * Instance consultée sans compte (Comité technique des titres, Commission nationale des Mines,
-   * Service juridique), désignée par son code et son libellé français.
+   * Service juridique), désignée par son code et ses libellés français et anglais.
+   *
+   * @param conforme avis conforme : défavorable, il n'ouvre que le rejet motivé
    */
-  public record InstanceConsultee(String code, String libelle) {}
+  public record InstanceConsultee(
+      String code, String libelle, String libelleEn, boolean conforme) {}
 
   /** Profil désigné par son code et son libellé. */
   public record Profil(String code, String libelle) {}

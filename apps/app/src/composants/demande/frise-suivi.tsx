@@ -2,6 +2,7 @@ import type { EtapeSuiviDto } from "@emine/api-client";
 import { cn, formaterDate } from "@emine/ui";
 import { Check, Minus, X } from "@emine/ui/icones";
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 
 export type FriseSuiviProps = {
   etapes: EtapeSuiviDto[];
@@ -17,7 +18,9 @@ export type FriseSuiviProps = {
 };
 
 /**
- * Frise de suivi (US-07.3, US-07.6) : 7 étapes visibles (dont la décision du signataire), calculées par l'API, dans l'ordre réel du circuit.
+ * Frise de suivi (US-07.3, US-07.6) : étapes calculées par l'API, dans l'ordre réel du circuit (7,
+ * plus l'avis des instances consultées et le visa du Secrétaire général quand la fiche du dépôt
+ * les demande, US-02.13).
  * Même langage visuel que l'indicateur d'étapes du formulaire (pastille, coche, ligne de liaison) ;
  * l'état se lit en texte et en icône, jamais par la couleur seule ; l'étape en cours porte
  * `aria-current="step"`. Horizontale sur grand écran, verticale sur mobile.
@@ -31,7 +34,11 @@ export function FriseSuivi({
   const t = useTranslations("suivi");
   if (etapes.length === 0) return null;
   return (
-    <ol className="flex flex-col gap-0 md:grid md:grid-cols-7 md:gap-2" aria-label={t("titre")}>
+    <ol
+      className="flex flex-col gap-0 md:grid md:grid-cols-[repeat(var(--etapes),minmax(0,1fr))] md:gap-2"
+      style={{ "--etapes": etapes.length } as CSSProperties}
+      aria-label={t("titre")}
+    >
       {etapes.map((e, i) => {
         const derniere = i === etapes.length - 1;
         const libelle =

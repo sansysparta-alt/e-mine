@@ -6,6 +6,7 @@ import {
   lireDocumentDelivre,
   lireSignalementsDocument,
   lireAvis,
+  lireCircuitInstances,
   lireComplements,
   lireSuivi,
   compterATraiter,
@@ -51,6 +52,12 @@ import {
   ReponseComplement,
   ResumeComplement,
 } from "@/composants/instruction/complements";
+import {
+  EnregistrerAvisInstance,
+  ListeAvisInstances,
+  ParapheurSecretaireGeneral,
+  PresenterAuSecretaireGeneral,
+} from "@/composants/instruction/circuit-instances";
 import { DecisionRendue } from "@/composants/instruction/decision-rendue";
 import { ExamenRecevabilite } from "@/composants/instruction/examen-recevabilite";
 import { PriseDecision } from "@/composants/instruction/prise-decision";
@@ -78,7 +85,10 @@ import {
   revoquer,
   signaler,
   deciderUnSignalement,
+  presenterLeDossier,
+  renvoyerLeDossier,
   signerEtDelivrer,
+  transmettreLeDossier,
 } from "@/serveur/actions-instruction";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { MemoriserDossier } from "@/composants/recherche/memoriser-dossier";
@@ -215,6 +225,15 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     ? null
     : (await appelPage(chemin, async () => lireDecision(Number(id), await optionsApi()))).data;
   const decisionRendue = etatDecision?.decisionFavorable != null;
+  // US-02.13 : avis des instances consultées (enregistrés par le service instructeur) et parapheur
+  // du Secrétaire général, selon la fiche du dépôt ; profils internes, dès la recevabilité.
+  const circuit =
+    moi.interne && !STATUTS_AVANT_INSTRUCTION.has(demande.statut)
+      ? (await appelPage(chemin, async () => lireCircuitInstances(Number(id), await optionsApi())))
+          .data
+      : null;
+  const avecCircuit =
+    circuit !== null && (circuit.instances.length > 0 || circuit.visas.length > 0);
   // US-06.3 : le signataire du catalogue signe et délivre quand les droits sont payés.
   const etatDelivrance =
     demande.statut === "droits_payes" && moi.interne && moi.permissions.includes("SIGNER")
@@ -248,15 +267,34 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     { interne: moi.interne, permissions: moi.permissions },
     { fraisPayes: demande.fraisPayes, paiementEnVerification: demande.paiementEnVerification },
   );
+  // Qui attend quoi avant la décision (US-02.13) : avis des instances, renvoi, parapheur du SG.
+  const etapeAttenteCircuit =
+    moi.interne && demande.etapeCircuit
+      ? {
+          cle:
+            demande.etapeCircuit === "avis-instances"
+              ? "agentAttenteAvisInstances"
+              : demande.etapeCircuit === "renvoi"
+                ? "agentAttenteRenvoi"
+                : "agentAttenteVisa",
+          pour: "agent" as const,
+        }
+      : null;
   const etape = etatDecision?.peutDecider
     ? { cle: "signataireDecider", pour: "agent" as const }
     : etatDelivrance?.peutDelivrer
       ? { cle: "signataireDelivrer", pour: "agent" as const }
-      : etatAvis?.peutRendre
-        ? { cle: "agentRendreAvis", pour: "agent" as const }
-        : sansReponse
-          ? { cle: "agentSansReponse", pour: "agent" as const }
-          : etapeCalculee;
+      : circuit?.peutViser
+        ? { cle: "sgViser", pour: "agent" as const }
+        : circuit?.peutPresenter
+          ? { cle: "agentPresenter", pour: "agent" as const }
+          : etatAvis?.peutRendre
+            ? { cle: "agentRendreAvis", pour: "agent" as const }
+            : circuit?.peutEnregistrer
+              ? { cle: "agentAvisInstances", pour: "agent" as const }
+              : sansReponse
+                ? { cle: "agentSansReponse", pour: "agent" as const }
+                : (etapeAttenteCircuit ?? etapeCalculee);
   const numero = demande.numero ?? "";
   const attenteEtape = joursCalendairesDepuis(demande.etapeDepuis);
   // Traitement en série (correctifs J5) : position dans la file, dossier suivant après l'action.
@@ -300,6 +338,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   const tDates = await getTranslations("dates");
   const tComplement = await getTranslations("instruction.complement");
   const tAvis = await getTranslations("instruction.avis");
+  const tCircuit = await getTranslations("instruction.circuit");
   const tSuivi = await getTranslations("suivi");
   // Fil d'Ariane : la file de travail d'où vient l'agent (correctifs J4 et J5), sinon la liste.
   const rubrique = groupeSerie
@@ -313,7 +352,10 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     sansReponse ||
     etatAvis?.peutRendre === true ||
     etatDecision?.peutDecider === true ||
-    etatDelivrance?.peutDelivrer === true;
+    etatDelivrance?.peutDelivrer === true ||
+    circuit?.peutEnregistrer === true ||
+    circuit?.peutViser === true ||
+    circuit?.peutPresenter === true;
   const actionPayer =
     etape?.cle === "demandeurPayerFrais"
       ? "FRAIS"
@@ -438,7 +480,21 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         ? tSuivi("precisions.avis", { profils: avisEnAttente.join(", ") })
         : tSuivi("precisions.examenTechnique");
   }
-  if (demande.statut === "recevable" || demande.statut === "avis_rendu") {
+  // US-02.13 : avis des instances attendus, puis visa du Secrétaire général, puis décision.
+  if (demande.etapeCircuit === "avis-instances") {
+    const attendues = circuit
+      ? circuit.instances.filter((l) => !l.enregistre)
+      : (document?.avisInstances ?? []);
+    precisions["avis-instances"] = tSuivi("precisions.avisInstances", {
+      instances: attendues
+        .map((i) => (langue === "en" && i.libelleEn ? i.libelleEn : i.libelleFr))
+        .join(", "),
+    });
+  } else if (demande.etapeCircuit === "visa") {
+    precisions.visa = tSuivi("precisions.visa", { signataire });
+  } else if (demande.etapeCircuit === "renvoi") {
+    precisions.visa = tSuivi("precisions.renvoi");
+  } else if (demande.statut === "recevable" || demande.statut === "avis_rendu") {
     precisions.decision = tSuivi("precisions.decision", { signataire });
   }
   const blocSuivi = (
@@ -508,6 +564,18 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       <ListeAvis avis={avisAffiches} />
     </Carte>
   ) : null;
+  const blocCircuit =
+    circuit && avecCircuit ? (
+      <Carte
+        titre={tCircuit("titre", {
+          enregistres: circuit.instances.filter((l) => l.enregistre).length,
+          requis: circuit.instances.length,
+        })}
+      >
+        <ListeAvisInstances demandeId={demande.id} circuit={circuit} langue={langue} />
+      </Carte>
+    ) : null;
+  const dernierRenvoi = circuit?.visas.findLast((v) => v.action === "renvoyee") ?? null;
   const blocComplements =
     complementsTraites.length > 0 ? (
       <Carte titre={tComplement("historique.titre", { nombre: complementsTraites.length })}>
@@ -617,6 +685,39 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           />
         </div>
       ) : null}
+      {circuit?.peutEnregistrer ? (
+        <div className="mt-4 border-t border-bordure pt-4">
+          <h3 className="mb-3 text-lg font-semibold">{tCircuit("enregistrer.titre")}</h3>
+          <EnregistrerAvisInstance
+            demandeId={demande.id}
+            attendues={circuit.instances.filter((l) => !l.enregistre)}
+            langue={langue}
+          />
+        </div>
+      ) : null}
+      {circuit?.peutViser ? (
+        <div className="mt-4 border-t border-bordure pt-4">
+          <ParapheurSecretaireGeneral
+            demandeId={demande.id}
+            numero={numero}
+            signataire={signataire}
+            transmettre={transmettreLeDossier}
+            renvoyer={renvoyerLeDossier}
+            serie={serie}
+          />
+        </div>
+      ) : null}
+      {circuit?.peutPresenter ? (
+        <div className="mt-4 border-t border-bordure pt-4">
+          <PresenterAuSecretaireGeneral
+            demandeId={demande.id}
+            numero={numero}
+            motifRenvoi={dernierRenvoi?.motif ?? null}
+            presenter={presenterLeDossier}
+            serie={serie}
+          />
+        </div>
+      ) : null}
       {complementOuvert && sansReponse ? (
         <div className="mt-4 border-t border-bordure pt-4">
           <ComplementSansReponse
@@ -649,6 +750,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             numero={numero}
             signataire={libelleSignataire(etatDecision.signataire, tReferentiels)}
             droitsGnf={etatDecision.droitsGnf}
+            favorablePossible={etatDecision.favorablePossible}
             decider={rendreDecision}
             serie={serie}
           />
@@ -722,6 +824,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           <div className="flex flex-col gap-6">
             {blocInfos}
             {blocAvis}
+            {blocCircuit}
             {blocPassages}
             {blocDocument}
             {blocPieces}
@@ -744,6 +847,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           {blocPaiementRejete}
           {blocEtape}
           {blocAvis}
+          {blocCircuit}
           {blocDecision}
           {blocComplements}
           {blocPaiements}

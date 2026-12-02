@@ -395,8 +395,8 @@ class FicheDocumentController {
       @Schema(nullable = true) String serviceRegistre,
       @Schema(nullable = true) Boolean valeursProvisoires,
       @Schema(nullable = true) @Min(1) @Max(600) Integer dureeValiditeMois,
-      @Schema(nullable = true) @Size(max = 10) List<@Pattern(regexp = "^[A-Z_]{2,30}$") String>
-          instances) {}
+      @Schema(nullable = true) @Size(max = 10)
+          List<@Pattern(regexp = "^[A-Z_]{2,30}$") String> instances) {}
 
   /** Montant le plus élevé accepté au barème : mille milliards de GNF (garde-fou de saisie). */
   static final long MONTANT_MAX = 1_000_000_000_000L;

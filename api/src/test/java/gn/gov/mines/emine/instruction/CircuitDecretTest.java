@@ -21,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import gn.gov.mines.emine.support.BaseDeDonneesDeTest;
 import gn.gov.mines.emine.support.DemandesDeTest;
 import gn.gov.mines.emine.support.Personas;
+import gn.gov.mines.emine.support.StockageEnMemoire;
 import gn.gov.mines.emine.support.TestIntegration;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
@@ -47,6 +49,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
  * Ministre ou du Président ; avis conforme du Comité technique.
  */
 @AutoConfigureMockMvc
+@Import(StockageEnMemoire.Config.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CircuitDecretTest extends TestIntegration {
 
@@ -116,6 +119,9 @@ class CircuitDecretTest extends TestIntegration {
         .andExpect(jsonPath("$.serviceInstructeur").value("CPDM"))
         .andExpect(jsonPath("$.peutEnregistrer").value(true))
         .andExpect(jsonPath("$.parapheur").value("en-attente-avis"));
+    mvc.perform(get(chemin(id, "")).with(guichet()))
+        .andExpect(jsonPath("$.etapeCircuit").value("avis-instances"))
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
     // L'avis du Service juridique pour le PR est enregistré par la CPDM, pas par la DNM.
     enregistrer(id, "SERVICE_JURIDIQUE", true, jeton(DNM, "DNM"))
         .andExpect(status().isForbidden())
@@ -162,6 +168,9 @@ class CircuitDecretTest extends TestIntegration {
         .andExpect(jsonPath("$.instances[0].copieNom").value("avis.pdf"))
         .andExpect(jsonPath("$.instances[0].dateAvis").value(AUJOURDHUI.toString()));
     aTraiter(sg()).andExpect(jsonPath("$.groupes[*].cle", hasItem("au-parapheur")));
+    mvc.perform(get(chemin(id, "")).with(sg()))
+        .andExpect(jsonPath("$.etapeCircuit").value("visa"))
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
     // Le signataire ne décide qu'après la transmission.
     decider(id, true, ministre())
         .andExpect(status().isConflict())
@@ -183,6 +192,9 @@ class CircuitDecretTest extends TestIntegration {
         .andExpect(jsonPath("$.peutPresenter").value(true))
         .andExpect(jsonPath("$.visas[0].action").value("renvoyee"))
         .andExpect(jsonPath("$.visas[0].motif").value("Copie de l'avis juridique illisible."));
+    mvc.perform(get(chemin(id, "")).with(guichet()))
+        .andExpect(jsonPath("$.etapeCircuit").value("renvoi"))
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
     mvc.perform(post(chemin(id, "/parapheur/transmission")).with(sg()))
         .andExpect(status().isConflict());
     mvc.perform(post(chemin(id, "/parapheur/presentation")).with(guichet()))
@@ -274,16 +286,26 @@ class CircuitDecretTest extends TestIntegration {
   @Test
   void uneDemandeDeposeeAvantLaNouvelleFicheGardeLeCircuitDeSonDepot() throws Exception {
     long id = aLInstruction("PRE");
-    // Fiche du dépôt sans avis d'instance ni parapheur (version précédente de la fiche).
-    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
-        PreparedStatement ps =
-            c.prepareStatement(
-                "UPDATE demande SET version_document_id = (SELECT v.id FROM version_document v"
-                    + " WHERE v.type_document_id = demande.type_document_id"
-                    + " AND cardinality(v.avis_instances) = 0 ORDER BY v.numero DESC LIMIT 1)"
-                    + " WHERE id = ?")) {
-      ps.setLong(1, id);
-      ps.executeUpdate();
+    // Fiche du dépôt sans avis d'instance ni parapheur (version précédente de la fiche) : la fiche
+    // d'une demande déposée est figée par trigger, levé ici en propriétaire pour ce seul test.
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
+      c.setAutoCommit(false);
+      try (var st = c.createStatement();
+          PreparedStatement ps =
+              c.prepareStatement(
+                  "UPDATE demande SET version_document_id = (SELECT v.id FROM version_document v"
+                      + " WHERE v.type_document_id = demande.type_document_id"
+                      + " AND cardinality(v.avis_instances) = 0 ORDER BY v.numero DESC LIMIT 1)"
+                      + " WHERE id = ?")) {
+        st.execute("ALTER TABLE demande DISABLE TRIGGER trg_demande_avant");
+        ps.setLong(1, id);
+        ps.executeUpdate();
+        st.execute("ALTER TABLE demande ENABLE TRIGGER trg_demande_avant");
+        c.commit();
+      } catch (Exception e) {
+        c.rollback();
+        throw e;
+      }
     }
     DemandesDeTest.avisTechniquesRendus(id);
     mvc.perform(get(chemin(id, "/circuit")).with(guichet()))

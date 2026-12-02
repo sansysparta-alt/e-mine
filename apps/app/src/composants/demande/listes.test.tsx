@@ -56,6 +56,7 @@ function demande(id: number, statut: string, numero: string | null): DemandeDto 
     motifSuspension: null,
     delaiDemarre: true,
     documentRevoque: false,
+    etapeCircuit: null,
     avancement: null,
   };
 }

@@ -191,7 +191,14 @@ class RegleSuiviTest {
             "signe");
     assertThat(etats(frise))
         .containsExactly(
-            "faite", "faite", "faite", "faite", "en-cours", "a-venir", "a-venir", "a-venir",
+            "faite",
+            "faite",
+            "faite",
+            "faite",
+            "en-cours",
+            "a-venir",
+            "a-venir",
+            "a-venir",
             "a-venir");
     var auParapheur = new RegleSuivi.Circuit(true, true, "visa", J5, null);
     assertThat(
@@ -200,11 +207,19 @@ class RegleSuiviTest {
                     new Situation(
                         "avis_rendu", true, false, true, true, null, TOUTES, auParapheur))))
         .containsExactly(
-            "faite", "faite", "faite", "faite", "faite", "en-cours", "a-venir", "a-venir",
+            "faite",
+            "faite",
+            "faite",
+            "faite",
+            "faite",
+            "en-cours",
+            "a-venir",
+            "a-venir",
             "a-venir");
     var transmis = new RegleSuivi.Circuit(true, true, null, J5, J6);
     var decide =
-        RegleSuivi.suivi(new Situation("decision", true, false, true, true, null, TOUTES, transmis));
+        RegleSuivi.suivi(
+            new Situation("decision", true, false, true, true, null, TOUTES, transmis));
     assertThat(decide.get(4).date()).isEqualTo(J5);
     assertThat(decide.get(5).date()).isEqualTo(J6);
     assertThat(
@@ -217,7 +232,8 @@ class RegleSuiviTest {
   void unDocumentDuDirecteurNAPasDeVisaEtUnDocumentHorsDecretNiAvisNiVisa() {
     var directeur = new RegleSuivi.Circuit(true, false, null, J5, null);
     var frise =
-        RegleSuivi.suivi(new Situation("avis_rendu", true, false, true, true, null, TOUTES, directeur));
+        RegleSuivi.suivi(
+            new Situation("avis_rendu", true, false, true, true, null, TOUTES, directeur));
     assertThat(cles(frise)).contains("avis-instances").doesNotContain("visa");
     assertThat(frise.get(5).etape().cle()).isEqualTo("decision");
     assertThat(frise.get(5).etat().cle()).isEqualTo("en-cours");
