@@ -39,6 +39,7 @@ Chaque PR a déjà son compte rendu en trois lignes (modèle `.github/pull_reque
 - **Fait et prouvé** : critère d'acceptation ↔ test qui le prouve ↔ PR.
 - **Non fait** ou partiel, et pourquoi.
 - **Décisions prises seul** (renvoi au journal `docs/02` §6).
+- **Écarts signalés par `relecteur-conformite`** (non bloquants, « non vérifiable », valeurs « provisoire »).
 - **Questions en attente** du porteur.
 - **Parcours de recette** : **un seul parcours enchaîné d'une dizaine d'étapes au plus**, chaque étape = compte · action · ce qu'on doit voir. Pas de tableau par story ni de cas limites (les tests automatiques les prouvent).
 - **Ordre de fusion** des PR, puis les étapes « après la fusion » de `docs/08`.
