@@ -30,6 +30,7 @@ const canaux: CanauxDto[] = [
     modele: "DEMANDE_DEPOSEE",
     libelleFr: "Demande déposée",
     libelleEn: "Request submitted",
+    destinataire: "demandeur",
     sms: true,
     email: true,
     interne: true,
@@ -38,6 +39,7 @@ const canaux: CanauxDto[] = [
     modele: "DEMANDE_REJETEE",
     libelleFr: "Demande rejetée",
     libelleEn: "Request rejected",
+    destinataire: "demandeur",
     sms: false,
     email: true,
     interne: false,
@@ -146,6 +148,46 @@ describe("canaux des notifications (US-02.7)", () => {
         { modele: "DEMANDE_REJETEE", sms: false, email: true, interne: true },
       ]),
     );
+  });
+
+  it("présente les événements en deux groupes selon leur destinataire, lu dans la base (US-07.8)", () => {
+    const avecAgent: CanauxDto[] = [
+      ...canaux,
+      {
+        modele: "DOSSIER_AU_PARAPHEUR",
+        libelleFr: "Dossier au parapheur du Secrétaire général",
+        libelleEn: "File awaiting the Secretary General’s review",
+        destinataire: "agent",
+        sms: false,
+        email: true,
+        interne: true,
+      },
+    ];
+    avecTraductions(<FormulaireCanaux initial={avecAgent} modifiable enregistrer={vi.fn()} />);
+    const demandeurs = screen.getByRole("region", { name: "Demandeurs" });
+    const agents = screen.getByRole("region", { name: "Agents" });
+    expect(within(demandeurs).getByText("Demande déposée")).toBeInTheDocument();
+    expect(within(demandeurs).queryByText(/parapheur/)).not.toBeInTheDocument();
+    expect(
+      within(agents).getByText("Dossier au parapheur du Secrétaire général"),
+    ).toBeInTheDocument();
+    // Un tableau titré par groupe ; une seule légende des canaux, commune, en tête du bloc.
+    expect(within(agents).getByRole("table")).toHaveAccessibleName(
+      "Canaux de chaque notification aux agents du Ministère",
+    );
+    expect(screen.getAllByText(/téléphone du destinataire/)).toHaveLength(1);
+    expect(within(agents).queryByText(/téléphone/)).not.toBeInTheDocument();
+    // Bureau : colonnes des canaux de même largeur dans les deux tableaux (alignées d’un groupe à
+    // l’autre) ; sur un téléphone, chaque ligne passe en grille (L-26, catalogue.spec.ts).
+    for (const groupe of [demandeurs, agents]) {
+      const table = within(groupe).getByRole("table");
+      expect(table).toHaveClass("sm:table-fixed");
+      expect(
+        Array.from(table.querySelectorAll("col"))
+          .slice(1)
+          .map((c) => c.className),
+      ).toEqual(["w-32", "w-32", "w-32"]);
+    }
   });
 
   it("l'espace en ligne est toujours coché et ne se décoche pas", () => {

@@ -1637,7 +1637,8 @@
       "description": "Each step of your files will be shown here; the most important ones also by email or text message.",
       "toutLu": "You are all caught up",
       "toutLuDescription": "No unread notification. New ones will appear here and on the bell.",
-      "descriptionAgent": "Events that concern you (decisions on your proposals, files to follow) will appear here and on the bell."
+      "descriptionAgent": "When a file awaits your action or a decision concerns you, a notification appears here and on the bell.",
+      "actionAgent": "See the files to process"
     },
     "cloche": {
       "sansNonLues": "Notifications",
@@ -1659,7 +1660,7 @@
       "payerDroits": "Pay the duties",
       "completer": "Complete the file"
     },
-    "descriptionAgent": "Events that need your attention, such as decisions on your proposals. Each notification opens the relevant screen."
+    "descriptionAgent": "Files awaiting your action, and those you have already handled. Each notification opens the relevant screen."
   },
   "catalogue": {
     "titre": "Catalogue and fees",
@@ -2114,7 +2115,6 @@
     "canaux": {
       "titre": "Notification channels",
       "resume": "SMS is enabled for {n, plural, =0 {no event} one {# event} other {# events}} out of {total}. Each SMS has a cost for the Ministry.",
-      "legende": "Channels for each notification to the applicant",
       "evenement": "Event",
       "canal": {
         "sms": "SMS",
@@ -2128,12 +2128,24 @@
       "echec": "The channels could not be saved",
       "indisponible": "The service is temporarily unavailable. Please try again shortly.",
       "enregistrer": "Save the channels",
+      "toujoursActif": "always on",
       "aide": {
-        "sms": "short message to the applicant’s phone (paid), advised when they must act",
+        "sms": "short message to the recipient’s phone (paid), advised when they must act",
         "email": "detailed message to their email address",
         "interne": "notification in their online space (bell), always on"
       },
-      "toujoursActif": "always on"
+      "groupes": {
+        "demandeur": {
+          "titre": "Applicants",
+          "description": "A message at each step of their file, for investors and other applicants.",
+          "legende": "Channels for each notification to applicants"
+        },
+        "agent": {
+          "titre": "Staff",
+          "description": "A file entering their “To do” queue, or a decision that concerns them.",
+          "legende": "Channels for each notification to Ministry staff"
+        }
+      }
     },
     "remboursement": {
       "titre": "Fee refunds",

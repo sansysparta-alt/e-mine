@@ -151,10 +151,29 @@ describe("avis des instances consultées et parapheur du SG (US-02.13)", () => {
       />,
     );
     expect(screen.getByText("Copie illisible.")).toBeInTheDocument();
+    // Seul, le bloc donne la consigne.
+    expect(screen.getByText(/vous a renvoyé ce dossier/)).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", { name: "Présenter de nouveau au Secrétaire général" }),
     );
     await waitFor(() => expect(presenter).toHaveBeenCalledWith(7));
+  });
+
+  it("dans la carte « Action attendue », qui dit déjà la consigne, le bloc ne la répète pas", () => {
+    avecIntl(
+      <PresenterAuSecretaireGeneral
+        demandeId={7}
+        numero="DEM-2026-000007"
+        motifRenvoi="Copie illisible."
+        presenter={vi.fn()}
+        avecExplication={false}
+      />,
+    );
+    expect(screen.queryByText(/vous a renvoyé ce dossier/)).not.toBeInTheDocument();
+    expect(screen.getByText("Copie illisible.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Présenter de nouveau au Secrétaire général" }),
+    ).toBeInTheDocument();
   });
 
   it("un avis conforme défavorable ne laisse au signataire que le rejet motivé", () => {

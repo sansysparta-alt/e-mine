@@ -50,7 +50,8 @@ class RedacteurNotificationsTest {
           Map.entry("document_numero", "PEX-2026-0001"),
           Map.entry("autorite_fr", "Directeur national"),
           Map.entry("autorite_en", "National Director"),
-          Map.entry("objet", "FRAIS_DOSSIER"));
+          Map.entry("objet", "FRAIS_DOSSIER"),
+          Map.entry("sigle", "AECPS-PERM"));
 
   static Set<String> modeles() {
     Set<String> modeles = new TreeSet<>();
@@ -124,6 +125,192 @@ class RedacteurNotificationsTest {
     assertThat(html).contains("lang=\"fr\"").contains("Suivre ma demande");
     assertThat(page.texte(m, "fr"))
         .contains("Suivre ma demande : http://localhost:3001/demandes/42");
+  }
+
+  @Test
+  void uneNotificationDAgentDonneLeSigleLAttenduEtOuvreLeDossier() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("sigle", "PR");
+    contenu.put("motif", "Copie de l'avis juridique illisible.");
+    Message fr = redacteur.rediger(notification("DOSSIER_RENVOYE", "fr", contenu));
+    assertThat(fr.sujet()).isEqualTo("Dossier renvoyé par le Secrétaire général · DEM-2026-000123");
+    assertThat(fr.texte())
+        .contains("DEM-2026-000123 (PR · Autorisation d'exploitation de carrière permanente)")
+        .contains("Motif du renvoi : Copie de l'avis juridique illisible.");
+    assertThat(fr.libelleLien()).isEqualTo("Ouvrir le dossier");
+    assertThat(fr.lienSuivi()).isEqualTo("http://localhost:3001/demandes/42");
+    Message en = redacteur.rediger(notification("DOSSIER_AU_PARAPHEUR", "en", contenu));
+    assertThat(en.texte()).contains("(PR · Permanent quarry operating authorisation)");
+    assertThat(en.libelleLien()).isEqualTo("Open the file");
+    // Le demandeur garde son lien de suivi.
+    assertThat(redacteur.rediger(notification("DEMANDE_DEPOSEE", "fr", contenu)).libelleLien())
+        .isEqualTo("Suivre ma demande");
+  }
+
+  /**
+   * US-07.8 : le premier paragraphe (celui de la liste des notifications) dit ce que l'agent doit
+   * faire, motif d'un renvoi compris ; le contexte du dossier vient ensuite.
+   */
+  @Test
+  void uneNotificationDAgentCommenceParLActionAttendueEtLeMotifDuRenvoi() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("motif", "Copie de l'avis juridique illisible.");
+    assertThat(premierParagraphe(redigerApplication("DOSSIER_RENVOYE", "fr", contenu)))
+        .isEqualTo(
+            "À faire : reprendre le dossier, puis le présenter de nouveau au parapheur."
+                + " Motif du renvoi : Copie de l'avis juridique illisible.");
+    assertThat(premierParagraphe(redigerApplication("DOSSIER_RENVOYE", "en", contenu)))
+        .isEqualTo(
+            "To do: rework the file, then present it again for review."
+                + " Reason for the return: Copie de l'avis juridique illisible.");
+    // E-mail : la formule de politesse, puis la même action.
+    assertThat(redacteur.rediger(notification("DOSSIER_RENVOYE", "fr", contenu)).texte())
+        .startsWith("Bonjour Aïssatou,\n\nÀ faire : reprendre le dossier");
+  }
+
+  /** L-21 : quand seul le rejet est possible, le signataire ne lit jamais « favorable ou… ». */
+  @Test
+  void leSignataireLitQueSeulLeRejetEstPossibleApresUnAvisConformeDefavorable() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("variante", "rejet");
+    contenu.put("instance_fr", "Comité technique des titres");
+    contenu.put("instance_en", "Technical Committee on Mining Titles");
+    for (String modele : List.of("DECISION_ATTENDUE", "DOSSIER_TRANSMIS")) {
+      assertThat(premierParagraphe(redigerApplication(modele, "fr", contenu)))
+          .isEqualTo(
+              "À faire : rendre une décision de rejet motivé. Avis conforme défavorable"
+                  + " (Comité technique des titres) : seule une décision de rejet motivé est"
+                  + " possible.");
+      assertThat(premierParagraphe(redigerApplication(modele, "en", contenu)))
+          .isEqualTo(
+              "To do: make a reasoned rejection decision. Unfavourable binding opinion (Technical"
+                  + " Committee on Mining Titles): only a reasoned rejection decision is possible.");
+      // Sans avis conforme défavorable : les deux décisions sont proposées, sans précision.
+      assertThat(premierParagraphe(redigerApplication(modele, "fr", CONTENU_MAX)))
+          .isEqualTo("À faire : rendre votre décision\u00a0: favorable, ou rejet motivé.");
+    }
+  }
+
+  /** Deux files au même passage (DNM : avis technique et avis des instances) : une notification. */
+  @Test
+  void deuxFilesAuMemePassageDonnentUneNotificationQuiAnnonceLesDeuxActions() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("autres", List.of("AVIS_INSTANCES_A_ENREGISTRER"));
+    assertThat(premierParagraphe(redigerApplication("AVIS_TECHNIQUE_ATTENDU", "fr", contenu)))
+        .isEqualTo(
+            "À faire : rendre l’avis technique motivé de votre service, favorable ou"
+                + " défavorable ; enregistrer l’avis de chaque instance consultée, avec sa"
+                + " date, son motif et sa copie jointe.");
+    assertThat(premierParagraphe(redigerApplication("AVIS_TECHNIQUE_ATTENDU", "en", contenu)))
+        .isEqualTo(
+            "To do: give your department’s reasoned technical opinion, favourable or"
+                + " unfavourable; record the opinion of each consulted body, with its date, reason"
+                + " and attached copy.");
+  }
+
+  /** Titres distincts pour des étapes distinctes (R11) ; la clôture d'un complément est dite. */
+  @Test
+  void lesTitresDuSignataireEtLeComplementSansReponseDisentLEtapeExacte() {
+    assertThat(redigerApplication("DECISION_ATTENDUE", "fr", CONTENU_MAX).sujet())
+        .isEqualTo("Décision à signer · DEM-2026-000123");
+    assertThat(redigerApplication("DOCUMENT_A_SIGNER", "fr", CONTENU_MAX).sujet())
+        .isEqualTo("Document à signer et délivrer · DEM-2026-000123");
+    assertThat(redigerApplication("DOCUMENT_A_SIGNER", "en", CONTENU_MAX).sujet())
+        .isEqualTo("Document to sign and issue · DEM-2026-000123");
+    assertThat(premierParagraphe(redigerApplication("COMPLEMENT_SANS_REPONSE", "fr", CONTENU_MAX)))
+        .isEqualTo(
+            "À faire : relancer le demandeur, ou clore le complément avec un motif."
+                + " Le clore sans réponse rejette la demande.");
+  }
+
+  /** D2, R3 : une référence ne se coupe jamais en fin de ligne dans l'e-mail, titre compris. */
+  @Test
+  void lesReferencesSontInsecablesDansLEmail() {
+    MiseEnPageCourriel page = new MiseEnPageCourriel(redacteur);
+    Message m = redacteur.rediger(notification("DOSSIER_AU_PARAPHEUR", "fr", CONTENU_MAX));
+    String html = page.html(m, "fr");
+    // Titre (h1) et texte : chaque mention visible du numéro est insécable ; seule la balise
+    // <title> (onglet, jamais coupée) le garde tel quel.
+    int mentions = html.split("DEM-2026-000123", -1).length - 1;
+    long insecables =
+        java.util.regex.Pattern.compile(
+                "<span style=\"white-space: nowrap\"\\s*>DEM-2026-000123</span\\s*>")
+            .matcher(html)
+            .results()
+            .count();
+    assertThat(insecables).isGreaterThanOrEqualTo(2).isEqualTo(mentions - 1L);
+    assertThat(html).contains("<title>Dossier au parapheur · DEM-2026-000123</title>");
+    assertThat(MiseEnPageCourriel.segments("Reçu REC-2026-000001 et PEX-2026-0001."))
+        .containsExactly(
+            new MiseEnPageCourriel.Segment("Reçu ", false),
+            new MiseEnPageCourriel.Segment("REC-2026-000001", true),
+            new MiseEnPageCourriel.Segment(" et ", false),
+            new MiseEnPageCourriel.Segment("PEX-2026-0001", true),
+            new MiseEnPageCourriel.Segment(".", false));
+  }
+
+  /**
+   * Bloquant de relecture (L-25) : une notification d'agent dit « Traité » quand le dossier a
+   * quitté la file annoncée ; à deux actions, seule celle qui reste est dite. L'e-mail ne change
+   * pas.
+   */
+  @Test
+  void uneNotificationDAgentDitTraiteQuandLeDossierAQuitteSaFile() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("autres", List.of("AVIS_INSTANCES_A_ENREGISTRER"));
+    NotificationAEnvoyer n = notification("AVIS_TECHNIQUE_ATTENDU", "fr", contenu);
+    assertThat(premierParagraphe(redacteur.redigerPourApplication(n, List.of())))
+        .isEqualTo("Traité\u00a0: cette action n’est plus attendue de vous.");
+    assertThat(
+            premierParagraphe(
+                redacteur.redigerPourApplication(
+                    notification("AVIS_TECHNIQUE_ATTENDU", "en", contenu), List.of())))
+        .isEqualTo("Done: this action is no longer expected from you.");
+    assertThat(
+            premierParagraphe(
+                redacteur.redigerPourApplication(n, List.of("AVIS_INSTANCES_A_ENREGISTRER"))))
+        .isEqualTo(
+            "À faire\u00a0: enregistrer l’avis de chaque instance consultée, avec sa date, son"
+                + " motif et sa copie jointe.");
+    // Le contexte du dossier reste ; l'e-mail, envoyé, annonce toujours les deux actions.
+    assertThat(redacteur.redigerPourApplication(n, List.of()).texte())
+        .contains("est à l’instruction");
+    assertThat(redacteur.rediger(n).texte()).contains("rendre l’avis technique");
+  }
+
+  /** Complément reçu avec les files du même passage : leurs actions, sans redite. */
+  @Test
+  void unComplementRecuAnnonceLesFilesOuLeDossierEntre() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("actions", List.of("DOSSIER_A_EXAMINER"));
+    assertThat(premierParagraphe(redigerApplication("COMPLEMENT_RECU", "fr", contenu)))
+        .isEqualTo(
+            "À faire\u00a0: vérifier les pièces, puis déclarer le dossier recevable ou demander"
+                + " un complément.");
+    assertThat(premierParagraphe(redigerApplication("COMPLEMENT_RECU", "fr", CONTENU_MAX)))
+        .isEqualTo(
+            "À faire\u00a0: vérifier les pièces reçues, puis reprendre l’examen du dossier.");
+  }
+
+  /** La liste dit quel dossier arrive : sigle, document dans la langue, demandeur. */
+  @Test
+  void leDossierDUneNotificationDAgentEstNomme() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("sigle", "PR");
+    assertThat(RedacteurNotifications.dossier(contenu, "fr", "Aïssatou Diallo"))
+        .isEqualTo("PR · Autorisation d'exploitation de carrière permanente · Aïssatou Diallo");
+    assertThat(RedacteurNotifications.dossier(contenu, "en", null))
+        .isEqualTo("PR · Permanent quarry operating authorisation");
+    contenu.remove("sigle");
+    assertThat(RedacteurNotifications.dossier(contenu, "fr", "Aïssatou Diallo")).isNull();
+  }
+
+  private Message redigerApplication(String modele, String langue, Map<String, Object> contenu) {
+    return redacteur.redigerPourApplication(notification(modele, langue, contenu));
+  }
+
+  private static String premierParagraphe(Message m) {
+    return m.texte().split("\\n\\s*\\n")[0];
   }
 
   private static NotificationAEnvoyer notification(

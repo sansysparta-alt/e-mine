@@ -7,8 +7,10 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.MissingResourceException;
@@ -48,15 +50,24 @@ public class RedacteurNotifications {
     String sujet = remplir(texte(modeles, n.modele() + ".sujet"), valeurs);
     String corps =
         remplir(texte(modeles, "commun.salutation"), valeurs)
-            + "\n\n"
-            + remplir(texte(modeles, n.modele() + ".texte"), valeurs);
+            + PARAGRAPHE
+            + corps(modeles, n, valeurs, null);
     String sms = remplir(texte(modeles, n.modele() + ".sms"), valeurs);
     if (sms.length() > RegleEssais.LONGUEUR_SMS_MAX) {
       throw new IllegalStateException(
           "SMS trop long (" + sms.length() + " caractères) pour le modèle " + n.modele());
     }
     String lien = n.demandeId() == null ? null : urlApplication + "/demandes/" + n.demandeId();
-    return new Message(sujet, corps, sms, lien, texte(modeles, "commun.lien"));
+    return new Message(sujet, corps, sms, lien, libelleLien(modeles, n.modele()));
+  }
+
+  /**
+   * Texte du lien : celui du modèle s'il en a un (« Ouvrir le dossier » pour un agent, US-07.8),
+   * sinon le lien de suivi du demandeur.
+   */
+  private static String libelleLien(ResourceBundle modeles, String modele) {
+    String cle = modele + ".lien";
+    return modeles.containsKey(cle) ? modeles.getString(cle) : texte(modeles, "commun.lien");
   }
 
   /**
@@ -65,12 +76,24 @@ public class RedacteurNotifications {
    * plutôt qu'une erreur (la liste reste consultable).
    */
   public Message redigerPourApplication(NotificationAEnvoyer n) {
+    return redigerPourApplication(n, null);
+  }
+
+  /** Séparation de deux paragraphes d'un message. */
+  private static final String PARAGRAPHE = "\n\n";
+
+  /**
+   * Même chose, avec l'état réel d'une notification d'agent (US-07.8, V54) : {@code restantes}
+   * liste les événements dont l'action est encore attendue ; vide, la notification dit « Traité ».
+   * {@code null} : toutes les actions annoncées (e-mail, notification qui n'est pas d'agent).
+   */
+  public Message redigerPourApplication(NotificationAEnvoyer n, List<String> restantes) {
     ResourceBundle modeles = modeles(n.langue());
     try {
       Map<String, String> valeurs = valeurs(n);
       return new Message(
           remplir(texte(modeles, n.modele() + ".sujet"), valeurs),
-          remplir(texte(modeles, n.modele() + ".texte"), valeurs),
+          corps(modeles, n, valeurs, restantes),
           null,
           null,
           null);
@@ -78,6 +101,105 @@ public class RedacteurNotifications {
       String titre = n.numeroDemande() == null ? "e-mine" : "e-mine · " + n.numeroDemande();
       return new Message(titre, "", null, null, null);
     }
+  }
+
+  /**
+   * Dossier d'une notification d'agent, pour la liste : sigle officiel et document dans la langue
+   * de l'interface, puis le demandeur s'il est connu ; {@code null} sans sigle (notification qui
+   * n'est pas celle d'un dossier d'agent).
+   */
+  public static String dossier(Map<String, Object> contenu, String langue, String demandeur) {
+    if (!(contenu.get("sigle") instanceof String sigle) || sigle.isBlank()) {
+      return null;
+    }
+    Object document = contenu.get("en".equals(langue) ? "document_en" : "document_fr");
+    if (document == null) {
+      document = contenu.get("document_fr");
+    }
+    StringBuilder t = new StringBuilder(sigle);
+    if (document != null) {
+      t.append(" · ").append(document);
+    }
+    if (demandeur != null && !demandeur.isBlank()) {
+      t.append(" · ").append(demandeur.strip());
+    }
+    return t.toString();
+  }
+
+  /**
+   * Événements dont la notification annonce l'action, dans l'ordre : {@code actions} s'il est donné
+   * (complément reçu avec les files du même passage, V54), sinon l'événement puis les files
+   * suivantes du même passage ({@code autres}, V53).
+   */
+  static List<String> annonces(NotificationAEnvoyer n) {
+    List<String> files = new ArrayList<>();
+    if (n.contenu().get("actions") instanceof Collection<?> actions) {
+      actions.forEach(a -> files.add(String.valueOf(a)));
+      return files;
+    }
+    files.add(n.modele());
+    if (n.contenu().get("autres") instanceof Collection<?> autres) {
+      autres.forEach(a -> files.add(String.valueOf(a)));
+    }
+    return files;
+  }
+
+  /**
+   * Texte du message, sans formule de politesse. Une notification d'agent (modèle avec une clé
+   * {@code .action}, US-07.8) commence par ce qu'il doit faire : « À faire : » suivi de l'action de
+   * chaque file annoncée ({@link #annonces}) encore attendue ({@code restantes}), puis les
+   * précisions (motif d'un renvoi, rejet seul possible) ; « Traité » quand plus rien n'est attendu.
+   * C'est le paragraphe que montre la liste des notifications. Vient ensuite le contexte du dossier
+   * ({@code .texte}). La variante du contenu ({@code variante}, ex. {@code rejet}) choisit le texte
+   * de l'état réel ({@code .action.rejet}) quand le modèle en a un.
+   */
+  private static String corps(
+      ResourceBundle modeles,
+      NotificationAEnvoyer n,
+      Map<String, String> valeurs,
+      List<String> restantes) {
+    String contexte = remplir(texte(modeles, n.modele() + ".texte"), valeurs);
+    if (!modeles.containsKey(n.modele() + ".action")) {
+      return contexte;
+    }
+    Object variante = n.contenu().get("variante");
+    List<String> files = annonces(n);
+    if (restantes != null) {
+      files.retainAll(restantes);
+      if (files.isEmpty()) {
+        return texte(modeles, "commun.traite") + PARAGRAPHE + contexte;
+      }
+    }
+    List<String> actions = new ArrayList<>();
+    StringBuilder precisions = new StringBuilder();
+    for (String modele : files) {
+      actions.add(remplir(selonVariante(modeles, modele + ".action", variante), valeurs));
+      String precision = selonVarianteFacultatif(modeles, modele + ".precision", variante);
+      if (precision != null) {
+        precisions.append(' ').append(remplir(precision, valeurs));
+      }
+    }
+    String aFaire =
+        remplir(
+            texte(modeles, "commun.aFaire"),
+            Map.of("actions", String.join(texte(modeles, "commun.separateurActions"), actions)));
+    return aFaire + precisions + PARAGRAPHE + contexte;
+  }
+
+  private static String selonVariante(ResourceBundle modeles, String cle, Object variante) {
+    String t = selonVarianteFacultatif(modeles, cle, variante);
+    if (t == null) {
+      throw new IllegalStateException("Modèle de notification inconnu : " + cle);
+    }
+    return t;
+  }
+
+  private static String selonVarianteFacultatif(
+      ResourceBundle modeles, String cle, Object variante) {
+    if (variante != null && modeles.containsKey(cle + "." + variante)) {
+      return modeles.getString(cle + "." + variante);
+    }
+    return modeles.containsKey(cle) ? modeles.getString(cle) : null;
   }
 
   /** Textes communs de l'e-mail (pied de page…) dans la langue donnée. */

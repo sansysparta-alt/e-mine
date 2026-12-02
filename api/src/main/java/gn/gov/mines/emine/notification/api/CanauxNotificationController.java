@@ -3,6 +3,7 @@ package gn.gov.mines.emine.notification.api;
 import gn.gov.mines.emine.notification.application.ServiceCanaux;
 import gn.gov.mines.emine.notification.domaine.CanauxEvenement;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -48,23 +49,36 @@ class CanauxNotificationController {
       @Valid @RequestBody @NotNull @Size(max = 50) List<@Valid ChoixDto> choix) {
     List<CanauxEvenement> saisis =
         choix.stream()
-            .map(c -> new CanauxEvenement(c.modele(), null, null, c.sms(), c.email(), c.interne()))
+            .map(
+                c ->
+                    new CanauxEvenement(
+                        c.modele(), null, null, null, c.sms(), c.email(), c.interne()))
             .toList();
     return service.enregistrer(saisis).stream().map(CanauxDto::depuis).toList();
   }
 
-  /** Canaux d'un événement. */
+  /** Canaux d'un événement, et qui le reçoit (deux groupes à l'écran, V53). */
   record CanauxDto(
       String modele,
       String libelleFr,
       String libelleEn,
+      @Schema(
+              requiredMode = Schema.RequiredMode.REQUIRED,
+              allowableValues = {"demandeur", "agent"})
+          String destinataire,
       boolean sms,
       boolean email,
       boolean interne) {
 
     static CanauxDto depuis(CanauxEvenement c) {
       return new CanauxDto(
-          c.modele(), c.libelleFr(), c.libelleEn(), c.sms(), c.email(), c.interne());
+          c.modele(),
+          c.libelleFr(),
+          c.libelleEn(),
+          c.destinataire(),
+          c.sms(),
+          c.email(),
+          c.interne());
     }
   }
 

@@ -23,9 +23,20 @@ export function adresseOuverture(n: Pick<NotificationDto, "id" | "demandeId" | "
   return `/notifications/${n.id}/ouvrir?vers=${encodeURIComponent(cibleNotification(n))}`;
 }
 
-/** Premier paragraphe du message : la ligne reste courte, le dossier donne le détail. */
+/**
+ * Premier paragraphe du message : la ligne reste courte, le dossier donne le détail. Pour un agent,
+ * c'est ce qu'il doit faire (« À faire : … », motif d'un renvoi compris, US-07.8).
+ */
 export function resume(texte: string): string {
   return texte.split(/\n\s*\n/)[0]?.trim() ?? "";
+}
+
+/**
+ * Titre affiché : le point médian reste collé aux deux mots qui l'entourent (« attendu · DEM-… ») ;
+ * sur un téléphone, la ligne ne commence ni ne finit jamais par « · » (D2, R3).
+ */
+export function titreInsecable(titre: string): string {
+  return titre.replace(/ · /g, " · ");
 }
 
 /** Jour d'une notification, à l'heure de Conakry : « aujourd'hui », « hier » ou sa date. */
@@ -75,11 +86,12 @@ export function ListeNotifications({
           className="flex flex-col gap-2"
         >
           <h2 id={`jour-${jour.cle}`} className="text-base font-semibold text-texte-doux">
-            {jour.cle === "aujourdhui"
-              ? t("jours.aujourdhui")
-              : jour.cle === "hier"
-                ? t("jours.hier")
-                : jour.cle}
+            {/* D3 : jamais un « Aujourd'hui » seul, la date suit. */}
+            {jour.cle === "aujourdhui" || jour.cle === "hier"
+              ? `${jour.cle === "hier" ? t("jours.hier") : t("jours.aujourdhui")} · ${formaterDate(
+                  jour.notifications[0]?.creeLe ?? "",
+                )}`
+              : jour.cle}
           </h2>
           <ul className="divide-y divide-bordure overflow-hidden rounded-carte border border-bordure bg-white">
             {jour.notifications.map((n) => (
@@ -103,9 +115,19 @@ export function ListeNotifications({
                           n.lue ? "font-normal" : "font-semibold",
                         )}
                       >
-                        {avecReferences(n.titre)}
+                        {avecReferences(titreInsecable(n.titre))}
                       </Link>
-                      <p className="mt-1 line-clamp-2 text-sm text-texte-doux">
+                      {/* US-07.8 : le dossier qui arrive (sigle, document, demandeur). */}
+                      {n.dossier ? (
+                        <p className="mt-1 text-sm font-semibold text-navy">{n.dossier}</p>
+                      ) : null}
+                      {/* US-07.8 : « À faire » ressort (marine, demi-gras) ; « Traité » s'efface. */}
+                      <p
+                        className={cn(
+                          "mt-1 line-clamp-3 text-sm",
+                          n.etatAction === "a-faire" ? "font-medium text-navy" : "text-texte-doux",
+                        )}
+                      >
                         {avecReferences(resume(n.texte))}
                       </p>
                     </div>

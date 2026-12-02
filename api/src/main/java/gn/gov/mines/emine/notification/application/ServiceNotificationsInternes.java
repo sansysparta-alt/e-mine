@@ -38,8 +38,11 @@ public class ServiceNotificationsInternes {
    *
    * @param titre objet du message
    * @param texte texte du message (paragraphes séparés par une ligne vide)
+   * @param dossier sigle, document et demandeur d'une notification d'agent (US-07.8), ou {@code
+   *     null}
    */
-  public record NotificationRedigee(NotificationInterne notification, String titre, String texte) {}
+  public record NotificationRedigee(
+      NotificationInterne notification, String titre, String texte, String dossier) {}
 
   @Transactional(readOnly = true)
   public PageResultat<NotificationRedigee> lister(
@@ -83,7 +86,12 @@ public class ServiceNotificationsInternes {
                 langue,
                 "",
                 n.demandeId(),
-                n.numeroDemande()));
-    return new NotificationRedigee(n, m.sujet(), m.texte());
+                n.numeroDemande()),
+            n.actionsRestantes());
+    return new NotificationRedigee(
+        n,
+        m.sujet(),
+        m.texte(),
+        RedacteurNotifications.dossier(n.contenu(), langue, n.demandeur()));
   }
 }

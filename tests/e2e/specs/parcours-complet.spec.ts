@@ -1,5 +1,33 @@
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 import { allerA, attendreHydratation } from "./outils/hydratation";
+
+const DOSSIER_CAPTURES = fileURLToPath(
+  new URL(`../captures/${process.env.E2E_DOSSIER ?? "parcours"}/`, import.meta.url),
+);
+
+/**
+ * Captures 1280 et 375 px de l'écran courant (`E2E_CAPTURES=1`) : états qui n'existent qu'au
+ * milieu du parcours (renvoi en attente, notification traitée à côté de la nouvelle).
+ */
+async function capturer(page: Page, nom: string) {
+  if (process.env.E2E_CAPTURES !== "1") return;
+  mkdirSync(DOSSIER_CAPTURES, { recursive: true });
+  const taille = page.viewportSize() ?? { width: 1280, height: 800 };
+  await page.screenshot({
+    path: `${DOSSIER_CAPTURES}${nom}-bureau.png`,
+    fullPage: true,
+    caret: "initial",
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: `${DOSSIER_CAPTURES}${nom}-mobile.png`,
+    fullPage: true,
+    caret: "initial",
+  });
+  await page.setViewportSize(taille);
+}
 
 /**
  * Démonstration V1 de bout en bout (docs/07 §1, US-07.4), avec les personas fictives du seed :
@@ -12,7 +40,9 @@ import { allerA, attendreHydratation } from "./outils/hydratation";
  * anti-fraude signale le document, qui reste authentique ; son signataire (le Ministre) le révoque
  * (US-06.8) et la vérification affiche « NON VALIDE ». À chaque étape,
  * l'investisseur est prévenu par e-mail et par SMS (Mailpit, SMS simulés) et retrouve ses
- * notifications dans l'application (US-07.2).
+ * notifications dans l'application (US-07.2). Chaque agent dans la file duquel le dossier entre
+ * (DNM, géologue, Secrétaire général, Ministre) est prévenu par la cloche et par e-mail
+ * (US-07.8).
  */
 
 /** Mot de passe commun des personas, lu dans .env (chargé par playwright.config.ts). */
@@ -73,6 +103,21 @@ async function payerParTresorPay(page: Page, lien: RegExp) {
   await expect(page.getByText("Paiement confirmé")).toBeVisible({ timeout: 30_000 });
 }
 
+/**
+ * US-07.8 : l'agent dans la file duquel le dossier vient d'entrer trouve la notification dans son
+ * centre de notifications ; le clic ouvre le dossier.
+ */
+async function ouvrirNotification(page: Page, titre: string, id: string | undefined) {
+  await allerA(page, "/notifications");
+  // Espaces souples : le point médian du titre est collé au numéro par une espace insécable.
+  const echappe = titre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s");
+  // La plus récente d'abord : un dossier revenu dans la file a une nouvelle notification.
+  const lien = page.getByRole("link", { name: new RegExp(`${echappe}$`) }).first();
+  await expect(lien).toBeVisible();
+  await lien.click();
+  await expect(page).toHaveURL(new RegExp(`/demandes/${id}$`));
+}
+
 test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, vérification, révocation", async ({
   browser,
   request,
@@ -131,6 +176,8 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     [COMPTES.geologue, "Périmètre et programme de recherche géologiquement cohérents."],
   ] as const) {
     const agent = await connecter(browser, compte);
+    // US-07.8 : le dossier est entré dans la file de chaque service consulté ; sa cloche le dit.
+    await ouvrirNotification(agent, `Avis technique attendu · ${numero}`, id);
     await allerA(agent, "/a-traiter?groupe=avis-a-rendre");
     await expect(
       agent.getByRole("row", { name: new RegExp(numero ?? "") }).getByText("Avis à rendre"),
@@ -168,6 +215,51 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 
   // 3 quater. Le Secrétaire général ne signe rien : il transmet le dossier au Ministre.
   const secretaire = await connecter(browser, COMPTES.secretaireGeneral);
+  // US-07.8 : le dossier est entré dans sa file ; la cloche le prévient, le clic ouvre le dossier.
+  await expect(
+    secretaire.getByRole("button", { name: /^Notifications, \d+ non lues?$/ }),
+  ).toBeVisible();
+  await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
+  // Il renvoie d'abord le dossier au service instructeur, avec un motif (US-02.13).
+  const motifRenvoi = "Copie de l’avis juridique illisible : joindre une copie lisible.";
+  await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);
+  await secretaire.getByRole("radio", { name: /Renvoyer au service instructeur/ }).check();
+  await secretaire.getByRole("textbox", { name: /Motif du renvoi/ }).fill(motifRenvoi);
+  await secretaire.getByRole("button", { name: "Renvoyer au service instructeur" }).click();
+  await secretaire.getByRole("button", { name: "Confirmer", exact: true }).click();
+  await expect(
+    secretaire.getByText(`Demande ${numero} renvoyée au service instructeur.`),
+  ).toBeVisible();
+
+  // US-07.8 : le service instructeur lit l'action et le motif dans sa liste, ouvre le dossier et
+  // le présente de nouveau ; le Secrétaire général est prévenu du retour au parapheur.
+  const service = await connecter(browser, COMPTES.guichet);
+  await allerA(service, "/notifications");
+  await expect(
+    service.getByText(new RegExp(`Motif du renvoi\\s: ${motifRenvoi.replace(/\s/g, "\\s")}`)),
+  ).toBeVisible();
+  await capturer(service, "guichet-notifications-renvoi");
+  await ouvrirNotification(service, `Dossier renvoyé par le Secrétaire général · ${numero}`, id);
+  // Contenu chargé (pas le squelette) avant la capture : le bouton de l'action et le motif.
+  const presenter = service.getByRole("button", {
+    name: "Présenter de nouveau au Secrétaire général",
+  });
+  await expect(presenter).toBeVisible();
+  await expect(service.getByText(motifRenvoi).first()).toBeVisible();
+  await capturer(service, "guichet-dossier-renvoye-a-traiter");
+  await presenter.click();
+  await expect(
+    service.getByText(`Demande ${numero} présentée de nouveau au Secrétaire général.`),
+  ).toBeVisible();
+  await service.context().close();
+
+  // La première présentation est « Traitée » ; la nouvelle porte l'action.
+  await allerA(secretaire, "/notifications");
+  await expect(
+    secretaire.getByText(/^Traité\s: cette action n’est plus attendue/).first(),
+  ).toBeVisible();
+  await capturer(secretaire, "sg-notifications-traitee-et-nouvelle");
+  await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
   await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);
   await secretaire.getByRole("radio", { name: /Transmettre au signataire/ }).check();
   await secretaire.getByRole("button", { name: "Transmettre au signataire" }).click();
@@ -179,6 +271,8 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   const ministre = await connecter(browser, COMPTES.ministre);
   // Recette du lot 6-ter : la file du signataire s'intitule « Documents à signer ».
   await expect(ministre.getByRole("heading", { name: /Documents à signer/ })).toBeVisible();
+  // US-07.8 : la transmission du Secrétaire général est annoncée au signataire.
+  await ouvrirNotification(ministre, `Dossier transmis par le Secrétaire général · ${numero}`, id);
   await allerA(ministre, `/demandes/${id}?file=tout`);
   await expect(ministre.getByRole("heading", { name: "Avis techniques (2/2)" })).toBeVisible();
   await ministre.getByRole("radio", { name: /Décision favorable/ }).check();
@@ -193,7 +287,9 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await allerA(investisseur, `/demandes/${id}`);
   await payerParTresorPay(investisseur, /Payer les droits/);
 
-  // 6. Le Ministre signe et délivre le document (PDF/A, QR, PAdES).
+  // 6. Le Ministre, prévenu que le document est à signer (US-07.8), le signe et le délivre
+  //    (PDF/A, QR, PAdES).
+  await ouvrirNotification(ministre, `Document à signer et délivrer · ${numero}`, id);
   await allerA(ministre, `/demandes/${id}?file=a-signer`);
   await ministre.getByRole("button", { name: "Signer et délivrer…" }).click();
   await ministre.getByRole("button", { name: "Signer et délivrer", exact: true }).click();
@@ -232,6 +328,9 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     `Dossier complet · ${numero}`,
     `Décision favorable, droits à payer · ${numero}`,
     `Document délivré · ${numero}`,
+    // US-07.8 : les agents sont prévenus par e-mail de chaque passage de main (sans SMS).
+    `Dossier au parapheur · ${numero}`,
+    `Dossier transmis par le Secrétaire général · ${numero}`,
   ];
   await expect
     .poll(async () => (await messagesCitant(request, numero ?? "")).map((m) => m.Subject), {

@@ -96,8 +96,16 @@ class EvenementsNotificationsTest extends TestIntegration {
     for (String canal : List.of("sms", "email", "interne")) {
       assertThat(compter(id, canal)).as(canal).isEqualTo(6);
     }
-    // Toutes se rédigent avec le contenu réel écrit par la base, et partent.
-    assertThat(envoi.envoyerDues()).isEqualTo(12);
+    // Toutes se rédigent avec le contenu réel écrit par la base, et partent (les agents prévenus
+    // des passages de main ont leur test : NotificationsAgentsTest, US-07.8).
+    assertThat(envoi.envoyerDues()).isGreaterThanOrEqualTo(12);
+    assertThat(
+            valeur(
+                "SELECT count(*) FROM notification n JOIN demande d ON d.id = n.demande_id"
+                    + " AND d.demandeur_id = n.destinataire_id WHERE n.demande_id = "
+                    + id
+                    + " AND n.canal <> 'interne' AND n.statut = 'envoyee'"))
+        .isEqualTo(12);
     assertThat(erreurs(id)).isZero();
     assertThat(passerelles.courriels)
         .anySatisfy(c -> assertThat(c).contains("droits de 15 000 000 GNF").doesNotContain("{"))
@@ -335,15 +343,17 @@ class EvenementsNotificationsTest extends TestIntegration {
     }
   }
 
-  /** Modèles notifiés pour la demande (canal e-mail), dans l'ordre. */
+  /** Modèles notifiés au demandeur pour la demande (canal e-mail), dans l'ordre. */
   private static List<String> modeles(long demande) throws SQLException {
     List<String> modeles = new ArrayList<>();
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         PreparedStatement ps =
             c.prepareStatement(
                 "SELECT modele FROM notification WHERE demande_id = ? AND canal = 'email'"
+                    + " AND destinataire_id = (SELECT demandeur_id FROM demande WHERE id = ?)"
                     + " ORDER BY id")) {
       ps.setLong(1, demande);
+      ps.setLong(2, demande);
       ResultSet rs = ps.executeQuery();
       while (rs.next()) {
         modeles.add(rs.getString(1));
@@ -366,9 +376,10 @@ class EvenementsNotificationsTest extends TestIntegration {
 
   private static long compter(long demande, String canal) throws SQLException {
     return valeur(
-        "SELECT count(*) FROM notification WHERE demande_id = "
+        "SELECT count(*) FROM notification n JOIN demande d ON d.id = n.demande_id"
+            + " AND d.demandeur_id = n.destinataire_id WHERE n.demande_id = "
             + demande
-            + " AND canal = '"
+            + " AND n.canal = '"
             + canal
             + "'");
   }

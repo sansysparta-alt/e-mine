@@ -1637,7 +1637,8 @@
       "description": "Chaque étape de vos dossiers vous sera signalée ici ; les plus importantes aussi par e‑mail ou par SMS.",
       "toutLu": "Vous avez tout lu",
       "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche.",
-      "descriptionAgent": "Les événements qui vous concernent (décisions sur vos propositions, dossiers à suivre) apparaîtront ici et sur la cloche."
+      "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici et sur la cloche.",
+      "actionAgent": "Voir les dossiers à traiter"
     },
     "cloche": {
       "sansNonLues": "Notifications",
@@ -1659,7 +1660,7 @@
       "payerDroits": "Payer les droits",
       "completer": "Compléter le dossier"
     },
-    "descriptionAgent": "Les événements qui attendent votre attention, comme les décisions sur vos propositions. Chaque notification ouvre l’écran concerné."
+    "descriptionAgent": "Les dossiers qui attendent votre action, et ceux que vous avez déjà traités. Chaque notification ouvre l’écran concerné."
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",
@@ -2114,7 +2115,6 @@
     "canaux": {
       "titre": "Canaux des notifications",
       "resume": "Le SMS est actif pour {n, plural, =0 {aucun événement} one {# événement} other {# événements}} sur {total}. Chaque SMS a un coût pour le Ministère.",
-      "legende": "Canaux de chaque notification au demandeur",
       "evenement": "Événement",
       "canal": {
         "sms": "SMS",
@@ -2128,12 +2128,24 @@
       "echec": "Les canaux n’ont pas pu être enregistrés",
       "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
       "enregistrer": "Enregistrer les canaux",
+      "toujoursActif": "toujours actif",
       "aide": {
-        "sms": "message court sur le téléphone de l’usager (payant), conseillé quand il doit agir",
+        "sms": "message court sur le téléphone du destinataire (payant), conseillé quand il doit agir",
         "email": "message détaillé à son adresse e‑mail",
         "interne": "notification dans son espace (cloche), toujours active"
       },
-      "toujoursActif": "toujours actif"
+      "groupes": {
+        "demandeur": {
+          "titre": "Demandeurs",
+          "description": "Un message à chaque étape de leur dossier, pour les investisseurs et les autres demandeurs.",
+          "legende": "Canaux de chaque notification aux demandeurs"
+        },
+        "agent": {
+          "titre": "Agents",
+          "description": "Un dossier qui entre dans leur file « À traiter », ou une décision qui les concerne.",
+          "legende": "Canaux de chaque notification aux agents du Ministère"
+        }
+      }
     },
     "remboursement": {
       "titre": "Remboursement des frais",

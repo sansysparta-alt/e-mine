@@ -19,13 +19,14 @@ public class CanauxRepository {
 
   public List<CanauxEvenement> lister() {
     return dsl.selectFrom(NOTIFICATION_EVENEMENT)
-        .orderBy(NOTIFICATION_EVENEMENT.ID)
+        .orderBy(NOTIFICATION_EVENEMENT.ORDRE, NOTIFICATION_EVENEMENT.ID)
         .fetch(
             r ->
                 new CanauxEvenement(
                     r.getModele(),
                     r.getLibelleFr(),
                     r.getLibelleEn(),
+                    r.getDestinataire(),
                     r.getSms(),
                     r.getEmail(),
                     r.getInterne()));

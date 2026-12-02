@@ -2,6 +2,7 @@ package gn.gov.mines.emine.notification.infrastructure;
 
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.NOTIFICATION;
+import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 
 import gn.gov.mines.emine.notification.domaine.NotificationAEnvoyer;
 import gn.gov.mines.emine.notification.domaine.NotificationInterne;
@@ -10,6 +11,7 @@ import gn.gov.mines.emine.shared.jooq.enums.StatutDemande;
 import gn.gov.mines.emine.shared.pagination.PageResultat;
 import gn.gov.mines.emine.shared.pagination.Pagination;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +81,18 @@ public class NotificationRepository {
           .as("action");
 
   /**
+   * Actions d'une notification d'agent encore attendues (V54) : vide quand le dossier a quitté les
+   * files annoncées (« Traité ») ; {@code null} pour une notification qui n'est pas d'agent.
+   */
+  static final Field<String[]> ACTIONS_RESTANTES =
+      DSL.field("fn_actions_restantes({0})", String[].class, NOTIFICATION.ID)
+          .as("actions_restantes");
+
+  /** Demandeur du dossier, si le destinataire connecté a le droit de le voir (RLS). */
+  static final Field<String> DEMANDEUR =
+      DSL.concat(UTILISATEUR.PRENOM, DSL.inline(" "), UTILISATEUR.NOM).as("demandeur");
+
+  /**
    * Notifications de l'application du destinataire connecté (la RLS ne montre que les siennes), des
    * plus récentes aux plus anciennes ; seulement les non lues si demandé.
    */
@@ -97,10 +111,14 @@ public class NotificationRepository {
                 DEMANDE.NUMERO,
                 NOTIFICATION.CREATED_AT,
                 NOTIFICATION.LUE_LE,
-                ACTION)
+                ACTION,
+                ACTIONS_RESTANTES,
+                DEMANDEUR)
             .from(NOTIFICATION)
             .leftJoin(DEMANDE)
             .on(DEMANDE.ID.eq(NOTIFICATION.DEMANDE_ID))
+            .leftJoin(UTILISATEUR)
+            .on(UTILISATEUR.ID.eq(DEMANDE.DEMANDEUR_ID))
             .where(condition)
             .orderBy(NOTIFICATION.CREATED_AT.desc(), NOTIFICATION.ID.desc())
             .limit(pagination.taille())
@@ -115,7 +133,11 @@ public class NotificationRepository {
                         r.get(DEMANDE.NUMERO),
                         r.get(NOTIFICATION.CREATED_AT),
                         r.get(NOTIFICATION.LUE_LE),
-                        r.get(ACTION)));
+                        r.get(ACTION),
+                        r.get(ACTIONS_RESTANTES) == null
+                            ? null
+                            : Arrays.asList(r.get(ACTIONS_RESTANTES)),
+                        r.get(DEMANDEUR)));
     return new PageResultat<>(elements, pagination.page(), pagination.taille(), total);
   }
 
