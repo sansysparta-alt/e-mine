@@ -1,5 +1,6 @@
 package gn.gov.mines.emine.catalogue.infrastructure;
 
+import static gn.gov.mines.emine.shared.jooq.Tables.INSTANCE_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.PERMISSION;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL_PERMISSION;
@@ -51,6 +52,7 @@ public class VersionDocumentRepository {
   /** Versions d'un document, de la plus récente à la plus ancienne. */
   public List<VersionFiche> versions(short typeDocumentId) {
     Map<Short, Profil> profils = profils();
+    Map<Short, VersionFiche.InstanceConsultee> instances = instancesParId();
     return dsl.select(VERSION_DOCUMENT.asterisk(), nom(PROPOSANT), nom(DECIDEUR))
         .from(VERSION_DOCUMENT)
         .leftJoin(PROPOSANT)
@@ -59,7 +61,7 @@ public class VersionDocumentRepository {
         .on(DECIDEUR.ID.eq(VERSION_DOCUMENT.DECIDEE_PAR))
         .where(VERSION_DOCUMENT.TYPE_DOCUMENT_ID.eq(typeDocumentId))
         .orderBy(VERSION_DOCUMENT.NUMERO.desc())
-        .fetch(r -> version(r, profils));
+        .fetch(r -> version(r, profils, instances));
   }
 
   /**
@@ -107,6 +109,12 @@ public class VersionDocumentRepository {
     Map<String, Short> idsProfils =
         dsl.select(PROFIL.CODE, PROFIL.ID).from(PROFIL).fetchMap(PROFIL.CODE, PROFIL.ID);
     Short[] avis = c.avis().stream().map(p -> idsProfils.get(p.code())).toArray(Short[]::new);
+    Map<String, Short> idsInstances =
+        dsl.select(INSTANCE_AVIS.CODE, INSTANCE_AVIS.ID)
+            .from(INSTANCE_AVIS)
+            .fetchMap(INSTANCE_AVIS.CODE, INSTANCE_AVIS.ID);
+    Short[] instances =
+        c.instances().stream().map(i -> idsInstances.get(i.code())).toArray(Short[]::new);
     return dsl.insertInto(VERSION_DOCUMENT)
         .set(VERSION_DOCUMENT.TYPE_DOCUMENT_ID, typeDocumentId)
         .set(VERSION_DOCUMENT.NUMERO, (short) 0)
@@ -134,6 +142,7 @@ public class VersionDocumentRepository {
                 .where(TITRE_SIGNATAIRE.LIBELLE.eq(c.signataire()))
                 .<Short>asField())
         .set(VERSION_DOCUMENT.AVIS_PROFILS, avis)
+        .set(VERSION_DOCUMENT.AVIS_INSTANCES, instances)
         .set(VERSION_DOCUMENT.ACTIF, c.actif())
         .set(VERSION_DOCUMENT.FRAIS_DOSSIER_GNF, c.fraisDossierGnf())
         .set(VERSION_DOCUMENT.DROITS_GNF, c.droitsGnf())
@@ -189,6 +198,16 @@ public class VersionDocumentRepository {
         .fetch(TITRE_SIGNATAIRE.LIBELLE);
   }
 
+  /** Intitulés de signataire dont les documents passent par le parapheur du SG (V50). */
+  public List<String> titresAvecVisa() {
+    return dsl.select(TITRE_SIGNATAIRE.LIBELLE)
+        .from(TITRE_SIGNATAIRE)
+        .where(TITRE_SIGNATAIRE.RETIRE.isFalse())
+        .and(TITRE_SIGNATAIRE.VISA_SECRETAIRE_GENERAL.isTrue())
+        .orderBy(TITRE_SIGNATAIRE.ORDRE)
+        .fetch(TITRE_SIGNATAIRE.LIBELLE);
+  }
+
   /** Profils qui peuvent rendre un avis technique : internes, qui instruisent, hors guichet. */
   public List<Profil> profilsAvis() {
     return dsl.selectDistinct(PROFIL.CODE, PROFIL.LIBELLE, PROFIL.NUMERO)
@@ -202,6 +221,21 @@ public class VersionDocumentRepository {
         .and(PERMISSION.CODE.eq("INSTRUIRE"))
         .orderBy(PROFIL.NUMERO)
         .fetch(r -> new Profil(r.value1(), r.value2()));
+  }
+
+  /** Instances consultées sans compte (V50), dans l'ordre du référentiel. */
+  public List<VersionFiche.InstanceConsultee> instancesAvis() {
+    return List.copyOf(instancesParId().values());
+  }
+
+  private Map<Short, VersionFiche.InstanceConsultee> instancesParId() {
+    Map<Short, VersionFiche.InstanceConsultee> parId = new java.util.LinkedHashMap<>();
+    dsl.select(INSTANCE_AVIS.ID, INSTANCE_AVIS.CODE, INSTANCE_AVIS.LIBELLE_FR)
+        .from(INSTANCE_AVIS)
+        .orderBy(INSTANCE_AVIS.ORDRE)
+        .fetch()
+        .forEach(r -> parId.put(r.value1(), new VersionFiche.InstanceConsultee(r.value2(), r.value3())));
+    return parId;
   }
 
   private Map<Short, Profil> profils() {
@@ -222,7 +256,8 @@ public class VersionDocumentRepository {
     return n == null ? null : n.intValue();
   }
 
-  private static VersionFiche version(Record r, Map<Short, Profil> profils) {
+  private static VersionFiche version(
+      Record r, Map<Short, Profil> profils, Map<Short, VersionFiche.InstanceConsultee> instances) {
     String proposant = r.get("nom_proposant", String.class);
     String decideur = r.get("nom_decideur", String.class);
     return new VersionFiche(
@@ -246,7 +281,9 @@ public class VersionDocumentRepository {
             r.get(VERSION_DOCUMENT.CATEGORIE),
             r.get(VERSION_DOCUMENT.SERVICE_REGISTRE),
             r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES),
-            entier(r.get(VERSION_DOCUMENT.DUREE_VALIDITE_MOIS))),
+            entier(r.get(VERSION_DOCUMENT.DUREE_VALIDITE_MOIS)),
+            Arrays.stream(r.get(VERSION_DOCUMENT.AVIS_INSTANCES)).map(instances::get).toList(),
+            r.get(VERSION_DOCUMENT.VISA_SECRETAIRE_GENERAL)),
         r.get(VERSION_DOCUMENT.MOTIF),
         proposant == null || proposant.isBlank() ? null : proposant,
         r.get(VERSION_DOCUMENT.PROPOSEE_LE),

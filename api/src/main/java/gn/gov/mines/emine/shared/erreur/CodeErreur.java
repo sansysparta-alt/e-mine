@@ -52,6 +52,20 @@ public enum CodeErreur {
   DEM_011("DEM-011", HttpStatus.CONFLICT),
   /** Avis réservé aux profils que le catalogue désigne pour ce document (US-05.3). */
   DEM_012("DEM-012", HttpStatus.FORBIDDEN),
+  /** Décision impossible : un avis d'instance consultée requis par la fiche manque (V51). */
+  DEM_013("DEM-013", HttpStatus.CONFLICT),
+  /**
+   * Parapheur du Secrétaire général : dossier pas (ou plus) au parapheur, ou pas encore transmis au
+   * signataire (V51).
+   */
+  DEM_014("DEM-014", HttpStatus.CONFLICT),
+  /** Avis conforme défavorable (Comité technique des titres) : seul le rejet motivé (V51). */
+  DEM_015("DEM-015", HttpStatus.CONFLICT),
+  /**
+   * Avis d'instance réservé au service instructeur de la fiche, pour une instance requise et pas
+   * encore enregistrée (V51).
+   */
+  DEM_016("DEM-016", HttpStatus.FORBIDDEN),
   /** Objet déjà payé pour cette demande (index {@code ux_paiement_paye}). */
   PAY_001("PAY-001", HttpStatus.CONFLICT),
   /** Trois tentatives de paiement en ligne atteintes aujourd'hui pour cet objet (US-04.3). */

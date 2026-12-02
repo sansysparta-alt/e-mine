@@ -80,7 +80,7 @@ public final class RegleFiche {
    *
    * @param champ {@code sigle}, {@code libelleFr}, {@code libelleEn}, {@code pieces}, {@code
    *     piecesEn}, {@code delaiJours}, {@code instruitPar}, {@code instruitParEn}, {@code
-   *     signataire}, {@code avis}, {@code categorie}, {@code serviceRegistre}, {@code actif},
+   *     signataire}, {@code avis}, {@code instances}, {@code categorie}, {@code serviceRegistre}, {@code actif},
    *     {@code fraisDossierGnf}, {@code droitsGnf}, {@code attestationGnf} (montants en GNF
    *     entiers) ou {@code valeursProvisoires}
    * @param avant valeur de la fiche de référence, en texte ({@code null} si vide)
@@ -105,6 +105,7 @@ public final class RegleFiche {
     ajouter(c, "serviceRegistre", avant.serviceRegistre(), apres.serviceRegistre());
     ajouter(c, "signataire", avant.signataire(), apres.signataire());
     ajouter(c, "avis", avis(avant.avis()), avis(apres.avis()));
+    ajouter(c, "instances", instances(avant.instances()), instances(apres.instances()));
     ajouter(c, "actif", String.valueOf(avant.actif()), String.valueOf(apres.actif()));
     ajouter(c, "fraisDossierGnf", texte(avant.fraisDossierGnf()), texte(apres.fraisDossierGnf()));
     ajouter(c, "droitsGnf", texte(avant.droitsGnf()), texte(apres.droitsGnf()));
@@ -161,6 +162,12 @@ public final class RegleFiche {
   /** La version change-t-elle le signataire (valeur juridique des documents) ? */
   public static boolean changeSignataire(ContenuFiche avant, ContenuFiche apres) {
     return !Objects.equals(avant.signataire(), apres.signataire());
+  }
+
+  private static String instances(List<VersionFiche.InstanceConsultee> instances) {
+    return instances.stream()
+        .map(VersionFiche.InstanceConsultee::libelle)
+        .collect(Collectors.joining(" · "));
   }
 
   private static String avis(List<Profil> avis) {

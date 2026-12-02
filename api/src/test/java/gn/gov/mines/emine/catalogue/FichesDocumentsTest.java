@@ -7,6 +7,7 @@ import static gn.gov.mines.emine.support.Personas.MINISTRE;
 import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -110,6 +111,7 @@ class FichesDocumentsTest extends TestIntegration {
         propo.put(m, v.get(m) == null || v.get(m).isNull() ? null : v.get(m).asLong());
       }
       propo.put("avis", v.get("avis").findValuesAsString("code"));
+      propo.put("instances", v.get("instances").findValuesAsString("code"));
       propo.put("motif", "Retour à la fiche en vigueur avant les tests");
       int n = numero(proposer(admin, code, propo));
       mvc.perform(post(FICHES + "/" + code + "/versions/" + n + "/approbation").with(ministre))
@@ -199,7 +201,9 @@ class FichesDocumentsTest extends TestIntegration {
 
     mvc.perform(get("/api/v1/types-documents/EXC"))
         .andExpect(jsonPath("$.delaiJours").value(4))
-        .andExpect(jsonPath("$.signataire").value("Ministre"));
+        .andExpect(jsonPath("$.signataire").value("Ministre"))
+        // Le parapheur du Secrétaire général suit le signataire (V50).
+        .andExpect(jsonPath("$.visaSecretaireGeneral").value(true));
     mvc.perform(get(FICHES + "/EXC").with(admin))
         .andExpect(jsonPath("$.enVigueur.numero").value(3))
         .andExpect(jsonPath("$.enVigueur.decideePar").isNotEmpty())
@@ -361,7 +365,15 @@ class FichesDocumentsTest extends TestIntegration {
         .andExpect(jsonPath("$.signataires", not(hasItem("Directeur général"))))
         .andExpect(jsonPath("$.signataires", not(hasItem("Directeur national"))))
         .andExpect(jsonPath("$.profilsAvis[*].code", hasItem("GEOLOGUE")))
-        .andExpect(jsonPath("$.profilsAvis[*].code", not(hasItem("GUICHET"))));
+        .andExpect(jsonPath("$.profilsAvis[*].code", not(hasItem("GUICHET"))))
+        // US-02.13 : instances consultées sans compte, parapheur selon le signataire.
+        .andExpect(
+            jsonPath(
+                "$.instances[*].code",
+                contains("COMITE_TECHNIQUE", "COMMISSION_NATIONALE", "SERVICE_JURIDIQUE")))
+        .andExpect(
+            jsonPath(
+                "$.signatairesAvecVisa", contains("Ministre", "Président de la République")));
     var titreRetire = new java.util.HashMap<>(ccc(4, List.of(), "Ancien intitulé du Directeur"));
     titreRetire.put("signataire", "Directeur général");
     proposer(admin, "CCC", titreRetire)
@@ -377,6 +389,32 @@ class FichesDocumentsTest extends TestIntegration {
                         + " 'Garde-fou du test', 1 FROM type_document WHERE code = 'CCC'"))
         .rootCause()
         .hasMessageContaining("retiré");
+  }
+
+  @Test
+  @Order(13)
+  void lAdministrateurActiveLeServiceJuridiqueParUneVersionValideeParLeMinistre()
+      throws Exception {
+    var invalide = new java.util.HashMap<>(ccc(3, List.of("DNM"), "Instance inconnue du référentiel"));
+    invalide.put("instances", List.of("CONSEIL_INCONNU"));
+    proposer(admin, "CCC", invalide)
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+    var juridique = new java.util.HashMap<>(ccc(3, List.of("DNM"), "Avis du Service juridique"));
+    juridique.put("instances", List.of("SERVICE_JURIDIQUE"));
+    int n = numero(proposer(admin, "CCC", juridique));
+    mvc.perform(get(FICHES + "/CCC").with(admin))
+        .andExpect(jsonPath("$.proposition.changements[*].champ", hasItem("instances")))
+        .andExpect(jsonPath("$.proposition.instances[0].code").value("SERVICE_JURIDIQUE"))
+        // Document du Directeur national des Mines : pas de parapheur du Secrétaire général.
+        .andExpect(jsonPath("$.proposition.visaSecretaireGeneral").value(false));
+    // Rien ne change avant l'approbation du Ministre.
+    mvc.perform(get("/api/v1/types-documents/CCC")).andExpect(jsonPath("$.avisInstances").isEmpty());
+    mvc.perform(post(FICHES + "/CCC/versions/" + n + "/approbation").with(ministre))
+        .andExpect(status().isNoContent());
+    mvc.perform(get("/api/v1/types-documents/CCC"))
+        .andExpect(jsonPath("$.avisInstances[0].code").value("SERVICE_JURIDIQUE"))
+        .andExpect(jsonPath("$.visaSecretaireGeneral").value(false));
   }
 
   private ResultActions proposer(RequestPostProcessor qui, String code, Map<String, Object> p)

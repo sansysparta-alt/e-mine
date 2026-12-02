@@ -11,6 +11,7 @@ import static gn.gov.mines.emine.shared.jooq.Tables.PAIEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.PASSAGE_DOSSIER;
 import static gn.gov.mines.emine.shared.jooq.Tables.PREFECTURE;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
+import static gn.gov.mines.emine.shared.jooq.Tables.SERVICE_INSTRUCTEUR;
 import static gn.gov.mines.emine.shared.jooq.Tables.SUBSTANCE;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT_AVIS;
@@ -24,6 +25,7 @@ import gn.gov.mines.emine.demande.domaine.Passage;
 import gn.gov.mines.emine.demande.domaine.Periode;
 import gn.gov.mines.emine.demande.domaine.RegleATraiter;
 import gn.gov.mines.emine.demande.domaine.RegleDelais;
+import gn.gov.mines.emine.demande.domaine.RegleSuivi;
 import gn.gov.mines.emine.demande.domaine.VueDemandes;
 import gn.gov.mines.emine.shared.jooq.Routines;
 import gn.gov.mines.emine.shared.jooq.enums.MoyenPaiement;
@@ -260,6 +262,30 @@ public class DemandeRepository {
                                       .where(AVIS_DECISION.DEMANDE_ID.eq(DEMANDE.ID))
                                       .and(AVIS_DECISION.NATURE.eq(NatureAvis.avis))
                                       .and(AVIS_DECISION.PROFIL_ID.eq(PROFIL.ID))))));
+      case AVIS_INSTANCES ->
+          DEMANDE
+              .STATUT
+              .in(StatutDemande.recevable, StatutDemande.en_instruction, StatutDemande.avis_rendu)
+              .and(
+                  DSL.exists(
+                      DSL.selectOne()
+                          .from(VERSION_DOCUMENT)
+                          .join(SERVICE_INSTRUCTEUR)
+                          .on(SERVICE_INSTRUCTEUR.CODE.eq(VERSION_DOCUMENT.SERVICE_REGISTRE))
+                          .join(PROFIL)
+                          .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+                          .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))
+                          .and(DSL.cardinality(VERSION_DOCUMENT.AVIS_INSTANCES).gt(0))
+                          .and(PROFIL.CODE.eq(profilCode))))
+              .and(
+                  Routines.fnDernierVisa(DEMANDE.ID)
+                      .isDistinctFrom("transmise")
+                      .and(Routines.fnAvisInstancesManquants(DEMANDE.ID).gt(0))
+                      .or(
+                          ATTEND_DECISION_STATUT.and(
+                              Routines.fnDernierVisa(DEMANDE.ID).eq("renvoyee"))));
+      case AU_PARAPHEUR ->
+          ATTEND_DECISION_STATUT.and(DSL.field(Routines.fnAuParapheur(DEMANDE.ID)).isTrue());
       case A_DECIDER ->
           DEMANDE
               .STATUT
@@ -269,7 +295,9 @@ public class DemandeRepository {
                       .STATUT
                       .eq(StatutDemande.recevable)
                       .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)))
-              .and(signataire);
+              .and(signataire)
+              // Avis des instances enregistrés et, s'il est requis, visa du SG (US-02.13).
+              .and(CIRCUIT_EN_COURS_BRUT.isNull());
       case A_SIGNER -> DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire);
     };
   }
@@ -682,6 +710,39 @@ public class DemandeRepository {
               .where(DOCUMENT_DELIVRE.DEMANDE_ID.eq(DEMANDE.ID))
               .and(DOCUMENT_DELIVRE.STATUT.eq(StatutDocument.non_valide)));
 
+  /** La fiche du dépôt demande l'avis d'au moins une instance consultée (V50). */
+  static final Field<Boolean> INSTANCES_REQUISES =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(DSL.field(DSL.cardinality(VERSION_DOCUMENT.AVIS_INSTANCES).gt(0)))
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              DSL.inline(false))
+          .as("instances_requises");
+
+  /** La fiche du dépôt fait passer le dossier par le parapheur du Secrétaire général (V50). */
+  static final Field<Boolean> VISA_REQUIS =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(VERSION_DOCUMENT.VISA_SECRETAIRE_GENERAL)
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              DSL.inline(false))
+          .as("visa_requis");
+
+  /** Demande qui attend la décision du signataire (statut ; avis techniques : V13). */
+  static final Condition ATTEND_DECISION_STATUT =
+      DEMANDE.STATUT.in(StatutDemande.recevable, StatutDemande.avis_rendu);
+
+  /**
+   * Étape du circuit en cours d'une demande qui attend la décision ({@code avis-instances}, {@code
+   * visa} ou {@code null} : V51), calculée seulement pour ces statuts.
+   */
+  static final Field<String> CIRCUIT_EN_COURS_BRUT =
+      DSL.when(ATTEND_DECISION_STATUT, Routines.fnCircuitEtapeEnCours(DEMANDE.ID));
+
+  static final Field<String> CIRCUIT_EN_COURS = CIRCUIT_EN_COURS_BRUT.as("circuit_en_cours");
+
   /** La fiche du dépôt demande des avis techniques (V18, {@code fn_avis_requis}). */
   static final Field<Boolean> AVIS_REQUIS =
       DSL.field(DSL.cardinality(PROFILS_AVIS_REQUIS).gt(0)).as("avis_requis");
@@ -800,7 +861,10 @@ public class DemandeRepository {
             motifPause,
             demarre,
             origine,
-            AVIS_REQUIS)
+            AVIS_REQUIS,
+            INSTANCES_REQUISES,
+            VISA_REQUIS,
+            CIRCUIT_EN_COURS)
         .from(DEMANDE)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
@@ -850,7 +914,28 @@ public class DemandeRepository {
         r.get(ORIGINE_COMPLEMENT_COL, String.class),
         Boolean.TRUE.equals(r.get(AVIS_REQUIS)),
         Boolean.TRUE.equals(r.get(DOCUMENT_REVOQUE)),
+        circuit(r),
         null);
+  }
+
+  /** Circuit du décret lu avec la demande (dates : seulement dans la frise de suivi). */
+  static RegleSuivi.Circuit circuit(Record r) {
+    return new RegleSuivi.Circuit(
+        Boolean.TRUE.equals(r.get(INSTANCES_REQUISES)),
+        Boolean.TRUE.equals(r.get(VISA_REQUIS)),
+        r.get(CIRCUIT_EN_COURS),
+        null,
+        null);
+  }
+
+  /** Le profil est celui des agents d'un service instructeur (CPDM, DNM ; V51). */
+  public boolean estProfilServiceInstructeur(String profilCode) {
+    return dsl.fetchExists(
+        DSL.selectOne()
+            .from(SERVICE_INSTRUCTEUR)
+            .join(PROFIL)
+            .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+            .where(PROFIL.CODE.eq(profilCode)));
   }
 
   private static int passages(Record r) {

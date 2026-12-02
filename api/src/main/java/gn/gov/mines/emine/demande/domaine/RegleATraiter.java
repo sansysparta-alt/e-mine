@@ -16,6 +16,11 @@ import java.util.Set;
  *       son avis sur les demandes à l'instruction (US-05.3) ;
  *   <li>tout agent qui instruit : relancer ou clore les compléments demandés par son profil restés
  *       sans réponse dans le délai (US-05.2) ;
+ *   <li>agent d'un service instructeur (CPDM, DNM) : enregistrer les avis des instances
+ *       consultées et présenter de nouveau les dossiers renvoyés par le Secrétaire général
+ *       (US-02.13) ;
+ *   <li>Secrétaire général (droit « viser ») : transmettre au signataire ou renvoyer les dossiers
+ *       au parapheur (US-02.13) ;
  *   <li>signataire (droit « signer », profil interne) : décider puis signer, seulement pour les
  *       documents dont son profil est le signataire au catalogue (D4).
  * </ul>
@@ -29,9 +34,10 @@ public final class RegleATraiter {
   /** Groupes « à traiter » du profil, dans l'ordre d'affichage. */
   /**
    * @param rendDesAvis le catalogue désigne ce profil pour au moins un avis technique
+   * @param serviceInstructeur le profil est celui des agents d'un service instructeur (CPDM, DNM)
    */
   public static List<GroupeATraiter> groupesPour(
-      boolean interne, Set<String> permissions, boolean rendDesAvis) {
+      boolean interne, Set<String> permissions, boolean rendDesAvis, boolean serviceInstructeur) {
     List<GroupeATraiter> groupes = new ArrayList<>();
     if (!interne && permissions.contains("DEPOSER")) {
       groupes.addAll(
@@ -40,7 +46,13 @@ public final class RegleATraiter {
     }
     if (interne && permissions.contains("INSTRUIRE")) {
       groupes.add(rendDesAvis ? GroupeATraiter.AVIS_A_RENDRE : GroupeATraiter.A_EXAMINER);
+      if (serviceInstructeur) {
+        groupes.add(GroupeATraiter.AVIS_INSTANCES);
+      }
       groupes.add(GroupeATraiter.SANS_REPONSE);
+    }
+    if (interne && permissions.contains("VISER")) {
+      groupes.add(GroupeATraiter.AU_PARAPHEUR);
     }
     if (interne && permissions.contains("SIGNER")) {
       groupes.addAll(List.of(GroupeATraiter.A_DECIDER, GroupeATraiter.A_SIGNER));

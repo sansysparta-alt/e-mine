@@ -21,6 +21,10 @@ import java.util.List;
  * @param instruitParEn service instructeur en anglais, ou {@code null}
  * @param actif document proposé au dépôt ; un document retiré du catalogue (US-02.2) ne se dépose
  *     plus, mais ses demandes en cours vont à leur terme
+ * @param avisInstances instances consultées sans compte dont l'avis est requis avant la décision,
+ *     enregistré par le service instructeur (V50, L7-Q8), dans l'ordre de la fiche
+ * @param visaSecretaireGeneral le dossier passe par le parapheur du Secrétaire général avant la
+ *     décision (document du Ministre ou du Président, V50)
  */
 public record TypeDocument(
     short id,
@@ -43,11 +47,14 @@ public record TypeDocument(
     String categorie,
     String serviceRegistre,
     boolean valeursProvisoires,
-    Integer dureeValiditeMois) {
+    Integer dureeValiditeMois,
+    List<InstanceAvis> avisInstances,
+    boolean visaSecretaireGeneral) {
 
   public TypeDocument {
     piecesRequises = List.copyOf(piecesRequises);
     avisRequis = List.copyOf(avisRequis);
+    avisInstances = avisInstances == null ? List.of() : List.copyOf(avisInstances);
     piecesRequisesEn = piecesRequisesEn == null ? List.of() : List.copyOf(piecesRequisesEn);
   }
 
@@ -58,6 +65,20 @@ public record TypeDocument(
    * @param libelle libellé du profil
    */
   public record AvisRequis(String profilCode, String libelle) {}
+
+  /**
+   * Instance consultée sans compte (Comité technique des titres, Commission nationale des Mines,
+   * Service juridique ; table {@code instance_avis}, V50).
+   *
+   * @param code {@code COMITE_TECHNIQUE}, {@code COMMISSION_NATIONALE}, {@code SERVICE_JURIDIQUE}
+   * @param conforme avis conforme : défavorable, il n'ouvre que le rejet motivé
+   */
+  public record InstanceAvis(String code, String libelleFr, String libelleEn, boolean conforme) {}
+
+  /** Codes des instances dont l'avis est requis, dans l'ordre de la fiche. */
+  public List<String> codesInstances() {
+    return avisInstances.stream().map(InstanceAvis::code).toList();
+  }
 
   /** Codes des profils dont l'avis est requis, dans l'ordre du catalogue. */
   public List<String> profilsAvis() {

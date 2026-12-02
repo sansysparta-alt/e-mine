@@ -161,7 +161,8 @@ public class ServiceDemandes {
             droitsRequis,
             d.avisRequis(),
             d.origineComplement(),
-            new RegleSuivi.Dates(d.deposeLe(), null, null, null, null, null, null, null));
+            new RegleSuivi.Dates(d.deposeLe(), null, null, null, null, null, null, null),
+            d.circuit());
     return d.avec(RegleSuivi.avancement(situation));
   }
 
@@ -219,7 +220,8 @@ public class ServiceDemandes {
     return RegleATraiter.groupesPour(
         moi.interne(),
         moi.permissions().stream().map(Enum::name).collect(java.util.stream.Collectors.toSet()),
-        rendDesAvis);
+        rendDesAvis,
+        moi.interne() && demandes.estProfilServiceInstructeur(moi.profilCode()));
   }
 
   /** Nombre de demandes visibles par statut (tableau de bord). */

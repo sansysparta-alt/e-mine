@@ -30,6 +30,8 @@ import java.time.Instant;
  *     même règle que l'indicateur et le filtre « en retard »
  * @param avisRequis la fiche du dépôt demande des avis techniques : la frise et l'avancement
  *     comptent l'étape « Instruction » (US-07.6)
+ * @param circuit avis des instances consultées et parapheur du Secrétaire général de la fiche du
+ *     dépôt (US-02.13) : étapes de la frise et de l'avancement
  */
 public record DemandeDetail(
     long id,
@@ -60,6 +62,7 @@ public record DemandeDetail(
     String origineComplement,
     boolean avisRequis,
     boolean documentRevoque,
+    RegleSuivi.Circuit circuit,
     RegleSuivi.Avancement avancement) {
 
   /** La même demande, avec son avancement dans le circuit (calculé avec le catalogue). */
@@ -93,6 +96,7 @@ public record DemandeDetail(
         origineComplement,
         avisRequis,
         documentRevoque,
+        circuit,
         a);
   }
 

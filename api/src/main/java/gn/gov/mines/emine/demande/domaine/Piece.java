@@ -30,6 +30,12 @@ public record Piece(
    */
   public static final String JUSTIFICATIF_VIREMENT = "JUSTIFICATIF_VIREMENT";
 
+  /**
+   * Type réservé à la copie de l'avis d'une instance consultée (US-02.13, V51) : pièce interne du
+   * Ministère, jamais visible du demandeur, jamais listée parmi les pièces du dossier.
+   */
+  public static final String COPIE_AVIS_INSTANCE = "COPIE_AVIS_INSTANCE";
+
   /** Taille maximale d'un justificatif de virement (5 Mo, cahier des charges). */
   public static final long TAILLE_MAX_JUSTIFICATIF = 5L * 1024 * 1024;
 

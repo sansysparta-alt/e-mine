@@ -56,6 +56,9 @@ public record VersionFiche(
    * @param valeursProvisoires pièces, délai et frais provisoires, à confirmer par le Ministère
    * @param dureeValiditeMois durée de validité du document délivré, en mois ; {@code null} : à
    *     confirmer (V47)
+   * @param instances instances consultées sans compte dont l'avis est requis, dans l'ordre (V50)
+   * @param visaSecretaireGeneral parapheur du Secrétaire général avant la décision : suit le
+   *     signataire (Ministre, Président), posé par la base ; ignoré dans une proposition
    */
   public record ContenuFiche(
       String libelleFr,
@@ -75,7 +78,9 @@ public record VersionFiche(
       String categorie,
       String serviceRegistre,
       boolean valeursProvisoires,
-      Integer dureeValiditeMois) {
+      Integer dureeValiditeMois,
+      List<InstanceConsultee> instances,
+      boolean visaSecretaireGeneral) {
 
     /** Catégories du catalogue selon le décret D/2014/012 (V44), dans l'ordre d'affichage. */
     public static final List<String> CATEGORIES =
@@ -88,8 +93,15 @@ public record VersionFiche(
       pieces = List.copyOf(pieces);
       avis = List.copyOf(avis);
       piecesEn = piecesEn == null ? List.of() : List.copyOf(piecesEn);
+      instances = instances == null ? List.of() : List.copyOf(instances);
     }
   }
+
+  /**
+   * Instance consultée sans compte (Comité technique des titres, Commission nationale des Mines,
+   * Service juridique), désignée par son code et son libellé français.
+   */
+  public record InstanceConsultee(String code, String libelle) {}
 
   /** Profil désigné par son code et son libellé. */
   public record Profil(String code, String libelle) {}

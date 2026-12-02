@@ -27,8 +27,19 @@ public enum GroupeATraiter {
    */
   AVIS_A_RENDRE("avis-a-rendre"),
   /**
-   * Signataire du catalogue : décision à rendre (tous les avis requis rendus, ou demande recevable
-   * d'un document sans avis requis).
+   * Agent du service instructeur de la fiche (CPDM, DNM) : avis d'une instance consultée à
+   * enregistrer (Comité technique, Commission nationale, Service juridique), ou dossier renvoyé
+   * par le Secrétaire général à présenter de nouveau (US-02.13).
+   */
+  AVIS_INSTANCES("avis-instances"),
+  /**
+   * Secrétaire général : dossier d'un document du Ministre ou du Président dont tous les avis sont
+   * enregistrés, à transmettre au signataire ou à renvoyer (US-02.13).
+   */
+  AU_PARAPHEUR("au-parapheur"),
+  /**
+   * Signataire du catalogue : décision à rendre (tous les avis requis rendus et, s'il est requis,
+   * dossier transmis par le Secrétaire général ; ou demande recevable d'un document sans avis).
    */
   A_DECIDER("a-decider"),
   /** Signataire du catalogue : document à signer et délivrer (droits payés). */
