@@ -445,7 +445,7 @@ class NotificationsAgentsTest extends TestIntegration {
 
   // --- Outils ---------------------------------------------------------------------------------
 
-  private static final String TRAITE = "Traité\u00a0: aucune action";
+  private static final String TRAITE = "Traité\u00a0: cette action n’est plus attendue";
 
   private static String textes(String modele, long demande) {
     return "$.elements[?(@.modele == '" + modele + "' && @.demandeId == " + demande + ")].texte";

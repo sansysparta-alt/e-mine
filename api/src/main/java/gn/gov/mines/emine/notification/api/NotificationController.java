@@ -115,7 +115,14 @@ class NotificationController {
       @Schema(
               nullable = true,
               description = "Dossier d'une notification d'agent : sigle, document et demandeur")
-          String dossier) {
+          String dossier,
+      @Schema(
+              nullable = true,
+              allowableValues = {"a-faire", "traite"},
+              description =
+                  "Notification d'agent : une action est encore attendue (a-faire) ou plus aucune"
+                      + " (traite) ; null sinon")
+          String etatAction) {
 
     static NotificationDto depuis(NotificationRedigee r) {
       var n = r.notification();
@@ -130,7 +137,10 @@ class NotificationController {
           n.lueLe() != null,
           n.contenu().get("montant_gnf") instanceof Number m ? m.longValue() : null,
           n.action(),
-          r.dossier());
+          r.dossier(),
+          n.actionsRestantes() == null
+              ? null
+              : n.actionsRestantes().isEmpty() ? "traite" : "a-faire");
     }
   }
 

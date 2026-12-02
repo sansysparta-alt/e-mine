@@ -1637,7 +1637,8 @@
       "description": "Chaque étape de vos dossiers vous sera signalée ici ; les plus importantes aussi par e‑mail ou par SMS.",
       "toutLu": "Vous avez tout lu",
       "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche.",
-      "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici et sur la cloche."
+      "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici et sur la cloche.",
+      "actionAgent": "Voir les dossiers à traiter"
     },
     "cloche": {
       "sansNonLues": "Notifications",

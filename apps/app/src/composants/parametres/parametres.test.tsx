@@ -185,7 +185,7 @@ describe("canaux des notifications (US-02.7)", () => {
         Array.from(table.querySelectorAll("col"))
           .slice(1)
           .map((c) => c.className),
-      ).toEqual(["w-24 sm:w-32", "w-24 sm:w-32", "w-24 sm:w-32"]);
+      ).toEqual(["w-12 sm:w-32", "w-12 sm:w-32", "w-12 sm:w-32"]);
     }
   });
 

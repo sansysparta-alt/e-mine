@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 
 /**
@@ -76,3 +78,49 @@ test("catalogue : l'administrateur propose, le Ministre approuve, le catalogue p
   await approuver(ministre);
   expect(await delaiPublic(request)).toBe(initial);
 });
+
+/**
+ * L-26 : l'écran des canaux (US-02.7, US-07.8) reste lisible sur un téléphone. Les colonnes des
+ * canaux ont une largeur fixe : à 320 et 375 px, le libellé de l'événement garde sa place et ne passe
+ * jamais sous les cases, et le tableau ne déborde pas de sa carte.
+ */
+test("canaux des notifications : à 320 et 375 px, le libellé garde sa place à côté des cases", async ({
+  browser,
+}) => {
+  const admin = await connecter(browser, COMPTES.admin);
+  await admin.goto("/parametres");
+  const tableaux = admin.locator("section[aria-labelledby^='canaux-'] table");
+  await expect(tableaux.first()).toBeVisible();
+  await capturerCanaux(admin, "bureau");
+  for (const largeur of [375, 320]) {
+    await admin.setViewportSize({ width: largeur, height: 800 });
+    await capturerCanaux(admin, String(largeur));
+    for (const tableau of await tableaux.all()) {
+      // Le tableau tient dans sa carte : aucun défilement horizontal caché.
+      const deborde = await tableau.evaluate((t) => {
+        const cadre = t.parentElement as HTMLElement;
+        return cadre.scrollWidth > cadre.clientWidth + 1;
+      });
+      expect(deborde, `tableau des canaux débordant à ${largeur} px`).toBe(false);
+      for (const ligne of await tableau.locator("tbody tr").all()) {
+        const libelle = await ligne.locator("th[scope=row]").boundingBox();
+        const premiereCase = await ligne.locator("td").first().boundingBox();
+        expect(libelle && premiereCase).toBeTruthy();
+        if (!libelle || !premiereCase) continue;
+        // Le libellé garde une vraie colonne (au moins 96 px) et s'arrête avant la première case.
+        expect(libelle.width, `libellé écrasé à ${largeur} px`).toBeGreaterThanOrEqual(96);
+        expect(libelle.x + libelle.width).toBeLessThanOrEqual(premiereCase.x + 1);
+      }
+    }
+  }
+});
+
+/** Capture de l'écran des canaux (`E2E_CAPTURES=1`), à la largeur courante. */
+async function capturerCanaux(page: Page, largeur: string) {
+  if (process.env.E2E_CAPTURES !== "1") return;
+  const dossier = fileURLToPath(
+    new URL(`../captures/${process.env.E2E_DOSSIER ?? "canaux"}/`, import.meta.url),
+  );
+  mkdirSync(dossier, { recursive: true });
+  await page.screenshot({ path: `${dossier}parametres-canaux-${largeur}.png`, fullPage: true });
+}

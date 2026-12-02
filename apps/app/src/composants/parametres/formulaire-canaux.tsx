@@ -93,22 +93,27 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
             </h3>
             <p className="text-sm text-texte-doux">{t(`groupes.${groupe}.description`)}</p>
             <div className="overflow-x-auto">
-              {/* Largeurs communes : les colonnes des canaux s'alignent d'un groupe à l'autre. */}
+              {/* Largeurs communes : les colonnes des canaux s'alignent d'un groupe à l'autre. Sur un
+                  téléphone, elles gardent juste la case (44 px) : le libellé garde sa place (L-26). */}
               <table className="w-full table-fixed border-collapse text-left">
                 <caption className="sr-only">{t(`groupes.${groupe}.legende`)}</caption>
                 <colgroup>
                   <col />
                   {CANAUX.map((c) => (
-                    <col key={c} className="w-24 sm:w-32" />
+                    <col key={c} className="w-12 sm:w-32" />
                   ))}
                 </colgroup>
                 <thead>
-                  <tr className="border-b border-bordure text-sm text-texte-doux">
-                    <th scope="col" className="py-2 pr-4 font-semibold">
+                  <tr className="border-b border-bordure text-xs text-texte-doux sm:text-sm">
+                    <th scope="col" className="py-2 pr-2 font-semibold sm:pr-4">
                       {t("evenement")}
                     </th>
                     {CANAUX.map((c) => (
-                      <th key={c} scope="col" className="px-2 py-2 text-center font-semibold">
+                      <th
+                        key={c}
+                        scope="col"
+                        className="px-0 py-2 text-center font-semibold sm:px-2"
+                      >
                         {t(`canal.${c}`)}
                       </th>
                     ))}
@@ -117,11 +122,11 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
                 <tbody>
                   {evenements.map((l) => (
                     <tr key={l.modele} className="border-b border-bordure last:border-0">
-                      <th scope="row" className="py-2 pr-4 font-normal">
+                      <th scope="row" className="py-2 pr-2 font-normal break-words sm:pr-4">
                         <span className="font-semibold text-navy">{libelle(l)}</span>
                       </th>
                       {CANAUX.map((c) => (
-                        <td key={c} className="px-2 py-1 text-center">
+                        <td key={c} className="px-0 py-1 text-center sm:px-2">
                           <CaseACocher
                             checked={c === "interne" ? true : l[c]}
                             disabled={!modifiable || c === "interne"}

@@ -32,11 +32,11 @@ export function resume(texte: string): string {
 }
 
 /**
- * Titre affiché : le point médian reste collé à la référence qui le suit (« · DEM-… »), jamais
- * seul en fin de ligne sur un téléphone (D2, R3).
+ * Titre affiché : le point médian reste collé aux deux mots qui l'entourent (« attendu · DEM-… ») ;
+ * sur un téléphone, la ligne ne commence ni ne finit jamais par « · » (D2, R3).
  */
 export function titreInsecable(titre: string): string {
-  return titre.replace(/ · /g, " · ");
+  return titre.replace(/ · /g, " · ");
 }
 
 /** Jour d'une notification, à l'heure de Conakry : « aujourd'hui », « hier » ou sa date. */
@@ -121,7 +121,13 @@ export function ListeNotifications({
                       {n.dossier ? (
                         <p className="mt-1 text-sm font-semibold text-navy">{n.dossier}</p>
                       ) : null}
-                      <p className="mt-1 line-clamp-3 text-sm text-texte-doux">
+                      {/* US-07.8 : « À faire » ressort (marine, demi-gras) ; « Traité » s'efface. */}
+                      <p
+                        className={cn(
+                          "mt-1 line-clamp-3 text-sm",
+                          n.etatAction === "a-faire" ? "font-medium text-navy" : "text-texte-doux",
+                        )}
+                      >
                         {avecReferences(resume(n.texte))}
                       </p>
                     </div>

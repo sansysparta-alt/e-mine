@@ -1637,7 +1637,8 @@
       "description": "Each step of your files will be shown here; the most important ones also by email or text message.",
       "toutLu": "You are all caught up",
       "toutLuDescription": "No unread notification. New ones will appear here and on the bell.",
-      "descriptionAgent": "When a file awaits your action or a decision concerns you, a notification appears here and on the bell."
+      "descriptionAgent": "When a file awaits your action or a decision concerns you, a notification appears here and on the bell.",
+      "actionAgent": "See the files to process"
     },
     "cloche": {
       "sansNonLues": "Notifications",

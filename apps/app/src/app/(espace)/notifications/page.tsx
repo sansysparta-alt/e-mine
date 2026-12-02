@@ -1,12 +1,14 @@
 import { listerNotifications } from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
-import { EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
-import { BellOff, CheckCheck } from "@emine/ui/icones";
+import { Bouton, EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
+import { BellOff, CheckCheck, Inbox } from "@emine/ui/icones";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { ListeNotifications } from "@/composants/notification/liste-notifications";
 import { ToutMarquerLu } from "@/composants/notification/tout-marquer-lu";
+import { cheminAutorise } from "@/navigation/acces";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,7 +37,10 @@ async function ContenuNotifications({ searchParams }: Props) {
   const p = await searchParams;
   const t = await getTranslations("notifications");
   // Un agent ne reçoit pas les étapes « de ses dossiers » : textes propres à son profil.
-  const agent = (await chargerMoi()).interne;
+  const moi = await chargerMoi();
+  const agent = moi.interne;
+  // S2 : un agent qui a une file « À traiter » y est conduit depuis l'état vide.
+  const aUneFile = agent && cheminAutorise("/a-traiter", moi);
   const page = Math.max(1, Number.parseInt(p.page ?? "1", 10) || 1);
   const taille = tailleAutorisee(Number.parseInt(p.taille ?? "", 10));
   const nonLues = p.filtre === "non-lues";
@@ -61,6 +66,16 @@ async function ContenuNotifications({ searchParams }: Props) {
           icone={BellOff}
           titre={t("vide.titre")}
           description={t(agent ? "vide.descriptionAgent" : "vide.description")}
+          action={
+            aUneFile ? (
+              <Bouton asChild>
+                <Link href="/a-traiter">
+                  <Inbox aria-hidden="true" className="size-4" />
+                  {t("vide.actionAgent")}
+                </Link>
+              </Bouton>
+            ) : undefined
+          }
         />
       ) : (
         <>

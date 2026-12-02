@@ -240,8 +240,14 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   ).toBeVisible();
   await capturer(service, "guichet-notifications-renvoi");
   await ouvrirNotification(service, `Dossier renvoyé par le Secrétaire général · ${numero}`, id);
+  // Contenu chargé (pas le squelette) avant la capture : le bouton de l'action et le motif.
+  const presenter = service.getByRole("button", {
+    name: "Présenter de nouveau au Secrétaire général",
+  });
+  await expect(presenter).toBeVisible();
+  await expect(service.getByText(motifRenvoi).first()).toBeVisible();
   await capturer(service, "guichet-dossier-renvoye-a-traiter");
-  await service.getByRole("button", { name: "Présenter de nouveau au Secrétaire général" }).click();
+  await presenter.click();
   await expect(
     service.getByText(`Demande ${numero} présentée de nouveau au Secrétaire général.`),
   ).toBeVisible();
@@ -249,7 +255,9 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 
   // La première présentation est « Traitée » ; la nouvelle porte l'action.
   await allerA(secretaire, "/notifications");
-  await expect(secretaire.getByText(/^Traité\s: aucune action/).first()).toBeVisible();
+  await expect(
+    secretaire.getByText(/^Traité\s: cette action n’est plus attendue/).first(),
+  ).toBeVisible();
   await capturer(secretaire, "sg-notifications-traitee-et-nouvelle");
   await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
   await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);

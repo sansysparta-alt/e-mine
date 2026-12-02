@@ -6367,9 +6367,14 @@
           "dossier" : {
             "type" : [ "string", "null" ],
             "description" : "Dossier d'une notification d'agent : sigle, document et demandeur"
+          },
+          "etatAction" : {
+            "type" : [ "string", "null" ],
+            "description" : "Notification d'agent : une action est encore attendue (a-faire) ou plus aucune (traite) ; null sinon",
+            "enum" : [ "a-faire", "traite" ]
           }
         },
-        "required" : [ "action", "creeLe", "demandeId", "dossier", "id", "lue", "modele", "montantGnf", "numeroDemande", "texte", "titre" ]
+        "required" : [ "action", "creeLe", "demandeId", "dossier", "etatAction", "id", "lue", "modele", "montantGnf", "numeroDemande", "texte", "titre" ]
       },
       "PageNotificationsDto" : {
         "type" : "object",

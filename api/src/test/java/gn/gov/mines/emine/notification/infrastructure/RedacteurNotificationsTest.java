@@ -260,12 +260,12 @@ class RedacteurNotificationsTest {
     contenu.put("autres", List.of("AVIS_INSTANCES_A_ENREGISTRER"));
     NotificationAEnvoyer n = notification("AVIS_TECHNIQUE_ATTENDU", "fr", contenu);
     assertThat(premierParagraphe(redacteur.redigerPourApplication(n, List.of())))
-        .isEqualTo("Traité\u00a0: aucune action n’est plus attendue de vous sur ce dossier.");
+        .isEqualTo("Traité\u00a0: cette action n’est plus attendue de vous.");
     assertThat(
             premierParagraphe(
                 redacteur.redigerPourApplication(
                     notification("AVIS_TECHNIQUE_ATTENDU", "en", contenu), List.of())))
-        .isEqualTo("Done: no further action is expected from you on this file.");
+        .isEqualTo("Done: this action is no longer expected from you.");
     assertThat(
             premierParagraphe(
                 redacteur.redigerPourApplication(n, List.of("AVIS_INSTANCES_A_ENREGISTRER"))))

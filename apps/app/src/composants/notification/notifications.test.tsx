@@ -35,6 +35,7 @@ const notification = (n: Partial<NotificationDto>): NotificationDto => ({
   montantGnf: null,
   action: null,
   dossier: null,
+  etatAction: null,
   ...n,
 });
 
@@ -56,8 +57,8 @@ describe("centre de notifications (US-07.2)", () => {
     // Non lue : annoncée en texte (jamais la couleur seule), titre en gras.
     expect(liens[0]).toHaveAccessibleName("Non lue : Demande déposée · DEM-2026-000123");
     expect(liens[0]).toHaveClass("font-semibold");
-    // Point médian collé au numéro (espace insécable) : jamais seul en fin de ligne.
-    expect(liens[1]).toHaveAccessibleName("Demande déposée · DEM-2026-000123");
+    // Point médian collé aux deux mots (espaces insécables) : jamais seul en début ou fin de ligne.
+    expect(liens[1]).toHaveAccessibleName("Demande déposée\u00a0·\u00a0DEM-2026-000123");
     // Groupées sous leur jour (date au format de l'application), heure de Conakry sur la ligne ;
     // résumé = premier paragraphe.
     expect(screen.getByRole("heading", { name: "22/11/2026" })).toBeVisible();
@@ -92,19 +93,29 @@ describe("centre de notifications (US-07.2)", () => {
           notification({
             modele: "AVIS_TECHNIQUE_ATTENDU",
             titre: "Avis technique attendu · DEM-2026-000123",
-            texte:
-              "Traité : aucune action n’est plus attendue de vous sur ce dossier.\n\nContexte.",
+            texte: "Traité : cette action n’est plus attendue de vous.\n\nContexte.",
             dossier: "PR · Permis de recherche · Aïssatou Diallo",
+            etatAction: "traite",
           }),
           notification({ id: 2, dossier: null }),
+          notification({
+            id: 3,
+            modele: "DOSSIER_AU_PARAPHEUR",
+            titre: "Dossier au parapheur · DEM-2026-000124",
+            texte: "À faire : signer le titre.\n\nContexte.",
+            etatAction: "a-faire",
+          }),
         ]}
       />,
     );
     expect(screen.getByText("PR · Permis de recherche · Aïssatou Diallo")).toBeVisible();
     expect(screen.getAllByText(/PR · Permis de recherche/)).toHaveLength(1);
-    expect(screen.getByText(/^Traité/)).toBeVisible();
+    // « À faire » ressort face à « Traité », qui s'efface.
+    expect(screen.getByText(/^Traité/)).toHaveClass("text-texte-doux");
+    expect(screen.getByText(/^Traité/)).not.toHaveClass("text-navy");
+    expect(screen.getByText(/^À faire/)).toHaveClass("font-medium", "text-navy");
     expect(titreInsecable("Avis technique attendu · DEM-2026-000123")).toBe(
-      "Avis technique attendu · DEM-2026-000123",
+      "Avis technique attendu\u00a0·\u00a0DEM-2026-000123",
     );
   });
 
