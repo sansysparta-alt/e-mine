@@ -122,5 +122,9 @@ async function capturerCanaux(page: Page, largeur: string) {
     new URL(`../captures/${process.env.E2E_DOSSIER ?? "canaux"}/`, import.meta.url),
   );
   mkdirSync(dossier, { recursive: true });
-  await page.screenshot({ path: `${dossier}parametres-canaux-${largeur}.png`, fullPage: true });
+  await page.screenshot({
+    path: `${dossier}parametres-canaux-${largeur}.png`,
+    fullPage: true,
+    caret: "initial",
+  });
 }
