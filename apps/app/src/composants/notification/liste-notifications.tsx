@@ -23,7 +23,10 @@ export function adresseOuverture(n: Pick<NotificationDto, "id" | "demandeId" | "
   return `/notifications/${n.id}/ouvrir?vers=${encodeURIComponent(cibleNotification(n))}`;
 }
 
-/** Premier paragraphe du message : la ligne reste courte, le dossier donne le détail. */
+/**
+ * Premier paragraphe du message : la ligne reste courte, le dossier donne le détail. Pour un agent,
+ * c'est ce qu'il doit faire (« À faire : … », motif d'un renvoi compris, US-07.8).
+ */
 export function resume(texte: string): string {
   return texte.split(/\n\s*\n/)[0]?.trim() ?? "";
 }
@@ -105,7 +108,7 @@ export function ListeNotifications({
                       >
                         {avecReferences(n.titre)}
                       </Link>
-                      <p className="mt-1 line-clamp-2 text-sm text-texte-doux">
+                      <p className="mt-1 line-clamp-3 text-sm text-texte-doux">
                         {avecReferences(resume(n.texte))}
                       </p>
                     </div>

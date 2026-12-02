@@ -30,6 +30,7 @@ const canaux: CanauxDto[] = [
     modele: "DEMANDE_DEPOSEE",
     libelleFr: "Demande déposée",
     libelleEn: "Request submitted",
+    destinataire: "demandeur",
     sms: true,
     email: true,
     interne: true,
@@ -38,6 +39,7 @@ const canaux: CanauxDto[] = [
     modele: "DEMANDE_REJETEE",
     libelleFr: "Demande rejetée",
     libelleEn: "Request rejected",
+    destinataire: "demandeur",
     sms: false,
     email: true,
     interne: false,
@@ -146,6 +148,35 @@ describe("canaux des notifications (US-02.7)", () => {
         { modele: "DEMANDE_REJETEE", sms: false, email: true, interne: true },
       ]),
     );
+  });
+
+  it("présente les événements en deux groupes selon leur destinataire, lu dans la base (US-07.8)", () => {
+    const avecAgent: CanauxDto[] = [
+      ...canaux,
+      {
+        modele: "DOSSIER_AU_PARAPHEUR",
+        libelleFr: "Dossier au parapheur du Secrétaire général",
+        libelleEn: "File awaiting the Secretary General’s review",
+        destinataire: "agent",
+        sms: false,
+        email: true,
+        interne: true,
+      },
+    ];
+    avecTraductions(<FormulaireCanaux initial={avecAgent} modifiable enregistrer={vi.fn()} />);
+    const demandeurs = screen.getByRole("region", { name: "Demandeurs" });
+    const agents = screen.getByRole("region", { name: "Agents" });
+    expect(within(demandeurs).getByText("Demande déposée")).toBeInTheDocument();
+    expect(within(demandeurs).queryByText(/parapheur/)).not.toBeInTheDocument();
+    expect(
+      within(agents).getByText("Dossier au parapheur du Secrétaire général"),
+    ).toBeInTheDocument();
+    // Légende et aide propres à chaque groupe : celles des agents ne parlent pas de l'usager.
+    expect(within(agents).getByRole("table")).toHaveAccessibleName(
+      "Canaux de chaque notification aux agents du Ministère",
+    );
+    expect(within(agents).getByText(/téléphone de l’agent/)).toBeInTheDocument();
+    expect(within(agents).queryByText(/usager|demandeur/)).not.toBeInTheDocument();
   });
 
   it("l'espace en ligne est toujours coché et ne se décoche pas", () => {

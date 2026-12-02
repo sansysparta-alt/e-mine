@@ -3938,6 +3938,10 @@
           "libelleEn" : {
             "type" : "string"
           },
+          "destinataire" : {
+            "type" : "string",
+            "enum" : [ "demandeur", "agent" ]
+          },
           "sms" : {
             "type" : "boolean"
           },
@@ -3948,7 +3952,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "email", "interne", "libelleEn", "libelleFr", "modele", "sms" ]
+        "required" : [ "destinataire", "email", "interne", "libelleEn", "libelleFr", "modele", "sms" ]
       },
       "BrouillonDto" : {
         "type" : "object",

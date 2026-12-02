@@ -26,6 +26,7 @@ public class CanauxRepository {
                     r.getModele(),
                     r.getLibelleFr(),
                     r.getLibelleEn(),
+                    r.getDestinataire(),
                     r.getSms(),
                     r.getEmail(),
                     r.getInterne()));

@@ -11,6 +11,9 @@ import { actualiser } from "@/composants/actualisation";
 const CANAUX = ["sms", "email", "interne"] as const;
 type Canal = (typeof CANAUX)[number];
 
+/** Destinataires des événements, lus dans la base (V53) : un groupe titré chacun. */
+const GROUPES = ["demandeur", "agent"] as const;
+
 export type FormulaireCanauxProps = {
   initial: CanauxDto[];
   modifiable: boolean;
@@ -19,7 +22,8 @@ export type FormulaireCanauxProps = {
 
 /**
  * Canaux des notifications (US-02.7) : pour chaque événement, SMS, e-mail et notification dans
- * l'application. L'espace en ligne est toujours actif (coché, non modifiable) : l'usager y voit
+ * l'application, en deux groupes selon le destinataire lu dans la base (demandeurs, agents du
+ * Ministère). L'espace en ligne est toujours actif (coché, non modifiable) : l'usager y voit
  * toujours où en est son dossier. Chaque SMS a un coût : il est réservé par défaut aux événements
  * où l'usager doit agir.
  */
@@ -59,59 +63,74 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
   const libelle = (l: CanauxDto) => (langue === "en" ? l.libelleEn : l.libelleFr);
 
   return (
-    <form onSubmit={envoyer} noValidate className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <ul className="flex flex-col gap-1 text-sm text-texte-doux sm:flex-row sm:flex-wrap sm:gap-x-6">
-          {CANAUX.map((c) => (
-            <li key={c}>
-              <span className="font-semibold text-navy">{t(`canal.${c}`)}</span> : {t(`aide.${c}`)}
-            </li>
-          ))}
-        </ul>
-        <p className="text-sm text-texte-doux">
-          {t("resume", { n: smsActifs, total: lignes.length })}
-        </p>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">{t("legende")}</caption>
-          <thead>
-            <tr className="border-b border-bordure text-sm text-texte-doux">
-              <th scope="col" className="py-2 pr-4 font-semibold">
-                {t("evenement")}
-              </th>
+    <form onSubmit={envoyer} noValidate className="flex flex-col gap-6">
+      <p className="text-sm text-texte-doux">
+        {t("resume", { n: smsActifs, total: lignes.length })}
+      </p>
+      {GROUPES.map((groupe) => {
+        const evenements = lignes.filter((l) => l.destinataire === groupe);
+        if (evenements.length === 0) return null;
+        return (
+          <section
+            key={groupe}
+            aria-labelledby={`canaux-${groupe}`}
+            className="flex flex-col gap-2"
+          >
+            <h3 id={`canaux-${groupe}`} className="text-base font-semibold text-navy">
+              {t(`groupes.${groupe}.titre`)}
+            </h3>
+            <p className="text-sm text-texte-doux">{t(`groupes.${groupe}.description`)}</p>
+            <ul className="flex flex-col gap-1 text-sm text-texte-doux sm:flex-row sm:flex-wrap sm:gap-x-6">
               {CANAUX.map((c) => (
-                <th key={c} scope="col" className="px-2 py-2 text-center font-semibold">
-                  {t(`canal.${c}`)}
-                </th>
+                <li key={c}>
+                  <span className="font-semibold text-navy">{t(`canal.${c}`)}</span> :{" "}
+                  {t(`groupes.${groupe}.aide.${c}`)}
+                </li>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {lignes.map((l) => (
-              <tr key={l.modele} className="border-b border-bordure last:border-0">
-                <th scope="row" className="py-2 pr-4 font-normal">
-                  <span className="font-semibold text-navy">{libelle(l)}</span>
-                </th>
-                {CANAUX.map((c) => (
-                  <td key={c} className="px-2 py-1 text-center">
-                    <CaseACocher
-                      checked={c === "interne" ? true : l[c]}
-                      disabled={!modifiable || c === "interne"}
-                      onChange={() => basculer(l.modele, c)}
-                      variante="cellule"
-                    >
-                      {c === "interne"
-                        ? `${t(`canal.${c}`)} — ${libelle(l)} (${t("toujoursActif")})`
-                        : `${t(`canal.${c}`)} — ${libelle(l)}`}
-                    </CaseACocher>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </ul>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <caption className="sr-only">{t(`groupes.${groupe}.legende`)}</caption>
+                <thead>
+                  <tr className="border-b border-bordure text-sm text-texte-doux">
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      {t("evenement")}
+                    </th>
+                    {CANAUX.map((c) => (
+                      <th key={c} scope="col" className="px-2 py-2 text-center font-semibold">
+                        {t(`canal.${c}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {evenements.map((l) => (
+                    <tr key={l.modele} className="border-b border-bordure last:border-0">
+                      <th scope="row" className="py-2 pr-4 font-normal">
+                        <span className="font-semibold text-navy">{libelle(l)}</span>
+                      </th>
+                      {CANAUX.map((c) => (
+                        <td key={c} className="px-2 py-1 text-center">
+                          <CaseACocher
+                            checked={c === "interne" ? true : l[c]}
+                            disabled={!modifiable || c === "interne"}
+                            onChange={() => basculer(l.modele, c)}
+                            variante="cellule"
+                          >
+                            {c === "interne"
+                              ? `${t(`canal.${c}`)} — ${libelle(l)} (${t("toujoursActif")})`
+                              : `${t(`canal.${c}`)} — ${libelle(l)}`}
+                          </CaseACocher>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })}
       {succes ? (
         <Alerte nature="succes" titre={t("enregistre.titre")}>
           {t("enregistre.texte")}

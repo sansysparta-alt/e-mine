@@ -98,6 +98,15 @@ describe("centre de notifications (US-07.2)", () => {
 
   it("résume un message à son premier paragraphe", () => {
     expect(resume("Premier.\n\nSecond.")).toBe("Premier.");
+    // US-07.8 : pour un agent, le premier paragraphe est l'action attendue et le motif du renvoi.
+    expect(
+      resume(
+        "À faire : reprendre le dossier, puis le présenter de nouveau au parapheur. Motif du" +
+          " renvoi : Copie illisible.\n\nLe Secrétaire général a renvoyé le dossier DEM-2026-000123.",
+      ),
+    ).toBe(
+      "À faire : reprendre le dossier, puis le présenter de nouveau au parapheur. Motif du renvoi : Copie illisible.",
+    );
     expect(adresseOuverture({ id: 7, demandeId: 9, modele: "DEMANDE_DEPOSEE" })).toBe(
       "/notifications/7/ouvrir?vers=%2Fdemandes%2F9",
     );

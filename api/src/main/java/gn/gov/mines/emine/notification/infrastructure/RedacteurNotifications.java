@@ -7,8 +7,10 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.MissingResourceException;
@@ -47,9 +49,7 @@ public class RedacteurNotifications {
     Map<String, String> valeurs = valeurs(n);
     String sujet = remplir(texte(modeles, n.modele() + ".sujet"), valeurs);
     String corps =
-        remplir(texte(modeles, "commun.salutation"), valeurs)
-            + "\n\n"
-            + remplir(texte(modeles, n.modele() + ".texte"), valeurs);
+        remplir(texte(modeles, "commun.salutation"), valeurs) + "\n\n" + corps(modeles, n, valeurs);
     String sms = remplir(texte(modeles, n.modele() + ".sms"), valeurs);
     if (sms.length() > RegleEssais.LONGUEUR_SMS_MAX) {
       throw new IllegalStateException(
@@ -79,7 +79,7 @@ public class RedacteurNotifications {
       Map<String, String> valeurs = valeurs(n);
       return new Message(
           remplir(texte(modeles, n.modele() + ".sujet"), valeurs),
-          remplir(texte(modeles, n.modele() + ".texte"), valeurs),
+          corps(modeles, n, valeurs),
           null,
           null,
           null);
@@ -87,6 +87,59 @@ public class RedacteurNotifications {
       String titre = n.numeroDemande() == null ? "e-mine" : "e-mine · " + n.numeroDemande();
       return new Message(titre, "", null, null, null);
     }
+  }
+
+  /**
+   * Texte du message, sans formule de politesse. Une notification d'agent (modèle avec une clé
+   * {@code .action}, US-07.8) commence par ce qu'il doit faire : « À faire : » suivi de l'action de
+   * chaque file où le dossier vient d'entrer pour lui ({@code autres} : files suivantes du même
+   * passage), puis les précisions (motif d'un renvoi, rejet seul possible) ; c'est le paragraphe
+   * que montre la liste des notifications. Vient ensuite le contexte du dossier ({@code .texte}).
+   * La variante du contenu ({@code variante}, ex. {@code rejet}) choisit le texte de l'état réel
+   * ({@code .action.rejet}) quand le modèle en a un.
+   */
+  private static String corps(
+      ResourceBundle modeles, NotificationAEnvoyer n, Map<String, String> valeurs) {
+    String contexte = remplir(texte(modeles, n.modele() + ".texte"), valeurs);
+    if (!modeles.containsKey(n.modele() + ".action")) {
+      return contexte;
+    }
+    Object variante = n.contenu().get("variante");
+    List<String> files = new ArrayList<>();
+    files.add(n.modele());
+    if (n.contenu().get("autres") instanceof Collection<?> autres) {
+      autres.forEach(a -> files.add(String.valueOf(a)));
+    }
+    List<String> actions = new ArrayList<>();
+    StringBuilder precisions = new StringBuilder();
+    for (String modele : files) {
+      actions.add(remplir(selonVariante(modeles, modele + ".action", variante), valeurs));
+      String precision = selonVarianteFacultatif(modeles, modele + ".precision", variante);
+      if (precision != null) {
+        precisions.append(' ').append(remplir(precision, valeurs));
+      }
+    }
+    String aFaire =
+        remplir(
+            texte(modeles, "commun.aFaire"),
+            Map.of("actions", String.join(texte(modeles, "commun.separateurActions"), actions)));
+    return aFaire + precisions + "\n\n" + contexte;
+  }
+
+  private static String selonVariante(ResourceBundle modeles, String cle, Object variante) {
+    String t = selonVarianteFacultatif(modeles, cle, variante);
+    if (t == null) {
+      throw new IllegalStateException("Modèle de notification inconnu : " + cle);
+    }
+    return t;
+  }
+
+  private static String selonVarianteFacultatif(
+      ResourceBundle modeles, String cle, Object variante) {
+    if (variante != null && modeles.containsKey(cle + "." + variante)) {
+      return modeles.getString(cle + "." + variante);
+    }
+    return modeles.containsKey(cle) ? modeles.getString(cle) : null;
   }
 
   /** Textes communs de l'e-mail (pied de page…) dans la langue donnée. */
