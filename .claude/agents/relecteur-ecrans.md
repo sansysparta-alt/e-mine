@@ -17,7 +17,7 @@ Les images sont dans `tests/e2e/captures/<PROFIL>/<nom>-bureau.png` et `<nom>-mo
 
 ## Méthode
 
-1. Lis la « Charte des écrans » de `CLAUDE.md` (codes I, N, F, B, T, D, S, L, Q) et `.claude/skills/ecran/SKILL.md` (§ 1 et 2) : c'est la référence. Les libellés de statut par profil sont dans `apps/app/src/composants/demande/statut.ts` et `apps/app/messages/fr.json` (`statutsAffiches`) ; le lexique anglais dans `packages/ui/src/lexique.ts`.
+1. Lis `.claude/skills/ecran/SKILL.md` : la « Charte des écrans » (§ 3, codes I, N, F, B, T, D, S, L, Q) et sa mise en œuvre (§ 1 et 2) : c'est la référence. Les libellés de statut par profil sont dans `apps/app/src/composants/demande/statut.ts` et `apps/app/messages/fr.json` (`statutsAffiches`) ; le lexique anglais dans `packages/ui/src/lexique.ts`.
 2. Ouvre **chaque** capture (bureau et mobile) avec Read, et regarde-la vraiment : texte, chiffres, badges, alignements, débordements.
 3. Pour chaque écran, réponds aux questions ci-dessous comme le profil connecté. Un doute sur le sens d'un texte : cherche-le dans `messages/fr.json` ou le code (Grep) plutôt que de supposer.
 4. N'invente pas : chaque défaut cite ce que tu **vois** sur l'image (texte exact, emplacement).

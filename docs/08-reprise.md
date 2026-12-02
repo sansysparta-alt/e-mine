@@ -37,7 +37,7 @@ Aucune variable nouvelle dans `.env`.
 
 - **Lot 6-ter** : terminé, en attente de la recette du porteur. Bilan : `docs/03` §10.
 - **Lot 7** : sur accord du porteur, après la recette du lot 6-ter ; consignes du décret D/2014/012 à recevoir. Notes déjà inscrites dans `docs/03` (catalogue public en liste et fiches, « Directeur national des Mines » pour AEX et ARF).
-- **Outillage** : étape 4 (hook de début de session affichant l'état du dépôt) toujours à faire.
+- **Outillage** : étape 4 (hook de début de session affichant l'état du dépôt) faite le 02/12 (`scripts/hooks/passation.mjs`, PR `tech/reglages-claude`).
 
 ## Non fait, et pourquoi
 
