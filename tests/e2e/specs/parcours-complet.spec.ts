@@ -164,9 +164,10 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await allerA(ministre, `/demandes/${id}?file=a-signer`);
   await ministre.getByRole("button", { name: "Signer et délivrer…" }).click();
   await ministre.getByRole("button", { name: "Signer et délivrer", exact: true }).click();
+  // Numéro par sigle officiel de la fiche (V49) : « PR » pour le permis de recherche (code PRE).
   await expect(
     ministre.getByText(
-      new RegExp(`Document PRE-\\d{4}-\\d{4} signé et délivré pour la demande ${numero}`),
+      new RegExp(`Document PR-\\d{4}-\\d{4} signé et délivré pour la demande ${numero}`),
     ),
   ).toBeVisible();
 

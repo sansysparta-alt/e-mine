@@ -203,6 +203,13 @@ describe("compléments (US-05.2)", () => {
     expect(
       lireActionFaite({ numero: "DEM-2026-000041", resultat: "complement_requis" }),
     ).toMatchObject({ resultat: "complement_requis" });
+    expect(
+      lireActionFaite({
+        numero: "DEM-2026-000041",
+        resultat: "delivree",
+        document: "AEXP-A-2026-0001",
+      }),
+    ).toMatchObject({ document: "AEXP-A-2026-0001" });
     expect(lireActionFaite({ numero: "DEM-2026-000041", resultat: "relance" })).toMatchObject({
       resultat: "relance",
     });

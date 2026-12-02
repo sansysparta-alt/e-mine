@@ -1797,7 +1797,7 @@
         "tarifsDateEffet": "Choisissez une date d’entrée en vigueur à partir d’aujourd’hui.",
         "piecesEn": "Traduisez chaque pièce, une par ligne et dans le même ordre (sans virgule), ou laissez vide.",
         "instruitParEn": "Laissez vide ou saisissez 2 à 150 caractères.",
-        "sigle": "Saisissez le sigle du décret : 2 à 5 majuscules, éventuellement suivies d’un tiret et de 1 à 4 majuscules.",
+        "sigle": "Saisissez le sigle du décret : 2 à 5 majuscules, éventuellement suivies d’un tiret et de 1 à 4 majuscules ; DEM, PAY, REC et RMB sont réservés aux demandes et aux paiements.",
         "categorie": "Choisissez une catégorie.",
         "serviceRegistre": "Choisissez le registre.",
         "valeursProvisoires": "Choix invalide.",

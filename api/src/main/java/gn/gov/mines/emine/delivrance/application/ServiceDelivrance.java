@@ -120,7 +120,7 @@ public class ServiceDelivrance {
       throw new ErreurMetier(
           CodeErreur.DEM_001, Map.of("id", demandeId, "statut", demande.statut()));
     }
-    String numero = registre.prochainNumero(type.code());
+    String numero = registre.prochainNumero(demandeId);
     String code = registre.nouveauCode();
     DecisionFavorable decision =
         registre

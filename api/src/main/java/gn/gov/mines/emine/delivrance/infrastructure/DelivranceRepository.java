@@ -35,11 +35,15 @@ public class DelivranceRepository {
   }
 
   /**
-   * Numéro {@code <CODE>-AAAA-NNNN} réservé par le compteur de la base (annulé si la transaction
-   * l'est).
+   * Numéro {@code <SIGLE>-AAAA-NNNN} réservé par le compteur de la base (annulé si la transaction
+   * l'est), selon le sigle de la version gardée par la demande (V49).
    */
-  public String prochainNumero(String codeType) {
-    return dsl.select(DSL.field("fn_next_numero({0}, 4)", String.class, DSL.val(codeType)))
+  public String prochainNumero(long demandeId) {
+    return dsl.select(
+            DSL.field(
+                "fn_prochain_numero_document((SELECT type_document_id FROM demande WHERE id = {0}),"
+                    + " {0})",
+                String.class, DSL.val(demandeId)))
         .fetchOne(0, String.class);
   }
 

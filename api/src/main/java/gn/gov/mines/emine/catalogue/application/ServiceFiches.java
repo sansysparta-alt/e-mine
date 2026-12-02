@@ -250,6 +250,10 @@ public class ServiceFiches {
       throw champInvalide(
           "sigle", "Sigle de 2 à 5 majuscules, éventuellement suivi de -A à -ABCD.");
     }
+    if (RegleFiche.SIGLES_RESERVES.contains(sigle)) {
+      throw champInvalide(
+          "sigle", "DEM, PAY, REC et RMB numérotent les demandes et les paiements.");
+    }
     if (!sigle.equals(actuel.sigle()) && typesDocuments.sigleUtilise(sigle)) {
       throw champInvalide("sigle", "Ce sigle désigne déjà un autre document du catalogue.");
     }

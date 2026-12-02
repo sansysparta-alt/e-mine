@@ -1797,7 +1797,7 @@
         "tarifsDateEffet": "Choose an effective date from today onwards.",
         "piecesEn": "Translate each document, one per line in the same order (no comma), or leave empty.",
         "instruitParEn": "Leave empty or enter 2 to 150 characters.",
-        "sigle": "Enter the acronym from the decree: 2 to 5 capital letters, optionally followed by a hyphen and 1 to 4 capital letters.",
+        "sigle": "Enter the acronym from the decree: 2 to 5 capital letters, optionally followed by a hyphen and 1 to 4 capital letters; DEM, PAY, REC and RMB are reserved for requests and payments.",
         "categorie": "Choose a category.",
         "serviceRegistre": "Choose the register.",
         "valeursProvisoires": "Invalid choice.",

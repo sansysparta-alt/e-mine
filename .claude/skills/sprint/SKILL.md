@@ -38,6 +38,7 @@ Puis attends sa réponse. Ensuite, **n'attends plus de validation story par stor
 9. **Passation, puis `/clear`** : réécris entièrement `.passation.md` (local, exclu de Git, une demi-page au plus) :
    - sprint, date, pile en cours et PR ouvertes avec leur base ;
    - story faite (PR) et **prochaine étape** précise (story, branche à créer et sa base) ;
+   - commit non poussé : contrôles d'avant push faits ou non (`pnpm verifier:complet`, `pnpm e2e`) ; la session qui pousse les lance s'ils manquent (L-17) ;
    - décisions prises seul (renvoi `docs/02` §6), questions gardées pour le compte rendu, points de vigilance (CI en échec, service à relancer) ;
    - fichiers à relire pour reprendre (trois au plus).
 
