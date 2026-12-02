@@ -634,7 +634,9 @@ export function ParapheurSecretaireGeneral({
 
 /**
  * Dossier renvoyé par le Secrétaire général (US-02.13) : l'agent du service instructeur lit le
- * motif du renvoi, fait le nécessaire, puis présente de nouveau le dossier.
+ * motif du renvoi, fait le nécessaire, puis présente de nouveau le dossier. Quand la carte « Action
+ * attendue » dit déjà la consigne (`etape.agentPresenter`), le bloc ne la répète pas
+ * (`avecExplication={false}`) ; seul, il la donne.
  */
 export function PresenterAuSecretaireGeneral({
   demandeId,
@@ -642,12 +644,15 @@ export function PresenterAuSecretaireGeneral({
   motifRenvoi,
   presenter,
   serie,
+  avecExplication = true,
 }: {
   demandeId: number;
   numero: string;
   motifRenvoi: string | null;
   presenter: (id: number) => Promise<ResultatAction<null>>;
   serie?: ContexteSerie | null;
+  /** Faux quand la carte qui l'accueille dit déjà la consigne : une seule phrase. */
+  avecExplication?: boolean;
 }) {
   const t = useTranslations("instruction.circuit.presenter");
   const router = useRouter();
@@ -671,7 +676,7 @@ export function PresenterAuSecretaireGeneral({
 
   return (
     <div className="flex flex-col gap-4">
-      <p>{t("explication")}</p>
+      {avecExplication ? <p>{t("explication")}</p> : null}
       {motifRenvoi ? (
         <div className="flex flex-col gap-1">
           <p className="text-sm font-semibold">{t("motif")}</p>

@@ -82,12 +82,18 @@ test("catalogue : l'administrateur propose, le Ministre approuve, le catalogue p
 /**
  * L-26 : l'écran des canaux (US-02.7, US-07.8) reste lisible sur un téléphone. Les colonnes des
  * canaux ont une largeur fixe : à 320 et 375 px, le libellé de l'événement garde sa place et ne passe
- * jamais sous les cases, et le tableau ne déborde pas de sa carte.
+ * jamais sous les cases, aucun mot n'y est coupé (« Remboursement ») et le tableau ne déborde pas de
+ * sa carte. Les captures laissent le curseur tel quel : la console reste sans erreur (L-23).
  */
 test("canaux des notifications : à 320 et 375 px, le libellé garde sa place à côté des cases", async ({
   browser,
 }) => {
   const admin = await connecter(browser, COMPTES.admin);
+  const erreursConsole: string[] = [];
+  admin.on("console", (m) => {
+    if (m.type() === "error") erreursConsole.push(m.text().slice(0, 200));
+  });
+  admin.on("pageerror", (e) => erreursConsole.push(e.message.slice(0, 200)));
   await admin.goto("/parametres");
   const tableaux = admin.locator("section[aria-labelledby^='canaux-'] table");
   await expect(tableaux.first()).toBeVisible();
@@ -102,6 +108,23 @@ test("canaux des notifications : à 320 et 375 px, le libellé garde sa place à
         return cadre.scrollWidth > cadre.clientWidth + 1;
       });
       expect(deborde, `tableau des canaux débordant à ${largeur} px`).toBe(false);
+      // Aucun mot plus large que sa cellule : il serait coupé au milieu (`break-words`).
+      const motsCoupes = await tableau.evaluate((t) => {
+        const contexte = document.createElement("canvas").getContext("2d");
+        if (!contexte) return ["mesure impossible"];
+        return [...t.querySelectorAll("th")].flatMap((cellule) => {
+          const texte = (cellule.querySelector("span") ?? cellule) as HTMLElement;
+          const style = getComputedStyle(texte);
+          contexte.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const marges = getComputedStyle(cellule);
+          const place =
+            cellule.clientWidth - parseFloat(marges.paddingLeft) - parseFloat(marges.paddingRight);
+          return (texte.textContent ?? "")
+            .split(/\s+/)
+            .filter((mot) => contexte.measureText(mot).width > place + 0.5);
+        });
+      });
+      expect(motsCoupes, `mots coupés à ${largeur} px`).toEqual([]);
       for (const ligne of await tableau.locator("tbody tr").all()) {
         const libelle = await ligne.locator("th[scope=row]").boundingBox();
         const premiereCase = await ligne.locator("td").first().boundingBox();
@@ -113,6 +136,7 @@ test("canaux des notifications : à 320 et 375 px, le libellé garde sa place à
       }
     }
   }
+  expect(erreursConsole, "erreurs dans la console de /parametres").toEqual([]);
 });
 
 /** Capture de l'écran des canaux (`E2E_CAPTURES=1`), à la largeur courante. */

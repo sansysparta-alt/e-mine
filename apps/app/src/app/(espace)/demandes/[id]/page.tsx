@@ -731,6 +731,8 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             motifRenvoi={dernierRenvoi?.motif ?? null}
             presenter={presenterLeDossier}
             serie={serie}
+            // La carte dit déjà la consigne du renvoi : le bloc ne la répète pas.
+            avecExplication={etape?.cle !== "agentPresenter"}
           />
         </div>
       ) : null}

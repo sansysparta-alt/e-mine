@@ -94,13 +94,14 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
             <p className="text-sm text-texte-doux">{t(`groupes.${groupe}.description`)}</p>
             <div className="overflow-x-auto">
               {/* Largeurs communes : les colonnes des canaux s'alignent d'un groupe à l'autre. Sur un
-                  téléphone, elles gardent juste la case (44 px) : le libellé garde sa place (L-26). */}
+                  téléphone, elles gardent juste la case (44 px) et le libellé passe en petit corps :
+                  aucun mot n'est coupé, même « Remboursement » à 320 px (L-26). */}
               <table className="w-full table-fixed border-collapse text-left">
                 <caption className="sr-only">{t(`groupes.${groupe}.legende`)}</caption>
                 <colgroup>
                   <col />
                   {CANAUX.map((c) => (
-                    <col key={c} className="w-12 sm:w-32" />
+                    <col key={c} className="w-11 sm:w-32" />
                   ))}
                 </colgroup>
                 <thead>
@@ -123,7 +124,9 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
                   {evenements.map((l) => (
                     <tr key={l.modele} className="border-b border-bordure last:border-0">
                       <th scope="row" className="py-2 pr-2 font-normal break-words sm:pr-4">
-                        <span className="font-semibold text-navy">{libelle(l)}</span>
+                        <span className="text-sm font-semibold text-navy sm:text-base">
+                          {libelle(l)}
+                        </span>
                       </th>
                       {CANAUX.map((c) => (
                         <td key={c} className="px-0 py-1 text-center sm:px-2">
