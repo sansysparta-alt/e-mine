@@ -1,4 +1,12 @@
 {
+  "model": "opusplan",
+  "env": {
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/barre-etat.mjs\""
+  },
   "permissions": {
     "allow": [
       "Bash(pnpm *)",
@@ -54,6 +62,9 @@
       "Bash(node scripts/*)",
       "Bash(java -version)",
       "Bash(node -v)",
+      "Bash(gitleaks protect --staged *)",
+      "Bash(gitleaks git --staged *)",
+      "PowerShell(Get-NetTCPConnection *)",
       "PowerShell(pnpm *)",
       "PowerShell(./mvnw.cmd *)",
       "PowerShell(.\\mvnw.cmd *)",
@@ -135,6 +146,18 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/passation.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash|PowerShell",
@@ -142,6 +165,11 @@
           {
             "type": "command",
             "command": "input=$(cat); case \"$input\" in *'git push'*) b=$(git branch --show-current 2>/dev/null); if [ \"$b\" = \"main\" ] || [ \"$b\" = \"master\" ]; then echo \"Push refusé : la branche courante est $b. Travaille sur une branche de story (us-xx.y-...).\" >&2; exit 2; fi;; esac; exit 0"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/controle-avant-pr.mjs\"",
+            "timeout": 600
           }
         ]
       }

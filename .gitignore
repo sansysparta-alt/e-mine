@@ -41,6 +41,8 @@ api/src/main/generated/
 Thumbs.db
 # Claude Code (réglages personnels)
 .claude/settings.local.json
+# Passation entre sessions Claude (état du sprint, local)
+.passation.md
 *.tsbuildinfo
 next-env.d.ts
 # Fichiers de démonstration locaux (PDF de test fictifs)
