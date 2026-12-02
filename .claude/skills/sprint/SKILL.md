@@ -34,7 +34,7 @@ Puis attends sa réponse. Ensuite, **n'attends plus de validation story par stor
 5. **Relis ton diff** ; **contre-épreuve** (une erreur volontaire fait échouer un test, puis annule-la).
 6. Écran : captures, puis sous-agent `relecteur-ecrans` jusqu'à zéro point bloquant (skill `ecran`, § 5).
 7. OpenAPI et client généré, `.env.example`, traductions, documentation touchée.
-8. Commit (Conventional Commits en français, ID de story), push, `gh pr create` (critères cochés, base indiquée si empilée) : rédige toi-même le message et le texte de la PR, l'`executant` les passe mot pour mot.
+8. Commit (Conventional Commits en français, ID de story), push, `gh pr create` suivant le modèle `.github/pull_request_template.md` (compte rendu en trois lignes, puis détails : critères cochés, base indiquée si empilée) : rédige toi-même le message et le texte de la PR, l'`executant` les passe mot pour mot.
 9. **Passation, puis `/clear`** : réécris entièrement `.passation.md` (local, exclu de Git, une demi-page au plus) :
    - sprint, date, pile en cours et PR ouvertes avec leur base ;
    - story faite (PR) et **prochaine étape** précise (story, branche à créer et sa base) ;
@@ -42,7 +42,8 @@ Puis attends sa réponse. Ensuite, **n'attends plus de validation story par stor
    - décisions prises seul (renvoi `docs/02` §6), questions gardées pour le compte rendu, points de vigilance (CI en échec, service à relancer) ;
    - fichiers à relire pour reprendre (trois au plus).
 
-   Puis termine par une seule ligne : « PR #n ouverte. Tape `/clear`, puis « continue ». » La session suivante reçoit la passation automatiquement (hook `SessionStart`) et reprend sans nouvelle interruption.10. Story suivante **sans attendre la CI** ; un échec de CI se corrige sur sa branche.
+   Puis réponds au porteur avec **les trois lignes du compte rendu de la PR** (ce qui change ; déjà vérifié ; à contrôler dans le navigateur avec compte et URL, ou « rien à contrôler »), sans autre détail technique, et termine par une seule ligne : « PR #n ouverte. Tape `/clear`, puis « continue ». » La session suivante reçoit la passation automatiquement (hook `SessionStart`) et reprend sans nouvelle interruption.
+10. Story suivante **sans attendre la CI** ; un échec de CI se corrige sur sa branche.
 
 **Point de recette intermédiaire** : à la fin de la première pile, donne au porteur un parcours court (skill `fin-de-sprint`, § 3) et continue les stories indépendantes de sa recette.
 
