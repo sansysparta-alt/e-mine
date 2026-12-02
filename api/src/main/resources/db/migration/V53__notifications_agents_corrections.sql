@@ -3,8 +3,9 @@
 -- V52 est appliquée : elle ne se modifie plus (L-22). Cette migration corrige :
 --   1. Destinataire de chaque événement (demandeur ou agent), lu par l'écran des canaux, qui les
 --      présente en deux groupes ; libellés des événements d'agent sans le préfixe « Agents : ».
---   2. Variante « rejet » de la décision attendue : avis conforme défavorable du Comité technique
---      des titres, seul le rejet motivé est possible (DEM-015, V51).
+--   2. Variante « rejet » de la décision attendue : après un avis conforme défavorable (Comité
+--      technique des titres), seul le rejet motivé est possible (DEM-015, V51) ; le message le dit
+--      et nomme l'instance.
 --   3. Complément reçu : l'agent qui l'a demandé n'est prévenu que s'il a encore le droit
 --      d'instruire (profil changé entre-temps).
 --   4. Calcul des files sous verrou du dossier : deux transactions simultanées (deux avis
@@ -85,9 +86,13 @@ $$
            EXISTS (SELECT 1 FROM paiement p
                     WHERE p.demande_id = d.id AND p.objet IN ('FRAIS_DOSSIER', 'ATTESTATION')
                       AND p.statut = 'paye') AS frais_payes,
-           -- Même règle que la garde de la décision (V51, DEM-015).
-           EXISTS (SELECT 1 FROM avis_instance a JOIN instance_avis i ON i.id = a.instance_id
-                    WHERE a.demande_id = d.id AND i.conforme AND NOT a.favorable) AS rejet_seul
+           -- Même règle que la garde de la décision (V51, DEM-015) ; l'instance est nommée dans
+           -- le message.
+           (SELECT jsonb_build_object('variante', 'rejet', 'instance_fr', i.libelle_fr,
+                                      'instance_en', i.libelle_en)
+              FROM avis_instance a JOIN instance_avis i ON i.id = a.instance_id
+             WHERE a.demande_id = d.id AND i.conforme AND NOT a.favorable
+             ORDER BY i.ordre LIMIT 1) AS rejet_seul
       FROM demande d LEFT JOIN version_document v ON v.id = d.version_document_id
      WHERE d.id = p_demande
   )
@@ -134,7 +139,7 @@ $$
   -- rejet motivé est possible après un avis conforme défavorable.
   SELECT 'a-decider', d.signataire_profil_id,
          CASE WHEN d.visa_requis THEN 'DOSSIER_TRANSMIS' END,
-         CASE WHEN d.rejet_seul THEN jsonb_build_object('variante', 'rejet') END
+         d.rejet_seul
     FROM d
    WHERE d.signataire_profil_id IS NOT NULL AND d.attend_decision AND NOT d.instance_manquante
      AND (NOT d.visa_requis OR d.dernier_visa = 'transmise')

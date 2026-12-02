@@ -13,7 +13,8 @@ import { allerA, attendreHydratation } from "./outils/hydratation";
  * (US-06.8) et la vérification affiche « NON VALIDE ». À chaque étape,
  * l'investisseur est prévenu par e-mail et par SMS (Mailpit, SMS simulés) et retrouve ses
  * notifications dans l'application (US-07.2). Chaque agent dans la file duquel le dossier entre
- * (Secrétaire général, Ministre) est prévenu par la cloche et par e-mail (US-07.8).
+ * (DNM, géologue, Secrétaire général, Ministre) est prévenu par la cloche et par e-mail
+ * (US-07.8).
  */
 
 /** Mot de passe commun des personas, lu dans .env (chargé par playwright.config.ts). */
@@ -145,6 +146,8 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     [COMPTES.geologue, "Périmètre et programme de recherche géologiquement cohérents."],
   ] as const) {
     const agent = await connecter(browser, compte);
+    // US-07.8 : le dossier est entré dans la file de chaque service consulté ; sa cloche le dit.
+    await ouvrirNotification(agent, `Avis technique attendu · ${numero}`, id);
     await allerA(agent, "/a-traiter?groupe=avis-a-rendre");
     await expect(
       agent.getByRole("row", { name: new RegExp(numero ?? "") }).getByText("Avis à rendre"),
@@ -216,7 +219,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 
   // 6. Le Ministre, prévenu que le document est à signer (US-07.8), le signe et le délivre
   //    (PDF/A, QR, PAdES).
-  await ouvrirNotification(ministre, `Document à signer · ${numero}`, id);
+  await ouvrirNotification(ministre, `Document à signer et délivrer · ${numero}`, id);
   await allerA(ministre, `/demandes/${id}?file=a-signer`);
   await ministre.getByRole("button", { name: "Signer et délivrer…" }).click();
   await ministre.getByRole("button", { name: "Signer et délivrer", exact: true }).click();

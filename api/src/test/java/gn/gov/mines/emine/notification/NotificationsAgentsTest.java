@@ -1,6 +1,8 @@
 package gn.gov.mines.emine.notification;
 
+import static gn.gov.mines.emine.support.Personas.ADMIN_TECH;
 import static gn.gov.mines.emine.support.Personas.DNM;
+import static gn.gov.mines.emine.support.Personas.FISCAL;
 import static gn.gov.mines.emine.support.Personas.GEOLOGUE;
 import static gn.gov.mines.emine.support.Personas.GUICHET;
 import static gn.gov.mines.emine.support.Personas.INVESTISSEUR;
@@ -8,7 +10,9 @@ import static gn.gov.mines.emine.support.Personas.MINISTRE;
 import static gn.gov.mines.emine.support.Personas.SECRETAIRE_GENERAL;
 import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -25,6 +29,7 @@ import gn.gov.mines.emine.support.StockageEnMemoire;
 import gn.gov.mines.emine.support.TestIntegration;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -37,6 +42,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -156,7 +163,7 @@ class NotificationsAgentsTest extends TestIntegration {
                 "$.elements[?(@.modele == 'DOSSIER_RENVOYE' && @.demandeId == " + id + ")].texte",
                 hasItem(
                     org.hamcrest.Matchers.containsString(
-                        "Motif : Copie de l'avis juridique illisible."))));
+                        "Motif du renvoi : Copie de l'avis juridique illisible."))));
 
     // Nouvelle présentation : le dossier revient au parapheur, le SG est prévenu de nouveau.
     mvc.perform(post("/api/v1/demandes/" + id + "/parapheur/presentation").with(guichet()))
@@ -219,7 +226,240 @@ class NotificationsAgentsTest extends TestIntegration {
     assertThat(recues(GUICHET, id, "DOSSIER_A_EXAMINER")).isEqualTo(avant);
   }
 
+  /**
+   * Un complément demandé par un agent qui n'a pas (ou plus) le droit d'instruire ne le prévient
+   * pas : ni « sans réponse », ni « reçu » (V53).
+   */
+  @Test
+  void unAgentSansLeDroitDInstruireNEstPasPrevenuDuComplement() throws Exception {
+    assertThat(profilAPermission("FISCAL", "INSTRUIRE")).isFalse();
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    DemandesDeTest.complementOuvert(id, FISCAL, "deposee", 6, "PROGRAMME_TRAVAUX");
+    relancerComplements();
+    enTantQue(
+        INVESTISSEUR,
+        "UPDATE complement SET repondu_le = now(), repondu_par = fn_current_user_id()"
+            + " WHERE demande_id = "
+            + id
+            + " AND repondu_le IS NULL",
+        "UPDATE demande SET statut = 'deposee' WHERE id = " + id);
+    assertThat(recues(FISCAL, id, "COMPLEMENT_SANS_REPONSE")).isZero();
+    assertThat(recues(FISCAL, id, "COMPLEMENT_RECU")).isZero();
+  }
+
+  /**
+   * Après un avis conforme défavorable, seul le rejet est possible : la notification du signataire
+   * le dit et nomme l'instance, au lieu de proposer « favorable ou de rejet » (L-21).
+   */
+  @Test
+  void leSignataireEstPrevenuQueSeulLeRejetEstPossible() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    DemandesDeTest.changerStatut(id, "recevable");
+    DemandesDeTest.avisTechniquesRendus(id);
+    assertThat(DemandesDeTest.avisInstances(id, false)).isGreaterThan(0);
+    DemandesDeTest.circuitDuDecret(id);
+    assertThat(recues(MINISTRE, id, "DOSSIER_TRANSMIS")).isEqualTo(1);
+    mvc.perform(get("/api/v1/notifications").with(ministre()))
+        .andExpect(
+            jsonPath(
+                "$.elements[?(@.modele == 'DOSSIER_TRANSMIS' && @.demandeId == " + id + ")].texte",
+                hasItem(
+                    org.hamcrest.Matchers.startsWith(
+                        "À faire : rendre une décision de rejet motivé. Avis conforme"
+                            + " défavorable (Comité technique des titres)"))));
+  }
+
+  /**
+   * Deux files au même passage pour le même profil (DNM, service instructeur d'une fiche qui
+   * demande aussi son avis technique) : une seule notification, qui annonce les deux actions.
+   */
+  @Test
+  void deuxFilesAuMemePassageDonnentUneSeuleNotificationAvecLesDeuxActions() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "ACP");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    // Recevable puis à l'instruction en une transaction, comme l'API : un seul passage.
+    enTantQue(
+        GUICHET,
+        "UPDATE demande SET statut = 'recevable' WHERE id = " + id,
+        "UPDATE demande SET statut = 'en_instruction' WHERE id = " + id);
+    assertThat(dansLaFile(id, "avis-a-rendre", "DNM")).isTrue();
+    assertThat(dansLaFile(id, "avis-instances", "DNM")).isTrue();
+    assertThat(recues(DNM, id, "AVIS_TECHNIQUE_ATTENDU")).isEqualTo(1);
+    assertThat(recues(DNM, id, "AVIS_INSTANCES_A_ENREGISTRER")).isZero();
+    mvc.perform(get("/api/v1/notifications").with(jeton(DNM, "DNM")))
+        .andExpect(
+            jsonPath(
+                "$.elements[?(@.demandeId == " + id + ")].texte",
+                hasItem(
+                    org.hamcrest.Matchers.startsWith(
+                        "À faire : rendre l’avis technique motivé de votre service,"
+                            + " favorable ou défavorable ; enregistrer l’avis de chaque"
+                            + " instance consultée"))));
+  }
+
+  /**
+   * Deux avis des instances enregistrés en même temps (deux agents) : le calcul des files se fait
+   * sous le verrou du dossier ; le second attend le premier et voit son avis : le Secrétaire
+   * général est prévenu une fois, jamais zéro.
+   */
+  @Test
+  void deuxAvisSimultanesPreviennentLeSecretaireGeneralUneFois() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    DemandesDeTest.changerStatut(id, "recevable");
+    DemandesDeTest.avisTechniquesRendus(id);
+    List<Short> instances = instancesAttendues(id);
+    assertThat(instances).hasSize(2);
+
+    try (Connection a = BaseDeDonneesDeTest.connexionOwner();
+        Connection b = BaseDeDonneesDeTest.connexionOwner();
+        Connection observateur = BaseDeDonneesDeTest.connexionOwner()) {
+      a.setAutoCommit(false);
+      b.setAutoCommit(false);
+      avisInstance(a, id, instances.get(0));
+      // A calcule ses files maintenant (triggers différés) et tient le verrou du dossier.
+      try (var st = a.createStatement()) {
+        st.execute("SET CONSTRAINTS ALL IMMEDIATE");
+      }
+      int pidB = pid(b);
+      CompletableFuture<Void> secondAvis =
+          CompletableFuture.runAsync(
+              () -> {
+                try {
+                  avisInstance(b, id, instances.get(1));
+                  b.commit();
+                } catch (SQLException e) {
+                  throw new IllegalStateException(e);
+                }
+              });
+      long limite = System.nanoTime() + 15_000_000_000L;
+      while (!secondAvis.isDone() && !attendUnVerrou(observateur, pidB)) {
+        assertThat(System.nanoTime()).as("B n'attend pas le verrou").isLessThan(limite);
+        Thread.onSpinWait();
+      }
+      assertThat(secondAvis).as("le second calcul attend le premier").isNotDone();
+      a.commit();
+      secondAvis.get(15, TimeUnit.SECONDS);
+    }
+    assertThat(recues(SECRETAIRE_GENERAL, id, "DOSSIER_AU_PARAPHEUR")).isEqualTo(1);
+  }
+
+  /** Files et passages écrits par les seules fonctions de la base (V53) ; l'application lit. */
+  @Test
+  void lApplicationNEcritNiLesFilesNiLesPassages() throws Exception {
+    try (Connection app =
+            DriverManager.getConnection(
+                BaseDeDonneesDeTest.demarrer().getJdbcUrl(),
+                "emine_app",
+                BaseDeDonneesDeTest.MDP_APP);
+        var st = app.createStatement()) {
+      st.executeQuery("SELECT count(*) FROM file_a_traiter").close();
+      for (String sql :
+          List.of(
+              "UPDATE file_a_traiter SET modele = 'DECISION_ATTENDUE' WHERE groupe = 'a-signer'",
+              "INSERT INTO demande_file (demande_id, groupe, profil_id) VALUES (1, 'a-signer', 1)",
+              "SELECT fn_actualiser_files(1)")) {
+        assertThatThrownBy(() -> st.execute(sql))
+            .as(sql)
+            .isInstanceOf(SQLException.class)
+            .extracting(e -> ((SQLException) e).getSQLState())
+            .isEqualTo("42501");
+      }
+    }
+  }
+
+  /** L'écran des canaux présente les événements en deux groupes, selon leur destinataire. */
+  @Test
+  void chaqueEvenementDitSonDestinataire() throws Exception {
+    mvc.perform(get("/api/v1/parametres/notifications").with(jeton(ADMIN_TECH, "ADMIN_TECH")))
+        .andExpect(status().isOk())
+        .andExpect(
+            jsonPath("$[?(@.modele == 'DEMANDE_DEPOSEE')].destinataire", hasItem("demandeur")))
+        .andExpect(
+            jsonPath("$[?(@.modele == 'REMBOURSEMENT_VALIDE')].destinataire", hasItem("agent")))
+        .andExpect(
+            jsonPath(
+                "$[?(@.modele == 'DECISION_ATTENDUE')].libelleFr", hasItem("Décision à signer")))
+        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(12)))
+        .andExpect(
+            jsonPath("$[*].libelleFr", not(hasItem(org.hamcrest.Matchers.startsWith("Agents")))));
+  }
+
   // --- Outils ---------------------------------------------------------------------------------
+
+  private static boolean profilAPermission(String profil, String permission) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT fn_profil_a_permission((SELECT id FROM profil WHERE code = ?), ?)")) {
+      ps.setString(1, profil);
+      ps.setString(2, permission);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getBoolean(1);
+    }
+  }
+
+  private static List<Short> instancesAttendues(long demande) throws SQLException {
+    List<Short> l = new ArrayList<>();
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT r.instance_id FROM unnest(fn_instances_requises(?)) AS r(instance_id)")) {
+      ps.setLong(1, demande);
+      ResultSet rs = ps.executeQuery();
+      while (rs.next()) {
+        l.add(rs.getShort(1));
+      }
+    }
+    return l;
+  }
+
+  /** Avis favorable d'une instance, copie interne fictive, par le premier agent du service. */
+  private static void avisInstance(Connection c, long demande, short instance) throws SQLException {
+    try (PreparedStatement copie =
+            c.prepareStatement(
+                "INSERT INTO piece_jointe (demande_id, type_piece, nom_fichier, mime_type,"
+                    + " taille_octets, empreinte_sha256, stockage_cle, depose_par, interne)"
+                    + " SELECT ?, 'COPIE_AVIS_INSTANCE', 'avis.pdf', 'application/pdf', 1000,"
+                    + " repeat('b', 64), 'tests/' || gen_random_uuid(), u.id, true"
+                    + " FROM utilisateur u JOIN profil p ON p.id = u.profil_id"
+                    + " WHERE p.code = 'GUICHET' ORDER BY u.id LIMIT 1 RETURNING id, depose_par");
+        PreparedStatement avis =
+            c.prepareStatement(
+                "INSERT INTO avis_instance (demande_id, instance_id, favorable, date_avis, motif,"
+                    + " piece_jointe_id, enregistre_par) VALUES (?, ?, true,"
+                    + " fn_aujourdhui_conakry(), 'Avis de l''instance : dossier conforme.', ?, ?)")) {
+      copie.setLong(1, demande);
+      ResultSet p = copie.executeQuery();
+      p.next();
+      avis.setLong(1, demande);
+      avis.setShort(2, instance);
+      avis.setLong(3, p.getLong(1));
+      avis.setLong(4, p.getLong(2));
+      avis.executeUpdate();
+    }
+  }
+
+  private static int pid(Connection c) throws SQLException {
+    try (var st = c.createStatement();
+        ResultSet rs = st.executeQuery("SELECT pg_backend_pid()")) {
+      rs.next();
+      return rs.getInt(1);
+    }
+  }
+
+  private static boolean attendUnVerrou(Connection observateur, int pid) throws SQLException {
+    try (PreparedStatement ps =
+        observateur.prepareStatement(
+            "SELECT wait_event_type = 'Lock' FROM pg_stat_activity WHERE pid = ?")) {
+      ps.setInt(1, pid);
+      ResultSet rs = ps.executeQuery();
+      return rs.next() && rs.getBoolean(1);
+    }
+  }
 
   private static List<String> agents() {
     try {
