@@ -81,8 +81,10 @@ async function payerParTresorPay(page: Page, lien: RegExp) {
  */
 async function ouvrirNotification(page: Page, titre: string, id: string | undefined) {
   await allerA(page, "/notifications");
-  const echappe = titre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const lien = page.getByRole("link", { name: new RegExp(`${echappe}$`) });
+  // Espaces souples : le point médian du titre est collé au numéro par une espace insécable.
+  const echappe = titre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s");
+  // La plus récente d'abord : un dossier revenu dans la file a une nouvelle notification.
+  const lien = page.getByRole("link", { name: new RegExp(`${echappe}$`) }).first();
   await expect(lien).toBeVisible();
   await lien.click();
   await expect(page).toHaveURL(new RegExp(`/demandes/${id}$`));
@@ -189,6 +191,35 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await expect(
     secretaire.getByRole("button", { name: /^Notifications, \d+ non lues?$/ }),
   ).toBeVisible();
+  await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
+  // Il renvoie d'abord le dossier au service instructeur, avec un motif (US-02.13).
+  const motifRenvoi = "Copie de l’avis juridique illisible : joindre une copie lisible.";
+  await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);
+  await secretaire.getByRole("radio", { name: /Renvoyer au service instructeur/ }).check();
+  await secretaire.getByRole("textbox", { name: /Motif du renvoi/ }).fill(motifRenvoi);
+  await secretaire.getByRole("button", { name: "Renvoyer au service instructeur" }).click();
+  await secretaire.getByRole("button", { name: "Confirmer", exact: true }).click();
+  await expect(
+    secretaire.getByText(`Demande ${numero} renvoyée au service instructeur.`),
+  ).toBeVisible();
+
+  // US-07.8 : le service instructeur lit l'action et le motif dans sa liste, ouvre le dossier et
+  // le présente de nouveau ; le Secrétaire général est prévenu du retour au parapheur.
+  const service = await connecter(browser, COMPTES.guichet);
+  await allerA(service, "/notifications");
+  await expect(
+    service.getByText(new RegExp(`Motif du renvoi\\s: ${motifRenvoi.replace(/\s/g, "\\s")}`)),
+  ).toBeVisible();
+  await ouvrirNotification(service, `Dossier renvoyé par le Secrétaire général · ${numero}`, id);
+  await service.getByRole("button", { name: "Présenter de nouveau au Secrétaire général" }).click();
+  await expect(
+    service.getByText(`Demande ${numero} présentée de nouveau au Secrétaire général.`),
+  ).toBeVisible();
+  await service.context().close();
+
+  // La première présentation est « Traitée » ; la nouvelle porte l'action.
+  await allerA(secretaire, "/notifications");
+  await expect(secretaire.getByText(/^Traité\s: aucune action/).first()).toBeVisible();
   await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
   await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);
   await secretaire.getByRole("radio", { name: /Transmettre au signataire/ }).check();

@@ -5,7 +5,12 @@ import type { ReactNode } from "react";
 import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import { ClocheNotifications, pastille } from "./cloche-notifications";
-import { adresseOuverture, ListeNotifications, resume } from "./liste-notifications";
+import {
+  adresseOuverture,
+  ListeNotifications,
+  resume,
+  titreInsecable,
+} from "./liste-notifications";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/demandes" }));
 
@@ -29,6 +34,7 @@ const notification = (n: Partial<NotificationDto>): NotificationDto => ({
   lue: false,
   montantGnf: null,
   action: null,
+  dossier: null,
   ...n,
 });
 
@@ -50,7 +56,8 @@ describe("centre de notifications (US-07.2)", () => {
     // Non lue : annoncée en texte (jamais la couleur seule), titre en gras.
     expect(liens[0]).toHaveAccessibleName("Non lue : Demande déposée · DEM-2026-000123");
     expect(liens[0]).toHaveClass("font-semibold");
-    expect(liens[1]).toHaveAccessibleName("Demande déposée · DEM-2026-000123");
+    // Point médian collé au numéro (espace insécable) : jamais seul en fin de ligne.
+    expect(liens[1]).toHaveAccessibleName("Demande déposée · DEM-2026-000123");
     // Groupées sous leur jour (date au format de l'application), heure de Conakry sur la ligne ;
     // résumé = premier paragraphe.
     expect(screen.getByRole("heading", { name: "22/11/2026" })).toBeVisible();
@@ -69,11 +76,36 @@ describe("centre de notifications (US-07.2)", () => {
         ]}
       />,
     );
+    // D3 : jamais un « Aujourd'hui » seul, la date suit.
     expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual([
-      "Aujourd’hui",
-      "Hier",
+      "Aujourd’hui · 24/11/2026",
+      "Hier · 23/11/2026",
       "20/11/2026",
     ]);
+  });
+
+  it("une notification d'agent nomme le dossier ; le point médian reste collé au numéro (US-07.8)", () => {
+    enFrancais(
+      <ListeNotifications
+        maintenant={MAINTENANT}
+        notifications={[
+          notification({
+            modele: "AVIS_TECHNIQUE_ATTENDU",
+            titre: "Avis technique attendu · DEM-2026-000123",
+            texte:
+              "Traité : aucune action n’est plus attendue de vous sur ce dossier.\n\nContexte.",
+            dossier: "PR · Permis de recherche · Aïssatou Diallo",
+          }),
+          notification({ id: 2, dossier: null }),
+        ]}
+      />,
+    );
+    expect(screen.getByText("PR · Permis de recherche · Aïssatou Diallo")).toBeVisible();
+    expect(screen.getAllByText(/PR · Permis de recherche/)).toHaveLength(1);
+    expect(screen.getByText(/^Traité/)).toBeVisible();
+    expect(titreInsecable("Avis technique attendu · DEM-2026-000123")).toBe(
+      "Avis technique attendu · DEM-2026-000123",
+    );
   });
 
   it("des droits encore à payer : le montant et le bouton « Payer les droits »", () => {

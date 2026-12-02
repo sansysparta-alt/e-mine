@@ -64,9 +64,21 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
 
   return (
     <form onSubmit={envoyer} noValidate className="flex flex-col gap-6">
-      <p className="text-sm text-texte-doux">
-        {t("resume", { n: smsActifs, total: lignes.length })}
-      </p>
+      <div className="flex flex-col gap-2">
+        {/* Une seule légende des canaux, commune aux deux groupes. */}
+        <ul className="flex flex-col gap-1 text-sm text-texte-doux sm:flex-row sm:flex-wrap sm:gap-x-6">
+          {CANAUX.map((c) => (
+            <li key={c}>
+              <span className="font-semibold text-navy">{t(`canal.${c}`)}</span>
+              {" : "}
+              {t(`aide.${c}`)}
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-texte-doux">
+          {t("resume", { n: smsActifs, total: lignes.length })}
+        </p>
+      </div>
       {GROUPES.map((groupe) => {
         const evenements = lignes.filter((l) => l.destinataire === groupe);
         if (evenements.length === 0) return null;
@@ -80,17 +92,16 @@ export function FormulaireCanaux({ initial, modifiable, enregistrer }: Formulair
               {t(`groupes.${groupe}.titre`)}
             </h3>
             <p className="text-sm text-texte-doux">{t(`groupes.${groupe}.description`)}</p>
-            <ul className="flex flex-col gap-1 text-sm text-texte-doux sm:flex-row sm:flex-wrap sm:gap-x-6">
-              {CANAUX.map((c) => (
-                <li key={c}>
-                  <span className="font-semibold text-navy">{t(`canal.${c}`)}</span> :{" "}
-                  {t(`groupes.${groupe}.aide.${c}`)}
-                </li>
-              ))}
-            </ul>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
+              {/* Largeurs communes : les colonnes des canaux s'alignent d'un groupe à l'autre. */}
+              <table className="w-full table-fixed border-collapse text-left">
                 <caption className="sr-only">{t(`groupes.${groupe}.legende`)}</caption>
+                <colgroup>
+                  <col />
+                  {CANAUX.map((c) => (
+                    <col key={c} className="w-24 sm:w-32" />
+                  ))}
+                </colgroup>
                 <thead>
                   <tr className="border-b border-bordure text-sm text-texte-doux">
                     <th scope="col" className="py-2 pr-4 font-semibold">

@@ -171,12 +171,22 @@ describe("canaux des notifications (US-02.7)", () => {
     expect(
       within(agents).getByText("Dossier au parapheur du Secrétaire général"),
     ).toBeInTheDocument();
-    // Légende et aide propres à chaque groupe : celles des agents ne parlent pas de l'usager.
+    // Un tableau titré par groupe ; une seule légende des canaux, commune, en tête du bloc.
     expect(within(agents).getByRole("table")).toHaveAccessibleName(
       "Canaux de chaque notification aux agents du Ministère",
     );
-    expect(within(agents).getByText(/téléphone de l’agent/)).toBeInTheDocument();
-    expect(within(agents).queryByText(/usager|demandeur/)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/téléphone du destinataire/)).toHaveLength(1);
+    expect(within(agents).queryByText(/téléphone/)).not.toBeInTheDocument();
+    // Colonnes des canaux de même largeur dans les deux tableaux (alignées d'un groupe à l'autre).
+    for (const groupe of [demandeurs, agents]) {
+      const table = within(groupe).getByRole("table");
+      expect(table).toHaveClass("table-fixed");
+      expect(
+        Array.from(table.querySelectorAll("col"))
+          .slice(1)
+          .map((c) => c.className),
+      ).toEqual(["w-24 sm:w-32", "w-24 sm:w-32", "w-24 sm:w-32"]);
+    }
   });
 
   it("l'espace en ligne est toujours coché et ne se décoche pas", () => {

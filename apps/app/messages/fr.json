@@ -1659,7 +1659,7 @@
       "payerDroits": "Payer les droits",
       "completer": "Compléter le dossier"
     },
-    "descriptionAgent": "Les dossiers qui attendent votre action et les décisions qui vous concernent. Chaque notification ouvre l’écran concerné."
+    "descriptionAgent": "Les dossiers qui attendent votre action, et ceux que vous avez déjà traités. Chaque notification ouvre l’écran concerné."
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",
@@ -2128,26 +2128,21 @@
       "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
       "enregistrer": "Enregistrer les canaux",
       "toujoursActif": "toujours actif",
+      "aide": {
+        "sms": "message court sur le téléphone du destinataire (payant), conseillé quand il doit agir",
+        "email": "message détaillé à son adresse e‑mail",
+        "interne": "notification dans son espace (cloche), toujours active"
+      },
       "groupes": {
         "demandeur": {
           "titre": "Demandeurs",
-          "description": "Chaque étape de leur dossier, envoyée aux investisseurs et aux autres demandeurs.",
-          "legende": "Canaux de chaque notification aux demandeurs",
-          "aide": {
-            "sms": "message court sur le téléphone du demandeur (payant), conseillé quand il doit agir",
-            "email": "message détaillé à son adresse e‑mail",
-            "interne": "notification dans son espace (cloche), toujours active"
-          }
+          "description": "Un message à chaque étape de leur dossier, pour les investisseurs et les autres demandeurs.",
+          "legende": "Canaux de chaque notification aux demandeurs"
         },
         "agent": {
           "titre": "Agents",
           "description": "Un dossier qui entre dans leur file « À traiter », ou une décision qui les concerne.",
-          "legende": "Canaux de chaque notification aux agents du Ministère",
-          "aide": {
-            "sms": "message court sur le téléphone de l’agent (payant)",
-            "email": "message détaillé à son adresse e‑mail",
-            "interne": "notification dans son espace (cloche), toujours active"
-          }
+          "legende": "Canaux de chaque notification aux agents du Ministère"
         }
       }
     },

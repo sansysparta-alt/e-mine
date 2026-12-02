@@ -49,7 +49,9 @@ public class RedacteurNotifications {
     Map<String, String> valeurs = valeurs(n);
     String sujet = remplir(texte(modeles, n.modele() + ".sujet"), valeurs);
     String corps =
-        remplir(texte(modeles, "commun.salutation"), valeurs) + "\n\n" + corps(modeles, n, valeurs);
+        remplir(texte(modeles, "commun.salutation"), valeurs)
+            + PARAGRAPHE
+            + corps(modeles, n, valeurs, null);
     String sms = remplir(texte(modeles, n.modele() + ".sms"), valeurs);
     if (sms.length() > RegleEssais.LONGUEUR_SMS_MAX) {
       throw new IllegalStateException(
@@ -74,12 +76,24 @@ public class RedacteurNotifications {
    * plutôt qu'une erreur (la liste reste consultable).
    */
   public Message redigerPourApplication(NotificationAEnvoyer n) {
+    return redigerPourApplication(n, null);
+  }
+
+  /** Séparation de deux paragraphes d'un message. */
+  private static final String PARAGRAPHE = "\n\n";
+
+  /**
+   * Même chose, avec l'état réel d'une notification d'agent (US-07.8, V54) : {@code restantes}
+   * liste les événements dont l'action est encore attendue ; vide, la notification dit « Traité ».
+   * {@code null} : toutes les actions annoncées (e-mail, notification qui n'est pas d'agent).
+   */
+  public Message redigerPourApplication(NotificationAEnvoyer n, List<String> restantes) {
     ResourceBundle modeles = modeles(n.langue());
     try {
       Map<String, String> valeurs = valeurs(n);
       return new Message(
           remplir(texte(modeles, n.modele() + ".sujet"), valeurs),
-          corps(modeles, n, valeurs),
+          corps(modeles, n, valeurs, restantes),
           null,
           null,
           null);
@@ -90,25 +104,71 @@ public class RedacteurNotifications {
   }
 
   /**
+   * Dossier d'une notification d'agent, pour la liste : sigle officiel et document dans la langue
+   * de l'interface, puis le demandeur s'il est connu ; {@code null} sans sigle (notification qui
+   * n'est pas celle d'un dossier d'agent).
+   */
+  public static String dossier(Map<String, Object> contenu, String langue, String demandeur) {
+    if (!(contenu.get("sigle") instanceof String sigle) || sigle.isBlank()) {
+      return null;
+    }
+    Object document = contenu.get("en".equals(langue) ? "document_en" : "document_fr");
+    if (document == null) {
+      document = contenu.get("document_fr");
+    }
+    StringBuilder t = new StringBuilder(sigle);
+    if (document != null) {
+      t.append(" · ").append(document);
+    }
+    if (demandeur != null && !demandeur.isBlank()) {
+      t.append(" · ").append(demandeur.strip());
+    }
+    return t.toString();
+  }
+
+  /**
+   * Événements dont la notification annonce l'action, dans l'ordre : {@code actions} s'il est donné
+   * (complément reçu avec les files du même passage, V54), sinon l'événement puis les files
+   * suivantes du même passage ({@code autres}, V53).
+   */
+  static List<String> annonces(NotificationAEnvoyer n) {
+    List<String> files = new ArrayList<>();
+    if (n.contenu().get("actions") instanceof Collection<?> actions) {
+      actions.forEach(a -> files.add(String.valueOf(a)));
+      return files;
+    }
+    files.add(n.modele());
+    if (n.contenu().get("autres") instanceof Collection<?> autres) {
+      autres.forEach(a -> files.add(String.valueOf(a)));
+    }
+    return files;
+  }
+
+  /**
    * Texte du message, sans formule de politesse. Une notification d'agent (modèle avec une clé
    * {@code .action}, US-07.8) commence par ce qu'il doit faire : « À faire : » suivi de l'action de
-   * chaque file où le dossier vient d'entrer pour lui ({@code autres} : files suivantes du même
-   * passage), puis les précisions (motif d'un renvoi, rejet seul possible) ; c'est le paragraphe
-   * que montre la liste des notifications. Vient ensuite le contexte du dossier ({@code .texte}).
-   * La variante du contenu ({@code variante}, ex. {@code rejet}) choisit le texte de l'état réel
-   * ({@code .action.rejet}) quand le modèle en a un.
+   * chaque file annoncée ({@link #annonces}) encore attendue ({@code restantes}), puis les
+   * précisions (motif d'un renvoi, rejet seul possible) ; « Traité » quand plus rien n'est attendu.
+   * C'est le paragraphe que montre la liste des notifications. Vient ensuite le contexte du dossier
+   * ({@code .texte}). La variante du contenu ({@code variante}, ex. {@code rejet}) choisit le texte
+   * de l'état réel ({@code .action.rejet}) quand le modèle en a un.
    */
   private static String corps(
-      ResourceBundle modeles, NotificationAEnvoyer n, Map<String, String> valeurs) {
+      ResourceBundle modeles,
+      NotificationAEnvoyer n,
+      Map<String, String> valeurs,
+      List<String> restantes) {
     String contexte = remplir(texte(modeles, n.modele() + ".texte"), valeurs);
     if (!modeles.containsKey(n.modele() + ".action")) {
       return contexte;
     }
     Object variante = n.contenu().get("variante");
-    List<String> files = new ArrayList<>();
-    files.add(n.modele());
-    if (n.contenu().get("autres") instanceof Collection<?> autres) {
-      autres.forEach(a -> files.add(String.valueOf(a)));
+    List<String> files = annonces(n);
+    if (restantes != null) {
+      files.retainAll(restantes);
+      if (files.isEmpty()) {
+        return texte(modeles, "commun.traite") + PARAGRAPHE + contexte;
+      }
     }
     List<String> actions = new ArrayList<>();
     StringBuilder precisions = new StringBuilder();
@@ -123,7 +183,7 @@ public class RedacteurNotifications {
         remplir(
             texte(modeles, "commun.aFaire"),
             Map.of("actions", String.join(texte(modeles, "commun.separateurActions"), actions)));
-    return aFaire + precisions + "\n\n" + contexte;
+    return aFaire + precisions + PARAGRAPHE + contexte;
   }
 
   private static String selonVariante(ResourceBundle modeles, String cle, Object variante) {

@@ -11,9 +11,13 @@ import static gn.gov.mines.emine.support.Personas.SECRETAIRE_GENERAL;
 import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -169,11 +173,36 @@ class NotificationsAgentsTest extends TestIntegration {
     mvc.perform(post("/api/v1/demandes/" + id + "/parapheur/presentation").with(guichet()))
         .andExpect(status().isNoContent());
     assertThat(recues(SECRETAIRE_GENERAL, id, "DOSSIER_AU_PARAPHEUR")).isEqualTo(2);
+    // L-25 : la première présentation est traitée (le dossier a quitté le parapheur au renvoi) ;
+    // le retour au parapheur ne la réactive pas, la nouvelle notification porte l'action.
+    mvc.perform(get("/api/v1/notifications").with(sg()))
+        .andExpect(
+            jsonPath(
+                textes("DOSSIER_AU_PARAPHEUR", id),
+                containsInAnyOrder(startsWith(TRAITE), startsWith("À faire\u00a0: transmettre"))));
 
     // Transmission : le signataire du catalogue (Ministre) est prévenu, une seule fois.
     mvc.perform(post("/api/v1/demandes/" + id + "/parapheur/transmission").with(sg()))
         .andExpect(status().isNoContent());
     assertThat(recues(MINISTRE, id, "DOSSIER_TRANSMIS")).isEqualTo(1);
+    // Transmis : plus rien n'est attendu du Secrétaire général ; les avis techniques rendus ne
+    // sont plus « à faire » pour la DNM. La liste nomme le dossier et son demandeur.
+    mvc.perform(get("/api/v1/notifications").with(sg()))
+        .andExpect(jsonPath(textes("DOSSIER_AU_PARAPHEUR", id), everyItem(startsWith(TRAITE))));
+    mvc.perform(get("/api/v1/notifications").with(jeton(DNM, "DNM")))
+        .andExpect(jsonPath(textes("AVIS_TECHNIQUE_ATTENDU", id), everyItem(startsWith(TRAITE))))
+        .andExpect(
+            jsonPath(
+                "$.elements[?(@.demandeId == " + id + ")].dossier", everyItem(startsWith("PR · "))))
+        .andExpect(
+            jsonPath(
+                "$.elements[?(@.demandeId == " + id + ")].dossier",
+                everyItem(endsWith(" · " + nomDemandeur(id)))));
+    mvc.perform(get("/api/v1/notifications").with(ministre()))
+        .andExpect(
+            jsonPath(
+                textes("DOSSIER_TRANSMIS", id),
+                hasItem(startsWith("À faire\u00a0: rendre votre décision\u00a0: favorable"))));
     assertThat(recues(MINISTRE, id, "DECISION_ATTENDUE")).isZero();
     mvc.perform(get("/api/v1/notifications").with(ministre()))
         .andExpect(
@@ -223,6 +252,12 @@ class NotificationsAgentsTest extends TestIntegration {
             + " AND repondu_le IS NULL",
         "UPDATE demande SET statut = 'deposee' WHERE id = " + id);
     assertThat(recues(GUICHET, id, "COMPLEMENT_RECU")).isEqualTo(1);
+    // Une seule notification, qui annonce aussi la file où le dossier revient (V54).
+    mvc.perform(get("/api/v1/notifications").with(guichet()))
+        .andExpect(
+            jsonPath(
+                textes("COMPLEMENT_RECU", id),
+                hasItem(startsWith("À faire\u00a0: vérifier les pièces, puis déclarer"))));
     assertThat(recues(GUICHET, id, "DOSSIER_A_EXAMINER")).isEqualTo(avant);
   }
 
@@ -383,11 +418,51 @@ class NotificationsAgentsTest extends TestIntegration {
             jsonPath(
                 "$[?(@.modele == 'DECISION_ATTENDUE')].libelleFr", hasItem("Décision à signer")))
         .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(12)))
+        // Ordre du circuit du Ministère (V54), libellés alignés sur les titres reçus.
+        .andExpect(
+            jsonPath(
+                "$[?(@.destinataire == 'agent')].modele",
+                org.hamcrest.Matchers.contains(
+                    "DOSSIER_A_EXAMINER",
+                    "COMPLEMENT_RECU",
+                    "COMPLEMENT_SANS_REPONSE",
+                    "AVIS_TECHNIQUE_ATTENDU",
+                    "AVIS_INSTANCES_A_ENREGISTRER",
+                    "DOSSIER_AU_PARAPHEUR",
+                    "DOSSIER_RENVOYE",
+                    "DOSSIER_TRANSMIS",
+                    "DECISION_ATTENDUE",
+                    "DOCUMENT_A_SIGNER",
+                    "REMBOURSEMENT_VALIDE",
+                    "REMBOURSEMENT_REFUSE")))
+        .andExpect(
+            jsonPath(
+                "$[?(@.modele == 'DOSSIER_TRANSMIS')].libelleFr",
+                hasItem("Dossier transmis par le Secrétaire général")))
         .andExpect(
             jsonPath("$[*].libelleFr", not(hasItem(org.hamcrest.Matchers.startsWith("Agents")))));
   }
 
   // --- Outils ---------------------------------------------------------------------------------
+
+  private static final String TRAITE = "Traité\u00a0: aucune action";
+
+  private static String textes(String modele, long demande) {
+    return "$.elements[?(@.modele == '" + modele + "' && @.demandeId == " + demande + ")].texte";
+  }
+
+  private static String nomDemandeur(long demande) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT u.prenom || ' ' || u.nom FROM demande d JOIN utilisateur u"
+                    + " ON u.id = d.demandeur_id WHERE d.id = ?")) {
+      ps.setLong(1, demande);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getString(1);
+    }
+  }
 
   private static boolean profilAPermission(String profil, String permission) throws SQLException {
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();

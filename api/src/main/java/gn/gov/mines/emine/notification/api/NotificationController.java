@@ -111,7 +111,11 @@ class NotificationController {
       @Schema(
               nullable = true,
               allowableValues = {"payer-droits", "completer"})
-          String action) {
+          String action,
+      @Schema(
+              nullable = true,
+              description = "Dossier d'une notification d'agent : sigle, document et demandeur")
+          String dossier) {
 
     static NotificationDto depuis(NotificationRedigee r) {
       var n = r.notification();
@@ -125,7 +129,8 @@ class NotificationController {
           n.creeLe(),
           n.lueLe() != null,
           n.contenu().get("montant_gnf") instanceof Number m ? m.longValue() : null,
-          n.action());
+          n.action(),
+          r.dossier());
     }
   }
 

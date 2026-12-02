@@ -1659,7 +1659,7 @@
       "payerDroits": "Pay the duties",
       "completer": "Complete the file"
     },
-    "descriptionAgent": "Files awaiting your action and decisions that concern you. Each notification opens the relevant screen."
+    "descriptionAgent": "Files awaiting your action, and those you have already handled. Each notification opens the relevant screen."
   },
   "catalogue": {
     "titre": "Catalogue and fees",
@@ -2128,26 +2128,21 @@
       "indisponible": "The service is temporarily unavailable. Please try again shortly.",
       "enregistrer": "Save the channels",
       "toujoursActif": "always on",
+      "aide": {
+        "sms": "short message to the recipient’s phone (paid), advised when they must act",
+        "email": "detailed message to their email address",
+        "interne": "notification in their online space (bell), always on"
+      },
       "groupes": {
         "demandeur": {
           "titre": "Applicants",
-          "description": "Each step of their file, sent to investors and other applicants.",
-          "legende": "Channels for each notification to applicants",
-          "aide": {
-            "sms": "short message to the applicant’s phone (paid), advised when they must act",
-            "email": "detailed message to their email address",
-            "interne": "notification in their online space (bell), always on"
-          }
+          "description": "A message at each step of their file, for investors and other applicants.",
+          "legende": "Channels for each notification to applicants"
         },
         "agent": {
           "titre": "Staff",
           "description": "A file entering their “To do” queue, or a decision that concerns them.",
-          "legende": "Channels for each notification to Ministry staff",
-          "aide": {
-            "sms": "short message to the staff member’s phone (paid)",
-            "email": "detailed message to their email address",
-            "interne": "notification in their online space (bell), always on"
-          }
+          "legende": "Channels for each notification to Ministry staff"
         }
       }
     },
