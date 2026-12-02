@@ -1,0 +1,89 @@
+# e-mine — fusion automatique limitée à la documentation (tech/fusion-auto-docs).
+#
+# Une PR vers main dont TOUS les fichiers sont sous docs/ passe en fusion automatique : GitHub la
+# fusionne quand les contrôles obligatoires de la règle « main » sont verts (back, front, E2E,
+# Gitleaks). Toute autre PR reste en fusion manuelle, après la recette du porteur.
+# La décision est revue à chaque push, changement d'étiquette ou de base : une PR qui reçoit du
+# code perd sa fusion automatique. Règle et preuve : scripts/fusion-auto/regle.mjs et regle.test.mjs.
+#
+# Déclencheur « pull_request » (et non pull_request_target) : une PR venue d'un fork n'a qu'un
+# jeton en lecture ; le job l'écarte de toute façon. Jeton intégré GitHub, sans jeton personnel :
+# une fusion qu'il fait ne relance pas la CI sur main (sans risque pour de la documentation).
+name: Fusion automatique (docs)
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fusion-auto-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  decider:
+    name: Décision de fusion automatique
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/fusion-auto
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - name: Test de la règle
+        run: node --test scripts/fusion-auto/
+      - name: Contexte de la PR
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[] | {filename, previous_filename}' | jq -s '.' > fichiers.json
+          gh pr view "$PR" --json baseRefName,changedFiles,isDraft,labels,isCrossRepository \
+            | jq --slurpfile fichiers fichiers.json '{
+                base: .baseRefName,
+                fichiers: $fichiers[0],
+                nombreFichiersAnnonce: .changedFiles,
+                etiquettes: [.labels[].name],
+                brouillon: .isDraft,
+                depuisFork: .isCrossRepository
+              }' > contexte.json
+      - name: Décision et application
+        run: |
+          set -euo pipefail
+          decision=$(node scripts/fusion-auto/regle.mjs < contexte.json)
+          etat=$(gh pr view "$PR" --json autoMergeRequest,mergeStateStatus)
+          deja_auto=$(jq -r '.autoMergeRequest != null' <<<"$etat")
+          statut=$(jq -r '.mergeStateStatus' <<<"$etat")
+          echo "Fusion automatique déjà active : $deja_auto ; état de la PR : $statut"
+
+          if [ "$decision" = "auto" ]; then
+            if [ "$deja_auto" = "true" ]; then
+              echo "Rien à faire."
+            elif [ "$statut" = "CLEAN" ] || [ "$statut" = "UNSTABLE" ] || [ "$statut" = "HAS_HOOKS" ]; then
+              # CI déjà verte : GitHub refuse d'activer la fusion automatique, on fusionne
+              # directement ; la règle « main » s'applique toujours.
+              gh pr merge "$PR" --merge
+              echo "::notice::PR fusionnée directement (contrôles obligatoires déjà verts)."
+            else
+              gh pr merge "$PR" --auto --merge
+              echo "::notice::Fusion automatique activée : fusion dès que la CI obligatoire est verte."
+            fi
+          else
+            if [ "$deja_auto" = "true" ]; then
+              gh pr merge "$PR" --disable-auto
+              echo "::notice::Fusion automatique désactivée : la PR doit être fusionnée à la main."
+            else
+              echo "::notice::Fusion manuelle : la PR attend la recette du porteur."
+            fi
+          fi

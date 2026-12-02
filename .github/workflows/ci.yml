@@ -89,6 +89,8 @@ jobs:
         run: pnpm typecheck
       - name: Tests (Vitest)
         run: pnpm test
+      - name: Tests de l'outillage (node --test)
+        run: pnpm test:outillage
       - name: Build (Next.js)
         run: pnpm build
 
