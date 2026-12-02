@@ -56,7 +56,16 @@ public class RedacteurNotifications {
           "SMS trop long (" + sms.length() + " caractères) pour le modèle " + n.modele());
     }
     String lien = n.demandeId() == null ? null : urlApplication + "/demandes/" + n.demandeId();
-    return new Message(sujet, corps, sms, lien, texte(modeles, "commun.lien"));
+    return new Message(sujet, corps, sms, lien, libelleLien(modeles, n.modele()));
+  }
+
+  /**
+   * Texte du lien : celui du modèle s'il en a un (« Ouvrir le dossier » pour un agent, US-07.8),
+   * sinon le lien de suivi du demandeur.
+   */
+  private static String libelleLien(ResourceBundle modeles, String modele) {
+    String cle = modele + ".lien";
+    return modeles.containsKey(cle) ? modeles.getString(cle) : texte(modeles, "commun.lien");
   }
 
   /**

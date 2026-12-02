@@ -50,7 +50,8 @@ class RedacteurNotificationsTest {
           Map.entry("document_numero", "PEX-2026-0001"),
           Map.entry("autorite_fr", "Directeur national"),
           Map.entry("autorite_en", "National Director"),
-          Map.entry("objet", "FRAIS_DOSSIER"));
+          Map.entry("objet", "FRAIS_DOSSIER"),
+          Map.entry("sigle", "AECPS-PERM"));
 
   static Set<String> modeles() {
     Set<String> modeles = new TreeSet<>();
@@ -124,6 +125,27 @@ class RedacteurNotificationsTest {
     assertThat(html).contains("lang=\"fr\"").contains("Suivre ma demande");
     assertThat(page.texte(m, "fr"))
         .contains("Suivre ma demande : http://localhost:3001/demandes/42");
+  }
+
+  @Test
+  void uneNotificationDAgentDonneLeSigleLAttenduEtOuvreLeDossier() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("sigle", "PR");
+    contenu.put("motif", "Copie de l'avis juridique illisible.");
+    Message fr = redacteur.rediger(notification("DOSSIER_RENVOYE", "fr", contenu));
+    assertThat(fr.sujet()).isEqualTo("Dossier renvoyé par le Secrétaire général · DEM-2026-000123");
+    assertThat(fr.texte())
+        .contains("DEM-2026-000123 (PR · Autorisation d'exploitation de carrière permanente)")
+        .contains("Motif : Copie de l'avis juridique illisible.")
+        .contains("À faire : ");
+    assertThat(fr.libelleLien()).isEqualTo("Ouvrir le dossier");
+    assertThat(fr.lienSuivi()).isEqualTo("http://localhost:3001/demandes/42");
+    Message en = redacteur.rediger(notification("DOSSIER_AU_PARAPHEUR", "en", contenu));
+    assertThat(en.texte()).contains("(PR · Permanent quarry operating authorisation)");
+    assertThat(en.libelleLien()).isEqualTo("Open the file");
+    // Le demandeur garde son lien de suivi.
+    assertThat(redacteur.rediger(notification("DEMANDE_DEPOSEE", "fr", contenu)).libelleLien())
+        .isEqualTo("Suivre ma demande");
   }
 
   private static NotificationAEnvoyer notification(

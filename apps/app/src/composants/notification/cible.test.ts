@@ -23,6 +23,14 @@ describe("écran ouvert par une notification (lot 6-bis, P1.2)", () => {
     );
   });
 
+  it("un agent prévenu d'un passage de main ouvre le dossier (US-07.8)", () => {
+    for (const modele of ["DOSSIER_AU_PARAPHEUR", "DOSSIER_TRANSMIS", "DOSSIER_RENVOYE"]) {
+      expect(cibleNotification({ modele, demandeId: 31 })).toBe("/demandes/31");
+    }
+    const sg = { interne: true, permissions: ["VISER"] };
+    expect(cheminAutorise("/notifications/7/ouvrir", sg, ECRANS)).toBe(true);
+  });
+
   it("n'accepte qu'un chemin de l'application pour la redirection", () => {
     expect(cheminInterne("/remboursements?statut=valide")).toBe("/remboursements?statut=valide");
     expect(cheminInterne("//pirate.test")).toBeNull();

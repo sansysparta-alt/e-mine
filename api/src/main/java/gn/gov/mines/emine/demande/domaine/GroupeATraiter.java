@@ -6,6 +6,10 @@ import java.util.Optional;
 /**
  * Ce qu'un profil doit faire maintenant sur une demande (règle « À traiter », correctifs J5) : une
  * seule définition, côté API, utilisée par « Mes demandes », « À traiter » et les tableaux de bord.
+ *
+ * <p>Une file d'agent a aussi sa ligne dans {@code file_a_traiter} et sa branche dans {@code
+ * fn_files_demande} (V52) : l'entrée d'un dossier dans la file prévient ses agents (US-07.8). Un
+ * test échoue si une file d'agent n'a pas d'événement ({@code NotificationsAgentsTest}).
  */
 public enum GroupeATraiter {
   /** Demandeur : frais de dossier à payer (demande déposée, frais non payés). */

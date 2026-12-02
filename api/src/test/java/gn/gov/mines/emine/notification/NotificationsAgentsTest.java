@@ -1,0 +1,395 @@
+package gn.gov.mines.emine.notification;
+
+import static gn.gov.mines.emine.support.Personas.DNM;
+import static gn.gov.mines.emine.support.Personas.GEOLOGUE;
+import static gn.gov.mines.emine.support.Personas.GUICHET;
+import static gn.gov.mines.emine.support.Personas.INVESTISSEUR;
+import static gn.gov.mines.emine.support.Personas.MINISTRE;
+import static gn.gov.mines.emine.support.Personas.SECRETAIRE_GENERAL;
+import static gn.gov.mines.emine.support.Personas.jeton;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import gn.gov.mines.emine.demande.domaine.GroupeATraiter;
+import gn.gov.mines.emine.demande.domaine.VueDemandes;
+import gn.gov.mines.emine.support.BaseDeDonneesDeTest;
+import gn.gov.mines.emine.support.DemandesDeTest;
+import gn.gov.mines.emine.support.Personas;
+import gn.gov.mines.emine.support.StockageEnMemoire;
+import gn.gov.mines.emine.support.TestIntegration;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.ResourceBundle;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+/**
+ * US-07.8 : quand un dossier entre dans la file « À traiter » d'un profil, ses agents actifs sont
+ * prévenus (application et e-mail), jamais l'auteur de l'action, une seule fois par passage. Le
+ * demandeur ne reçoit rien de plus.
+ */
+@AutoConfigureMockMvc
+@Import(StockageEnMemoire.Config.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class NotificationsAgentsTest extends TestIntegration {
+
+  private static final byte[] PDF =
+      "%PDF-1.7\n1 0 obj << >> endobj\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
+
+  /** Dates à l'heure de Conakry (L-18). */
+  private static final LocalDate AUJOURDHUI = LocalDate.now(ZoneId.of("Africa/Conakry"));
+
+  /** Événements d'une file qui en précisent le sens (renvoi, transmission, complément reçu). */
+  private static final List<String> VARIANTES =
+      List.of("DOSSIER_RENVOYE", "DOSSIER_TRANSMIS", "COMPLEMENT_RECU");
+
+  @Autowired MockMvc mvc;
+
+  @BeforeAll
+  void personas() throws Exception {
+    Personas.charger();
+  }
+
+  /**
+   * Garde-fou pour toute file à venir (lot A2 : Conseil des ministres, décret) : chaque file « À
+   * traiter » d'un agent a son événement, rédigé en français et en anglais, sans SMS par défaut.
+   */
+  @Test
+  void chaqueFileATraiterDUnAgentASonEvenementRedigeEnFrancaisEtEnAnglais() throws Exception {
+    List<String> filesAgents =
+        Arrays.stream(GroupeATraiter.values())
+            .filter(g -> !VueDemandes.GROUPES_DEMANDEUR.contains(g))
+            .map(GroupeATraiter::cle)
+            .toList();
+    Map<String, String> files = filesEnBase();
+    assertThat(files.keySet())
+        .as("file « À traiter » sans événement : ajouter sa ligne à file_a_traiter (V52)")
+        .containsExactlyInAnyOrderElementsOf(filesAgents);
+
+    List<String> modeles = new ArrayList<>(files.values());
+    modeles.addAll(VARIANTES);
+    ResourceBundle fr = bundle(Locale.ROOT);
+    ResourceBundle en = bundle(Locale.ENGLISH);
+    for (String modele : modeles) {
+      assertThat(canaux(modele)).as(modele).isEqualTo("email,interne");
+      for (ResourceBundle b : List.of(fr, en)) {
+        assertThat(b.containsKey(modele + ".sujet")).as(modele).isTrue();
+        assertThat(b.containsKey(modele + ".lien")).as(modele + " ouvre le dossier").isTrue();
+      }
+    }
+  }
+
+  @Test
+  void chaquePassageDeMainDuCircuitPrevientLeProfilQuiDoitAgirUneSeuleFois() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    String numero = numero(id);
+
+    // Frais payés : le dossier entre dans la file du guichet.
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    assertThat(recues(GUICHET, id, "DOSSIER_A_EXAMINER")).isEqualTo(1);
+
+    // Recevable par un agent du guichet : la DNM et le géologue doivent leur avis technique ; le
+    // guichet (service instructeur du PR) doit les avis des instances, mais l'auteur n'est
+    // jamais prévenu de sa propre action.
+    enTantQue(
+        GUICHET,
+        "UPDATE demande SET statut = 'recevable' WHERE id = " + id,
+        "UPDATE demande SET statut = 'en_instruction' WHERE id = " + id);
+    assertThat(recues(DNM, id, "AVIS_TECHNIQUE_ATTENDU")).isEqualTo(1);
+    assertThat(recues(GEOLOGUE, id, "AVIS_TECHNIQUE_ATTENDU")).isEqualTo(1);
+    assertThat(dansLaFile(id, "avis-instances", "GUICHET")).isTrue();
+    assertThat(recues(GUICHET, id, "AVIS_INSTANCES_A_ENREGISTRER")).isZero();
+
+    avisTechniquesRendus(id);
+    assertThat(recues(SECRETAIRE_GENERAL, id, "DOSSIER_AU_PARAPHEUR")).isZero();
+
+    // Avis des instances enregistrés un à un : une seule notification, au dernier.
+    enregistrer(id, "COMITE_TECHNIQUE").andExpect(status().isCreated());
+    assertThat(recues(SECRETAIRE_GENERAL, id, "DOSSIER_AU_PARAPHEUR")).isZero();
+    enregistrer(id, "SERVICE_JURIDIQUE").andExpect(status().isCreated());
+    assertThat(recues(SECRETAIRE_GENERAL, id, "DOSSIER_AU_PARAPHEUR")).isEqualTo(1);
+    // Même règle que « À traiter » : le dossier y est pour le destinataire.
+    mvc.perform(get("/api/v1/demandes/" + id).with(sg()))
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
+
+    // Renvoi motivé : le service instructeur est prévenu, avec le motif.
+    mvc.perform(
+            post("/api/v1/demandes/" + id + "/parapheur/renvoi")
+                .with(sg())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"motif\":\"Copie de l'avis juridique illisible.\"}"))
+        .andExpect(status().isNoContent());
+    assertThat(recues(GUICHET, id, "DOSSIER_RENVOYE")).isEqualTo(1);
+    mvc.perform(get("/api/v1/notifications").with(guichet()))
+        .andExpect(
+            jsonPath(
+                "$.elements[*].titre",
+                hasItem("Dossier renvoyé par le Secrétaire général · " + numero)))
+        .andExpect(
+            jsonPath(
+                "$.elements[?(@.modele == 'DOSSIER_RENVOYE' && @.demandeId == " + id + ")].texte",
+                hasItem(
+                    org.hamcrest.Matchers.containsString(
+                        "Motif : Copie de l'avis juridique illisible."))));
+
+    // Nouvelle présentation : le dossier revient au parapheur, le SG est prévenu de nouveau.
+    mvc.perform(post("/api/v1/demandes/" + id + "/parapheur/presentation").with(guichet()))
+        .andExpect(status().isNoContent());
+    assertThat(recues(SECRETAIRE_GENERAL, id, "DOSSIER_AU_PARAPHEUR")).isEqualTo(2);
+
+    // Transmission : le signataire du catalogue (Ministre) est prévenu, une seule fois.
+    mvc.perform(post("/api/v1/demandes/" + id + "/parapheur/transmission").with(sg()))
+        .andExpect(status().isNoContent());
+    assertThat(recues(MINISTRE, id, "DOSSIER_TRANSMIS")).isEqualTo(1);
+    assertThat(recues(MINISTRE, id, "DECISION_ATTENDUE")).isZero();
+    mvc.perform(get("/api/v1/notifications").with(ministre()))
+        .andExpect(
+            jsonPath(
+                "$.elements[*].titre",
+                hasItem("Dossier transmis par le Secrétaire général · " + numero)));
+
+    // Décision, puis droits payés : le document est à signer.
+    mvc.perform(
+            post("/api/v1/demandes/" + id + "/decision")
+                .with(ministre())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"favorable\":true}"))
+        .andExpect(status().isOk());
+    DemandesDeTest.payer(id, "DROITS", 6_000_000);
+    assertThat(recues(MINISTRE, id, "DOCUMENT_A_SIGNER")).isEqualTo(1);
+
+    // Le demandeur ne reçoit rien de plus, et ne lit pas les notifications des agents (RLS).
+    assertThat(modelesRecus(INVESTISSEUR, id))
+        .doesNotContainAnyElementsOf(agents())
+        .contains("DEMANDE_RECEVABLE", "DECISION_DROITS");
+    mvc.perform(get("/api/v1/notifications").with(jeton(INVESTISSEUR, "INVESTISSEUR")))
+        .andExpect(jsonPath("$.elements[*].modele", not(hasItem("DOSSIER_AU_PARAPHEUR"))));
+    mvc.perform(get("/api/v1/notifications").with(guichet()))
+        .andExpect(jsonPath("$.elements[*].modele", not(hasItem("DOSSIER_AU_PARAPHEUR"))));
+  }
+
+  @Test
+  void unComplementSansReponsePuisRecuPrevientLAgentQuiLAttend() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    DemandesDeTest.complementOuvert(id, GUICHET, "deposee", 6, "PROGRAMME_TRAVAUX");
+
+    // Délai dépassé : la tâche horaire fait entrer le dossier dans la file « sans réponse ».
+    relancerComplements();
+    relancerComplements();
+    assertThat(recues(GUICHET, id, "COMPLEMENT_SANS_REPONSE")).isEqualTo(1);
+
+    // Réponse du demandeur (une transaction, comme l'API) : l'agent qui l'attend est prévenu une
+    // seule fois, même si le dossier revient dans la file du guichet.
+    int avant = recues(GUICHET, id, "DOSSIER_A_EXAMINER");
+    enTantQue(
+        INVESTISSEUR,
+        "UPDATE complement SET repondu_le = now(), repondu_par = fn_current_user_id()"
+            + " WHERE demande_id = "
+            + id
+            + " AND repondu_le IS NULL",
+        "UPDATE demande SET statut = 'deposee' WHERE id = " + id);
+    assertThat(recues(GUICHET, id, "COMPLEMENT_RECU")).isEqualTo(1);
+    assertThat(recues(GUICHET, id, "DOSSIER_A_EXAMINER")).isEqualTo(avant);
+  }
+
+  // --- Outils ---------------------------------------------------------------------------------
+
+  private static List<String> agents() {
+    try {
+      List<String> l = new ArrayList<>(filesEnBase().values());
+      l.addAll(VARIANTES);
+      l.add("COMPLEMENT_SANS_REPONSE");
+      return l;
+    } catch (SQLException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private static ResourceBundle bundle(Locale locale) {
+    return ResourceBundle.getBundle(
+        "messages/notifications",
+        locale,
+        ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
+  }
+
+  private static Map<String, String> filesEnBase() throws SQLException {
+    Map<String, String> m = new HashMap<>();
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps = c.prepareStatement("SELECT groupe, modele FROM file_a_traiter")) {
+      ResultSet rs = ps.executeQuery();
+      while (rs.next()) {
+        m.put(rs.getString(1), rs.getString(2));
+      }
+    }
+    return m;
+  }
+
+  private static String canaux(String modele) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT concat_ws(',', CASE WHEN sms THEN 'sms' END, CASE WHEN email THEN 'email'"
+                    + " END, CASE WHEN interne THEN 'interne' END)"
+                    + " FROM notification_evenement WHERE modele = ?")) {
+      ps.setString(1, modele);
+      ResultSet rs = ps.executeQuery();
+      return rs.next() ? rs.getString(1) : null;
+    }
+  }
+
+  /** Notifications reçues dans l'application par la persona pour ce dossier et cet événement. */
+  private static int recues(String keycloakId, long demande, String modele) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT count(*) FROM notification n JOIN utilisateur u ON u.id = n.destinataire_id"
+                    + " WHERE u.keycloak_id = ?::uuid AND n.demande_id = ? AND n.modele = ?"
+                    + " AND n.canal = 'interne'")) {
+      ps.setString(1, keycloakId);
+      ps.setLong(2, demande);
+      ps.setString(3, modele);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getInt(1);
+    }
+  }
+
+  private static List<String> modelesRecus(String keycloakId, long demande) throws SQLException {
+    List<String> l = new ArrayList<>();
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT n.modele FROM notification n JOIN utilisateur u ON u.id = n.destinataire_id"
+                    + " WHERE u.keycloak_id = ?::uuid AND n.demande_id = ?")) {
+      ps.setString(1, keycloakId);
+      ps.setLong(2, demande);
+      ResultSet rs = ps.executeQuery();
+      while (rs.next()) {
+        l.add(rs.getString(1));
+      }
+    }
+    return l;
+  }
+
+  private static boolean dansLaFile(long demande, String groupe, String profil)
+      throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT EXISTS (SELECT 1 FROM demande_file df JOIN profil p ON p.id = df.profil_id"
+                    + " WHERE df.demande_id = ? AND df.groupe = ? AND p.code = ?"
+                    + " AND df.sortie_le IS NULL)")) {
+      ps.setLong(1, demande);
+      ps.setString(2, groupe);
+      ps.setString(3, profil);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getBoolean(1);
+    }
+  }
+
+  private static String numero(long demande) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps = c.prepareStatement("SELECT numero FROM demande WHERE id = ?")) {
+      ps.setLong(1, demande);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getString(1);
+    }
+  }
+
+  /** Instructions exécutées dans une seule transaction, au nom de la persona (auteur). */
+  private static void enTantQue(String keycloakId, String... instructions) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
+      c.setAutoCommit(false);
+      try (PreparedStatement ps =
+              c.prepareStatement(
+                  "SELECT set_config('emine.user_id', (SELECT id::text FROM utilisateur"
+                      + " WHERE keycloak_id = ?::uuid), true)");
+          var st = c.createStatement()) {
+        ps.setString(1, keycloakId);
+        ps.executeQuery();
+        for (String sql : instructions) {
+          st.execute(sql);
+        }
+        c.commit();
+      } catch (SQLException e) {
+        c.rollback();
+        throw e;
+      }
+    }
+  }
+
+  private static void relancerComplements() throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement()) {
+      st.execute("SELECT fn_relancer_complements()");
+    }
+  }
+
+  /** Avis favorable de chaque profil requis, puis « avis rendu » (demande à l'instruction). */
+  private static void avisTechniquesRendus(long demande) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "INSERT INTO avis_decision (demande_id, auteur_id, nature, sens, motif)"
+                    + " SELECT d.id, (SELECT u.id FROM utilisateur u WHERE u.profil_id ="
+                    + " r.profil_id ORDER BY u.id LIMIT 1), 'avis', 'favorable',"
+                    + " 'Avis favorable : dossier technique conforme.' FROM demande d,"
+                    + " unnest(fn_avis_requis(d.id)) AS r(profil_id) WHERE d.id = ?")) {
+      ps.setLong(1, demande);
+      ps.executeUpdate();
+    }
+    DemandesDeTest.changerStatut(demande, "avis_rendu");
+  }
+
+  private ResultActions enregistrer(long id, String instance) throws Exception {
+    return mvc.perform(
+        multipart("/api/v1/demandes/" + id + "/avis-instances")
+            .param("instance", instance)
+            .param("favorable", "true")
+            .param("dateAvis", AUJOURDHUI.toString())
+            .param("motif", "Avis de l'instance consultée, séance du jour.")
+            .file(new MockMultipartFile("fichier", "avis.pdf", "application/pdf", PDF))
+            .with(guichet()));
+  }
+
+  private static RequestPostProcessor guichet() {
+    return jeton(GUICHET, "GUICHET");
+  }
+
+  private static RequestPostProcessor sg() {
+    return jeton(SECRETAIRE_GENERAL, "SECRETAIRE_GENERAL");
+  }
+
+  private static RequestPostProcessor ministre() {
+    return jeton(MINISTRE, "MINISTRE");
+  }
+}
