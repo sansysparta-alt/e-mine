@@ -1,21 +1,25 @@
 package gn.gov.mines.emine.demande.infrastructure;
 
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_DECISION;
+import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_INSTANCE;
 import static gn.gov.mines.emine.shared.jooq.Tables.COMPLEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.DELAI_DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.DOCUMENT_DELIVRE;
 import static gn.gov.mines.emine.shared.jooq.Tables.HISTORIQUE_STATUT_DEMANDE;
+import static gn.gov.mines.emine.shared.jooq.Tables.INSTANCE_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.ORGANISATION;
 import static gn.gov.mines.emine.shared.jooq.Tables.PAIEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.PASSAGE_DOSSIER;
 import static gn.gov.mines.emine.shared.jooq.Tables.PREFECTURE;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
+import static gn.gov.mines.emine.shared.jooq.Tables.SERVICE_INSTRUCTEUR;
 import static gn.gov.mines.emine.shared.jooq.Tables.SUBSTANCE;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 import static gn.gov.mines.emine.shared.jooq.Tables.VERSION_DOCUMENT;
+import static gn.gov.mines.emine.shared.jooq.Tables.VISA_SECRETAIRE_GENERAL;
 
 import gn.gov.mines.emine.demande.domaine.CritereDemandes;
 import gn.gov.mines.emine.demande.domaine.DemandeDetail;
@@ -24,6 +28,7 @@ import gn.gov.mines.emine.demande.domaine.Passage;
 import gn.gov.mines.emine.demande.domaine.Periode;
 import gn.gov.mines.emine.demande.domaine.RegleATraiter;
 import gn.gov.mines.emine.demande.domaine.RegleDelais;
+import gn.gov.mines.emine.demande.domaine.RegleSuivi;
 import gn.gov.mines.emine.demande.domaine.VueDemandes;
 import gn.gov.mines.emine.shared.jooq.Routines;
 import gn.gov.mines.emine.shared.jooq.enums.MoyenPaiement;
@@ -260,6 +265,32 @@ public class DemandeRepository {
                                       .where(AVIS_DECISION.DEMANDE_ID.eq(DEMANDE.ID))
                                       .and(AVIS_DECISION.NATURE.eq(NatureAvis.avis))
                                       .and(AVIS_DECISION.PROFIL_ID.eq(PROFIL.ID))))));
+      case AVIS_INSTANCES ->
+          DEMANDE
+              .STATUT
+              .in(StatutDemande.recevable, StatutDemande.en_instruction, StatutDemande.avis_rendu)
+              .and(
+                  DSL.exists(
+                      DSL.selectOne()
+                          .from(VERSION_DOCUMENT)
+                          .join(SERVICE_INSTRUCTEUR)
+                          .on(SERVICE_INSTRUCTEUR.CODE.eq(VERSION_DOCUMENT.SERVICE_REGISTRE))
+                          .join(PROFIL)
+                          .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+                          .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))
+                          .and(DSL.cardinality(VERSION_DOCUMENT.AVIS_INSTANCES).gt(0))
+                          .and(PROFIL.CODE.eq(profilCode))))
+              .and(
+                  DSL.not(VISA_TRANSMIS)
+                      .and(AVIS_INSTANCE_MANQUANT)
+                      .or(ATTEND_DECISION_STATUT.and(RENVOI_EN_COURS)));
+      // Mêmes règles que fn_au_parapheur (V51), écrites en sous-requêtes pour les comptages.
+      case AU_PARAPHEUR ->
+          ATTEND_DECISION
+              .and(VISA_REQUIS_FICHE)
+              .and(DSL.not(AVIS_INSTANCE_MANQUANT))
+              .and(DSL.not(VISA_TRANSMIS))
+              .and(DSL.not(RENVOI_EN_COURS));
       case A_DECIDER ->
           DEMANDE
               .STATUT
@@ -269,7 +300,10 @@ public class DemandeRepository {
                       .STATUT
                       .eq(StatutDemande.recevable)
                       .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)))
-              .and(signataire);
+              .and(signataire)
+              // Avis des instances enregistrés et, s'il est requis, visa du SG (US-02.13).
+              .and(DSL.not(AVIS_INSTANCE_MANQUANT))
+              .and(DSL.not(VISA_REQUIS_FICHE).or(VISA_TRANSMIS));
       case A_SIGNER -> DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire);
     };
   }
@@ -682,6 +716,115 @@ public class DemandeRepository {
               .where(DOCUMENT_DELIVRE.DEMANDE_ID.eq(DEMANDE.ID))
               .and(DOCUMENT_DELIVRE.STATUT.eq(StatutDocument.non_valide)));
 
+  /**
+   * Un avis conforme (Comité technique des titres) est défavorable : seul le rejet motivé reste
+   * possible (V51). Lu sous la RLS : profils internes seulement, faux pour le demandeur.
+   */
+  static final Field<Boolean> AVIS_CONFORME_DEFAVORABLE =
+      DSL.field(
+              DSL.exists(
+                  DSL.selectOne()
+                      .from(AVIS_INSTANCE)
+                      .join(INSTANCE_AVIS)
+                      .on(INSTANCE_AVIS.ID.eq(AVIS_INSTANCE.INSTANCE_ID))
+                      .where(AVIS_INSTANCE.DEMANDE_ID.eq(DEMANDE.ID))
+                      .and(INSTANCE_AVIS.CONFORME.isTrue())
+                      .and(AVIS_INSTANCE.FAVORABLE.isFalse())))
+          .as("avis_conforme_defavorable");
+
+  /** Sigle officiel de la fiche du dépôt (L7-Q4), à défaut celui de la fiche en vigueur. */
+  static final Field<String> SIGLE =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(VERSION_DOCUMENT.SIGLE)
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              TYPE_DOCUMENT.SIGLE,
+              TYPE_DOCUMENT.CODE)
+          .as("sigle_document");
+
+  /** La fiche du dépôt demande l'avis d'au moins une instance consultée (V50). */
+  static final Field<Boolean> INSTANCES_REQUISES =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(DSL.field(DSL.cardinality(VERSION_DOCUMENT.AVIS_INSTANCES).gt(0)))
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              DSL.inline(false))
+          .as("instances_requises");
+
+  /** La fiche du dépôt fait passer le dossier par le parapheur du Secrétaire général (V50). */
+  static final Field<Boolean> VISA_REQUIS =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(VERSION_DOCUMENT.VISA_SECRETAIRE_GENERAL)
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              DSL.inline(false))
+          .as("visa_requis");
+
+  /** Demande qui attend la décision du signataire (statut ; avis techniques : V13). */
+  static final Condition ATTEND_DECISION_STATUT =
+      DEMANDE.STATUT.in(StatutDemande.recevable, StatutDemande.avis_rendu);
+
+  /**
+   * Avis d'une instance requise par la fiche du dépôt encore attendu (V51). Écrit en sous-requête
+   * (et non par {@code fn_avis_instances_manquants}) pour que les comptages « À traiter » restent
+   * sous 800 ms sur un volume réel.
+   */
+  static final Condition AVIS_INSTANCE_MANQUANT =
+      DSL.condition(
+          "exists (select 1 from {0} v, unnest(v.avis_instances) as r(instance_id)"
+              + " where v.id = {1} and not exists (select 1 from {2} a"
+              + " where a.demande_id = {3} and a.instance_id = r.instance_id))",
+          VERSION_DOCUMENT, DEMANDE.VERSION_DOCUMENT_ID, AVIS_INSTANCE, DEMANDE.ID);
+
+  /** La fiche du dépôt fait passer le dossier par le parapheur du Secrétaire général (V50). */
+  static final Condition VISA_REQUIS_FICHE =
+      DSL.exists(
+          DSL.selectOne()
+              .from(VERSION_DOCUMENT)
+              .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))
+              .and(VERSION_DOCUMENT.VISA_SECRETAIRE_GENERAL.isTrue()));
+
+  /** Dossier transmis au signataire par le Secrétaire général (dernière action possible). */
+  static final Condition VISA_TRANSMIS =
+      DSL.exists(
+          DSL.selectOne()
+              .from(VISA_SECRETAIRE_GENERAL)
+              .where(VISA_SECRETAIRE_GENERAL.DEMANDE_ID.eq(DEMANDE.ID))
+              .and(VISA_SECRETAIRE_GENERAL.ACTION.eq("transmise")));
+
+  /** Dernière action du parapheur : renvoi au service instructeur, pas encore présenté. */
+  static final Condition RENVOI_EN_COURS =
+      DSL.condition(
+          "exists (select 1 from {0} x where x.demande_id = {1} and x.action = 'renvoyee'"
+              + " and not exists (select 1 from {0} y where y.demande_id = {1} and y.id > x.id))",
+          VISA_SECRETAIRE_GENERAL, DEMANDE.ID);
+
+  /**
+   * Étape du circuit en cours d'une demande qui attend la décision ({@code avis-instances}, {@code
+   * visa} ou {@code null} : V51), calculée seulement pour ces statuts.
+   */
+  static final Field<String> CIRCUIT_EN_COURS_BRUT =
+      DSL.when(ATTEND_DECISION_STATUT, Routines.fnCircuitEtapeEnCours(DEMANDE.ID));
+
+  static final Field<String> CIRCUIT_EN_COURS = CIRCUIT_EN_COURS_BRUT.as("circuit_en_cours");
+
+  /**
+   * Demande qui attend la décision du signataire : « avis rendu », ou « recevable » sans avis
+   * technique requis (même règle que {@code fn_attend_decision}, V51).
+   */
+  static final Condition ATTEND_DECISION =
+      DEMANDE
+          .STATUT
+          .eq(StatutDemande.avis_rendu)
+          .or(
+              DEMANDE
+                  .STATUT
+                  .eq(StatutDemande.recevable)
+                  .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)));
+
   /** La fiche du dépôt demande des avis techniques (V18, {@code fn_avis_requis}). */
   static final Field<Boolean> AVIS_REQUIS =
       DSL.field(DSL.cardinality(PROFILS_AVIS_REQUIS).gt(0)).as("avis_requis");
@@ -779,6 +922,7 @@ public class DemandeRepository {
             DEMANDE.DATE_DEPOT,
             DEMANDE.MOTIF_REJET,
             TYPE_DOCUMENT.CODE,
+            SIGLE,
             UTILISATEUR.ID,
             UTILISATEUR.PRENOM,
             UTILISATEUR.NOM,
@@ -800,7 +944,11 @@ public class DemandeRepository {
             motifPause,
             demarre,
             origine,
-            AVIS_REQUIS)
+            AVIS_REQUIS,
+            INSTANCES_REQUISES,
+            VISA_REQUIS,
+            CIRCUIT_EN_COURS,
+            AVIS_CONFORME_DEFAVORABLE)
         .from(DEMANDE)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
@@ -820,6 +968,7 @@ public class DemandeRepository {
         r.get(DEMANDE.NUMERO),
         r.get(DEMANDE.STATUT).getLiteral(),
         r.get(TYPE_DOCUMENT.CODE),
+        r.get(SIGLE),
         new DemandeDetail.Demandeur(
             r.get(UTILISATEUR.ID),
             r.get(UTILISATEUR.PRENOM),
@@ -850,7 +999,29 @@ public class DemandeRepository {
         r.get(ORIGINE_COMPLEMENT_COL, String.class),
         Boolean.TRUE.equals(r.get(AVIS_REQUIS)),
         Boolean.TRUE.equals(r.get(DOCUMENT_REVOQUE)),
+        circuit(r),
+        Boolean.TRUE.equals(r.get(AVIS_CONFORME_DEFAVORABLE)),
         null);
+  }
+
+  /** Circuit du décret lu avec la demande (dates : seulement dans la frise de suivi). */
+  static RegleSuivi.Circuit circuit(Record r) {
+    return new RegleSuivi.Circuit(
+        Boolean.TRUE.equals(r.get(INSTANCES_REQUISES)),
+        Boolean.TRUE.equals(r.get(VISA_REQUIS)),
+        r.get(CIRCUIT_EN_COURS),
+        null,
+        null);
+  }
+
+  /** Le profil est celui des agents d'un service instructeur (CPDM, DNM ; V51). */
+  public boolean estProfilServiceInstructeur(String profilCode) {
+    return dsl.fetchExists(
+        DSL.selectOne()
+            .from(SERVICE_INSTRUCTEUR)
+            .join(PROFIL)
+            .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+            .where(PROFIL.CODE.eq(profilCode)));
   }
 
   private static int passages(Record r) {

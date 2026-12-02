@@ -22,9 +22,9 @@ const DOSSIER = fileURLToPath(
 async function capturer(page: Page, nom: string) {
   if (process.env.E2E_CAPTURES !== "1") return;
   mkdirSync(DOSSIER, { recursive: true });
-  await page.screenshot({ path: `${DOSSIER}${nom}-bureau.png`, fullPage: true });
+  await page.screenshot({ path: `${DOSSIER}${nom}-bureau.png`, fullPage: true, caret: "initial" });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.screenshot({ path: `${DOSSIER}${nom}-mobile.png`, fullPage: true });
+  await page.screenshot({ path: `${DOSSIER}${nom}-mobile.png`, fullPage: true, caret: "initial" });
   await page.setViewportSize({ width: 1280, height: 800 });
 }
 

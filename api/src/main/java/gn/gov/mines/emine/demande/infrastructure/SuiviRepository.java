@@ -18,6 +18,7 @@ import java.util.Optional;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -70,6 +71,16 @@ public class SuiviRepository {
                 .from(HISTORIQUE_STATUT_DEMANDE)
                 .where(HISTORIQUE_STATUT_DEMANDE.DEMANDE_ID.eq(DEMANDE.ID))
                 .and(HISTORIQUE_STATUT_DEMANDE.NOUVEAU_STATUT.eq(StatutDemande.rejetee)));
+    // Circuit du décret (US-02.13) : dates lues par une fonction de la base, lisible par qui voit
+    // la demande (le demandeur ne lit ni le sens ni le motif des avis).
+    Field<Instant> instancesLe =
+        DSL.field(
+            "(SELECT c.dernier_avis_le FROM fn_circuit_instances({0}) c)",
+            SQLDataType.INSTANT, DEMANDE.ID);
+    Field<Instant> visaLe =
+        DSL.field(
+            "(SELECT c.transmise_le FROM fn_circuit_instances({0}) c)",
+            SQLDataType.INSTANT, DEMANDE.ID);
     Field<StatutDemande> origine =
         DSL.field(
             DSL.select(COMPLEMENT.STATUT_ORIGINE)
@@ -91,7 +102,12 @@ public class SuiviRepository {
             decisionLe,
             delivreLe,
             rejetLe,
-            origine)
+            origine,
+            DemandeRepository.INSTANCES_REQUISES,
+            DemandeRepository.VISA_REQUIS,
+            DemandeRepository.CIRCUIT_EN_COURS,
+            instancesLe,
+            visaLe)
         .from(DEMANDE)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
@@ -118,7 +134,13 @@ public class SuiviRepository {
                           r.get(decisionLe),
                           r.get(droitsLe),
                           r.get(delivreLe),
-                          r.get(rejetLe))));
+                          r.get(rejetLe)),
+                      new RegleSuivi.Circuit(
+                          Boolean.TRUE.equals(r.get(DemandeRepository.INSTANCES_REQUISES)),
+                          Boolean.TRUE.equals(r.get(DemandeRepository.VISA_REQUIS)),
+                          r.get(DemandeRepository.CIRCUIT_EN_COURS),
+                          r.get(instancesLe),
+                          r.get(visaLe))));
             });
   }
 

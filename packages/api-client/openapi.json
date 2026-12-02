@@ -1464,6 +1464,79 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/parapheur/transmission" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Le Secrétaire général transmet le dossier au signataire (avis tous enregistrés)",
+        "operationId" : "transmettreAuSignataire",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/parapheur/renvoi" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Le Secrétaire général renvoie le dossier au service instructeur, avec un motif",
+        "operationId" : "renvoyerAuServiceInstructeur",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifRenvoiDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/parapheur/presentation" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Le service instructeur présente de nouveau au Secrétaire général un dossier renvoyé",
+        "operationId" : "presenterAuSecretaireGeneral",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/paiements" : {
       "get" : {
         "tags" : [ "Paiements" ],
@@ -2010,6 +2083,72 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/avis-instances" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Enregistrer l'avis d'une instance consultée : sens, date, motif (10 à 2000 caractères) et copie (PDF, JPG ou PNG, 10 Mo au plus), par le service instructeur",
+        "operationId" : "enregistrerAvisInstance",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "instance",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z_]{2,30}$"
+          }
+        }, {
+          "name" : "favorable",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "dateAvis",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "motif",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
           }
         }
       }
@@ -3027,7 +3166,7 @@
     "/api/v1/fiches-documents/references" : {
       "get" : {
         "tags" : [ "Catalogue" ],
-        "summary" : "Signataires et profils d'avis possibles (formulaire de proposition)",
+        "summary" : "Signataires, profils d'avis et instances consultées possibles (formulaire de proposition)",
         "operationId" : "referencesFichesDocuments",
         "responses" : {
           "200" : {
@@ -3302,7 +3441,7 @@
     "/api/v1/demandes/{id}/suivi" : {
       "get" : {
         "tags" : [ "Demandes" ],
-        "summary" : "Frise de suivi en 6 étapes (dépôt, paiement des frais, contrôle, instruction, paiement des droits, document signé), avec la date de chaque étape franchie",
+        "summary" : "Frise de suivi (dépôt, paiement des frais, contrôle, instruction, avis des instances et visa du Secrétaire général si la fiche les demande, décision, paiement des droits, document signé), avec la date de chaque étape franchie",
         "operationId" : "lireSuivi",
         "parameters" : [ {
           "name" : "id",
@@ -3410,6 +3549,79 @@
             "description" : "OK",
             "content" : {
               "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/circuit" : {
+      "get" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Avis des instances consultées (requis, enregistrés) et parapheur du Secrétaire général",
+        "operationId" : "lireCircuitInstances",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatCircuitDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/avis-instances/{instance}/copie" : {
+      "get" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Copie de l'avis d'une instance (ou affichage dans le visualiseur : inline=true)",
+        "operationId" : "telechargerCopieAvisInstance",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "instance",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z_]{2,30}$"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
                 "schema" : {
                   "type" : "string",
                   "format" : "binary"
@@ -3791,6 +4003,10 @@
           "typeDocumentCode" : {
             "type" : "string"
           },
+          "sigle" : {
+            "type" : "string",
+            "description" : "Sigle officiel du document (PR, PESI…), affiché à la place du code"
+          },
           "demandeur" : {
             "$ref" : "#/components/schemas/Demandeur"
           },
@@ -3865,6 +4081,15 @@
             "type" : "boolean",
             "description" : "Le document délivré a été révoqué : la demande reste délivrée dans le circuit, mais s'affiche « Document révoqué » partout"
           },
+          "etapeCircuit" : {
+            "type" : [ "string", "null" ],
+            "description" : "Demande qui attend la décision (US-02.13) : avis des instances consultées à enregistrer, dossier renvoyé par le Secrétaire général au service instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon",
+            "enum" : [ "avis-instances", "renvoi", "visa" ]
+          },
+          "avisConformeDefavorable" : {
+            "type" : "boolean",
+            "description" : "Un avis conforme (Comité technique des titres) est défavorable : seul le rejet motivé reste possible (profils internes)"
+          },
           "avancement" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Avancement"
@@ -3873,7 +4098,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "passages", "prefectureId", "prefectureNom", "procheDepassement", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",
@@ -4525,9 +4750,18 @@
             "format" : "int32",
             "maximum" : 600,
             "minimum" : 1
+          },
+          "instances" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string",
+              "pattern" : "^[A-Z_]{2,30}$"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
           }
         },
-        "required" : [ "actif", "attestationGnf", "avis", "categorie", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "pieces", "piecesEn", "serviceRegistre", "sigle", "signataire", "tarifsDateEffet", "valeursProvisoires" ]
+        "required" : [ "actif", "attestationGnf", "avis", "categorie", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instances", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "pieces", "piecesEn", "serviceRegistre", "sigle", "signataire", "tarifsDateEffet", "valeursProvisoires" ]
       },
       "PropositionCreeeDto" : {
         "type" : "object",
@@ -4800,6 +5034,15 @@
           }
         },
         "required" : [ "aLEtape", "bloque", "passages" ]
+      },
+      "MotifRenvoiDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "motif" ]
       },
       "ChoixMoyenDto" : {
         "type" : "object",
@@ -5338,6 +5581,24 @@
         },
         "required" : [ "code", "libelle" ]
       },
+      "InstanceAvisDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : "string"
+          },
+          "conforme" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "conforme", "libelleEn", "libelleFr" ]
+      },
       "Tarifs" : {
         "type" : "object",
         "properties" : {
@@ -5427,9 +5688,18 @@
           "dureeValiditeMois" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
+          },
+          "avisInstances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstanceAvisDto"
+            }
+          },
+          "visaSecretaireGeneral" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "avisRequis", "categorie", "code", "delaiJours", "dureeValiditeMois", "famille", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "piecesRequises", "piecesRequisesEn", "renouvelable", "serviceRegistre", "sigle", "signataire", "tarifs", "valeursProvisoires" ]
+        "required" : [ "avisInstances", "avisRequis", "categorie", "code", "delaiJours", "dureeValiditeMois", "famille", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "piecesRequises", "piecesRequisesEn", "renouvelable", "serviceRegistre", "sigle", "signataire", "tarifs", "valeursProvisoires", "visaSecretaireGeneral" ]
       },
       "PageMesSignalementsDto" : {
         "type" : "object",
@@ -6424,6 +6694,24 @@
         },
         "required" : [ "actif", "action", "categorie", "code", "enVigueur", "famille", "historique", "peutProposer", "proposition", "sigle", "tarifsAVenir" ]
       },
+      "InstanceConsultee" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : "string"
+          },
+          "conforme" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "conforme", "libelle", "libelleEn" ]
+      },
       "TarifAVenirDto" : {
         "type" : "object",
         "properties" : {
@@ -6548,9 +6836,18 @@
           "dureeValiditeMois" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
+          },
+          "instances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstanceConsultee"
+            }
+          },
+          "visaSecretaireGeneral" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "actif", "attestationGnf", "avis", "categorie", "changements", "decideeLe", "decideePar", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "motifRefus", "numero", "pieces", "piecesEn", "proposeeLe", "proposeePar", "serviceRegistre", "sigle", "signataire", "statut", "tarifsDateEffet", "valeursProvisoires" ]
+        "required" : [ "actif", "attestationGnf", "avis", "categorie", "changements", "decideeLe", "decideePar", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instances", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "motifRefus", "numero", "pieces", "piecesEn", "proposeeLe", "proposeePar", "serviceRegistre", "sigle", "signataire", "statut", "tarifsDateEffet", "valeursProvisoires", "visaSecretaireGeneral" ]
       },
       "ReferencesDto" : {
         "type" : "object",
@@ -6566,9 +6863,21 @@
             "items" : {
               "$ref" : "#/components/schemas/Profil"
             }
+          },
+          "instances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InstanceConsultee"
+            }
+          },
+          "signatairesAvecVisa" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         },
-        "required" : [ "profilsAvis", "signataires" ]
+        "required" : [ "instances", "profilsAvis", "signataires", "signatairesAvecVisa" ]
       },
       "PaiementAssociableDto" : {
         "type" : "object",
@@ -7146,9 +7455,12 @@
           },
           "decisionAuteurProfil" : {
             "type" : [ "string", "null" ]
+          },
+          "favorablePossible" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aDecider", "decisionAuteur", "decisionAuteurProfil", "decisionFavorable", "decisionMotif", "decisionRenduLe", "droitsGnf", "peutDecider", "signataire", "signataireProfil" ]
+        "required" : [ "aDecider", "decisionAuteur", "decisionAuteurProfil", "decisionFavorable", "decisionMotif", "decisionRenduLe", "droitsGnf", "favorablePossible", "peutDecider", "signataire", "signataireProfil" ]
       },
       "EtatComplementsDto" : {
         "type" : "object",
@@ -7176,6 +7488,105 @@
           }
         },
         "required" : [ "complements", "delaiDepasse", "peutDemander", "peutRepondre", "piecesJointesDepuis" ]
+      },
+      "EtatCircuitDto" : {
+        "type" : "object",
+        "properties" : {
+          "instances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneInstanceDto"
+            }
+          },
+          "serviceInstructeur" : {
+            "type" : "string"
+          },
+          "peutEnregistrer" : {
+            "type" : "boolean"
+          },
+          "parapheur" : {
+            "type" : "string"
+          },
+          "visas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VisaParapheurDto"
+            }
+          },
+          "peutViser" : {
+            "type" : "boolean"
+          },
+          "peutPresenter" : {
+            "type" : "boolean"
+          },
+          "avisConformeDefavorable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "avisConformeDefavorable", "instances", "parapheur", "peutEnregistrer", "peutPresenter", "peutViser", "serviceInstructeur", "visas" ]
+      },
+      "LigneInstanceDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : "string"
+          },
+          "conforme" : {
+            "type" : "boolean"
+          },
+          "enregistre" : {
+            "type" : "boolean"
+          },
+          "favorable" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "dateAvis" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "motif" : {
+            "type" : [ "string", "null" ]
+          },
+          "copieNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "enregistrePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "enregistreLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "code", "conforme", "copieNom", "dateAvis", "enregistre", "enregistreLe", "enregistrePar", "favorable", "libelleEn", "libelleFr", "motif" ]
+      },
+      "VisaParapheurDto" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : [ "string", "null" ]
+          },
+          "auteur" : {
+            "type" : "string"
+          },
+          "auteurProfil" : {
+            "type" : "string"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "action", "auteur", "auteurProfil", "le", "motif" ]
       },
       "EtatAvisDto" : {
         "type" : "object",

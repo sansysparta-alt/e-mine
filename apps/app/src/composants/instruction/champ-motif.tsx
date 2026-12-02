@@ -32,6 +32,11 @@ export type ChampMotifProps = {
    * demandeur lira ce motif »…). Affiché dès que le motif n'est pas vide.
    */
   apercu?: string;
+  /**
+   * Mention « * champ obligatoire » au-dessus du champ (charte F1) ; à désactiver seulement si le
+   * formulaire l'affiche déjà en tête.
+   */
+  mentionObligatoire?: boolean;
 };
 
 /**
@@ -48,11 +53,15 @@ export function ChampMotif({
   obligatoire = true,
   max = MOTIF_MAX,
   apercu,
+  mentionObligatoire = true,
 }: ChampMotifProps) {
   const t = useTranslations("instruction.motif");
   const longueur = valeur.trim().length;
   return (
     <div className="flex flex-col gap-1">
+      {obligatoire && mentionObligatoire ? (
+        <p className="text-sm text-texte-doux">{t("mention")}</p>
+      ) : null}
       <label htmlFor={id} className="font-semibold">
         {libelle}
         {obligatoire ? (

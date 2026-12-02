@@ -25,6 +25,11 @@ export function identifiant(valeur: string): string | null {
   return /^\d{1,18}$/.test(valeur) ? valeur : null;
 }
 
+/** Code d'instance consultée (`COMITE_TECHNIQUE`…), sinon `null` (rien d'autre n'est relayé). */
+export function codeInstance(valeur: string): string | null {
+  return /^[A-Z_]{2,30}$/.test(valeur) ? valeur : null;
+}
+
 /** Référence de paiement `PAY-AAAA-NNNNNN`, sinon `null` (aucune autre valeur n'est relayée). */
 export function referencePaiement(valeur: string): string | null {
   return /^PAY-\d{4}-\d{6}$/.test(valeur) ? valeur : null;

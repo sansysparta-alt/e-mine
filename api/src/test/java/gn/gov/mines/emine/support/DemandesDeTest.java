@@ -301,10 +301,89 @@ public final class DemandesDeTest {
   /**
    * US-05.3 : pour une demande recevable dont le document requiert des avis, la fait passer à
    * l'instruction, inscrit un avis favorable de chaque profil requis (persona du seed) et la passe
-   * à « avis rendu ». Sans avis requis, la demande reste recevable. Renvoie le nombre d'avis
-   * inscrits.
+   * à « avis rendu ». Sans avis requis, la demande reste recevable. Puis le circuit du décret
+   * (US-02.13) : avis favorable de chaque instance requise et transmission du Secrétaire général,
+   * s'ils sont requis ({@link #circuitDuDecret}). Renvoie le nombre d'avis techniques inscrits.
    */
   public static int avisRendus(long demande) throws SQLException {
+    int n = avisTechniquesRendus(demande);
+    circuitDuDecret(demande);
+    return n;
+  }
+
+  /**
+   * US-02.13 : pour une demande qui attend la décision, avis favorable de chaque instance requise
+   * par la fiche du dépôt (copie interne fictive, agent du service instructeur) puis, si le
+   * document passe par le parapheur, transmission au signataire par le Secrétaire général. Les
+   * gardes de la base s'appliquent (V51).
+   */
+  public static void circuitDuDecret(long demande) throws SQLException {
+    avisInstances(demande, true);
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "INSERT INTO visa_secretaire_general (demande_id, action, auteur_id)"
+                    + " SELECT ?, 'transmise', u.id FROM utilisateur u JOIN profil p"
+                    + " ON p.id = u.profil_id WHERE p.code = 'SECRETAIRE_GENERAL'"
+                    + " AND fn_au_parapheur(?) ORDER BY u.id LIMIT 1")) {
+      ps.setLong(1, demande);
+      ps.setLong(2, demande);
+      ps.executeUpdate();
+    }
+  }
+
+  /**
+   * Avis de chaque instance requise encore attendue (copie interne fictive, enregistré par le
+   * premier agent du service instructeur), du sens donné. Renvoie le nombre d'avis inscrits.
+   */
+  public static int avisInstances(long demande, boolean favorable) throws SQLException {
+    int n = 0;
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement attendues =
+            c.prepareStatement(
+                "SELECT r.instance_id, (SELECT u.id FROM demande d"
+                    + " JOIN version_document v ON v.id = d.version_document_id"
+                    + " JOIN service_instructeur s ON s.code = v.service_registre"
+                    + " JOIN utilisateur u ON u.profil_id = s.profil_id"
+                    + " WHERE d.id = ? ORDER BY u.id LIMIT 1)"
+                    + " FROM unnest(fn_instances_requises(?)) AS r(instance_id)"
+                    + " WHERE NOT EXISTS (SELECT 1 FROM avis_instance a WHERE a.demande_id = ?"
+                    + " AND a.instance_id = r.instance_id)");
+        PreparedStatement copie =
+            c.prepareStatement(
+                "INSERT INTO piece_jointe (demande_id, type_piece, nom_fichier, mime_type,"
+                    + " taille_octets, empreinte_sha256, stockage_cle, depose_par, interne)"
+                    + " VALUES (?, 'COPIE_AVIS_INSTANCE', 'avis.pdf', 'application/pdf', 1000,"
+                    + " repeat('b', 64), 'tests/' || gen_random_uuid(), ?, true) RETURNING id");
+        PreparedStatement avis =
+            c.prepareStatement(
+                "INSERT INTO avis_instance (demande_id, instance_id, favorable, date_avis, motif,"
+                    + " piece_jointe_id, enregistre_par) VALUES (?, ?, ?, fn_aujourdhui_conakry(),"
+                    + " 'Avis de l''instance : dossier conforme.', ?, ?)")) {
+      attendues.setLong(1, demande);
+      attendues.setLong(2, demande);
+      attendues.setLong(3, demande);
+      ResultSet rs = attendues.executeQuery();
+      while (rs.next()) {
+        short instance = rs.getShort(1);
+        long agent = rs.getLong(2);
+        copie.setLong(1, demande);
+        copie.setLong(2, agent);
+        ResultSet p = copie.executeQuery();
+        p.next();
+        avis.setLong(1, demande);
+        avis.setShort(2, instance);
+        avis.setBoolean(3, favorable);
+        avis.setLong(4, p.getLong(1));
+        avis.setLong(5, agent);
+        n += avis.executeUpdate();
+      }
+    }
+    return n;
+  }
+
+  /** Avis techniques des profils requis (US-05.3), sans le circuit du décret. */
+  public static int avisTechniquesRendus(long demande) throws SQLException {
     if (avisRequis(demande) == 0) {
       return 0;
     }

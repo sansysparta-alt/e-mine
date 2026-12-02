@@ -67,7 +67,7 @@ export function TableauTravail({
         {
           cle: "document",
           entete: t("colonnes.document"),
-          rendu: (d) => surligne(libelles[d.typeDocumentCode] ?? d.typeDocumentCode),
+          rendu: (d) => surligne(libelles[d.typeDocumentCode] ?? d.sigle),
         },
         {
           cle: "demandeur",

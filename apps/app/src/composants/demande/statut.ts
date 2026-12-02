@@ -20,6 +20,13 @@ export type DemandeAffichee = {
   aTraiterParMoi: boolean;
   /** Document délivré puis révoqué : rouge partout, comme dans « Documents délivrés ». */
   documentRevoque?: boolean;
+  /**
+   * Demande qui attend la décision (US-02.13, calculé par l'API) : avis des instances consultées
+   * à enregistrer, dossier renvoyé au service instructeur, ou au parapheur du Secrétaire général.
+   */
+  etapeCircuit?: string | null;
+  /** Avis conforme défavorable (US-02.13, API) : seul le rejet motivé reste possible. */
+  avisConformeDefavorable?: boolean;
 };
 
 const INSTRUCTION = new Set(["recevable", "en_instruction", "avis_rendu"]);
@@ -54,6 +61,8 @@ function agent({
   paiementEnVerification: enVerification,
   aTraiterParMoi: moi,
   documentRevoque,
+  etapeCircuit,
+  avisConformeDefavorable,
 }: DemandeAffichee): [string, TonBadge] {
   if (statut === "deposee") {
     if (!fraisPayes)
@@ -65,8 +74,20 @@ function agent({
     return moi ? ["sansReponse", "avertissement"] : ["complementAttendu", "neutre"];
   // Porteur (30/11/2026) : pour tout signataire, la décision est une signature : « À signer »,
   // le rejet restant possible sur le même écran.
-  if (statut === "recevable" || statut === "avis_rendu")
+  if (statut === "recevable" || statut === "avis_rendu") {
+    // US-02.13 : avis des instances, puis parapheur du Secrétaire général, avant la décision.
+    if (etapeCircuit === "avis-instances")
+      return moi
+        ? ["avisInstancesAEnregistrer", "avertissement"]
+        : ["avisInstancesAttendus", "info"];
+    if (etapeCircuit === "renvoi")
+      return moi ? ["aPresenter", "avertissement"] : ["renvoye", "info"];
+    if (etapeCircuit === "visa") return moi ? ["aViser", "avertissement"] : ["auParapheur", "info"];
+    // Seul un rejet motivé est possible : c'est une décision à prendre, pas un document à signer.
+    if (avisConformeDefavorable)
+      return moi ? ["aDecider", "avertissement"] : ["attenteDecision", "info"];
     return moi ? ["aSigner", "avertissement"] : ["attenteDecision", "info"];
+  }
   // US-05.3 : l'avis du profil connecté est attendu (orange), sinon l'instruction suit son cours.
   if (statut === "en_instruction")
     return moi ? ["avisARendre", "avertissement"] : ["instruction", "info"];

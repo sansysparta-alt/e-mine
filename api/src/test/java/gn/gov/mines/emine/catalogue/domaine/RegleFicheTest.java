@@ -32,7 +32,14 @@ class RegleFicheTest {
           "TITRES_CPDM",
           "CPDM",
           false,
-          6);
+          6,
+          List.of(
+              new VersionFiche.InstanceConsultee(
+                  "COMITE_TECHNIQUE",
+                  "Comité technique des titres",
+                  "Technical Committee on Mining Titles",
+                  true)),
+          true);
 
   @Test
   void lesPiecesEnAnglaisSontToutesTraduitesOuAucune() {
@@ -64,7 +71,9 @@ class RegleFicheTest {
                         PEX.categorie(),
                         PEX.serviceRegistre(),
                         false,
-                        6))
+                        6,
+                        PEX.instances(),
+                        true))
                 .stream()
                 .map(RegleFiche.Changement::champ))
         .containsExactly("piecesEn", "instruitParEn");
@@ -104,7 +113,16 @@ class RegleFicheTest {
             "AUTRES",
             "DNM",
             true,
-            12);
+            12,
+            List.of(
+                new VersionFiche.InstanceConsultee(
+                    "COMITE_TECHNIQUE",
+                    "Comité technique des titres",
+                    "Technical Committee on Mining Titles",
+                    true),
+                new VersionFiche.InstanceConsultee(
+                    "SERVICE_JURIDIQUE", "Service juridique", "Legal Department", false)),
+            false);
     assertThat(RegleFiche.changements(PEX, apres))
         .containsExactly(
             new Changement("sigle", "PEX", "PEI"),
@@ -114,6 +132,10 @@ class RegleFicheTest {
             new Changement("serviceRegistre", "CPDM", "DNM"),
             new Changement("signataire", "Ministre", "Directeur national des Mines"),
             new Changement("avis", "Agent DNM", "Agent DNM · Géologue (DNG)"),
+            new Changement(
+                "instances",
+                "Comité technique des titres",
+                "Comité technique des titres · Service juridique"),
             new Changement("actif", "true", "false"),
             new Changement("droitsGnf", "15000000", "16000000"),
             new Changement("dureeValiditeMois", "6", "12"),
@@ -145,7 +167,9 @@ class RegleFicheTest {
             "TITRES_CPDM",
             "CPDM",
             false,
-            6);
+            6,
+            PEX.instances(),
+            true);
     assertThat(RegleFiche.memesObjets(PEX, avecAttestation)).isFalse();
   }
 

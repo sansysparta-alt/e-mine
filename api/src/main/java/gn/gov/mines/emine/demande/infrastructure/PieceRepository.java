@@ -19,9 +19,12 @@ public class PieceRepository {
 
   private final DSLContext dsl;
 
-  /** Pièces du dossier : le justificatif d'un virement (US-04.7) appartient au paiement. */
+  /**
+   * Pièces du dossier : le justificatif d'un virement (US-04.7) appartient au paiement, la copie de
+   * l'avis d'une instance (US-02.13) au circuit interne du Ministère.
+   */
   private static final org.jooq.Condition PIECES_DU_DOSSIER =
-      PIECE_JOINTE.TYPE_PIECE.ne(Piece.JUSTIFICATIF_VIREMENT);
+      PIECE_JOINTE.TYPE_PIECE.notIn(Piece.JUSTIFICATIF_VIREMENT, Piece.COPIE_AVIS_INSTANCE);
 
   public PieceRepository(DSLContext dsl) {
     this.dsl = dsl;
@@ -65,6 +68,42 @@ public class PieceRepository {
         .and(PIECE_JOINTE.DEMANDE_ID.eq(demandeId))
         .and(PIECE_JOINTE.DELETED_AT.isNull())
         .and(PIECES_DU_DOSSIER)
+        .fetchOptional(PieceRepository::piece);
+  }
+
+  /**
+   * Copie de l'avis d'une instance (US-02.13) : pièce interne, invisible du demandeur (RLS, V51).
+   */
+  public Piece ajouterCopieAvis(
+      long demandeId,
+      String nomFichier,
+      String typeMime,
+      long taille,
+      String empreinte,
+      String cle,
+      long deposePar) {
+    return dsl.insertInto(PIECE_JOINTE)
+        .set(PIECE_JOINTE.DEMANDE_ID, demandeId)
+        .set(PIECE_JOINTE.TYPE_PIECE, Piece.COPIE_AVIS_INSTANCE)
+        .set(PIECE_JOINTE.NOM_FICHIER, nomFichier)
+        .set(PIECE_JOINTE.MIME_TYPE, typeMime)
+        .set(PIECE_JOINTE.TAILLE_OCTETS, taille)
+        .set(PIECE_JOINTE.EMPREINTE_SHA256, empreinte)
+        .set(PIECE_JOINTE.STOCKAGE_CLE, cle)
+        .set(PIECE_JOINTE.DEPOSE_PAR, deposePar)
+        .set(PIECE_JOINTE.INTERNE, true)
+        .returning()
+        .fetchOne(PieceRepository::piece);
+  }
+
+  /** Copie de l'avis d'une instance (US-02.13), visible des seuls profils internes (RLS). */
+  public Optional<Piece> lireCopieAvis(long demandeId, long pieceId) {
+    return dsl.selectFrom(PIECE_JOINTE)
+        .where(PIECE_JOINTE.ID.eq(pieceId))
+        .and(PIECE_JOINTE.DEMANDE_ID.eq(demandeId))
+        .and(PIECE_JOINTE.TYPE_PIECE.eq(Piece.COPIE_AVIS_INSTANCE))
+        .and(PIECE_JOINTE.INTERNE.isTrue())
+        .and(PIECE_JOINTE.DELETED_AT.isNull())
         .fetchOptional(PieceRepository::piece);
   }
 

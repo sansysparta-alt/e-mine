@@ -92,7 +92,8 @@ export const NAVIGATION: SectionConfig[] = [
         module: "instruction",
         href: "/a-traiter",
         icone: Inbox,
-        auMoinsUnDroit: ["INSTRUIRE", "SIGNER"],
+        // Secrétaire général : dossiers au parapheur (VISER, US-02.13).
+        auMoinsUnDroit: ["INSTRUIRE", "SIGNER", "VISER"],
         interne: true,
       },
       // Signalements de la Brigade sur les documents dont le profil est le signataire (US-06.8).

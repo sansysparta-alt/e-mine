@@ -79,7 +79,11 @@ async function controler(page: Page, nom: string) {
     }
     if (CAPTURES) {
       mkdirSync(DOSSIER, { recursive: true });
-      await page.screenshot({ path: `${DOSSIER}${nom}-${largeur}.png`, fullPage: true });
+      await page.screenshot({
+        path: `${DOSSIER}${nom}-${largeur}.png`,
+        fullPage: true,
+        caret: "initial",
+      });
     }
   }
   await page.setViewportSize(BUREAU);

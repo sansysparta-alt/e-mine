@@ -39,9 +39,9 @@ beforeEach(() => {
 });
 
 describe("décision du signataire (US-05.4)", () => {
-  it("rappelle le signataire du catalogue et exige un choix avant toute confirmation", () => {
+  it("exige un choix avant toute confirmation (le signataire est dit dans l'action attendue)", () => {
     const decider = afficher(15_000_000);
-    expect(screen.getByText(/signataire désigné par le catalogue .*: Ministre/)).toBeVisible();
+    expect(screen.queryByText(/signataire désigné par le catalogue/)).not.toBeInTheDocument();
     fireEvent.click(enregistrer());
     expect(screen.getByText("Choisissez une décision : favorable ou rejet.")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Confirmer la décision" })).toBeNull();
@@ -120,6 +120,7 @@ describe("décision rendue et file des décisions", () => {
     decisionRenduLe: "2026-11-21T10:00:00Z",
     decisionAuteur: "Ibrahima Soumah",
     decisionAuteurProfil: "Ministre",
+    favorablePossible: true,
   };
 
   it("montre le sens, la date, le signataire et le motif, sans dépendre de la couleur", () => {

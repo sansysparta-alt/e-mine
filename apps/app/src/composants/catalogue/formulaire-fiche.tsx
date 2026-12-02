@@ -18,7 +18,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -146,6 +146,7 @@ export const schemaFiche = z
       .refine((v) => v === "" || v.length >= 2),
     signataire: z.string().min(1),
     avis: z.array(z.string()),
+    instances: z.array(z.string()),
     actif: z.boolean(),
     motif: z.string().trim().min(BORNES_FICHE.motifMin).max(BORNES_FICHE.motifMax),
     fraisDossierGnf: montant,
@@ -177,6 +178,10 @@ export type FormulaireFicheProps = {
   aujourdhui: string;
   signataires: string[];
   profilsAvis: { code: string; libelle: string }[];
+  /** Instances consultées sans compte (US-02.13), dans l'ordre du référentiel. */
+  instances?: { code: string; libelle: string; libelleEn: string; conforme: boolean }[];
+  /** Signataires dont les documents passent par le parapheur du Secrétaire général. */
+  signatairesAvecVisa?: string[];
   proposer: (
     code: string,
     proposition: PropositionDto,
@@ -195,10 +200,14 @@ export function FormulaireFiche({
   aujourdhui,
   signataires,
   profilsAvis,
+  instances = [],
+  signatairesAvecVisa = [],
   proposer,
 }: FormulaireFicheProps) {
+  const langue = useLocale();
   const t = useTranslations("catalogue.formulaire");
   const tChamps = useTranslations("catalogue.fiche.champs");
+  const tFiche = useTranslations("catalogue.fiche");
   const tCategories = useTranslations("catalogue.categories");
   const tRegistres = useTranslations("catalogue.registres");
   const router = useRouter();
@@ -229,6 +238,7 @@ export function FormulaireFiche({
       instruitPar: enVigueur.instruitPar,
       signataire: enVigueur.signataire,
       avis: enVigueur.avis.map((a) => a.code),
+      instances: enVigueur.instances.map((i) => i.code),
       actif: enVigueur.actif,
       fraisDossierGnf: texteMontant(bareme.fraisDossierGnf),
       droitsGnf: texteMontant(bareme.droitsGnf),
@@ -269,6 +279,7 @@ export function FormulaireFiche({
         instruitParEn: v.instruitParEn || null,
         signataire: v.signataire,
         avis: profilsAvis.map((p) => p.code).filter((c) => v.avis.includes(c)),
+        instances: instances.map((i) => i.code).filter((c) => v.instances.includes(c)),
         actif: v.actif,
         fraisDossierGnf: v.fraisDossierGnf ? Number(v.fraisDossierGnf) : null,
         droitsGnf: v.droitsGnf ? Number(v.droitsGnf) : null,
@@ -541,6 +552,9 @@ export function FormulaireFiche({
               ))}
             </select>
             {erreur("signataire")}
+            <p className="text-sm text-texte-doux">
+              {signatairesAvecVisa.includes(signataire) ? t("visa.avec") : t("visa.sans")}
+            </p>
             {signataire !== enVigueur.signataire ? (
               <Alerte nature="avertissement" titre={t("signataireChange.titre")}>
                 {t("signataireChange.texte")}
@@ -558,6 +572,20 @@ export function FormulaireFiche({
               </CaseACocher>
             ))}
           </fieldset>
+          {instances.length > 0 ? (
+            <fieldset className="flex flex-col gap-1" aria-describedby="instances-aide">
+              <legend className="font-semibold">{tChamps("instances")}</legend>
+              <p id="instances-aide" className="text-sm text-texte-doux">
+                {t("aide.instances")}
+              </p>
+              {instances.map((i) => (
+                <CaseACocher key={i.code} value={i.code} {...register("instances")}>
+                  {langue === "en" && i.libelleEn ? i.libelleEn : i.libelle}
+                  {i.conforme ? ` (${tFiche("conforme")})` : ""}
+                </CaseACocher>
+              ))}
+            </fieldset>
+          ) : null}
         </div>
       </Carte>
 

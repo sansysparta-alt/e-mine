@@ -92,7 +92,7 @@ export function TableauDemandes({
     {
       cle: "document",
       entete: t("colonnes.document"),
-      rendu: (d) => surligne(libelles[d.typeDocumentCode] ?? d.typeDocumentCode),
+      rendu: (d) => surligne(libelles[d.typeDocumentCode] ?? d.sigle),
     },
   ];
   // Le statut suit le numéro : c'est ce qu'on cherche d'abord en parcourant la liste. Sous le

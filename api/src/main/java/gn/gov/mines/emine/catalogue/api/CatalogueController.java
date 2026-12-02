@@ -54,6 +54,10 @@ class CatalogueController {
    * @param serviceRegistre service qui tient le registre : CPDM ou DNM
    * @param valeursProvisoires pièces, délai et frais provisoires, à confirmer par le Ministère
    * @param dureeValiditeMois durée de validité du document délivré, en mois ; vide : à confirmer
+   * @param avisInstances instances consultées sans compte dont l'avis est requis avant la décision,
+   *     enregistré par le service instructeur (V50)
+   * @param visaSecretaireGeneral le dossier passe par le parapheur du Secrétaire général avant la
+   *     décision (document du Ministre ou du Président)
    */
   record TypeDocumentDto(
       String code,
@@ -73,9 +77,18 @@ class CatalogueController {
       String categorie,
       String serviceRegistre,
       boolean valeursProvisoires,
-      @Schema(nullable = true) Integer dureeValiditeMois) {
+      @Schema(nullable = true) Integer dureeValiditeMois,
+      List<InstanceAvisDto> avisInstances,
+      boolean visaSecretaireGeneral) {
 
     record Famille(String code, String libelle) {}
+
+    /**
+     * Instance consultée sans compte (V50).
+     *
+     * @param conforme avis conforme : défavorable, il n'ouvre que le rejet motivé
+     */
+    record InstanceAvisDto(String code, String libelleFr, String libelleEn, boolean conforme) {}
 
     /** Avis technique motivé requis avant la décision (US-05.3), dans l'ordre du catalogue. */
     record AvisRequis(String profil, String libelle) {}
@@ -110,7 +123,11 @@ class CatalogueController {
           t.categorie(),
           t.serviceRegistre(),
           t.valeursProvisoires(),
-          t.dureeValiditeMois());
+          t.dureeValiditeMois(),
+          t.avisInstances().stream()
+              .map(i -> new InstanceAvisDto(i.code(), i.libelleFr(), i.libelleEn(), i.conforme()))
+              .toList(),
+          t.visaSecretaireGeneral());
     }
   }
 }

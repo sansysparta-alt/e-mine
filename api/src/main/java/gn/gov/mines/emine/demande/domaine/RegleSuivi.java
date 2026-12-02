@@ -16,6 +16,11 @@ import java.util.List;
  * <p>Une seule définition, côté API : chaque étape est faite (avec sa date), en cours (en précisant
  * si l'action revient au demandeur), à venir, sans objet (aucun avis technique au catalogue, pas de
  * droits à payer), rejetée ou non atteinte (après un rejet).
+ *
+ * <p>Circuit du décret D/2014/012 (US-02.13, L7-Q8) : quand la fiche du dépôt les demande, deux
+ * étapes s'ajoutent avant la décision, « Avis des instances consultées » (Comité technique,
+ * Commission nationale, Service juridique) et « Visa du Secrétaire général » (documents du Ministre
+ * ou du Président) ; elles n'apparaissent pas pour les autres documents.
  */
 public final class RegleSuivi {
 
@@ -27,6 +32,8 @@ public final class RegleSuivi {
     PAIEMENT_FRAIS("paiement-frais"),
     CONTROLE("controle"),
     INSTRUCTION("instruction"),
+    AVIS_INSTANCES("avis-instances"),
+    VISA("visa"),
     DECISION("decision"),
     PAIEMENT_DROITS("paiement-droits"),
     SIGNE("signe");
@@ -80,6 +87,28 @@ public final class RegleSuivi {
       Instant rejet) {}
 
   /**
+   * Circuit du décret de la fiche du dépôt (US-02.13).
+   *
+   * @param instancesRequises la fiche demande l'avis d'au moins une instance consultée
+   * @param visaRequis le dossier passe par le parapheur du Secrétaire général
+   * @param etapeEnCours pour une demande qui attend la décision : {@code avis-instances} tant qu'un
+   *     avis manque, {@code visa} tant que le Secrétaire général n'a pas transmis, {@code null}
+   *     ensuite
+   * @param instancesLe dernier avis d'instance enregistré, {@code null} s'il n'y en a pas
+   * @param visaLe transmission au signataire, {@code null} s'il n'y en a pas
+   */
+  public record Circuit(
+      boolean instancesRequises,
+      boolean visaRequis,
+      String etapeEnCours,
+      Instant instancesLe,
+      Instant visaLe) {
+
+    /** Document sans avis d'instance ni parapheur. */
+    public static final Circuit AUCUN = new Circuit(false, false, null, null, null);
+  }
+
+  /**
    * Situation de la demande.
    *
    * @param droitsRequis le document a des droits à payer après la décision (catalogue)
@@ -89,6 +118,7 @@ public final class RegleSuivi {
    *     vérification (virement déclaré, montant à vérifier) : le demandeur n'a rien à faire
    * @param origineComplement étape d'où vient le complément en cours ({@code deposee} ou {@code
    *     en_instruction}), {@code null} sans complément
+   * @param circuit avis des instances et parapheur du Secrétaire général (US-02.13)
    */
   public record Situation(
       String statut,
@@ -97,7 +127,33 @@ public final class RegleSuivi {
       boolean droitsRequis,
       boolean avisRequis,
       String origineComplement,
-      Dates dates) {}
+      Dates dates,
+      Circuit circuit) {
+
+    public Situation {
+      circuit = circuit == null ? Circuit.AUCUN : circuit;
+    }
+
+    /** Situation d'un document sans avis d'instance ni parapheur. */
+    public Situation(
+        String statut,
+        boolean fraisPayes,
+        boolean paiementEnVerification,
+        boolean droitsRequis,
+        boolean avisRequis,
+        String origineComplement,
+        Dates dates) {
+      this(
+          statut,
+          fraisPayes,
+          paiementEnVerification,
+          droitsRequis,
+          avisRequis,
+          origineComplement,
+          dates,
+          Circuit.AUCUN);
+    }
+  }
 
   /**
    * Une étape de la frise.
@@ -122,6 +178,11 @@ public final class RegleSuivi {
     List<EtapeSuivi> frise = new ArrayList<>();
     for (int i = 0; i < etapes.length; i++) {
       Etape e = etapes[i];
+      // Étapes du décret : seulement si la fiche du dépôt les demande (US-02.13).
+      if ((e == Etape.AVIS_INSTANCES && !s.circuit().instancesRequises())
+          || (e == Etape.VISA && !s.circuit().visaRequis())) {
+        continue;
+      }
       boolean sansObjet =
           (e == Etape.PAIEMENT_DROITS && !s.droitsRequis())
               || (e == Etape.INSTRUCTION && !s.avisRequis());
@@ -136,7 +197,7 @@ public final class RegleSuivi {
         etat = rejetee ? Etat.NON_ATTEINTE : Etat.A_VENIR;
       }
       Instant date =
-          etat == Etat.FAITE ? date(e, s.dates()) : etat == Etat.REJETEE ? s.dates().rejet() : null;
+          etat == Etat.FAITE ? date(e, s) : etat == Etat.REJETEE ? s.dates().rejet() : null;
       boolean enCours = etat == Etat.EN_COURS;
       boolean paiement = e == Etape.PAIEMENT_FRAIS || e == Etape.PAIEMENT_DROITS;
       frise.add(
@@ -187,11 +248,25 @@ public final class RegleSuivi {
       // Avis techniques en cours ; « recevable » sans avis requis et « avis rendu » attendent la
       // décision du signataire.
       case "en_instruction" -> Etape.INSTRUCTION.ordinal();
-      case "recevable", "avis_rendu" -> Etape.DECISION.ordinal();
+      case "recevable", "avis_rendu" -> etapeAvantDecision(s.circuit());
       case "decision" -> Etape.PAIEMENT_DROITS.ordinal();
       case "droits_payes" -> Etape.SIGNE.ordinal();
       default -> Etape.values().length; // délivrée, archivée
     };
+  }
+
+  /**
+   * Demande qui attend la décision : avis des instances, puis visa du Secrétaire général, puis
+   * décision du signataire (US-02.13).
+   */
+  private static int etapeAvantDecision(Circuit c) {
+    if (c.instancesRequises() && "avis-instances".equals(c.etapeEnCours())) {
+      return Etape.AVIS_INSTANCES.ordinal();
+    }
+    if (c.visaRequis() && ("visa".equals(c.etapeEnCours()) || "renvoi".equals(c.etapeEnCours()))) {
+      return Etape.VISA.ordinal();
+    }
+    return Etape.DECISION.ordinal();
   }
 
   /** Étape où la demande a été rejetée : au contrôle (non recevable) ou à la décision. */
@@ -212,12 +287,15 @@ public final class RegleSuivi {
     };
   }
 
-  private static Instant date(Etape e, Dates d) {
+  private static Instant date(Etape e, Situation s) {
+    Dates d = s.dates();
     return switch (e) {
       case DEPOT -> d.depot();
       case PAIEMENT_FRAIS -> d.fraisPayes();
       case CONTROLE -> d.recevabilite();
       case INSTRUCTION -> d.avisRendus();
+      case AVIS_INSTANCES -> s.circuit().instancesLe();
+      case VISA -> s.circuit().visaLe();
       case DECISION -> d.decision();
       case PAIEMENT_DROITS -> d.droitsPayes();
       case SIGNE -> d.delivre();

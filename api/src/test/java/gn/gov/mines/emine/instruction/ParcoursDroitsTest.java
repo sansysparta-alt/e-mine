@@ -78,6 +78,10 @@ class ParcoursDroitsTest extends TestIntegration {
           .andExpect(status().isOk());
     }
 
+    // US-02.13 : avis du Comité technique et du Service juridique enregistrés par la CPDM, puis
+    // transmission du Secrétaire général (parcours complet par l'API : CircuitDecretTest).
+    DemandesDeTest.circuitDuDecret(id);
+
     // Avant la décision, aucun droit n'est attendu.
     mvc.perform(get("/api/v1/demandes/" + id + "/paiements/a-payer").with(investisseur()))
         .andExpect(jsonPath("$.objet").value(nullValue()));

@@ -116,6 +116,53 @@ public class ServicePieces {
         moi);
   }
 
+  /**
+   * Copie de l'avis d'une instance consultée (US-02.13) : PDF, JPG ou PNG de 10 Mo au plus, sur une
+   * demande visible, par un profil interne (PERM-001 sinon). Pièce interne (V51), jamais visible du
+   * demandeur ni listée parmi les pièces du dossier.
+   */
+  @Transactional
+  public Piece ajouterCopieAvis(long demandeId, String nomOriginal, byte[] contenu) {
+    var moi =
+        utilisateurCourant
+            .get()
+            .orElseThrow(() -> new IllegalStateException("Requête authentifiée sans compte"));
+    if (!moi.interne()) {
+      throw new ErreurMetier(CodeErreur.PERM_001, Map.of());
+    }
+    visible(demandeId);
+    if (contenu.length == 0) {
+      throw new ErreurMetier(CodeErreur.DOC_001, Map.of("raison", "vide"));
+    }
+    if (contenu.length > ReglesPieces.TAILLE_MAX_OCTETS) {
+      throw new ErreurMetier(
+          CodeErreur.DOC_002, Map.of("tailleMax", ReglesPieces.TAILLE_MAX_OCTETS));
+    }
+    String typeMime =
+        ReglesPieces.formatReconnu(contenu)
+            .orElseThrow(() -> new ErreurMetier(CodeErreur.DOC_001, Map.of()));
+    String cle = "demandes/" + demandeId + "/avis-instances/" + UUID.randomUUID();
+    stockage.deposer(compartiment, cle, contenu, typeMime);
+    return pieces.ajouterCopieAvis(
+        demandeId,
+        ReglesPieces.nomFichier(nomOriginal),
+        typeMime,
+        contenu.length,
+        ReglesPieces.empreinteSha256(contenu),
+        cle,
+        moi.id());
+  }
+
+  /** Copie de l'avis d'une instance et flux de son contenu ; l'appelant ferme le flux. */
+  @Transactional(readOnly = true)
+  public Contenu contenuCopieAvis(long demandeId, long pieceId) {
+    Piece piece =
+        pieces
+            .lireCopieAvis(demandeId, pieceId)
+            .orElseThrow(() -> new ErreurMetier(CodeErreur.DOC_003, Map.of("id", pieceId)));
+    return new Contenu(piece, stockage.lire(compartiment, piece.stockageCle()));
+  }
+
   /** Justificatif d'un virement et flux de son contenu ; l'appelant ferme le flux. */
   @Transactional(readOnly = true)
   public Contenu contenuJustificatif(long demandeId, long pieceId) {

@@ -2,7 +2,6 @@
 
 import type { ResultatDecisionDto } from "@emine/api-client";
 import { Alerte, Bouton, cn, Dialogue, formaterGnf } from "@emine/ui";
-import { CircleCheck, CircleX } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -29,6 +28,11 @@ export type PriseDecisionProps = {
   ) => Promise<ResultatAction<ResultatDecisionDto>>;
   /** Traitement en série : après la décision, le dossier suivant de la file s'ouvre. */
   serie?: ContexteSerie | null;
+  /**
+   * Faux si un avis conforme est défavorable (Comité technique des titres, US-02.13) : seul le
+   * rejet motivé est proposé.
+   */
+  favorablePossible?: boolean;
 };
 
 type Sens = "favorable" | "rejet";
@@ -41,16 +45,17 @@ type Sens = "favorable" | "rejet";
 export function PriseDecision({
   demandeId,
   numero,
-  signataire,
   droitsGnf,
   decider,
   serie,
+  favorablePossible = true,
 }: PriseDecisionProps) {
   const t = useTranslations("instruction.decision");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
   const router = useRouter();
-  const [sens, setSens] = useState<Sens | null>(null);
+  const [sens, setSens] = useState<Sens | null>(favorablePossible ? null : "rejet");
+  const sensPossibles: readonly Sens[] = favorablePossible ? ["favorable", "rejet"] : ["rejet"];
   const [erreurSens, setErreurSens] = useState(false);
   const [motif, setMotif] = useState("");
   const [erreurChamp, setErreurChamp] = useState<string | undefined>();
@@ -114,15 +119,18 @@ export function PriseDecision({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-texte-doux">{t("signataire", { signataire })}</p>
+      {favorablePossible ? null : (
+        <Alerte nature="avertissement" titre={t("avisConforme.titre")}>
+          {t("avisConforme.texte")}
+        </Alerte>
+      )}
       <fieldset
         className="flex flex-col gap-3"
         aria-describedby={erreurSens ? `${id}-erreur-sens` : undefined}
       >
         <legend className="mb-2 font-semibold">{t("sens")}</legend>
         <div className="grid grid-cols-1 gap-3">
-          {(["favorable", "rejet"] as const).map((s) => {
-            const Icone = s === "favorable" ? CircleCheck : CircleX;
+          {sensPossibles.map((s) => {
             const choisi = sens === s;
             return (
               <label
@@ -145,13 +153,8 @@ export function PriseDecision({
                   className="mt-1 size-5 shrink-0 accent-royal"
                 />
                 <span className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 font-semibold">
-                    <Icone
-                      aria-hidden="true"
-                      className={cn("size-5", s === "favorable" ? "text-succes" : "text-danger")}
-                    />
-                    {t(`options.${s}`)}
-                  </span>
+                  {/* Un seul signe par option : le bouton radio (pas d'icône à côté). */}
+                  <span className="font-semibold">{t(`options.${s}`)}</span>
                   <span className="text-sm text-texte-doux">{t(`options.${s}Aide`)}</span>
                 </span>
               </label>

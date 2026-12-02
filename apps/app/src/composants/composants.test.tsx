@@ -45,6 +45,9 @@ function demande(partiel: Partial<DemandeDto>): DemandeDto {
     motifSuspension: null,
     delaiDemarre: true,
     documentRevoque: false,
+    etapeCircuit: null,
+    avisConformeDefavorable: false,
+    sigle: "PEX",
     avancement: null,
     ...partiel,
   };

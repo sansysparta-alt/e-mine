@@ -198,7 +198,8 @@ public class ServiceFiches {
       String categorie,
       String serviceRegistre,
       Boolean valeursProvisoires,
-      Integer dureeValiditeMois) {}
+      Integer dureeValiditeMois,
+      List<String> instances) {}
 
   /**
    * Propose une nouvelle version de la fiche (administrateur) : DOC-008 si une proposition attend
@@ -244,6 +245,20 @@ public class ServiceFiches {
           "avis", "Seuls les profils qui instruisent rendent un avis, une fois chacun.");
     }
     ContenuFiche actuel = fiche.enVigueur().contenu();
+    // Instances consultées (V50) : absentes de la proposition, elles gardent la valeur en vigueur.
+    List<VersionFiche.InstanceConsultee> referentielInstances = versions.instancesAvis();
+    Map<String, VersionFiche.InstanceConsultee> instancesPossibles =
+        referentielInstances.stream()
+            .collect(
+                java.util.stream.Collectors.toMap(VersionFiche.InstanceConsultee::code, x -> x));
+    List<String> codesInstances =
+        p.instances() == null
+            ? actuel.instances().stream().map(VersionFiche.InstanceConsultee::code).toList()
+            : p.instances();
+    if (!instancesPossibles.keySet().containsAll(codesInstances)
+        || codesInstances.stream().distinct().count() != codesInstances.size()) {
+      throw champInvalide("instances", "Instance consultée inconnue, ou citée deux fois.");
+    }
     // Champs du décret (V44) : absents de la proposition, ils gardent la valeur en vigueur.
     String sigle = p.sigle() == null ? actuel.sigle() : p.sigle().strip();
     if (!RegleFiche.sigleValide(sigle)) {
@@ -287,7 +302,12 @@ public class ServiceFiches {
             registre,
             p.valeursProvisoires() == null ? actuel.valeursProvisoires() : p.valeursProvisoires(),
             // Vide : durée à confirmer par le Ministère (le formulaire l'envoie toujours).
-            p.dureeValiditeMois());
+            p.dureeValiditeMois(),
+            // Dans l'ordre du référentiel (Comité technique, Commission nationale, Service
+            // juridique), quel que soit l'ordre de la saisie.
+            referentielInstances.stream().filter(i -> codesInstances.contains(i.code())).toList(),
+            // Posé par la base selon le signataire (V50).
+            false);
     if (!RegleFiche.memesObjets(actuel, contenu)) {
       throw champInvalide(
           "tarifs",
@@ -342,12 +362,27 @@ public class ServiceFiches {
   }
 
   /** Titres de signataire et profils d'avis possibles (formulaire de proposition). */
-  public record References(List<String> signataires, List<Profil> profilsAvis) {}
+  /**
+   * Références du formulaire de fiche.
+   *
+   * @param instances instances consultées sans compte (V50)
+   * @param signatairesAvecVisa intitulés de signataire dont les documents passent par le parapheur
+   *     du Secrétaire général (Ministre, Président de la République)
+   */
+  public record References(
+      List<String> signataires,
+      List<Profil> profilsAvis,
+      List<VersionFiche.InstanceConsultee> instances,
+      List<String> signatairesAvecVisa) {}
 
   @Transactional(readOnly = true)
   public References references() {
     gestionnaire();
-    return new References(versions.titresSignataires(), versions.profilsAvis());
+    return new References(
+        versions.titresSignataires(),
+        versions.profilsAvis(),
+        versions.instancesAvis(),
+        versions.titresAvecVisa());
   }
 
   private static List<Changement> changementsDepuisPrecedente(

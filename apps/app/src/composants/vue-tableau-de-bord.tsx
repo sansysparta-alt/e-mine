@@ -662,7 +662,7 @@ function CeQueJeDoisFaire({
                 className={cn("block font-semibold text-navy", classesLienEtire)}
               >
                 <span className="whitespace-nowrap tabular-nums">{demande.numero}</span> ·{" "}
-                {libelles[demande.typeDocumentCode] ?? demande.typeDocumentCode}
+                {libelles[demande.typeDocumentCode] ?? demande.sigle}
               </Link>
               <span className="block text-sm text-texte-doux">
                 {complementDe && montantGnf != null

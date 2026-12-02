@@ -171,6 +171,76 @@ class RegleSuiviTest {
     assertThat(attendu.get(1).enVerification()).isFalse();
   }
 
+  @Test
+  void leCircuitDuDecretAjouteLesAvisDesInstancesEtLeVisaDuSecretaireGeneral() {
+    // US-02.13 : PR signé par le Ministre, avis du Comité technique et du Service juridique.
+    var attenteAvis = new RegleSuivi.Circuit(true, true, "avis-instances", null, null);
+    var frise =
+        RegleSuivi.suivi(
+            new Situation("avis_rendu", true, false, true, true, null, TOUTES, attenteAvis));
+    assertThat(cles(frise))
+        .containsExactly(
+            "depot",
+            "paiement-frais",
+            "controle",
+            "instruction",
+            "avis-instances",
+            "visa",
+            "decision",
+            "paiement-droits",
+            "signe");
+    assertThat(etats(frise))
+        .containsExactly(
+            "faite",
+            "faite",
+            "faite",
+            "faite",
+            "en-cours",
+            "a-venir",
+            "a-venir",
+            "a-venir",
+            "a-venir");
+    var auParapheur = new RegleSuivi.Circuit(true, true, "visa", J5, null);
+    assertThat(
+            etats(
+                RegleSuivi.suivi(
+                    new Situation(
+                        "avis_rendu", true, false, true, true, null, TOUTES, auParapheur))))
+        .containsExactly(
+            "faite",
+            "faite",
+            "faite",
+            "faite",
+            "faite",
+            "en-cours",
+            "a-venir",
+            "a-venir",
+            "a-venir");
+    var transmis = new RegleSuivi.Circuit(true, true, null, J5, J6);
+    var decide =
+        RegleSuivi.suivi(
+            new Situation("decision", true, false, true, true, null, TOUTES, transmis));
+    assertThat(decide.get(4).date()).isEqualTo(J5);
+    assertThat(decide.get(5).date()).isEqualTo(J6);
+    assertThat(
+            RegleSuivi.avancement(
+                new Situation("avis_rendu", true, false, true, true, null, TOUTES, auParapheur)))
+        .isEqualTo(new RegleSuivi.Avancement(6, 9));
+  }
+
+  @Test
+  void unDocumentDuDirecteurNAPasDeVisaEtUnDocumentHorsDecretNiAvisNiVisa() {
+    var directeur = new RegleSuivi.Circuit(true, false, null, J5, null);
+    var frise =
+        RegleSuivi.suivi(
+            new Situation("avis_rendu", true, false, true, true, null, TOUTES, directeur));
+    assertThat(cles(frise)).contains("avis-instances").doesNotContain("visa");
+    assertThat(frise.get(5).etape().cle()).isEqualTo("decision");
+    assertThat(frise.get(5).etat().cle()).isEqualTo("en-cours");
+    assertThat(cles(suivi("avis_rendu", true, true, true, null, TOUTES)))
+        .doesNotContain("avis-instances", "visa");
+  }
+
   private static RegleSuivi.Avancement avancement(
       String statut, boolean frais, boolean droits, boolean avis, String origine) {
     return RegleSuivi.avancement(

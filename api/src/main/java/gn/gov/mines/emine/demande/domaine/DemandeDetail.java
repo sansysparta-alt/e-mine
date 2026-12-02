@@ -30,12 +30,19 @@ import java.time.Instant;
  *     même règle que l'indicateur et le filtre « en retard »
  * @param avisRequis la fiche du dépôt demande des avis techniques : la frise et l'avancement
  *     comptent l'étape « Instruction » (US-07.6)
+ * @param sigle sigle officiel du document (L7-Q4), celui de la fiche du dépôt, à défaut celui de la
+ *     fiche en vigueur ; affiché à la place du code technique
+ * @param avisConformeDefavorable un avis conforme (Comité technique des titres) est défavorable :
+ *     seul le rejet motivé reste possible (US-02.13)
+ * @param circuit avis des instances consultées et parapheur du Secrétaire général de la fiche du
+ *     dépôt (US-02.13) : étapes de la frise et de l'avancement
  */
 public record DemandeDetail(
     long id,
     String numero,
     String statut,
     String typeDocumentCode,
+    String sigle,
     Demandeur demandeur,
     Short prefectureId,
     String prefectureNom,
@@ -60,6 +67,8 @@ public record DemandeDetail(
     String origineComplement,
     boolean avisRequis,
     boolean documentRevoque,
+    RegleSuivi.Circuit circuit,
+    boolean avisConformeDefavorable,
     RegleSuivi.Avancement avancement) {
 
   /** La même demande, avec son avancement dans le circuit (calculé avec le catalogue). */
@@ -69,6 +78,7 @@ public record DemandeDetail(
         numero,
         statut,
         typeDocumentCode,
+        sigle,
         demandeur,
         prefectureId,
         prefectureNom,
@@ -93,6 +103,8 @@ public record DemandeDetail(
         origineComplement,
         avisRequis,
         documentRevoque,
+        circuit,
+        avisConformeDefavorable,
         a);
   }
 

@@ -4,7 +4,7 @@ import { formaterDate, formaterGnf } from "@emine/ui";
 
 /** Champs du barème (US-02.3), montants en GNF entiers. */
 const CHAMPS_MONTANT = ["fraisDossierGnf", "droitsGnf", "attestationGnf"];
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { libelleProfil, libelleSignataire } from "../referentiels";
 import { Fragment } from "react";
 
@@ -89,6 +89,7 @@ export function TableauChangements({
  */
 export function ContenuFiche({ version }: { version: VersionDto }) {
   const t = useTranslations("catalogue.fiche");
+  const langue = useLocale();
   const tReferentiels = useTranslations("referentiels");
   const valeur = useValeur();
   const ligne = (cle: string, contenu: React.ReactNode, aide?: string) => (
@@ -175,6 +176,24 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
               ? version.avis.map((a) => libelleProfil(a.code, a.libelle, tReferentiels)).join(" · ")
               : t("aucunAvis"),
             t("aide.avis"),
+          )}
+          {ligne(
+            "instances",
+            version.instances.length
+              ? version.instances
+                  .map(
+                    (i) =>
+                      (langue === "en" && i.libelleEn ? i.libelleEn : i.libelle) +
+                      (i.conforme ? ` (${t("conforme")})` : ""),
+                  )
+                  .join(" · ")
+              : t("aucuneInstance"),
+            t("aide.instances"),
+          )}
+          {ligne(
+            "visaSecretaireGeneral",
+            version.visaSecretaireGeneral ? t("visa.oui") : t("visa.non"),
+            t("aide.visaSecretaireGeneral"),
           )}
         </>,
       )}

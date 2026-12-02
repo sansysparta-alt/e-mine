@@ -1,5 +1,6 @@
 package gn.gov.mines.emine.catalogue.infrastructure;
 
+import static gn.gov.mines.emine.shared.jooq.Tables.INSTANCE_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
 import static gn.gov.mines.emine.shared.jooq.Tables.TARIF;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
@@ -61,6 +62,7 @@ public class TypeDocumentRepository {
   private List<TypeDocument> lister(Condition condition) {
     Map<Short, Map<ObjetPaiement, Long>> tarifs = tarifsEnVigueur();
     Map<Short, List<TypeDocument.AvisRequis>> avis = avisRequis();
+    Map<Short, TypeDocument.InstanceAvis> instances = instances();
     return dsl.select(
             TYPE_DOCUMENT.ID,
             TYPE_DOCUMENT.CODE,
@@ -79,6 +81,8 @@ public class TypeDocumentRepository {
             TYPE_DOCUMENT.SERVICE_REGISTRE,
             TYPE_DOCUMENT.VALEURS_PROVISOIRES,
             TYPE_DOCUMENT.DUREE_VALIDITE_MOIS,
+            TYPE_DOCUMENT.AVIS_INSTANCES,
+            TYPE_DOCUMENT.VISA_SECRETAIRE_GENERAL,
             PROFIL.CODE,
             WORKFLOW.CODE,
             WORKFLOW.LIBELLE)
@@ -120,7 +124,9 @@ public class TypeDocumentRepository {
                     r.get(TYPE_DOCUMENT.CATEGORIE),
                     r.get(TYPE_DOCUMENT.SERVICE_REGISTRE),
                     r.get(TYPE_DOCUMENT.VALEURS_PROVISOIRES),
-                    entier(r.get(TYPE_DOCUMENT.DUREE_VALIDITE_MOIS))));
+                    entier(r.get(TYPE_DOCUMENT.DUREE_VALIDITE_MOIS)),
+                    instances(instances, r.get(TYPE_DOCUMENT.AVIS_INSTANCES)),
+                    r.get(TYPE_DOCUMENT.VISA_SECRETAIRE_GENERAL)));
   }
 
   /**
@@ -134,6 +140,7 @@ public class TypeDocumentRepository {
         dsl.select(PROFIL.ID, PROFIL.LIBELLE).from(PROFIL).fetchMap(PROFIL.ID, PROFIL.LIBELLE);
     Map<Short, String> codesProfils =
         dsl.select(PROFIL.ID, PROFIL.CODE).from(PROFIL).fetchMap(PROFIL.ID, PROFIL.CODE);
+    Map<Short, TypeDocument.InstanceAvis> instances = instances();
     return dsl.select(
             TYPE_DOCUMENT.ID,
             TYPE_DOCUMENT.CODE,
@@ -155,7 +162,9 @@ public class TypeDocumentRepository {
             VERSION_DOCUMENT.CATEGORIE,
             VERSION_DOCUMENT.SERVICE_REGISTRE,
             VERSION_DOCUMENT.VALEURS_PROVISOIRES,
-            VERSION_DOCUMENT.DUREE_VALIDITE_MOIS)
+            VERSION_DOCUMENT.DUREE_VALIDITE_MOIS,
+            VERSION_DOCUMENT.AVIS_INSTANCES,
+            VERSION_DOCUMENT.VISA_SECRETAIRE_GENERAL)
         .from(VERSION_DOCUMENT)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(VERSION_DOCUMENT.TYPE_DOCUMENT_ID))
@@ -190,7 +199,9 @@ public class TypeDocumentRepository {
                     r.get(VERSION_DOCUMENT.CATEGORIE),
                     r.get(VERSION_DOCUMENT.SERVICE_REGISTRE),
                     r.get(VERSION_DOCUMENT.VALEURS_PROVISOIRES),
-                    entier(r.get(VERSION_DOCUMENT.DUREE_VALIDITE_MOIS))));
+                    entier(r.get(VERSION_DOCUMENT.DUREE_VALIDITE_MOIS)),
+                    instances(instances, r.get(VERSION_DOCUMENT.AVIS_INSTANCES)),
+                    r.get(VERSION_DOCUMENT.VISA_SECRETAIRE_GENERAL)));
   }
 
   private static TypeDocument.Tarifs tarifs(Map<ObjetPaiement, Long> t) {
@@ -198,6 +209,28 @@ public class TypeDocumentRepository {
         t.get(ObjetPaiement.FRAIS_DOSSIER),
         t.get(ObjetPaiement.DROITS),
         t.get(ObjetPaiement.ATTESTATION));
+  }
+
+  /** Référentiel des instances consultées (V50), par identifiant. */
+  public Map<Short, TypeDocument.InstanceAvis> instances() {
+    Map<Short, TypeDocument.InstanceAvis> parId = new java.util.LinkedHashMap<>();
+    dsl.selectFrom(INSTANCE_AVIS)
+        .orderBy(INSTANCE_AVIS.ORDRE)
+        .fetch()
+        .forEach(
+            r ->
+                parId.put(
+                    r.getId(),
+                    new TypeDocument.InstanceAvis(
+                        r.getCode(), r.getLibelleFr(), r.getLibelleEn(), r.getConforme())));
+    return parId;
+  }
+
+  private static List<TypeDocument.InstanceAvis> instances(
+      Map<Short, TypeDocument.InstanceAvis> referentiel, Short[] ids) {
+    return ids == null
+        ? List.of()
+        : Arrays.stream(ids).map(referentiel::get).filter(java.util.Objects::nonNull).toList();
   }
 
   /** Avis requis par document (US-05.3), dans l'ordre du catalogue. */

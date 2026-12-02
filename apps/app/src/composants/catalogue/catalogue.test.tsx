@@ -215,6 +215,8 @@ const enVigueur: VersionDto = {
   instruitParEn: null,
   signataire: "Ministre",
   avis: [{ code: "DNM", libelle: "Agent DNM" }],
+  instances: [],
+  visaSecretaireGeneral: false,
   actif: true,
   fraisDossierGnf: 5_000_000,
   droitsGnf: 15_000_000,
@@ -247,6 +249,7 @@ describe("proposition d'une modification (US-02.2)", () => {
       instruitPar: "DNM",
       signataire: "Ministre",
       avis: [],
+      instances: [],
       actif: true,
       motif: "Motif suffisamment long",
       fraisDossierGnf: "5000000",
@@ -284,10 +287,27 @@ describe("proposition d'une modification (US-02.2)", () => {
           { code: "DNM", libelle: "Agent DNM" },
           { code: "GEOLOGUE", libelle: "Géologue (DNG)" },
         ]}
+        instances={[
+          {
+            code: "COMITE_TECHNIQUE",
+            libelle: "Comité technique des titres",
+            libelleEn: "Technical Committee on Mining Titles",
+            conforme: true,
+          },
+          {
+            code: "SERVICE_JURIDIQUE",
+            libelle: "Service juridique",
+            libelleEn: "Legal Department",
+            conforme: false,
+          },
+        ]}
+        signatairesAvecVisa={["Ministre"]}
         proposer={proposer}
       />,
     );
     expect(screen.getByLabelText(/Délai cible/)).toHaveValue(60);
+    // US-02.13 : parapheur du Secrétaire général selon le signataire.
+    expect(screen.getByText(/passent par le parapheur du Secrétaire général/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
     expect(
       await screen.findByText("Expliquez la modification en 10 à 2 000 caractères."),
@@ -299,7 +319,9 @@ describe("proposition d'une modification (US-02.2)", () => {
       target: { value: "Directeur national des Mines" },
     });
     expect(screen.getByText("Changement de signataire")).toBeInTheDocument();
+    expect(screen.getByText(/ne passent pas par le parapheur/)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Géologue (DNG)"));
+    fireEvent.click(screen.getByLabelText("Service juridique"));
     fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté du 20/11/2026 : délai réduit" },
     });
@@ -311,6 +333,7 @@ describe("proposition d'une modification (US-02.2)", () => {
           delaiJours: 45,
           signataire: "Directeur national des Mines",
           avis: ["DNM", "GEOLOGUE"],
+          instances: ["SERVICE_JURIDIQUE"],
           pieces: ["Étude de faisabilité", "EIES"],
           actif: true,
           libelleEn: null,

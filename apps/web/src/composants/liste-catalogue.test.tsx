@@ -24,6 +24,8 @@ function document(partiel: Partial<TypeDocumentDto>): TypeDocumentDto {
     instruitParEn: null,
     signataire: "Ministre",
     avisRequis: [],
+    avisInstances: [],
+    visaSecretaireGeneral: false,
     tarifs: {
       fraisDossierGnf: 5_000_000,
       droitsGnf: 15_000_000,

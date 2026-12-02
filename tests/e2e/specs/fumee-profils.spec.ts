@@ -110,11 +110,15 @@ for (const { profil, email } of PROFILS) {
       for (const texte of erreursAffichees) {
         anomalies.push(`${chemin} : erreur affichée « ${texte.replace(/\s+/g, " ").trim()} »`);
       }
+      // `caret: "initial"` : par défaut, la capture de Playwright écrit `caret-color` dans le style de
+      // chaque champ ; prise avant la fin de l'hydratation (premier affichage en développement), React
+      // signalait un écart avec le HTML du serveur (leçon L-23, `docs/09-lecons-recette.md`).
       if (CAPTURES) {
         mkdirSync(`${DOSSIER_CAPTURES}${profil}`, { recursive: true });
         await page.screenshot({
           path: `${DOSSIER_CAPTURES}${profil}/${nomCapture(chemin)}-bureau.png`,
           fullPage: true,
+          caret: "initial",
         });
       }
       await page.setViewportSize(MOBILE);
@@ -127,6 +131,7 @@ for (const { profil, email } of PROFILS) {
         await page.screenshot({
           path: `${DOSSIER_CAPTURES}${profil}/${nomCapture(chemin)}-mobile.png`,
           fullPage: true,
+          caret: "initial",
         });
       }
       await page.setViewportSize(BUREAU);
@@ -134,9 +139,14 @@ for (const { profil, email } of PROFILS) {
 
     await stabiliser(page);
     const visitees = new Set<string>();
-    const aVisiter = [...(await adressesDuMenu(page)), ...PAGES_HORS_MENU].filter(
-      (c) => CHEMINS.length === 0 || CHEMINS.some((prefixe) => c.startsWith(prefixe)),
-    );
+    const aVisiter = [
+      ...[...(await adressesDuMenu(page)), ...PAGES_HORS_MENU].filter(
+        (c) => CHEMINS.length === 0 || CHEMINS.some((prefixe) => c.startsWith(prefixe)),
+      ),
+      // Fiche ou file précise demandée pour les captures (« /demandes/42 », « /a-traiter?groupe=x ») :
+      // ouverte directement, même hors du menu.
+      ...CHEMINS.filter((c) => /^\/[^/?]+(\/[^/]+|\?)/.test(c)),
+    ];
     for (const chemin of aVisiter) {
       if (visitees.has(chemin)) continue;
       visitees.add(chemin);

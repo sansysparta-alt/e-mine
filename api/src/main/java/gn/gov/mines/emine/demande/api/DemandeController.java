@@ -220,8 +220,9 @@ class DemandeController {
   @Operation(
       operationId = "lireSuivi",
       summary =
-          "Frise de suivi en 6 étapes (dépôt, paiement des frais, contrôle, instruction, paiement"
-              + " des droits, document signé), avec la date de chaque étape franchie")
+          "Frise de suivi (dépôt, paiement des frais, contrôle, instruction, avis des instances"
+              + " et visa du Secrétaire général si la fiche les demande, décision, paiement des"
+              + " droits, document signé), avec la date de chaque étape franchie")
   SuiviDto suivi(@PathVariable long id) {
     return new SuiviDto(
         service.suivi(id).stream()
@@ -243,7 +244,7 @@ class DemandeController {
    * Une étape de la frise.
    *
    * @param cle {@code depot}, {@code paiement-frais}, {@code controle}, {@code instruction}, {@code
-   *     paiement-droits}, {@code signe}
+   *     avis-instances}, {@code visa}, {@code decision}, {@code paiement-droits}, {@code signe}
    * @param etat {@code faite}, {@code en-cours}, {@code a-venir}, {@code sans-objet}, {@code
    *     rejetee}, {@code non-atteinte}
    * @param date date à laquelle l'étape a été franchie (ou rejetée)

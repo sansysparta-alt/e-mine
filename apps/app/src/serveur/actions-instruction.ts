@@ -7,6 +7,9 @@ import {
   demanderComplement,
   relancerComplement,
   rendreAvis,
+  presenterAuSecretaireGeneral,
+  renvoyerAuServiceInstructeur,
+  transmettreAuSignataire,
   repondreComplement,
   type ResultatAvisDto,
   type ResultatComplementDto,
@@ -225,6 +228,46 @@ export async function deciderUnSignalement(
       { decision, motif: motif.trim() },
       { headers: await enTetesApi(session) },
     );
+    return { ok: true, valeur: null };
+  } catch (e) {
+    return { ok: false, erreur: versErreurFormulaire(e) };
+  }
+}
+
+/**
+ * Le Secrétaire général transmet le dossier au signataire (US-02.13) : l'API vérifie qu'il est au
+ * parapheur, avec tous les avis requis enregistrés.
+ */
+export async function transmettreLeDossier(id: number): Promise<ResultatAction<null>> {
+  try {
+    const session = await lireSession();
+    await transmettreAuSignataire(id, { headers: await enTetesApi(session) });
+    return { ok: true, valeur: null };
+  } catch (e) {
+    return { ok: false, erreur: versErreurFormulaire(e) };
+  }
+}
+
+/** Le Secrétaire général renvoie le dossier au service instructeur, avec un motif (US-02.13). */
+export async function renvoyerLeDossier(id: number, motif: string): Promise<ResultatAction<null>> {
+  try {
+    const session = await lireSession();
+    await renvoyerAuServiceInstructeur(
+      id,
+      { motif: motif.trim() },
+      { headers: await enTetesApi(session) },
+    );
+    return { ok: true, valeur: null };
+  } catch (e) {
+    return { ok: false, erreur: versErreurFormulaire(e) };
+  }
+}
+
+/** Le service instructeur présente de nouveau au Secrétaire général un dossier renvoyé (US-02.13). */
+export async function presenterLeDossier(id: number): Promise<ResultatAction<null>> {
+  try {
+    const session = await lireSession();
+    await presenterAuSecretaireGeneral(id, { headers: await enTetesApi(session) });
     return { ok: true, valeur: null };
   } catch (e) {
     return { ok: false, erreur: versErreurFormulaire(e) };

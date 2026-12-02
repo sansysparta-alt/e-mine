@@ -91,10 +91,13 @@ class FicheDocumentController {
   @GetMapping("/references")
   @Operation(
       operationId = "referencesFichesDocuments",
-      summary = "Signataires et profils d'avis possibles (formulaire de proposition)")
+      summary =
+          "Signataires, profils d'avis et instances consultées possibles (formulaire de"
+              + " proposition)")
   ReferencesDto references() {
     var r = service.references();
-    return new ReferencesDto(r.signataires(), r.profilsAvis());
+    return new ReferencesDto(
+        r.signataires(), r.profilsAvis(), r.instances(), r.signatairesAvecVisa());
   }
 
   @GetMapping("/{code}")
@@ -152,7 +155,8 @@ class FicheDocumentController {
                 p.categorie(),
                 p.serviceRegistre(),
                 p.valeursProvisoires(),
-                p.dureeValiditeMois())));
+                p.dureeValiditeMois(),
+                p.instances())));
   }
 
   @PostMapping("/{code}/versions/{numero}/approbation")
@@ -270,7 +274,9 @@ class FicheDocumentController {
       String categorie,
       String serviceRegistre,
       boolean valeursProvisoires,
-      @Schema(nullable = true) Integer dureeValiditeMois) {
+      @Schema(nullable = true) Integer dureeValiditeMois,
+      List<VersionFiche.InstanceConsultee> instances,
+      boolean visaSecretaireGeneral) {
 
     /**
      * Montants réellement appliqués aujourd'hui (un barème approuvé dont la date d'effet n'est pas
@@ -305,7 +311,9 @@ class FicheDocumentController {
           categorie,
           serviceRegistre,
           valeursProvisoires,
-          dureeValiditeMois);
+          dureeValiditeMois,
+          instances,
+          visaSecretaireGeneral);
     }
 
     static VersionDto depuis(VersionFiche v, List<RegleFiche.Changement> changements) {
@@ -340,7 +348,9 @@ class FicheDocumentController {
           c.categorie(),
           c.serviceRegistre(),
           c.valeursProvisoires(),
-          c.dureeValiditeMois());
+          c.dureeValiditeMois(),
+          c.instances(),
+          c.visaSecretaireGeneral());
     }
   }
 
@@ -359,6 +369,8 @@ class FicheDocumentController {
    * @param valeursProvisoires pièces, délai et frais à confirmer par le Ministère
    * @param dureeValiditeMois durée de validité du document délivré, en mois (1 à 600) ; vide : à
    *     confirmer
+   * @param instances codes des instances consultées dont l'avis est requis (Comité technique,
+   *     Commission nationale, Service juridique) ; absent : inchangé
    */
   record PropositionDto(
       @NotBlank @Size(min = 3, max = 150) String libelleFr,
@@ -382,7 +394,9 @@ class FicheDocumentController {
       @Schema(nullable = true) String categorie,
       @Schema(nullable = true) String serviceRegistre,
       @Schema(nullable = true) Boolean valeursProvisoires,
-      @Schema(nullable = true) @Min(1) @Max(600) Integer dureeValiditeMois) {}
+      @Schema(nullable = true) @Min(1) @Max(600) Integer dureeValiditeMois,
+      @Schema(nullable = true) @Size(max = 10)
+          List<@Pattern(regexp = "^[A-Z_]{2,30}$") String> instances) {}
 
   /** Montant le plus élevé accepté au barème : mille milliards de GNF (garde-fou de saisie). */
   static final long MONTANT_MAX = 1_000_000_000_000L;
@@ -391,8 +405,8 @@ class FicheDocumentController {
    * Champ modifié par une version, avec l'ancienne et la nouvelle valeur en texte.
    *
    * @param champ {@code libelleFr}, {@code libelleEn}, {@code pieces}, {@code piecesEn}, {@code
-   *     delaiJours}, {@code instruitPar}, {@code instruitParEn}, {@code signataire}, {@code avis}
-   *     ou {@code actif}
+   *     delaiJours}, {@code instruitPar}, {@code instruitParEn}, {@code signataire}, {@code avis},
+   *     {@code instances} ou {@code actif}
    */
   record ChangementFicheDto(
       String champ, @Schema(nullable = true) String avant, @Schema(nullable = true) String apres) {}
@@ -403,6 +417,16 @@ class FicheDocumentController {
   /** Motif du refus (10 à 2000 caractères). */
   record MotifDto(@NotBlank @Size(min = 10, max = 2000) String motif) {}
 
-  /** Références du formulaire. */
-  record ReferencesDto(List<String> signataires, List<Profil> profilsAvis) {}
+  /**
+   * Références du formulaire.
+   *
+   * @param instances instances consultées sans compte (V50)
+   * @param signatairesAvecVisa signataires dont les documents passent par le parapheur du
+   *     Secrétaire général
+   */
+  record ReferencesDto(
+      List<String> signataires,
+      List<Profil> profilsAvis,
+      List<VersionFiche.InstanceConsultee> instances,
+      List<String> signatairesAvecVisa) {}
 }

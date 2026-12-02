@@ -24,7 +24,12 @@ public enum Permission {
   /** Signaler un document délivré à son signataire (Brigade anti-fraude, V39). */
   SIGNALER,
   /** Consulter tous les dossiers sans agir sur eux (Secrétaire général, V40). */
-  CONSULTER;
+  CONSULTER,
+  /**
+   * Viser les dossiers d'un document du Ministre ou du Président avant la décision : transmettre au
+   * signataire ou renvoyer au service instructeur (Secrétaire général, V51).
+   */
+  VISER;
 
   /** Préfixe des autorités Spring Security issues de la matrice. */
   public static final String PREFIXE = "PERM_";

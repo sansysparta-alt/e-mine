@@ -32,26 +32,32 @@ public class ServiceDecision {
   private final Catalogue catalogue;
   private final InstructionRepository instruction;
   private final UtilisateurCourant utilisateurCourant;
+  private final ServiceCircuitInstances circuit;
 
   public ServiceDecision(
       Demandes demandes,
       Catalogue catalogue,
       InstructionRepository instruction,
-      UtilisateurCourant utilisateurCourant) {
+      UtilisateurCourant utilisateurCourant,
+      ServiceCircuitInstances circuit) {
     this.demandes = demandes;
     this.catalogue = catalogue;
     this.instruction = instruction;
     this.utilisateurCourant = utilisateurCourant;
+    this.circuit = circuit;
   }
 
   /**
    * Où en est la décision d'une demande visible.
    *
-   * @param aDecider la demande est recevable et attend la décision
+   * @param aDecider la demande attend la décision : avis techniques rendus, avis des instances
+   *     enregistrés et, s'il est requis, dossier transmis par le Secrétaire général (US-02.13)
    * @param signataire libellé du signataire du catalogue (« Ministre »…)
    * @param peutDecider l'utilisateur courant est ce signataire et la demande est à décider
    * @param droitsGnf droits à payer après une décision favorable, vide s'il n'y en a pas
    * @param decision dernière décision rendue, s'il y en a une
+   * @param favorablePossible faux si un avis conforme est défavorable (Comité technique des titres)
+   *     : seul le rejet motivé reste possible
    */
   public record EtatDecision(
       boolean aDecider,
@@ -59,13 +65,17 @@ public class ServiceDecision {
       String signataireProfil,
       boolean peutDecider,
       Optional<Long> droitsGnf,
-      Optional<DecisionRendue> decision) {}
+      Optional<DecisionRendue> decision,
+      boolean favorablePossible) {}
 
   @Transactional(readOnly = true)
   public EtatDecision etat(long id) {
     DemandeResume demande = demande(id);
     TypeDocument type = type(demande);
-    boolean aDecider = RegleDecision.aDecider(demande.statut(), !type.avisRequis().isEmpty());
+    ServiceCircuitInstances.EtatCircuit etatCircuit = circuit.etatPourDecision(demande, type);
+    boolean aDecider =
+        RegleDecision.aDecider(demande.statut(), !type.avisRequis().isEmpty())
+            && etatCircuit.pretPourLaDecision();
     boolean signataire =
         utilisateurCourant
             .get()
@@ -77,7 +87,8 @@ public class ServiceDecision {
         type.signataireProfil(),
         aDecider && signataire,
         Optional.ofNullable(type.tarifs().droitsGnf()),
-        instruction.derniereDecision(id));
+        instruction.derniereDecision(id),
+        !etatCircuit.avisConformeDefavorable());
   }
 
   /**
@@ -105,6 +116,17 @@ public class ServiceDecision {
       throw new ErreurMetier(
           "recevable".equals(demande.statut()) ? CodeErreur.DEM_011 : CodeErreur.DEM_001,
           Map.of("id", id, "statut", demande.statut()));
+    }
+    // US-02.13 : avis des instances, parapheur du Secrétaire général, avis conforme (V51).
+    ServiceCircuitInstances.EtatCircuit etatCircuit = circuit.etatPourDecision(demande, type);
+    if (!etatCircuit.avisComplets()) {
+      throw new ErreurMetier(CodeErreur.DEM_013, Map.of("id", id));
+    }
+    if (!etatCircuit.pretPourLaDecision()) {
+      throw new ErreurMetier(CodeErreur.DEM_014, Map.of("id", id));
+    }
+    if (favorable && etatCircuit.avisConformeDefavorable()) {
+      throw new ErreurMetier(CodeErreur.DEM_015, Map.of("id", id));
     }
     StatutDemande actuel = StatutDemande.lookupLiteral(demande.statut());
     String texte = RegleMotif.nettoyer(motif);

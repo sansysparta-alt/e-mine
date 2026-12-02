@@ -35,6 +35,21 @@ public class Demandes {
     return servicePieces.ajouterJustificatifVirement(id, nomOriginal, contenu).id();
   }
 
+  /**
+   * Copie de l'avis d'une instance consultée (US-02.13) jointe par un agent : contrôle du format
+   * (PDF, JPG, PNG), de la taille (10 Mo), empreinte et stockage ; pièce interne, invisible du
+   * demandeur. Renvoie l'identifiant de la pièce, que le module instruction rattache à l'avis.
+   */
+  public long deposerCopieAvis(long id, String nomOriginal, byte[] contenu) {
+    return servicePieces.ajouterCopieAvis(id, nomOriginal, contenu).id();
+  }
+
+  /** Copie de l'avis d'une instance : nom, format et flux du contenu (l'appelant ferme le flux). */
+  public FichierJoint copieAvis(long id, long pieceId) {
+    ServicePieces.Contenu c = servicePieces.contenuCopieAvis(id, pieceId);
+    return new FichierJoint(c.piece().nomFichier(), c.piece().typeMime(), c.flux());
+  }
+
   /** Justificatif d'un virement : nom, format et flux du contenu (l'appelant ferme le flux). */
   public FichierJoint justificatifVirement(long id, long pieceId) {
     ServicePieces.Contenu c = servicePieces.contenuJustificatif(id, pieceId);
