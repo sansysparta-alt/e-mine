@@ -69,6 +69,44 @@ describe("gabarit de l'application", () => {
     expect(screen.getByRole("main")).toHaveTextContent("Contenu");
   });
 
+  it("porte la petite marque tricolore sous le sous-titre, jamais la bande pleine (I1)", () => {
+    const { container } = afficher({ sousTitre: "Mines et géologie" });
+    const verifier = (marques: number) => {
+      const couleurs = Array.from(container.querySelectorAll("[data-couleurs-nationales]"));
+      expect(couleurs.map((c) => c.getAttribute("data-couleurs-nationales"))).toEqual(
+        Array(marques).fill("marque"),
+      );
+      // Aucun aplat aux couleurs nationales hors de la marque.
+      for (const aplat of container.querySelectorAll('[class*="bg-guinee-"]')) {
+        expect(aplat.closest('[data-couleurs-nationales="marque"]')).not.toBeNull();
+      }
+      for (const marque of couleurs) {
+        expect(marque).toHaveAttribute("aria-hidden", "true");
+        expect(marque).toHaveClass("w-10", "h-[3px]");
+        expect(marque.previousElementSibling).toHaveTextContent("Mines et géologie");
+        expect(Array.from(marque.children).map((c) => c.className)).toEqual([
+          expect.stringContaining("bg-guinee-rouge"),
+          expect.stringContaining("bg-guinee-jaune"),
+          expect.stringContaining("bg-guinee-vert"),
+        ]);
+      }
+    };
+    verifier(1);
+    // Menu mobile ouvert : la même marque, sous le même libellé.
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    verifier(2);
+    expect(
+      screen.getByRole("dialog").querySelector('[data-couleurs-nationales="marque"]'),
+    ).not.toBeNull();
+  });
+
+  it("garde la marque visible quand le menu est réduit", () => {
+    const { container } = afficher({ sousTitre: "Mines et géologie" });
+    fireEvent.click(screen.getByRole("button", { name: "Réduire le menu" }));
+    const marque = container.querySelector('[data-couleurs-nationales="marque"]')!;
+    expect(marque.closest('[class*="sr-only"]')).toBeNull();
+  });
+
   it("n'affiche pas le titre de section quand le menu n'a qu'une section", () => {
     afficher();
     expect(screen.queryByText("Principal")).toBeNull();

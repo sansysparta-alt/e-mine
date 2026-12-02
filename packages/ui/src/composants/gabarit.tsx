@@ -11,7 +11,7 @@ import {
 } from "react";
 import { cn } from "../cn";
 import { classesLienNavigation, relacherFocusApresClic } from "../navigation";
-import { BandeNationale } from "./bande-nationale";
+import { MarqueNationale } from "./bande-nationale";
 import { initiales } from "./menu-utilisateur";
 import type { ComposantLien } from "./liste";
 
@@ -251,7 +251,7 @@ export function GabaritApplication({
     <div
       className={cn(
         "flex min-h-16 items-center gap-3 border-b border-white/10 px-4",
-        replie && "lg:justify-center lg:px-2",
+        replie && "lg:flex-col lg:justify-center lg:gap-1 lg:px-2",
       )}
     >
       <span
@@ -260,9 +260,13 @@ export function GabaritApplication({
       >
         e
       </span>
-      <span className={cn("flex flex-col leading-tight", replie && "lg:sr-only")}>
-        <span className="font-titre text-lg font-bold text-white">{marque}</span>
-        {sousTitre ? <span className="text-xs text-ice">{sousTitre}</span> : null}
+      <span className="flex flex-col leading-tight">
+        <span className={cn("flex flex-col", replie && "lg:sr-only")}>
+          <span className="font-titre text-lg font-bold text-white">{marque}</span>
+          {sousTitre ? <span className="text-xs text-ice">{sousTitre}</span> : null}
+        </span>
+        {/* Menu réduit : le libellé n'est plus visible, la marque reste sous le « e » (I1). */}
+        <MarqueNationale className="mt-1" />
       </span>
     </div>
   );
@@ -363,7 +367,7 @@ export function GabaritApplication({
             aria-label={libelles.navigation}
             className="relative flex h-full w-[min(18rem,85vw)] flex-col bg-navy text-white shadow-xl"
           >
-            <div className="flex items-center justify-between pr-2">
+            <div className="flex items-center justify-between border-b border-white/10 pr-2 *:first:flex-1 *:first:border-b-0">
               {enTeteNavigation}
               <button
                 type="button"
@@ -387,7 +391,6 @@ export function GabaritApplication({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre du haut */}
         <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-bordure bg-white px-4 sm:px-6">
-          <BandeNationale className="absolute inset-x-0 top-0" />
           <button
             ref={boutonMenu}
             type="button"
