@@ -20,7 +20,7 @@ DECLARE
   demandeuse bigint;
   v_code     text;
   dem_id     bigint;
-  pay_id     bigint;
+  pay_ref    text;
   frais      bigint;
 BEGIN
   SELECT u.id INTO demandeuse FROM utilisateur u WHERE u.email = 'k.sylla@sahel-ressources.test';
@@ -44,9 +44,9 @@ BEGIN
                                  'FRAIS_DOSSIER');
     IF frais IS NOT NULL THEN
       INSERT INTO paiement (demande_id, objet, moyen, montant_gnf)
-      VALUES (dem_id, 'FRAIS_DOSSIER', 'TRESORPAY', frais) RETURNING id INTO pay_id;
-      UPDATE paiement SET statut = 'en_attente' WHERE id = pay_id;
-      UPDATE paiement SET statut = 'paye' WHERE id = pay_id;
+      VALUES (dem_id, 'FRAIS_DOSSIER', 'TRESORPAY', frais) RETURNING reference INTO pay_ref;
+      UPDATE paiement SET statut = 'en_attente' WHERE reference = pay_ref;
+      UPDATE paiement SET statut = 'paye' WHERE reference = pay_ref;
     END IF;
 
     UPDATE demande SET statut = 'recevable' WHERE id = dem_id;

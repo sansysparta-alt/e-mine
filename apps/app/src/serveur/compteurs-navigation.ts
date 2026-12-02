@@ -28,7 +28,7 @@ export async function compteursNavigation(moi: MoiDto): Promise<CompteursNavigat
   if (!moi.interne && droits.has("DEPOSER")) {
     lectures.push(aTraiter().then((n) => ["mesDemandes", n]));
   }
-  if (moi.interne && (droits.has("INSTRUIRE") || droits.has("SIGNER"))) {
+  if (moi.interne && (droits.has("INSTRUIRE") || droits.has("SIGNER") || droits.has("VISER"))) {
     lectures.push(aTraiter().then((n) => ["aTraiter", n]));
   }
   // Signataire (US-06.8) : signalements de la Brigade sur ses documents, à décider.
