@@ -64,7 +64,19 @@ class SecretaireGeneralTest extends TestIntegration {
         .andExpect(jsonPath("$.profil.code").value("SECRETAIRE_GENERAL"))
         .andExpect(jsonPath("$.interne").value(true));
     mvc.perform(get("/api/v1/demandes").with(sg)).andExpect(status().isOk());
-    mvc.perform(get("/api/v1/demandes/a-traiter").with(sg)).andExpect(jsonPath("$.total").value(0));
+    // Sa seule file est le parapheur (US-02.13) : aucune file d'instruction ni de signature, même
+    // vide. La base des tests est partagée : le nombre de dossiers au parapheur dépend des autres
+    // tests, le total n'en compte aucun autre.
+    mvc.perform(get("/api/v1/demandes/a-traiter").with(sg))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.groupes[*].cle", org.hamcrest.Matchers.contains("au-parapheur")))
+        .andExpect(
+            result -> {
+              var json =
+                  com.jayway.jsonpath.JsonPath.parse(result.getResponse().getContentAsString());
+              assertThat(json.read("$.total", Long.class))
+                  .isEqualTo(json.read("$.groupes[0].nombre", Long.class));
+            });
     mvc.perform(
             post("/api/v1/demandes/1/recevabilite")
                 .with(sg)
