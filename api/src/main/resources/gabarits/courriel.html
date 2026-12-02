@@ -46,7 +46,9 @@
                   <th:block th:each="s : ${titre}"
                     ><span th:if="${s.reference}" style="white-space: nowrap" th:text="${s.texte}"
                       >DEM-2026-000001</span
-                    ><th:block th:unless="${s.reference}" th:text="${s.texte}">Objet</th:block></th:block
+                    ><th:block th:unless="${s.reference}" th:text="${s.texte}"
+                      >Objet</th:block
+                    ></th:block
                   >
                 </h1>
                 <p
@@ -56,7 +58,9 @@
                   <th:block th:each="s : ${paragraphe}"
                     ><span th:if="${s.reference}" style="white-space: nowrap" th:text="${s.texte}"
                       >DEM-2026-000001</span
-                    ><th:block th:unless="${s.reference}" th:text="${s.texte}">Texte</th:block></th:block
+                    ><th:block th:unless="${s.reference}" th:text="${s.texte}"
+                      >Texte</th:block
+                    ></th:block
                   >
                 </p>
                 <p th:if="${lien != null}" style="margin: 20px 0 0">
