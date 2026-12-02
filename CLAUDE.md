@@ -121,7 +121,7 @@ Avant chaque recette : tableau de relecture règle par règle (skill `ecran`, §
 
 ## Méthode de travail (sprint autonome)
 
-**Feu vert par sprint.** Le porteur lance un sprint (`/sprint <id>`, skill `sprint`) : ce feu vert couvre **toutes ses stories**. Une conversation par PR : après chaque PR, Claude écrit l'état du sprint dans `.passation.md` (local, hors Git) et le porteur tape `/clear` puis « continue » ; la session suivante reçoit la passation automatiquement (hook `SessionStart`) et reprend sans nouvelle interruption. Déroulé : skill `sprint` (préparation, une seule interruption, boucle par story) ; clôture : skill `fin-de-sprint` ; écrans : skill `ecran`.
+**Feu vert par sprint.** Le porteur lance un sprint ou un lot (`/sprint <id>`, skill `sprint`) : ce feu vert couvre **toutes ses stories**. Claude est **chef d'orchestre** : toutes les questions au début, en une fois ; puis **une PR, un sous-agent `codeur` à mémoire vide** (le « clear interne » : le contexte principal reste petit), relu par `relecteur-ecrans` et `relecteur-conformite`, contrôlé et poussé par l'`executant`, sans interrompre le porteur sauf blocage réel. `.passation.md` (local, hors Git, réinjecté par le hook `SessionStart`) sert à reprendre si la session s'arrête. Déroulé : skill `sprint` ; clôture : skill `fin-de-sprint` ; écrans : skill `ecran`.
 
 **Principes**
 1. **Qualité dès le premier jet** : la recette du porteur ne doit trouver que des détails. Chaque écran suit la skill `ecran`, captures relues par le sous-agent `relecteur-ecrans` avant la PR ; chaque famille d'erreurs vue en recette reçoit une protection automatique (`docs/09-lecons-recette.md`).
@@ -137,17 +137,18 @@ Avant chaque recette : tableau de relecture règle par règle (skill `ecran`, §
 
 **Fusion** : une PR vers `main` qui ne touche que `docs/` est fusionnée automatiquement par GitHub quand la CI obligatoire (back, front, E2E, Gitleaks) est verte ; toute autre PR attend la recette et la fusion du porteur (étiquette `fusion-manuelle` pour garder une PR de documentation à la main ; `docs/02` §6, 02/12/2026).
 
-**Git** : une branche et une PR par story (`us-xx.y-<sujet>`, `fix/…`, `tech/…`), Conventional Commits en français avec l'ID de story ; **piles de 3 PR au plus** (base indiquée dans la PR), recette intermédiaire après la première pile ; Claude pousse sa branche et ouvre la PR, puis enchaîne sans attendre la fusion.
+**Git** : une branche et une PR par story (`us-xx.y-<sujet>`, `fix/…`, `tech/…`), Conventional Commits en français avec l'ID de story ; **piles de 3 PR au plus** (base indiquée dans la PR ; une story indépendante ouvre une autre pile depuis `main`), **numéros de migration Flyway réservés par PR** dès la préparation du lot, correction d'une PR propagée aux PR empilées par `git merge` de la branche parente (jamais de `rebase`) ; Claude pousse sa branche et ouvre la PR, puis enchaîne sans attendre la fusion.
 
 **Compte rendu de PR** (modèle `.github/pull_request_template.md`) : trois lignes, reprises telles quelles dans la réponse au porteur : 1) ce qui change ; 2) ce qui est déjà vérifié par les tests et la CI ; 3) ce que le porteur doit contrôler dans le navigateur, avec le compte et l'URL, ou « rien à contrôler ». Les détails techniques vont dans le corps de la PR ou `docs/03`, jamais dans la réponse.
 
 **Contrôles**
 - À chaque story : lint et tests **des modules touchés**, corrigés jusqu'au vert ; relire son diff ; **contre-épreuve** (une erreur volontaire fait échouer un test, puis l'annuler).
 - **Avant chaque push**, dès qu'un **texte partagé** (messages, notifications, erreurs), un **composant commun** (`packages/ui`) ou le **thème Keycloak** est touché : **suite complète du back et toutes les specs E2E** (`pnpm dev` arrêté : `pnpm verifier:complet` ; puis services démarrés : `pnpm e2e`) ; un écran mobile garde de la marge (contrôle à 320 px). Serveurs lancés pour un test : arrêtés après (L-17).
-- Pipeline complet en CI (E2E et test de fumée compris) ; il **ne bloque jamais le travail** : un échec se corrige sur la branche concernée.
+- **Barrière locale** avant chaque push (ci-dessus) ; **deux tentatives de correction au plus** par échec, puis arrêt et explication au porteur.
+- Pipeline complet en CI (E2E et test de fumée compris), **suivi en arrière-plan** ; il **ne bloque pas la PR suivante** : un échec se corrige sur sa branche, avec la même limite de deux tentatives.
 - Hooks (`docs/05` §9) : corriger les erreurs signalées, ne jamais désactiver un hook.
 
 **Modèle et abonnement**
-- Sonnet pour le travail courant ; **Opus pour le code difficile** (signature, paiement, RLS, règles spatiales) : le signaler au moment de basculer (`/model`).
-- Prévenir quand la fenêtre de 5 h approche de sa fin (avertissement de limite, ou environ 4 h de travail), en indiquant où reprendre.
+- `opusplan` : Opus pour préparer et arbitrer ; sous-agents `codeur` en Sonnet (**Opus pour le code difficile** : signature, paiement, RLS, règles spatiales), `executant` en Haiku, relecteurs en Sonnet.
+- **Arrêt propre vers 80-85 % de la fenêtre de 5 h** (avertissement de limite, ou environ 4 h de travail) : branche poussée, point d'étape dans `docs/03` et `.passation.md`.
 - Une remarque du porteur qui revient : la classer dans `docs/09-lecons-recette.md` et lui donner une protection (test, lint, skill), plutôt qu'une ligne de plus ici.

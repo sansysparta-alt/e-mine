@@ -32,7 +32,7 @@ process.stdout.write(
     "# Passation de la session précédente (.passation.md)",
     "",
     "Lis cette passation avant toute chose. Si elle indique un sprint en cours, au premier message du",
-    "porteur (« continue » suffit) : charge la skill `sprint` (§ 3, boucle par story) sans refaire la",
+    "porteur (« continue » suffit) : charge la skill `sprint` (§ 3, une PR par sous-agent) sans refaire la",
     "préparation ni l'interruption du § 2, vérifie l'état Git en une commande, puis reprends à",
     "« Prochaine étape ». Ne relis que les fichiers qu'elle cite.",
     "",
