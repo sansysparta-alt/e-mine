@@ -74,6 +74,11 @@ record DemandeDto(
                     + " instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon")
         String etapeCircuit,
     @Schema(
+            description =
+                "Un avis conforme (Comité technique des titres) est défavorable : seul le rejet"
+                    + " motivé reste possible (profils internes)")
+        boolean avisConformeDefavorable,
+    @Schema(
             nullable = true,
             description =
                 "Étape en cours dans le circuit (« Étape 3 sur 6 »), d'après la frise de suivi ;"
@@ -122,6 +127,7 @@ record DemandeDto(
         d.delaiDemarre(),
         d.documentRevoque(),
         d.circuit() == null ? null : d.circuit().etapeEnCours(),
+        d.avisConformeDefavorable(),
         d.avancement() == null
             ? null
             : new Avancement(d.avancement().etape(), d.avancement().total()));

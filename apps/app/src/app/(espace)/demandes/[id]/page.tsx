@@ -59,6 +59,7 @@ import {
   PresenterAuSecretaireGeneral,
 } from "@/composants/instruction/circuit-instances";
 import { DecisionRendue } from "@/composants/instruction/decision-rendue";
+import { cleEtapeSignataire } from "@/composants/instruction/etape-signataire";
 import { ExamenRecevabilite } from "@/composants/instruction/examen-recevabilite";
 import { PriseDecision } from "@/composants/instruction/prise-decision";
 import { profilPaiement } from "@/composants/paiement/statut";
@@ -291,7 +292,13 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           pour: "demandeur" as const,
         };
   const etape = etatDecision?.peutDecider
-    ? { cle: "signataireDecider", pour: "agent" as const }
+    ? {
+        cle: cleEtapeSignataire({
+          pieces: pieces.data.length,
+          favorablePossible: etatDecision.favorablePossible,
+        }),
+        pour: "agent" as const,
+      }
     : etatDelivrance?.peutDelivrer
       ? { cle: "signataireDelivrer", pour: "agent" as const }
       : circuit?.peutViser

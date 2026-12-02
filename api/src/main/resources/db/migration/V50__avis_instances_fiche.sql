@@ -166,12 +166,14 @@ INSERT INTO version_document (type_document_id, numero, statut, libelle_fr, libe
                               valeurs_provisoires, duree_validite_mois, avis_instances)
 SELECT r.type_document_id, r.nouveau_numero, 'publiee', r.libelle_fr, r.libelle_en, r.pieces_cles,
        r.delai_jours, r.instruit_par, r.signe_par, r.signataire_profil_id, r.avis_profils, true,
-       'Décret D/2014/012 : avis requis de '
+       'Décret D/2014/012 : avis requis des instances suivantes : '
          || (SELECT string_agg(i.libelle_fr, ', ' ORDER BY i.ordre)
                FROM instance_avis i WHERE i.id = ANY (r.n_instances))
-         || ', enregistrés par le service instructeur avec leur copie'
-         || CASE WHEN r.visa_secretaire_general
-                 THEN ' ; parapheur du Secrétaire général avant la décision' ELSE '' END
+         || ' ; chaque avis est enregistré par le service instructeur, avec sa copie'
+         || CASE WHEN EXISTS (SELECT 1 FROM titre_signataire ts
+                               WHERE ts.libelle = fn_titre_officiel(r.signe_par)
+                                 AND ts.visa_secretaire_general)
+                 THEN ' ; visa du Secrétaire général avant la décision du signataire' ELSE '' END
          || '.',
        now(), now(), r.frais_dossier_gnf, r.droits_gnf, r.attestation_gnf, NULL, r.pieces_cles_en,
        r.instruit_par_en, r.sigle, r.categorie, r.service_registre, r.valeurs_provisoires,

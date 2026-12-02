@@ -437,7 +437,7 @@
       "agentFraisAttendus": "The filing fee has not been paid yet: you can declare the request admissible once it is paid. If the file cannot succeed, declare it inadmissible and give the reason.",
       "demandeurAttenteGuichet": "Filing fee paid. The one-stop shop officer is now reviewing your file; you will be informed of the decision.",
       "agentAttenteDecision": "Admissible request: the signatory’s decision ({signataire}) is awaited.",
-      "signataireDecider": "This request is admissible and you are its signatory. Review the file and the attachments below, then record your decision, favourable or rejection.",
+      "signataireDecider": "This request is admissible and you are its signatory. Review the file below, then record your decision, favourable or rejection.",
       "signataireDelivrer": "The duties are paid: you can sign and issue the document. Check the file one last time.",
       "agentSansReponse": "The applicant did not answer in time: send a reminder or close the file.",
       "agentAttenteAvis": "The request is under technical review: the opinions required by the catalogue are pending.",
@@ -454,13 +454,16 @@
       "agentDroitsVerification": "The applicant has declared payment of the duties: it is being checked by the finance department.",
       "agentAvisInstances": "The document’s record requires the opinion of bodies that have no account. Record each opinion received, with its date, grounds and the copy of the signed opinion.",
       "agentAttenteAvisInstances": "The opinions of the consulted bodies are awaited; the processing department records them.",
-      "sgViser": "All required opinions are recorded. Check the file before the signatory’s decision ({signataire}), then forward it to them or send it back to the processing department. You do not sign.",
+      "sgViser": "Check the file, then forward it to the signatory ({signataire}) or send it back to the processing department.",
       "agentAttenteVisa": "The file is being reviewed by the Secretary General, before the signatory’s decision ({signataire}).",
       "agentPresenter": "The Secretary General sent the file back to your department. Read the reason, do what is needed, then submit it again.",
       "agentAttenteRenvoi": "The Secretary General sent the file back to the processing department, which will submit it to them again.",
       "demandeurAvisInstances": "You have nothing to do for now. The Ministry is collecting the opinions required for your file; the steps shown in the tracking follow, up to the signatory’s decision ({signataire}).",
       "demandeurVisa": "You have nothing to do for now. The Secretary General is checking your file; the signatory ({signataire}) will then make their decision.",
-      "demandeurReprise": "You have nothing to do for now. The Ministry is resuming the check of your file before the signatory’s decision ({signataire})."
+      "demandeurReprise": "You have nothing to do for now. The Ministry is resuming the check of your file before the signatory’s decision ({signataire}).",
+      "signataireDeciderPieces": "This request is admissible and you are its signatory. Review the file and the attachments below, then record your decision, favourable or rejection.",
+      "signataireRejetSeul": "You are the signatory of this request. The Technical Committee on Mining Titles gave an unfavourable opinion: review the file below, then record a reasoned rejection.",
+      "signataireRejetSeulPieces": "You are the signatory of this request. The Technical Committee on Mining Titles gave an unfavourable opinion: review the file and the attachments below, then record a reasoned rejection."
     },
     "fraisPayes": "Fee paid",
     "paiements": {
@@ -859,7 +862,8 @@
         "court": "Explain the reason in at least 10 characters: the applicant will read it.",
         "long": "The reason exceeds 2000 characters: shorten it."
       },
-      "facultatif": "optional"
+      "facultatif": "optional",
+      "mention": "* required field"
     },
     "recevabilite": {
       "controles": "Admissibility checks",
@@ -926,8 +930,8 @@
         "observations": "Remarks"
       },
       "avisConforme": {
-        "titre": "Only a reasoned rejection is possible",
-        "texte": "The Technical Committee on Mining Titles gave an unfavourable opinion. Its opinion is binding: the decision can only be a reasoned rejection."
+        "titre": "Binding unfavourable opinion",
+        "texte": "The Technical Committee on Mining Titles gave an unfavourable opinion. Its opinion is binding: a favourable decision is not possible."
       }
     },
     "complement": {
@@ -1083,7 +1087,8 @@
           "transmise": "Forwarded to the signatory by {auteur} on {date}",
           "renvoyee": "Sent back to the processing department by {auteur} on {date}, for this reason:",
           "presentee": "Submitted again by {auteur} on {date}"
-        }
+        },
+        "boutonChoisir": "Choose an action"
       },
       "presenter": {
         "explication": "The Secretary General sent this file back to you. Do what is needed, then submit it to them again.",
@@ -1438,9 +1443,9 @@
       "bouton": "Search"
     },
     "aide": {
-      "tout": "Everything that is yours to handle now, oldest files first.",
+      "tout": "Everything that is yours to handle now, files closest to their deadline first.",
       "a-examiner": "Fee paid: check the documents and rule on admissibility. A wait of 5 days or more is highlighted.",
-      "frais-attendus": "For information: these requests can be reviewed once the fee is paid.",
+      "frais-attendus": "These requests can be examined once the fees are paid: you have nothing to do for now.",
       "a-decider": "Admissible requests you sign: sign your decision, favourable or rejection.",
       "a-signer": "Duties paid: sign and issue the document.",
       "sans-reponse": "Additional information requested by your service with no answer after the 5-day deadline: remind the applicant or close the file.",
@@ -1526,7 +1531,8 @@
       "bloqueCourt": "Blocked · skipped {nombre, plural, one {# time} other {# times}}"
     },
     "commencerSignataire": "{nombre, plural, one {View the document to sign} other {View the documents to sign}}",
-    "pourInformation": "For information:"
+    "pourInformation": "For information:",
+    "descriptionInformation": "Files to follow, with no action from you for now."
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1565,7 +1571,8 @@
       "aViser": "To review",
       "auParapheur": "Under review",
       "aPresenter": "To submit again",
-      "renvoye": "Sent back to the department"
+      "renvoye": "Sent back to the department",
+      "aDecider": "To decide"
     }
   },
   "dates": {
@@ -1580,7 +1587,7 @@
     "attenteMinistere": "{jours, plural, =0 {With the Ministry for less than a day} one {With the Ministry for # day} other {With the Ministry for # days}}",
     "attenteVous": "{jours, plural, =0 {Awaiting your action for less than a day} one {Awaiting your action for # day} other {Awaiting your action for # days}}",
     "attenteDemandeur": "{jours, plural, =0 {With the applicant for less than a day} one {With the applicant for # day} other {With the applicant for # days}}",
-    "depuis": "{jours, plural, =0 {Since {date} at {heure} (less than a day)} one {Since {date} at {heure} (# day)} other {Since {date} (# days)}}"
+    "depuis": "{jours, plural, =0 {{date} at {heure} (less than a day)} one {{date} at {heure} (# day)} other {{date} (# days)}}"
   },
   "suivi": {
     "titre": "Request tracking",
@@ -1599,7 +1606,7 @@
     "etats": {
       "faiteLe": "on {date}",
       "rejeteeLe": "rejected on {date}",
-      "faite": "done",
+      "faite": "step completed",
       "en-cours": "in progress",
       "a-venir": "upcoming",
       "sans-objet": "not applicable",
@@ -1613,7 +1620,7 @@
       "examenTechnique": "Technical review by the departments",
       "decision": "Decision pending: {signataire}",
       "avisInstances": "{nombre, plural, one {# opinion awaited} other {# opinions awaited}}",
-      "visa": "Before the decision: {signataire}",
+      "visa": "Decision next: {signataire}",
       "renvoi": "File being reworked by the processing department"
     }
   },

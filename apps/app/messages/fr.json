@@ -437,7 +437,7 @@
       "agentFraisAttendus": "Les frais de dossier ne sont pas encore payés : vous pourrez déclarer la demande recevable dès leur paiement. Si le dossier ne peut pas aboutir, déclarez-le non recevable en indiquant le motif.",
       "demandeurAttenteGuichet": "Frais de dossier payés. L’agent du guichet unique examine maintenant votre dossier ; vous serez informé de sa décision.",
       "agentAttenteDecision": "Demande recevable : la décision du signataire ({signataire}) est attendue.",
-      "signataireDecider": "Cette demande est recevable et vous en êtes le signataire. Consultez le dossier et les pièces jointes ci-dessous, puis enregistrez votre décision, favorable ou de rejet.",
+      "signataireDecider": "Cette demande est recevable et vous en êtes le signataire. Consultez le dossier ci-dessous, puis enregistrez votre décision, favorable ou de rejet.",
       "signataireDelivrer": "Les droits sont payés : vous pouvez signer et délivrer le document. Vérifiez une dernière fois le dossier ci-contre.",
       "agentSansReponse": "Le demandeur n’a pas répondu dans le délai : relancez-le ou clôturez le dossier.",
       "agentAttenteAvis": "La demande est à l’instruction technique : les avis requis par le catalogue sont attendus.",
@@ -454,13 +454,16 @@
       "agentDroitsVerification": "Le demandeur a déclaré le paiement des droits : il est en cours de vérification par le service financier.",
       "agentAvisInstances": "La fiche du document requiert l’avis d’instances qui n’ont pas de compte. Enregistrez chaque avis reçu, avec sa date, son motif et la copie de l’avis signé.",
       "agentAttenteAvisInstances": "Les avis des instances consultées sont attendus ; le service instructeur les enregistre.",
-      "sgViser": "Tous les avis requis sont enregistrés. Vérifiez le dossier avant la décision du signataire ({signataire}), puis transmettez-le-lui ou renvoyez-le au service instructeur. Vous ne signez pas.",
+      "sgViser": "Vérifiez le dossier, puis transmettez-le au signataire ({signataire}) ou renvoyez-le au service instructeur.",
       "agentAttenteVisa": "Le dossier est au parapheur du Secrétaire général, avant la décision du signataire ({signataire}).",
       "agentPresenter": "Le Secrétaire général a renvoyé le dossier à votre service. Lisez le motif, faites le nécessaire, puis présentez-le de nouveau.",
       "agentAttenteRenvoi": "Le Secrétaire général a renvoyé le dossier au service instructeur, qui le lui présentera de nouveau.",
       "demandeurAvisInstances": "Vous n’avez rien à faire pour le moment. Le Ministère recueille les avis requis pour votre dossier ; viendront ensuite les étapes indiquées dans le suivi, jusqu’à la décision du signataire ({signataire}).",
       "demandeurVisa": "Vous n’avez rien à faire pour le moment. Le Secrétaire général vérifie votre dossier ; le signataire ({signataire}) rendra ensuite sa décision.",
-      "demandeurReprise": "Vous n’avez rien à faire pour le moment. Le Ministère reprend la vérification de votre dossier avant la décision du signataire ({signataire})."
+      "demandeurReprise": "Vous n’avez rien à faire pour le moment. Le Ministère reprend la vérification de votre dossier avant la décision du signataire ({signataire}).",
+      "signataireDeciderPieces": "Cette demande est recevable et vous en êtes le signataire. Consultez le dossier et les pièces jointes ci-dessous, puis enregistrez votre décision, favorable ou de rejet.",
+      "signataireRejetSeul": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier ci-dessous, puis enregistrez un rejet motivé.",
+      "signataireRejetSeulPieces": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier et les pièces jointes ci-dessous, puis enregistrez un rejet motivé."
     },
     "fraisPayes": "Frais payés",
     "paiements": {
@@ -859,7 +862,8 @@
         "court": "Expliquez le motif en 10 caractères au moins : le demandeur le lira.",
         "long": "Le motif dépasse 2000 caractères : raccourcissez-le."
       },
-      "facultatif": "facultatif"
+      "facultatif": "facultatif",
+      "mention": "* champ obligatoire"
     },
     "recevabilite": {
       "controles": "Contrôles de recevabilité",
@@ -926,8 +930,8 @@
         "observations": "Observations"
       },
       "avisConforme": {
-        "titre": "Seul le rejet motivé est possible",
-        "texte": "Le Comité technique des titres a rendu un avis défavorable. C’est un avis conforme : la décision ne peut être qu’un rejet motivé."
+        "titre": "Avis conforme défavorable",
+        "texte": "Le Comité technique des titres a rendu un avis défavorable. Son avis est conforme : la décision favorable n’est pas possible."
       }
     },
     "complement": {
@@ -1083,7 +1087,8 @@
           "transmise": "Transmis au signataire par {auteur} le {date}",
           "renvoyee": "Renvoyé au service instructeur par {auteur} le {date}, pour ce motif :",
           "presentee": "Présenté de nouveau par {auteur} le {date}"
-        }
+        },
+        "boutonChoisir": "Choisissez une action"
       },
       "presenter": {
         "explication": "Le Secrétaire général vous a renvoyé ce dossier. Faites le nécessaire, puis présentez-le-lui de nouveau.",
@@ -1438,9 +1443,9 @@
       "bouton": "Rechercher"
     },
     "aide": {
-      "tout": "Tout ce qui vous revient maintenant, les dossiers les plus anciens d’abord.",
+      "tout": "Tout ce qui vous revient maintenant, les dossiers les plus proches de leur échéance d’abord.",
       "a-examiner": "Frais payés : vérifiez les pièces et prononcez la recevabilité. Une attente de 5 jours ou plus est signalée.",
-      "frais-attendus": "Pour information : ces demandes pourront être examinées dès le paiement des frais.",
+      "frais-attendus": "Ces demandes pourront être examinées dès le paiement des frais : vous n’avez rien à faire pour l’instant.",
       "a-decider": "Demandes recevables dont vous êtes le signataire : signez votre décision, favorable ou de rejet.",
       "a-signer": "Droits payés : signez et délivrez le document.",
       "sans-reponse": "Compléments demandés par votre service, restés sans réponse au-delà du délai de 5 jours : relancez le demandeur ou clôturez le dossier.",
@@ -1526,7 +1531,8 @@
       "bloqueCourt": "Bloqué · passé {nombre} fois"
     },
     "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer}}",
-    "pourInformation": "Pour information :"
+    "pourInformation": "Pour information :",
+    "descriptionInformation": "Dossiers à suivre, sans action de votre part pour l’instant."
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1565,7 +1571,8 @@
       "aViser": "À viser",
       "auParapheur": "Au parapheur",
       "aPresenter": "À présenter de nouveau",
-      "renvoye": "Renvoyé au service instructeur"
+      "renvoye": "Renvoyé au service instructeur",
+      "aDecider": "À décider"
     }
   },
   "dates": {
@@ -1580,7 +1587,7 @@
     "attenteMinistere": "{jours, plural, =0 {Au ministère depuis moins d’un jour} one {Au ministère depuis # jour} other {Au ministère depuis # jours}}",
     "attenteVous": "{jours, plural, =0 {À vous d’agir depuis moins d’un jour} one {À vous d’agir depuis # jour} other {À vous d’agir depuis # jours}}",
     "attenteDemandeur": "{jours, plural, =0 {Chez le demandeur depuis moins d’un jour} one {Chez le demandeur depuis # jour} other {Chez le demandeur depuis # jours}}",
-    "depuis": "{jours, plural, =0 {Depuis le {date} à {heure} (moins d’un jour)} one {Depuis le {date} à {heure} (# jour)} other {Depuis le {date} (# jours)}}"
+    "depuis": "{jours, plural, =0 {Le {date} à {heure} (moins d’un jour)} one {Le {date} à {heure} (# jour)} other {Le {date} (# jours)}}"
   },
   "suivi": {
     "titre": "Suivi de la demande",
@@ -1599,7 +1606,7 @@
     "etats": {
       "faiteLe": "le {date}",
       "rejeteeLe": "rejetée le {date}",
-      "faite": "faite",
+      "faite": "étape terminée",
       "en-cours": "en cours",
       "a-venir": "à venir",
       "sans-objet": "sans objet",
@@ -1613,7 +1620,7 @@
       "examenTechnique": "Examen technique par les services",
       "decision": "Décision attendue : {signataire}",
       "avisInstances": "{nombre, plural, one {# avis attendu} other {# avis attendus}}",
-      "visa": "Avant la décision : {signataire}",
+      "visa": "Décision ensuite : {signataire}",
       "renvoi": "Dossier repris par le service instructeur"
     }
   },

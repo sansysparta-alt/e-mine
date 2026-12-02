@@ -7,6 +7,7 @@ import static gn.gov.mines.emine.shared.jooq.Tables.DELAI_DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.DOCUMENT_DELIVRE;
 import static gn.gov.mines.emine.shared.jooq.Tables.HISTORIQUE_STATUT_DEMANDE;
+import static gn.gov.mines.emine.shared.jooq.Tables.INSTANCE_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.ORGANISATION;
 import static gn.gov.mines.emine.shared.jooq.Tables.PAIEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.PASSAGE_DOSSIER;
@@ -715,6 +716,22 @@ public class DemandeRepository {
               .where(DOCUMENT_DELIVRE.DEMANDE_ID.eq(DEMANDE.ID))
               .and(DOCUMENT_DELIVRE.STATUT.eq(StatutDocument.non_valide)));
 
+  /**
+   * Un avis conforme (Comité technique des titres) est défavorable : seul le rejet motivé reste
+   * possible (V51). Lu sous la RLS : profils internes seulement, faux pour le demandeur.
+   */
+  static final Field<Boolean> AVIS_CONFORME_DEFAVORABLE =
+      DSL.field(
+              DSL.exists(
+                  DSL.selectOne()
+                      .from(AVIS_INSTANCE)
+                      .join(INSTANCE_AVIS)
+                      .on(INSTANCE_AVIS.ID.eq(AVIS_INSTANCE.INSTANCE_ID))
+                      .where(AVIS_INSTANCE.DEMANDE_ID.eq(DEMANDE.ID))
+                      .and(INSTANCE_AVIS.CONFORME.isTrue())
+                      .and(AVIS_INSTANCE.FAVORABLE.isFalse())))
+          .as("avis_conforme_defavorable");
+
   /** Sigle officiel de la fiche du dépôt (L7-Q4), à défaut celui de la fiche en vigueur. */
   static final Field<String> SIGLE =
       DSL.coalesce(
@@ -930,7 +947,8 @@ public class DemandeRepository {
             AVIS_REQUIS,
             INSTANCES_REQUISES,
             VISA_REQUIS,
-            CIRCUIT_EN_COURS)
+            CIRCUIT_EN_COURS,
+            AVIS_CONFORME_DEFAVORABLE)
         .from(DEMANDE)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
@@ -982,6 +1000,7 @@ public class DemandeRepository {
         Boolean.TRUE.equals(r.get(AVIS_REQUIS)),
         Boolean.TRUE.equals(r.get(DOCUMENT_REVOQUE)),
         circuit(r),
+        Boolean.TRUE.equals(r.get(AVIS_CONFORME_DEFAVORABLE)),
         null);
   }
 

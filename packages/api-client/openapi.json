@@ -4086,6 +4086,10 @@
             "description" : "Demande qui attend la décision (US-02.13) : avis des instances consultées à enregistrer, dossier renvoyé par le Secrétaire général au service instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon",
             "enum" : [ "avis-instances", "renvoi", "visa" ]
           },
+          "avisConformeDefavorable" : {
+            "type" : "boolean",
+            "description" : "Un avis conforme (Comité technique des titres) est défavorable : seul le rejet motivé reste possible (profils internes)"
+          },
           "avancement" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Avancement"
@@ -4094,7 +4098,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",

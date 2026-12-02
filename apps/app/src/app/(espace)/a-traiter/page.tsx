@@ -115,7 +115,7 @@ async function ContenuATraiter({ searchParams }: Props) {
       ) : null}
       <EnTetePage
         titre={t("titre")}
-        description={t("description")}
+        description={p.groupe.actionnable ? t("description") : t("descriptionInformation")}
         actions={
           <div className="flex flex-col items-end gap-3">
             {commencer}

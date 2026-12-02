@@ -119,9 +119,12 @@ describe("avis des instances consultées et parapheur du SG (US-02.13)", () => {
       />,
     );
     expect(screen.getByText(/le signataire \(Ministre\) pourra décider/)).toBeInTheDocument();
+    // Rien n'est choisi : le bouton ne présume pas de l'action (L-21).
+    expect(screen.getByRole("button", { name: "Choisissez une action" })).toBeDisabled();
     fireEvent.click(
       screen.getByLabelText(/Renvoyer au service instructeur/, { selector: "input" }),
     );
+    expect(screen.getByText("* champ obligatoire")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Renvoyer au service instructeur" }));
     expect(renvoyer).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText(/Motif du renvoi/), {
@@ -165,7 +168,7 @@ describe("avis des instances consultées et parapheur du SG (US-02.13)", () => {
         favorablePossible={false}
       />,
     );
-    expect(screen.getByText("Seul le rejet motivé est possible")).toBeInTheDocument();
+    expect(screen.getByText("Avis conforme défavorable")).toBeInTheDocument();
     expect(screen.queryByText("Décision favorable")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Rejet/, { selector: "input" })).toBeChecked();
   });

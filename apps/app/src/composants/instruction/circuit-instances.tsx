@@ -378,6 +378,7 @@ export function EnregistrerAvisInstance({
           if (erreurs.motif && !erreurMotif(v)) setErreurs((e) => ({ ...e, motif: undefined }));
         }}
         erreur={erreurs.motif}
+        mentionObligatoire={false}
       />
 
       <div className="flex flex-col gap-2">
@@ -577,12 +578,16 @@ export function ParapheurSecretaireGeneral({
         <Bouton
           type="button"
           taille="grande"
-          disabled={enCours}
+          disabled={enCours || action === null}
           onClick={() => {
             if (verifier()) setConfirmation(true);
           }}
         >
-          {action === "renvoyer" ? t("boutonRenvoyer") : t("boutonTransmettre")}
+          {action === "renvoyer"
+            ? t("boutonRenvoyer")
+            : action === "transmettre"
+              ? t("boutonTransmettre")
+              : t("boutonChoisir")}
         </Bouton>
       </div>
 

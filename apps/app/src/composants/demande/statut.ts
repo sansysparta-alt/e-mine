@@ -25,6 +25,8 @@ export type DemandeAffichee = {
    * à enregistrer, dossier renvoyé au service instructeur, ou au parapheur du Secrétaire général.
    */
   etapeCircuit?: string | null;
+  /** Avis conforme défavorable (US-02.13, API) : seul le rejet motivé reste possible. */
+  avisConformeDefavorable?: boolean;
 };
 
 const INSTRUCTION = new Set(["recevable", "en_instruction", "avis_rendu"]);
@@ -60,6 +62,7 @@ function agent({
   aTraiterParMoi: moi,
   documentRevoque,
   etapeCircuit,
+  avisConformeDefavorable,
 }: DemandeAffichee): [string, TonBadge] {
   if (statut === "deposee") {
     if (!fraisPayes)
@@ -80,6 +83,9 @@ function agent({
     if (etapeCircuit === "renvoi")
       return moi ? ["aPresenter", "avertissement"] : ["renvoye", "info"];
     if (etapeCircuit === "visa") return moi ? ["aViser", "avertissement"] : ["auParapheur", "info"];
+    // Seul un rejet motivé est possible : c'est une décision à prendre, pas un document à signer.
+    if (avisConformeDefavorable)
+      return moi ? ["aDecider", "avertissement"] : ["attenteDecision", "info"];
     return moi ? ["aSigner", "avertissement"] : ["attenteDecision", "info"];
   }
   // US-05.3 : l'avis du profil connecté est attendu (orange), sinon l'instruction suit son cours.
