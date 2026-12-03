@@ -46,7 +46,8 @@ async function estUnRecu(code: string): Promise<boolean> {
 /**
  * Vérification publique d'un document délivré (US-06.5) : ouverte par le QR, sans connexion,
  * sans donnée personnelle ; « Document authentique » ou « NON VALIDE » (révoqué), puis
- * comparaison facultative du fichier présenté.
+ * comparaison facultative du fichier présenté. Une notice d'enregistrement cite son décret
+ * présidentiel, et le décret d'abrogation qui l'a rendue non valide (US-02.12).
  */
 export default async function PageVerification({ params }: Props) {
   const { code } = await params;
@@ -104,6 +105,10 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
   const statut = STATUTS[v.statut as keyof typeof STATUTS] ?? STATUTS.NON_VALIDE;
   const authentique = v.statut === "AUTHENTIQUE";
   const Icone = authentique ? ShieldCheck : ShieldX;
+  // US-02.12 : notice d'enregistrement d'un titre attribué par décret, scellée par la plateforme ;
+  // seul un décret d'abrogation la rend non valide.
+  const notice = v.decretNumero != null && v.decretDate != null;
+  const abroge = v.statut === "NON_VALIDE" && v.abrogationNumero && v.abrogationDate;
   return (
     <>
       <section
@@ -120,11 +125,17 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
               ? t("expire.texte", { date: formaterDate(v.valableJusquAu) })
               : authentique && v.valableJusquAu
                 ? t("authentique.texteDate", { date: formaterDate(v.valableJusquAu) })
-                : t(`${statut.cle}.texte`)}
+                : abroge
+                  ? t("nonValide.texteAbrogation", {
+                      numero: v.abrogationNumero ?? "",
+                      date: formaterDate(v.abrogationDate ?? ""),
+                    })
+                  : t(`${statut.cle}.texte`)}
           </p>
         </div>
       </section>
       <Carte titre={t("details.titre")}>
+        {notice ? <p className="mb-4 text-texte-doux">{t("details.notice")}</p> : null}
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
           <dt className="font-semibold">{t("details.document")}</dt>
           <dd>
@@ -138,10 +149,36 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
           <dd>
             {v.valableJusquAu ? formaterDate(v.valableJusquAu) : t("details.dureeAConfirmer")}
           </dd>
+          {notice ? (
+            <>
+              <dt className="font-semibold">{t("details.decret")}</dt>
+              <dd>
+                {t("details.decretValeur", {
+                  numero: v.decretNumero ?? "",
+                  date: formaterDate(v.decretDate ?? ""),
+                })}
+              </dd>
+            </>
+          ) : null}
+          {abroge ? (
+            <>
+              <dt className="font-semibold">{t("details.abrogation")}</dt>
+              <dd>
+                {t("details.decretValeur", {
+                  numero: v.abrogationNumero ?? "",
+                  date: formaterDate(v.abrogationDate ?? ""),
+                })}
+              </dd>
+            </>
+          ) : null}
           {v.signataire ? (
             <>
               <dt className="font-semibold">{t("details.signataire")}</dt>
-              <dd>{libelleSignataire(v.signataire, await getTranslations("referentiels"))}</dd>
+              <dd>
+                {notice
+                  ? t("details.cachet")
+                  : libelleSignataire(v.signataire, await getTranslations("referentiels"))}
+              </dd>
             </>
           ) : null}
           <dt className="font-semibold">{t("details.empreinte")}</dt>

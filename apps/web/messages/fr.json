@@ -110,7 +110,8 @@
     },
     "nonValide": {
       "titre": "NON VALIDE",
-      "texte": "Ce document a été révoqué par l’administration : il ne doit plus être accepté."
+      "texte": "Ce document a été révoqué par l’administration : il ne doit plus être accepté.",
+      "texteAbrogation": "Ce titre a été abrogé par le décret n° {numero} du {date} du Président de la République : la notice ne doit plus être acceptée."
     },
     "inconnu": {
       "titre": "Aucun document ne correspond à ce code",
@@ -128,7 +129,12 @@
       "signataire": "Signataire",
       "empreinte": "Empreinte SHA-256",
       "valableJusquAu": "Valable jusqu’au",
-      "dureeAConfirmer": "Durée de validité à confirmer par le Ministère"
+      "dureeAConfirmer": "Durée de validité à confirmer par le Ministère",
+      "notice": "Notice d’enregistrement d’un titre attribué par décret présidentiel : le décret fait seul foi.",
+      "decret": "Décret présidentiel",
+      "decretValeur": "N° {numero} du {date}",
+      "abrogation": "Décret d’abrogation",
+      "cachet": "Cachet électronique de la plateforme e-mine (pour le guichet unique, CPDM)"
     },
     "fichier": {
       "titre": "Comparer le fichier que l’on vous présente",

@@ -110,7 +110,8 @@
     },
     "nonValide": {
       "titre": "NOT VALID",
-      "texte": "This document has been revoked by the administration: it must no longer be accepted."
+      "texte": "This document has been revoked by the administration: it must no longer be accepted.",
+      "texteAbrogation": "This title was repealed by decree No. {numero} of {date} of the President of the Republic: the notice must no longer be accepted."
     },
     "inconnu": {
       "titre": "No document matches this code",
@@ -128,7 +129,12 @@
       "signataire": "Signatory",
       "empreinte": "SHA-256 fingerprint",
       "valableJusquAu": "Valid until",
-      "dureeAConfirmer": "Validity period to be confirmed by the Ministry"
+      "dureeAConfirmer": "Validity period to be confirmed by the Ministry",
+      "notice": "Registration notice of a title granted by presidential decree: only the decree is authoritative.",
+      "decret": "Presidential decree",
+      "decretValeur": "No. {numero} of {date}",
+      "abrogation": "Repeal decree",
+      "cachet": "Electronic seal of the e-mine platform (for the one-stop shop, CPDM)"
     },
     "fichier": {
       "titre": "Compare the file you are shown",
