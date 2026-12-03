@@ -174,7 +174,7 @@ class TitrePresidentielController {
 
   /**
    * Circuit d'un titre attribué par décret présidentiel. Les actes sont à plat (champs {@code null}
-   * tant qu'ils ne sont pas enregistrés : journal {@code docs/02} §6, J2).
+   * tant qu'ils ne sont pas enregistrés : journal {@code docs/02} §6, US-02.12).
    *
    * @param decretRequis le titre est attribué par décret (sinon tout le reste est vide)
    * @param pretPourConseil avis enregistrés et dossier transmis par le Secrétaire général
