@@ -74,7 +74,7 @@ class ParametresDelaiController {
                 p.seuilProcheMinJours(),
                 p.delaiDroitsJours(),
                 p.rappelDroitsJours(),
-                p.joursFeries().stream().map(JourFerieDto::versDomaine).toList()),
+                p.joursFeries().stream().map(JourFerieSaisiDto::versDomaine).toList()),
             p.motif(),
             p.dateEffet()));
   }
@@ -152,11 +152,24 @@ class ParametresDelaiController {
       @NotBlank @Size(min = 2, max = 80) String libelleFr,
       @Schema(nullable = true) @Size(max = 80) String libelleEn,
       @Schema(nullable = true) @Size(max = 200) String source,
-      @Schema(accessMode = Schema.AccessMode.READ_ONLY) boolean aConfirmer) {
+      boolean aConfirmer) {
 
     static JourFerieDto depuis(RegleDelais.JourFerie j) {
       return new JourFerieDto(j.date(), j.libelleFr(), j.libelleEn(), j.source(), j.aConfirmer());
     }
+  }
+
+  /**
+   * Jour férié saisi par l'administrateur (« à confirmer » est déduit de l'absence de source).
+   *
+   * @param libelleEn libellé anglais ({@code null} : repli sur le français)
+   * @param source texte qui le fixe
+   */
+  record JourFerieSaisiDto(
+      @NotNull LocalDate date,
+      @NotBlank @Size(min = 2, max = 80) String libelleFr,
+      @Schema(nullable = true) @Size(max = 80) String libelleEn,
+      @Schema(nullable = true) @Size(max = 200) String source) {
 
     RegleDelais.JourFerie versDomaine() {
       return new RegleDelais.JourFerie(date, libelleFr, libelleEn, source);
@@ -225,7 +238,7 @@ class ParametresDelaiController {
       @Min(0) @Max(30) int seuilProcheMinJours,
       @Schema(nullable = true) @Min(1) @Max(90) Integer delaiDroitsJours,
       @Schema(nullable = true) @Min(1) @Max(30) Integer rappelDroitsJours,
-      @NotNull @Size(max = 200) List<@Valid JourFerieDto> joursFeries,
+      @NotNull @Size(max = 200) List<@Valid JourFerieSaisiDto> joursFeries,
       @NotNull LocalDate dateEffet,
       @NotBlank @Size(min = 10, max = 2000) String motif) {}
 

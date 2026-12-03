@@ -511,7 +511,10 @@
     "delaiNonDemarre": "starts when the fees are paid",
     "delaiPauseDroits": "paused until the duties are paid",
     "titrePresidentiel": "Title granted by presidential decree",
-    "noticeDelivree": "Registration notice"
+    "noticeDelivree": "Registration notice",
+    "droits": "Payment of duties",
+    "droitsAvant": "before {date} · {jours, plural, =0 {last day} one {# working day left} other {# working days left}}",
+    "droitsDepasse": "Payment deadline passed: duties were due before {date}"
   },
   "mesDemandes": {
     "titre": "My requests",
@@ -1211,6 +1214,20 @@
         "decret": "View the copy of the decree",
         "abrogation": "View the copy of the repeal decree"
       }
+    },
+    "rejetPaiement": {
+      "action": "Reject for non-payment…",
+      "titre": "Reject request {numero}",
+      "explication": "The duties were not paid before {date}, the last day of the 15-working-day period. The rejection is final and the applicant is informed of your reason.",
+      "motif": "Reason for rejection",
+      "aide": "Example: duties not paid within the period, no payment announced. At least 10 characters.",
+      "apercu": "Preview: this reason will be sent to the applicant",
+      "annuler": "Cancel",
+      "confirmer": "Reject the request",
+      "enCours": "Rejecting…",
+      "echec": "The request was not rejected",
+      "indisponible": "The service is temporarily unavailable. Please try again shortly.",
+      "succes": "Request {numero} rejected: the applicant is informed of the reason."
     }
   },
   "audit": {
@@ -1583,7 +1600,8 @@
       "au-parapheur": "For review",
       "conseil-ministres": "Council of Ministers",
       "decret": "Decrees pending",
-      "notice": "Notices to issue"
+      "notice": "Notices to issue",
+      "paiement-depasse": "Payment overdue"
     },
     "commencer": "{nombre, plural, one {Start processing (#)} other {Start processing (#)}}",
     "continuer": "{nombre, plural, one {Continue: # file left} other {Continue: # files left}}",
@@ -1606,7 +1624,8 @@
       "au-parapheur": "Files of a document signed by the Minister or the President of the Republic, with all required opinions: forward to the signatory or send back to the processing department.",
       "conseil-ministres": "Titles granted by decree, forwarded by the Secretary General: record the Council of Ministers’ deliberation, or the reasoned rejection.",
       "decret": "Draft decrees adopted by the Council of Ministers, and titles decided before the decree procedure: record the decree, with its number, date and copy.",
-      "notice": "Duties paid on a title granted by decree: issue the registration notice, sealed by the platform’s seal."
+      "notice": "Duties paid on a title granted by decree: issue the registration notice, sealed by the platform’s seal.",
+      "paiement-depasse": "Favourable decisions whose duties were not paid within 15 working days: issue a reasoned rejection. No request is rejected without your decision."
     },
     "colonnes": {
       "numero": "Number",
@@ -1629,7 +1648,8 @@
       "au-parapheur": "No file for review",
       "conseil-ministres": "No file before the Council of Ministers",
       "decret": "No decree pending",
-      "notice": "No notice to issue"
+      "notice": "No notice to issue",
+      "paiement-depasse": "No overdue payment"
     },
     "fait": {
       "recevable": "Request {numero} declared admissible.",
@@ -1663,7 +1683,8 @@
         "au-parapheur": "Files for review",
         "conseil-ministres": "Files before the Council of Ministers",
         "decret": "Decrees pending",
-        "notice": "Notices to issue"
+        "notice": "Notices to issue",
+        "paiement-depasse": "Overdue payments"
       },
       "progression": "{titre}: {position} of {total}",
       "progressionHorsFile": "{titre}: {reste}",

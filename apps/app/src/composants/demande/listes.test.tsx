@@ -62,6 +62,7 @@ function demande(id: number, statut: string, numero: string | null): DemandeDto 
     avisARendreParMoi: false,
     sigle: "PEX",
     avancement: null,
+    delaiDroits: null,
   };
 }
 

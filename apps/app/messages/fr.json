@@ -511,7 +511,10 @@
     "delaiNonDemarre": "commence au paiement des frais",
     "delaiPauseDroits": "en pause dans l’attente du paiement des droits",
     "titrePresidentiel": "Titre attribué par décret présidentiel",
-    "noticeDelivree": "Notice d’enregistrement"
+    "noticeDelivree": "Notice d’enregistrement",
+    "droits": "Paiement des droits",
+    "droitsAvant": "avant le {date} · {jours, plural, =0 {dernier jour} one {il reste # jour ouvrable} other {il reste # jours ouvrables}}",
+    "droitsDepasse": "Délai de paiement dépassé : les droits étaient à payer avant le {date}"
   },
   "mesDemandes": {
     "titre": "Mes demandes",
@@ -1211,6 +1214,20 @@
         "decret": "Voir la copie du décret",
         "abrogation": "Voir la copie du décret d’abrogation"
       }
+    },
+    "rejetPaiement": {
+      "action": "Rejeter pour défaut de paiement…",
+      "titre": "Rejeter la demande {numero}",
+      "explication": "Les droits n’ont pas été payés avant le {date}, dernier jour du délai de 15 jours ouvrables. Le rejet est définitif et le demandeur en est informé avec votre motif.",
+      "motif": "Motif du rejet",
+      "aide": "Exemple : droits non payés dans le délai, aucun paiement annoncé. 10 caractères au moins.",
+      "apercu": "Aperçu : ce motif sera communiqué au demandeur",
+      "annuler": "Annuler",
+      "confirmer": "Rejeter la demande",
+      "enCours": "Rejet…",
+      "echec": "La demande n’a pas été rejetée",
+      "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
+      "succes": "Demande {numero} rejetée : le demandeur est informé du motif."
     }
   },
   "audit": {
@@ -1583,7 +1600,8 @@
       "au-parapheur": "Au parapheur",
       "conseil-ministres": "Conseil des ministres",
       "decret": "Décrets attendus",
-      "notice": "Notices à délivrer"
+      "notice": "Notices à délivrer",
+      "paiement-depasse": "Paiement dépassé"
     },
     "commencer": "{nombre, plural, one {Commencer le traitement (#)} other {Commencer le traitement (#)}}",
     "continuer": "{nombre, plural, one {Continuer : # dossier restant} other {Continuer : # dossiers restants}}",
@@ -1606,7 +1624,8 @@
       "au-parapheur": "Dossiers d’un document du Ministre ou du Président de la République, avec tous les avis requis : transmettez au signataire ou renvoyez au service instructeur.",
       "conseil-ministres": "Titres attribués par décret, transmis par le Secrétaire général : enregistrez la délibération du Conseil des ministres, ou le rejet motivé.",
       "decret": "Projets de décret adoptés en Conseil des ministres, et titres décidés avant le circuit du décret : enregistrez le décret, avec son numéro, sa date et sa copie.",
-      "notice": "Droits payés sur un titre attribué par décret : délivrez la notice d’enregistrement, scellée par le cachet de la plateforme."
+      "notice": "Droits payés sur un titre attribué par décret : délivrez la notice d’enregistrement, scellée par le cachet de la plateforme.",
+      "paiement-depasse": "Décisions favorables dont les droits n’ont pas été payés dans le délai de 15 jours ouvrables : prononcez le rejet motivé. Aucun dossier n’est rejeté sans votre décision."
     },
     "colonnes": {
       "numero": "Numéro",
@@ -1629,7 +1648,8 @@
       "au-parapheur": "Aucun dossier au parapheur",
       "conseil-ministres": "Aucun dossier au Conseil des ministres",
       "decret": "Aucun décret attendu",
-      "notice": "Aucune notice à délivrer"
+      "notice": "Aucune notice à délivrer",
+      "paiement-depasse": "Aucun délai de paiement dépassé"
     },
     "fait": {
       "recevable": "Demande {numero} déclarée recevable.",
@@ -1663,7 +1683,8 @@
         "au-parapheur": "Dossiers au parapheur",
         "conseil-ministres": "Dossiers au Conseil des ministres",
         "decret": "Décrets attendus",
-        "notice": "Notices à délivrer"
+        "notice": "Notices à délivrer",
+        "paiement-depasse": "Délais de paiement dépassés"
       },
       "progression": "{titre} : {position} sur {total}",
       "progressionHorsFile": "{titre} : {reste}",

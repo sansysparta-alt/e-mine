@@ -27,7 +27,7 @@ class TacheDelaisDroits {
   private static final Logger LOG = LoggerFactory.getLogger(TacheDelaisDroits.class);
 
   @Bean
-  RecurringTask<Void> tacheDelaisDroits(
+  RecurringTask<Void> tacheRecurrenteDelaisDroits(
       ServiceDelaiDroits service,
       @Value("${emine.droits.delais.intervalle:PT1H}") Duration intervalle) {
     return Tasks.recurring("delais-droits", FixedDelay.of(intervalle))

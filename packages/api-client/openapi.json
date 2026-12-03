@@ -1548,6 +1548,44 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/rejet-paiement-depasse" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Rejet motivé d'un dossier dont les droits ne sont pas payés dans le délai (guichet unique)",
+        "operationId" : "rejeterPaiementDepasse",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifRejetPaiementDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatRejetPaiementDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/recevabilite" : {
       "get" : {
         "tags" : [ "Instruction" ],
@@ -4313,6 +4351,23 @@
         },
         "required" : [ "etape", "total" ]
       },
+      "DelaiDroitsDemandeDto" : {
+        "type" : "object",
+        "properties" : {
+          "echeance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "joursOuvrablesRestants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "depasse" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "depasse", "echeance", "joursOuvrablesRestants" ]
+      },
       "DemandeDto" : {
         "type" : "object",
         "properties" : {
@@ -4424,6 +4479,13 @@
             "type" : "boolean",
             "description" : "L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3) ; faux quand l'action attendue est d'enregistrer l'avis des instances"
           },
+          "delaiDroits" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DelaiDroitsDemandeDto"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "avancement" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Avancement"
@@ -4432,7 +4494,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiDroits", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",
@@ -4677,6 +4739,31 @@
         },
         "required" : [ "dateEffet" ]
       },
+      "JourFerieSaisiDto" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelleFr" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "date", "libelleEn", "libelleFr", "source" ]
+      },
       "PropositionRegleDelaiDto" : {
         "type" : "object",
         "properties" : {
@@ -4702,6 +4789,26 @@
             "maximum" : 30,
             "minimum" : 0
           },
+          "delaiDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 90,
+            "minimum" : 1
+          },
+          "rappelDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 30,
+            "minimum" : 1
+          },
+          "joursFeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourFerieSaisiDto"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
           "dateEffet" : {
             "type" : "string",
             "format" : "date"
@@ -4712,7 +4819,7 @@
             "minLength" : 10
           }
         },
-        "required" : [ "dateEffet", "depart", "motif", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
+        "required" : [ "dateEffet", "delaiDroitsJours", "depart", "joursFeries", "motif", "pauseComplement", "pauseDroits", "rappelDroitsJours", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "VersionProposeeDto" : {
         "type" : "object",
@@ -5305,6 +5412,29 @@
         "required" : [ "motif" ]
       },
       "ResultatTitrePresidentielDto" : {
+        "type" : "object",
+        "properties" : {
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "demandeId", "statut" ]
+      },
+      "MotifRejetPaiementDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "motif" ]
+      },
+      "ResultatRejetPaiementDto" : {
         "type" : "object",
         "properties" : {
           "demandeId" : {
@@ -6553,6 +6683,34 @@
         },
         "required" : [ "enVigueur", "peutDecider", "peutProposer", "versions" ]
       },
+      "JourFerieDto" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelleFr" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "aConfirmer" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aConfirmer", "date", "libelleEn", "libelleFr", "source" ]
+      },
       "ParametresDelaiDto" : {
         "type" : "object",
         "properties" : {
@@ -6577,9 +6735,23 @@
             "format" : "int32",
             "maximum" : 30,
             "minimum" : 0
+          },
+          "delaiDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "rappelDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "joursFeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourFerieDto"
+            }
           }
         },
-        "required" : [ "depart", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
+        "required" : [ "delaiDroitsJours", "depart", "joursFeries", "pauseComplement", "pauseDroits", "rappelDroitsJours", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "VersionRegleDelaiDto" : {
         "type" : "object",
@@ -8213,7 +8385,7 @@
             }
           },
           "parametresDelai" : {
-            "$ref" : "#/components/schemas/ParametresDelaiDto"
+            "$ref" : "#/components/schemas/ParametresDelaiIndicateursDto"
           }
         },
         "required" : [ "bloques", "complementsAttendus", "debut", "delaiMoyenJours", "delivrees", "delivreesDansLeDelai", "enRetard", "encaissementsGnf", "fin", "fraisAttendus", "parDocument", "parametresDelai", "periode", "procheDepassement", "rejetees", "tauxDansLeDelai", "traitesAujourdhui" ]
@@ -8262,6 +8434,30 @@
           }
         },
         "required" : [ "code", "delaiJours", "delaiMoyenJours", "delivrees", "delivreesDansLeDelai", "enCours", "enRetard", "encaissementsGnf", "rejetees", "tauxDansLeDelai" ]
+      },
+      "ParametresDelaiIndicateursDto" : {
+        "type" : "object",
+        "properties" : {
+          "depart" : {
+            "type" : "string",
+            "enum" : [ "paiement_frais", "depot" ]
+          },
+          "pauseComplement" : {
+            "type" : "boolean"
+          },
+          "pauseDroits" : {
+            "type" : "boolean"
+          },
+          "seuilProchePourcent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilProcheMinJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "depart", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "ActiviteMensuelleDto" : {
         "type" : "object",

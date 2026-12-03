@@ -63,6 +63,7 @@ function demande(partiel: Partial<DemandeDto> = {}): DemandeDto {
     enRetard: false,
     joursRestants: null,
     procheDepassement: false,
+    delaiDroits: null,
     delaiSuspendu: false,
     motifSuspension: null,
     delaiDemarre: true,

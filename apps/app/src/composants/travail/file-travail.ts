@@ -18,6 +18,8 @@ export const CLES_GROUPE = [
   "conseil-ministres",
   "decret",
   "notice",
+  // US-02.16 : droits non payés dans le délai (guichet unique, CPDM), rejet motivé.
+  "paiement-depasse",
 ] as const;
 export type CleGroupe = (typeof CLES_GROUPE)[number];
 
@@ -64,6 +66,8 @@ const CLES_AGENT: readonly string[] = [
   "conseil-ministres",
   "decret",
   "notice",
+  // US-02.16 : délai de paiement des droits dépassé (guichet unique).
+  "paiement-depasse",
 ];
 
 /**
