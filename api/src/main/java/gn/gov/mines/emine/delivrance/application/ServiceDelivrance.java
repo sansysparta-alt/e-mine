@@ -1,5 +1,6 @@
 package gn.gov.mines.emine.delivrance.application;
 
+import gn.gov.mines.emine.auth.Permission;
 import gn.gov.mines.emine.auth.UtilisateurConnecte;
 import gn.gov.mines.emine.auth.UtilisateurCourant;
 import gn.gov.mines.emine.catalogue.Catalogue;
@@ -86,21 +87,34 @@ public class ServiceDelivrance {
    * @param aDelivrer la demande est prête (droits payés)
    * @param peutDelivrer l'utilisateur est le signataire du catalogue et la demande est prête
    * @param signataire libellé du signataire du catalogue
+   * @param notice titre attribué par décret présidentiel (US-02.12) : le document délivré est la
+   *     notice d'enregistrement du titre, établie par le service qui porte le signataire (CPDM) et
+   *     scellée par le cachet électronique de la plateforme
    */
-  public record EtatDelivrance(boolean aDelivrer, boolean peutDelivrer, String signataire) {}
+  public record EtatDelivrance(
+      boolean aDelivrer, boolean peutDelivrer, String signataire, boolean notice) {}
 
   @Transactional(readOnly = true)
   public EtatDelivrance etat(long demandeId) {
     DemandeResume demande = demande(demandeId);
     TypeDocument type = type(demande);
     boolean aDelivrer = "droits_payes".equals(demande.statut());
-    boolean signataire =
-        utilisateurCourant
-            .get()
-            .map(u -> type.signataireProfil().equals(u.profilCode()))
-            .orElse(false);
-    return new EtatDelivrance(aDelivrer, aDelivrer && signataire, type.signataire());
+    boolean notice = registre.decretRequis(demandeId);
+    boolean autorise = utilisateurCourant.get().map(u -> autorise(u, type, notice)).orElse(false);
+    return new EtatDelivrance(aDelivrer, aDelivrer && autorise, type.signataire(), notice);
   }
+
+  /**
+   * Qui délivre : le signataire du catalogue (droit « signer ») ; pour une notice, un agent du
+   * profil qui porte le signataire présidentiel (droit « instruire », D4).
+   */
+  private static boolean autorise(UtilisateurConnecte u, TypeDocument type, boolean notice) {
+    return type.signataireProfil().equals(u.profilCode())
+        && u.peut(notice ? Permission.INSTRUIRE : Permission.SIGNER);
+  }
+
+  /** Nom porté par une notice et son scellé : jamais le nom d'une personne (US-02.12). */
+  static final String CACHET_PLATEFORME = DelivranceRepository.CACHET_PLATEFORME;
 
   /**
    * Signe et délivre : DEM-008 si l'utilisateur n'est pas le signataire du catalogue, DEM-001 si la
@@ -112,8 +126,14 @@ public class ServiceDelivrance {
     UtilisateurConnecte moi = moi();
     DemandeResume demande = demande(demandeId);
     TypeDocument type = type(demande);
-    if (!type.signataireProfil().equals(moi.profilCode())) {
+    boolean notice = registre.decretRequis(demandeId);
+    if (!autorise(moi, type, notice)) {
       throw new ErreurMetier(CodeErreur.DEM_008, Map.of("signataire", type.signataire()));
+    }
+    java.util.Optional<DelivranceRepository.DecretEnregistre> decret =
+        notice ? registre.decret(demandeId) : java.util.Optional.empty();
+    if (notice && decret.isEmpty()) {
+      throw new ErreurMetier(CodeErreur.DEM_001, Map.of("id", demandeId));
     }
     // Verrou et contrôle de la transition d'abord : une seconde délivrance s'arrête ici.
     if (registre.passerADelivree(demandeId) == 0) {
@@ -126,11 +146,21 @@ public class ServiceDelivrance {
         registre
             .decisionFavorable(demandeId)
             .orElseThrow(() -> new ErreurMetier(CodeErreur.DEM_001, Map.of("id", demandeId)));
-    String signataireNom = (moi.prenom() + " " + moi.nom()).strip();
+    // Notice : scellée par le cachet de la plateforme, jamais au nom du Président ni de l'agent ;
+    // la durée du titre court depuis la date du décret (L7-Q6).
+    String signataireNom = notice ? CACHET_PLATEFORME : (moi.prenom() + " " + moi.nom()).strip();
     java.time.Instant delivreLe = horloge.instant();
+    java.time.Instant debutValidite =
+        decret
+            .map(
+                d ->
+                    d.date()
+                        .atStartOfDay(gn.gov.mines.emine.delivrance.domaine.RegleValidite.CONAKRY)
+                        .toInstant())
+            .orElse(delivreLe);
     java.time.LocalDate valideJusquAu =
         gn.gov.mines.emine.delivrance.domaine.RegleValidite.finDeValidite(
-            delivreLe, type.dureeValiditeMois());
+            debutValidite, type.dureeValiditeMois());
     byte[] pdf =
         generateur.generer(
             new ContenuDocument(
@@ -147,12 +177,20 @@ public class ServiceDelivrance {
                 delivreLe,
                 proprietes.urlVerification(code),
                 code,
-                valideJusquAu));
+                valideJusquAu,
+                decret.map(DelivranceRepository.DecretEnregistre::numero).orElse(null),
+                decret.map(DelivranceRepository.DecretEnregistre::date).orElse(null),
+                decret.map(DelivranceRepository.DecretEnregistre::copieSha256).orElse(null)));
     DocumentSigne signe;
     try {
       signe =
           signature.signer(
-              pdf, new Signataire(signataireNom, "Délivrance du document " + numero, null));
+              pdf,
+              new Signataire(
+                  signataireNom,
+                  (notice ? "Notice d'enregistrement du titre " : "Délivrance du document ")
+                      + numero,
+                  null));
     } catch (SignatureIndisponible e) {
       LOG.error("Délivrance de la demande {} impossible : {}", demandeId, e.getMessage());
       throw new ErreurMetier(CodeErreur.DOC_004, Map.of("id", demandeId));
@@ -168,7 +206,10 @@ public class ServiceDelivrance {
         type.id(),
         demandeId,
         moi.id(),
-        signe.niveau() + ";certificat-sha256=" + signe.empreinteCertificat(),
+        signe.niveau()
+            + ";certificat-sha256="
+            + signe.empreinteCertificat()
+            + (notice ? DelivranceRepository.MARQUE_CACHET : ""),
         signe.signeLe(),
         empreinte,
         code,
@@ -183,6 +224,11 @@ public class ServiceDelivrance {
    */
   @Transactional
   public DocumentDelivre revoquer(long demandeId, String motif) {
+    // Titre attribué par décret : jamais annulé par la plateforme, seul le décret d'abrogation
+    // enregistré par la CPDM le rend non valide (V1-11, US-02.12) ; la base le contrôle aussi.
+    if (registre.decretRequis(demandeId)) {
+      throw new ErreurMetier(CodeErreur.DOC_013, Map.of("id", demandeId));
+    }
     // Seul le signataire du document l'annule (V1-11) ; la base le contrôle aussi (V35).
     if (!signalements.estSignataire(demandeId)) {
       throw new ErreurMetier(CodeErreur.PERM_001, Map.of("action", "revocation"));

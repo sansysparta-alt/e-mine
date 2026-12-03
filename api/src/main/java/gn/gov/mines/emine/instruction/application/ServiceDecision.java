@@ -10,6 +10,7 @@ import gn.gov.mines.emine.instruction.domaine.DecisionRendue;
 import gn.gov.mines.emine.instruction.domaine.RegleDecision;
 import gn.gov.mines.emine.instruction.domaine.RegleMotif;
 import gn.gov.mines.emine.instruction.infrastructure.InstructionRepository;
+import gn.gov.mines.emine.instruction.infrastructure.TitrePresidentielRepository;
 import gn.gov.mines.emine.shared.erreur.CodeErreur;
 import gn.gov.mines.emine.shared.erreur.ErreurMetier;
 import gn.gov.mines.emine.shared.jooq.enums.StatutDemande;
@@ -33,13 +34,16 @@ public class ServiceDecision {
   private final InstructionRepository instruction;
   private final UtilisateurCourant utilisateurCourant;
   private final ServiceCircuitInstances circuit;
+  private final TitrePresidentielRepository titres;
 
   public ServiceDecision(
       Demandes demandes,
       Catalogue catalogue,
       InstructionRepository instruction,
       UtilisateurCourant utilisateurCourant,
-      ServiceCircuitInstances circuit) {
+      ServiceCircuitInstances circuit,
+      TitrePresidentielRepository titres) {
+    this.titres = titres;
     this.demandes = demandes;
     this.catalogue = catalogue;
     this.instruction = instruction;
@@ -58,6 +62,8 @@ public class ServiceDecision {
    * @param decision dernière décision rendue, s'il y en a une
    * @param favorablePossible faux si un avis conforme est défavorable (Comité technique des titres)
    *     : seul le rejet motivé reste possible
+   * @param parDecret titre attribué par décret présidentiel (US-02.12) : la décision est
+   *     l'enregistrement du décret par la CPDM, jamais une décision rendue ici
    */
   public record EtatDecision(
       boolean aDecider,
@@ -66,7 +72,8 @@ public class ServiceDecision {
       boolean peutDecider,
       Optional<Long> droitsGnf,
       Optional<DecisionRendue> decision,
-      boolean favorablePossible) {}
+      boolean favorablePossible,
+      boolean parDecret) {}
 
   @Transactional(readOnly = true)
   public EtatDecision etat(long id) {
@@ -76,6 +83,7 @@ public class ServiceDecision {
     boolean aDecider =
         RegleDecision.aDecider(demande.statut(), !type.avisRequis().isEmpty())
             && etatCircuit.pretPourLaDecision();
+    boolean parDecret = titres.decretRequis(id);
     boolean signataire =
         utilisateurCourant
             .get()
@@ -85,10 +93,11 @@ public class ServiceDecision {
         aDecider,
         type.signataire(),
         type.signataireProfil(),
-        aDecider && signataire,
+        aDecider && signataire && !parDecret,
         Optional.ofNullable(type.tarifs().droitsGnf()),
         instruction.derniereDecision(id),
-        !etatCircuit.avisConformeDefavorable());
+        !etatCircuit.avisConformeDefavorable(),
+        parDecret);
   }
 
   /**
@@ -111,6 +120,10 @@ public class ServiceDecision {
     TypeDocument type = type(demande);
     if (!RegleDecision.estSignataire(moi.profilCode(), type.signataireProfil())) {
       throw new ErreurMetier(CodeErreur.DEM_008, Map.of("signataire", type.signataire()));
+    }
+    // US-02.12 : un titre présidentiel est attribué par décret, enregistré par la CPDM (V55).
+    if (titres.decretRequis(id)) {
+      throw new ErreurMetier(CodeErreur.DEM_018, Map.of("id", id));
     }
     if (!RegleDecision.aDecider(demande.statut(), !type.avisRequis().isEmpty())) {
       throw new ErreurMetier(

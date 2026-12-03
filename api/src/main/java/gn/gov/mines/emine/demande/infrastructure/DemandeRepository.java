@@ -1,5 +1,6 @@
 package gn.gov.mines.emine.demande.infrastructure;
 
+import static gn.gov.mines.emine.shared.jooq.Tables.ACTE_PRESIDENTIEL;
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_DECISION;
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_INSTANCE;
 import static gn.gov.mines.emine.shared.jooq.Tables.COMPLEMENT;
@@ -15,6 +16,7 @@ import static gn.gov.mines.emine.shared.jooq.Tables.PREFECTURE;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
 import static gn.gov.mines.emine.shared.jooq.Tables.SERVICE_INSTRUCTEUR;
 import static gn.gov.mines.emine.shared.jooq.Tables.SUBSTANCE;
+import static gn.gov.mines.emine.shared.jooq.Tables.TITRE_SIGNATAIRE;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
@@ -278,8 +280,9 @@ public class DemandeRepository {
                           .join(PROFIL)
                           .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
                           .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))
-                          .and(DSL.cardinality(VERSION_DOCUMENT.AVIS_INSTANCES).gt(0))
                           .and(PROFIL.CODE.eq(profilCode))))
+              // Avis manquants (fiche avec instances), ou renvoi du Secrétaire général, avec ou
+              // sans instance consultée (V55).
               .and(
                   DSL.not(VISA_TRANSMIS)
                       .and(AVIS_INSTANCE_MANQUANT)
@@ -291,20 +294,24 @@ public class DemandeRepository {
               .and(DSL.not(AVIS_INSTANCE_MANQUANT))
               .and(DSL.not(VISA_TRANSMIS))
               .and(DSL.not(RENVOI_EN_COURS));
-      case A_DECIDER ->
+      // Avis des instances enregistrés et, s'il est requis, visa du SG (US-02.13) ; un titre
+      // attribué par décret passe par le Conseil des ministres et le décret (US-02.12, V55).
+      case A_DECIDER -> PRET_POUR_DECISION.and(signataire).and(DSL.not(DECRET_REQUIS));
+      case CONSEIL_MINISTRES ->
+          PRET_POUR_DECISION
+              .and(signataire)
+              .and(DECRET_REQUIS)
+              .and(DSL.not(CONSEIL_ENREGISTRE));
+      case DECRET ->
+          PRET_POUR_DECISION.and(signataire).and(DECRET_REQUIS).and(CONSEIL_ENREGISTRE);
+      case A_SIGNER ->
           DEMANDE
               .STATUT
-              .eq(StatutDemande.avis_rendu)
-              .or(
-                  DEMANDE
-                      .STATUT
-                      .eq(StatutDemande.recevable)
-                      .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)))
+              .eq(StatutDemande.droits_payes)
               .and(signataire)
-              // Avis des instances enregistrés et, s'il est requis, visa du SG (US-02.13).
-              .and(DSL.not(AVIS_INSTANCE_MANQUANT))
-              .and(DSL.not(VISA_REQUIS_FICHE).or(VISA_TRANSMIS));
-      case A_SIGNER -> DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire);
+              .and(DSL.not(DECRET_REQUIS));
+      case NOTICE ->
+          DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire).and(DECRET_REQUIS);
     };
   }
 
@@ -825,6 +832,33 @@ public class DemandeRepository {
                   .eq(StatutDemande.recevable)
                   .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)));
 
+  /**
+   * Titre attribué par décret présidentiel : le signataire de la fiche du dépôt est le Président de
+   * la République (V55, {@code fn_decret_requis}).
+   */
+  static final Condition DECRET_REQUIS =
+      DSL.condition(Routines.fnDecretRequis(DEMANDE.ID).isTrue());
+
+  static final Field<Boolean> DECRET_REQUIS_CHAMP =
+      DSL.field(DECRET_REQUIS).as("decret_requis");
+
+  /** Délibération du Conseil des ministres enregistrée (V55). */
+  static final Condition CONSEIL_ENREGISTRE =
+      DSL.exists(
+          DSL.selectOne()
+              .from(ACTE_PRESIDENTIEL)
+              .where(ACTE_PRESIDENTIEL.DEMANDE_ID.eq(DEMANDE.ID))
+              .and(ACTE_PRESIDENTIEL.NATURE.eq("conseil_ministres")));
+
+  /**
+   * Prête pour la décision : décision attendue, avis des instances enregistrés et, s'il est requis,
+   * dossier transmis par le Secrétaire général (même règle que {@code fn_files_demande}, V55).
+   */
+  static final Condition PRET_POUR_DECISION =
+      ATTEND_DECISION
+          .and(DSL.not(AVIS_INSTANCE_MANQUANT))
+          .and(DSL.not(VISA_REQUIS_FICHE).or(VISA_TRANSMIS));
+
   /** La fiche du dépôt demande des avis techniques (V18, {@code fn_avis_requis}). */
   static final Field<Boolean> AVIS_REQUIS =
       DSL.field(DSL.cardinality(PROFILS_AVIS_REQUIS).gt(0)).as("avis_requis");
@@ -947,6 +981,7 @@ public class DemandeRepository {
             AVIS_REQUIS,
             INSTANCES_REQUISES,
             VISA_REQUIS,
+            DECRET_REQUIS_CHAMP,
             CIRCUIT_EN_COURS,
             AVIS_CONFORME_DEFAVORABLE)
         .from(DEMANDE)
@@ -1011,6 +1046,8 @@ public class DemandeRepository {
         Boolean.TRUE.equals(r.get(VISA_REQUIS)),
         r.get(CIRCUIT_EN_COURS),
         null,
+        null,
+        Boolean.TRUE.equals(r.get(DECRET_REQUIS_CHAMP)),
         null);
   }
 
@@ -1022,6 +1059,21 @@ public class DemandeRepository {
             .join(PROFIL)
             .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
             .where(PROFIL.CODE.eq(profilCode)));
+  }
+
+  /**
+   * Le profil porte un signataire dont les titres sont attribués par décret présidentiel (CPDM
+   * pour le Président de la République, V55) : il enregistre le Conseil des ministres, le décret
+   * et délivre la notice.
+   */
+  public boolean portePresidentiel(String profilCode) {
+    return dsl.fetchExists(
+        DSL.selectOne()
+            .from(TITRE_SIGNATAIRE)
+            .join(PROFIL)
+            .on(PROFIL.ID.eq(TITRE_SIGNATAIRE.PROFIL_ID))
+            .where(PROFIL.CODE.eq(profilCode))
+            .and(TITRE_SIGNATAIRE.DECRET_PRESIDENTIEL.isTrue()));
   }
 
   private static int passages(Record r) {

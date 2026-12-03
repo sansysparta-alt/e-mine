@@ -307,6 +307,140 @@ class NotificationsAgentsTest extends TestIntegration {
   }
 
   /**
+   * US-02.12 : titre attribué par décret présidentiel. Le signataire « Président de la République »
+   * est porté par la CPDM, qui n'a pas le droit de signer : elle est prévenue, à chaque passage,
+   * de l'acte à enregistrer (Conseil des ministres, décret) puis de la notice à délivrer ; jamais
+   * l'auteur de l'action.
+   */
+  @Test
+  void laCpdmEstPrevenueDesActesPresidentielsAEnregistrer() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    DemandesDeTest.changerStatut(id, "recevable");
+    DemandesDeTest.avisTechniquesRendus(id);
+    DemandesDeTest.avisInstances(id, true);
+    mvc.perform(post("/api/v1/demandes/" + id + "/parapheur/transmission").with(sg()))
+        .andExpect(status().isNoContent());
+    assertThat(dansLaFile(id, "conseil-ministres", "GUICHET")).isTrue();
+    assertThat(dansLaFile(id, "a-decider", "GUICHET")).isFalse();
+    assertThat(recues(GUICHET, id, "CONSEIL_MINISTRES_A_ENREGISTRER")).isEqualTo(1);
+    assertThat(recues(GUICHET, id, "DOSSIER_TRANSMIS")).isZero();
+    mvc.perform(get("/api/v1/notifications").with(guichet()))
+        .andExpect(
+            jsonPath(
+                textes("CONSEIL_MINISTRES_A_ENREGISTRER", id),
+                hasItem(
+                    startsWith(
+                        "À faire\u00a0: enregistrer la délibération du Conseil des ministres"))));
+
+    // Délibération enregistrée par la CPDM : le dossier passe dans la file du décret ; l'auteur
+    // n'est pas prévenu de sa propre action, l'action précédente est « Traitée ».
+    mvc.perform(
+            multipart("/api/v1/demandes/" + id + "/titre-presidentiel/conseil-ministres")
+                .param("adopte", "true")
+                .param("dateActe", AUJOURDHUI.toString())
+                .param("motif", "Projet de décret adopté en Conseil des ministres.")
+                .file(new MockMultipartFile("fichier", "cm.pdf", "application/pdf", PDF))
+                .with(guichet()))
+        .andExpect(status().isCreated());
+    assertThat(dansLaFile(id, "decret", "GUICHET")).isTrue();
+    assertThat(recues(GUICHET, id, "DECRET_A_ENREGISTRER")).isZero();
+    mvc.perform(get("/api/v1/notifications").with(guichet()))
+        .andExpect(
+            jsonPath(
+                textes("CONSEIL_MINISTRES_A_ENREGISTRER", id), everyItem(startsWith(TRAITE))));
+
+    // Décret puis droits payés (paiement confirmé hors de la CPDM) : la notice est à délivrer.
+    mvc.perform(
+            multipart("/api/v1/demandes/" + id + "/titre-presidentiel/decret")
+                .param("numero", "D/2026/" + id + "/PRG/SGG")
+                .param("dateActe", AUJOURDHUI.toString())
+                .file(new MockMultipartFile("fichier", "decret.pdf", "application/pdf", PDF))
+                .with(guichet()))
+        .andExpect(status().isOk());
+    if ("decision".equals(DemandesDeTest.statutEtMotif(id)[0])) {
+      DemandesDeTest.payer(id, "DROITS", 1_000_000);
+    }
+    assertThat(dansLaFile(id, "notice", "GUICHET")).isTrue();
+    assertThat(dansLaFile(id, "a-signer", "GUICHET")).isFalse();
+    assertThat(recues(GUICHET, id, "NOTICE_A_DELIVRER")).isEqualTo(1);
+    assertThat(modelesRecus(INVESTISSEUR, id)).doesNotContainAnyElementsOf(agents());
+  }
+
+  /**
+   * Point ouvert (c) d'US-07.8 : renvoi du Secrétaire général sur une fiche avec parapheur mais
+   * sans instance consultée. Le dossier revient dans la file du service instructeur, qui est
+   * prévenu avec le motif et le présente de nouveau.
+   */
+  @Test
+  void unRenvoiSurUneFicheSansInstanceRevientAuServiceInstructeur() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 1_000_000);
+    DemandesDeTest.changerStatut(id, "recevable");
+    DemandesDeTest.avisTechniquesRendus(id);
+    ficheSansInstanceAvecParapheur(id);
+    assertThat(dansLaFile(id, "au-parapheur", "SECRETAIRE_GENERAL")).isTrue();
+
+    mvc.perform(
+            post("/api/v1/demandes/" + id + "/parapheur/renvoi")
+                .with(sg())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"motif\":\"Pièce du dossier technique à compléter.\"}"))
+        .andExpect(status().isNoContent());
+    assertThat(dansLaFile(id, "avis-instances", "GUICHET")).isTrue();
+    assertThat(recues(GUICHET, id, "DOSSIER_RENVOYE")).isEqualTo(1);
+    mvc.perform(get("/api/v1/demandes/" + id).with(guichet()))
+        .andExpect(jsonPath("$.etapeCircuit").value("renvoi"))
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
+    mvc.perform(get("/api/v1/demandes/" + id + "/circuit").with(guichet()))
+        .andExpect(jsonPath("$.instances").isEmpty())
+        .andExpect(jsonPath("$.peutPresenter").value(true));
+    mvc.perform(post("/api/v1/demandes/" + id + "/parapheur/presentation").with(guichet()))
+        .andExpect(status().isNoContent());
+    assertThat(recues(SECRETAIRE_GENERAL, id, "DOSSIER_AU_PARAPHEUR")).isEqualTo(2);
+  }
+
+  /**
+   * Fiche du dépôt sans instance consultée mais avec parapheur (l'administrateur aurait retiré
+   * toutes les instances d'une fiche du Ministre) : copie de la version du dépôt, posée en
+   * propriétaire pour ce seul dossier ; la fiche en vigueur ne change pas (L-20).
+   */
+  private static void ficheSansInstanceAvecParapheur(long demande) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
+      c.setAutoCommit(false);
+      try (var st = c.createStatement()) {
+        st.execute(
+            "CREATE TEMPORARY TABLE v_copie ON COMMIT DROP AS SELECT v.* FROM version_document v"
+                + " JOIN demande d ON d.version_document_id = v.id WHERE d.id = "
+                + demande);
+        st.execute(
+            "UPDATE v_copie SET id = (SELECT max(id) + 1000 FROM version_document),"
+                + " numero = (SELECT max(x.numero) + 100 FROM version_document x"
+                + " WHERE x.type_document_id = v_copie.type_document_id),"
+                + " statut = 'remplacee', avis_instances = '{}', visa_secretaire_general = true");
+        st.execute("ALTER TABLE version_document DISABLE TRIGGER USER");
+        st.execute("INSERT INTO version_document OVERRIDING SYSTEM VALUE SELECT * FROM v_copie");
+        st.execute("ALTER TABLE version_document ENABLE TRIGGER USER");
+        st.execute("ALTER TABLE demande DISABLE TRIGGER trg_demande_avant");
+        st.execute(
+            "UPDATE demande SET version_document_id = (SELECT id FROM v_copie) WHERE id = "
+                + demande);
+        st.execute("ALTER TABLE demande ENABLE TRIGGER trg_demande_avant");
+        c.commit();
+      } catch (SQLException e) {
+        c.rollback();
+        throw e;
+      }
+    }
+    // Les files du dossier se recalculent au prochain passage : un changement de statut neutre
+    // n'existe pas, on les recalcule comme la tâche horaire (fonction réservée aux triggers).
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement()) {
+      st.execute("SELECT fn_actualiser_files(" + demande + ")");
+    }
+  }
+
+  /**
    * Deux files au même passage pour le même profil (DNM, service instructeur d'une fiche qui
    * demande aussi son avis technique) : une seule notification, qui annonce les deux actions.
    */
@@ -417,7 +551,7 @@ class NotificationsAgentsTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 "$[?(@.modele == 'DECISION_ATTENDUE')].libelleFr", hasItem("Décision à signer")))
-        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(12)))
+        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(15)))
         // Ordre du circuit du Ministère (V54), libellés alignés sur les titres reçus.
         .andExpect(
             jsonPath(
@@ -431,8 +565,11 @@ class NotificationsAgentsTest extends TestIntegration {
                     "DOSSIER_AU_PARAPHEUR",
                     "DOSSIER_RENVOYE",
                     "DOSSIER_TRANSMIS",
+                    "CONSEIL_MINISTRES_A_ENREGISTRER",
+                    "DECRET_A_ENREGISTRER",
                     "DECISION_ATTENDUE",
                     "DOCUMENT_A_SIGNER",
+                    "NOTICE_A_DELIVRER",
                     "REMBOURSEMENT_VALIDE",
                     "REMBOURSEMENT_REFUSE")))
         .andExpect(

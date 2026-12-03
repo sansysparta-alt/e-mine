@@ -50,16 +50,17 @@ class DelivranceController {
       summary = "La demande est-elle prête, et l'utilisateur peut-il signer et délivrer ?")
   EtatDelivranceDto etat(@PathVariable long id) {
     EtatDelivrance e = service.etat(id);
-    return new EtatDelivranceDto(e.aDelivrer(), e.peutDelivrer(), e.signataire());
+    return new EtatDelivranceDto(e.aDelivrer(), e.peutDelivrer(), e.signataire(), e.notice());
   }
 
   @PostMapping("/delivrance")
-  @PreAuthorize("hasAuthority('PERM_SIGNER')")
+  @PreAuthorize("hasAnyAuthority('PERM_SIGNER', 'PERM_INSTRUIRE')")
   @Operation(
       operationId = "delivrer",
       summary =
           "Signer et délivrer : PDF/A avec QR, signature PAdES, archivage, registre, demande"
-              + " délivrée")
+              + " délivrée ; pour un titre attribué par décret, notice d'enregistrement scellée"
+              + " par le cachet de la plateforme (CPDM)")
   DocumentDelivreDto delivrer(@PathVariable long id) {
     return dto(service.delivrer(id));
   }
@@ -137,8 +138,11 @@ class DelivranceController {
    * État de la délivrance.
    *
    * @param signataire libellé du signataire du catalogue (D4)
+   * @param notice titre attribué par décret présidentiel : la CPDM délivre la notice
+   *     d'enregistrement du titre, scellée par le cachet de la plateforme (US-02.12)
    */
-  record EtatDelivranceDto(boolean aDelivrer, boolean peutDelivrer, String signataire) {}
+  record EtatDelivranceDto(
+      boolean aDelivrer, boolean peutDelivrer, String signataire, boolean notice) {}
 
   /**
    * Document délivré.

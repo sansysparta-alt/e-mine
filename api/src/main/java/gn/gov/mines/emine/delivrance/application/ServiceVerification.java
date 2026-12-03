@@ -41,6 +41,8 @@ public class ServiceVerification {
    * @param valableJusquAu dernier jour de validité (US-02.14), {@code null} si la durée est à
    *     confirmer
    * @param expire document authentique dont la date de validité est passée
+   * @param decret titre attribué par décret présidentiel : décret d'attribution et, s'il y en a
+   *     un, d'abrogation (numéros et dates, actes publics ; US-02.12)
    */
   public record Verification(
       boolean authentique,
@@ -52,7 +54,10 @@ public class ServiceVerification {
       String signataire,
       String empreinteSha256,
       java.time.LocalDate valableJusquAu,
-      boolean expire) {}
+      boolean expire,
+      java.util.Optional<gn.gov.mines.emine.delivrance.infrastructure.DelivranceRepository
+              .DecretsDuDocument>
+          decret) {}
 
   /** DOC-007 si le code est mal formé ou inconnu (même réponse dans les deux cas). */
   @Transactional(readOnly = true)
@@ -76,7 +81,8 @@ public class ServiceVerification {
         fin,
         d.valide()
             && gn.gov.mines.emine.delivrance.domaine.RegleValidite.expire(
-                fin, java.time.Instant.now()));
+                fin, java.time.Instant.now()),
+        registre.decretsDuDocument(normalise));
   }
 
   private static ErreurMetier introuvable() {

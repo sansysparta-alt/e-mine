@@ -46,8 +46,24 @@ public enum GroupeATraiter {
    * dossier transmis par le Secrétaire général ; ou demande recevable d'un document sans avis).
    */
   A_DECIDER("a-decider"),
+  /**
+   * Titre attribué par décret présidentiel (PEI, PESI, CM) : le service qui porte le signataire au
+   * catalogue (CPDM) enregistre la délibération du Conseil des ministres, une fois le dossier
+   * transmis par le Secrétaire général (US-02.12).
+   */
+  CONSEIL_MINISTRES("conseil-ministres"),
+  /**
+   * Titre attribué par décret présidentiel : décret à enregistrer après une délibération adoptée,
+   * ou rejet motivé à prononcer si le projet n'a pas été adopté (US-02.12).
+   */
+  DECRET("decret"),
   /** Signataire du catalogue : document à signer et délivrer (droits payés). */
-  A_SIGNER("a-signer");
+  A_SIGNER("a-signer"),
+  /**
+   * Titre attribué par décret présidentiel : notice d'enregistrement du titre à établir et délivrer
+   * (droits payés), scellée par le cachet électronique de la plateforme (US-02.12).
+   */
+  NOTICE("notice");
 
   private final String cle;
 

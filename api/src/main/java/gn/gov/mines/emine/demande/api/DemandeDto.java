@@ -67,11 +67,13 @@ record DemandeDto(
         boolean documentRevoque,
     @Schema(
             nullable = true,
-            allowableValues = {"avis-instances", "renvoi", "visa"},
+            allowableValues = {"avis-instances", "renvoi", "visa", "conseil-ministres", "decret"},
             description =
                 "Demande qui attend la décision (US-02.13) : avis des instances consultées à"
                     + " enregistrer, dossier renvoyé par le Secrétaire général au service"
-                    + " instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon")
+                    + " instructeur, ou dossier au parapheur du Secrétaire général ; titre"
+                    + " attribué par décret (US-02.12) : délibération du Conseil des ministres,"
+                    + " puis décret à enregistrer ; absent sinon")
         String etapeCircuit,
     @Schema(
             description =

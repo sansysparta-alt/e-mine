@@ -1,8 +1,10 @@
 package gn.gov.mines.emine.delivrance.infrastructure;
 
+import static gn.gov.mines.emine.shared.jooq.Tables.ACTE_PRESIDENTIEL;
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_DECISION;
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.DOCUMENT_DELIVRE;
+import static gn.gov.mines.emine.shared.jooq.Tables.PIECE_JOINTE;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 
@@ -232,6 +234,53 @@ public class DelivranceRepository {
   /** Date et observations de la décision favorable. */
   public record DecisionFavorable(Instant le, String observations) {}
 
+  /**
+   * Décret présidentiel enregistré par la CPDM (US-02.12, V55).
+   *
+   * @param copieSha256 empreinte de la copie du décret signé, jointe au registre
+   */
+  public record DecretEnregistre(
+      String numero, java.time.LocalDate date, String copieSha256) {}
+
+  /** Le titre de la demande est attribué par décret présidentiel (fiche du dépôt, V55). */
+  public boolean decretRequis(long demandeId) {
+    return Boolean.TRUE.equals(
+        dsl.select(gn.gov.mines.emine.shared.jooq.Routines.fnDecretRequis(demandeId))
+            .fetchOne(0, Boolean.class));
+  }
+
+  /** Décret présidentiel enregistré pour la demande (profils internes, RLS). */
+  public Optional<DecretEnregistre> decret(long demandeId) {
+    return dsl.select(ACTE_PRESIDENTIEL.NUMERO, ACTE_PRESIDENTIEL.DATE_ACTE, PIECE_JOINTE.EMPREINTE_SHA256)
+        .from(ACTE_PRESIDENTIEL)
+        .join(PIECE_JOINTE)
+        .on(PIECE_JOINTE.ID.eq(ACTE_PRESIDENTIEL.PIECE_JOINTE_ID))
+        .where(ACTE_PRESIDENTIEL.DEMANDE_ID.eq(demandeId))
+        .and(ACTE_PRESIDENTIEL.NATURE.eq("decret"))
+        .fetchOptional(r -> new DecretEnregistre(r.value1(), r.value2(), r.value3()));
+  }
+
+  /**
+   * Décrets d'un document délivré, pour la vérification publique : numéro et date du décret
+   * d'attribution et, s'il y en a un, du décret d'abrogation (V55).
+   */
+  public record DecretsDuDocument(
+      String decretNumero,
+      java.time.LocalDate decretDate,
+      String abrogationNumero,
+      java.time.LocalDate abrogationDate) {}
+
+  public Optional<DecretsDuDocument> decretsDuDocument(String code) {
+    return dsl.selectFrom(gn.gov.mines.emine.shared.jooq.Routines.fnDecretDuDocument(code))
+        .fetchOptional(
+            r ->
+                new DecretsDuDocument(
+                    r.get(0, String.class),
+                    r.get(1, java.time.LocalDate.class),
+                    r.get(2, String.class),
+                    r.get(3, java.time.LocalDate.class)));
+  }
+
   private SelectOnConditionStep<? extends Record> selection(
       org.jooq.SelectField<?>... supplementaires) {
     return dsl.select(supplementaires)
@@ -272,7 +321,19 @@ public class DelivranceRepository {
         r.get(DOCUMENT_DELIVRE.DELIVRE_LE),
         r.get(DOCUMENT_DELIVRE.EMPREINTE_SHA256),
         r.get(DOCUMENT_DELIVRE.CODE_QR),
-        (r.get(UTILISATEUR.PRENOM) + " " + r.get(UTILISATEUR.NOM)).strip(),
+        estScelleParLaPlateforme(r.get(DOCUMENT_DELIVRE.SIGNATURE_HSM))
+            ? CACHET_PLATEFORME
+            : (r.get(UTILISATEUR.PRENOM) + " " + r.get(UTILISATEUR.NOM)).strip(),
         r.get(DOCUMENT_DELIVRE.SIGNATURE_HSM));
+  }
+
+  /** Marque, dans la signature inscrite au registre, d'une notice scellée par la plateforme. */
+  public static final String MARQUE_CACHET = ";cachet=plateforme";
+
+  /** Nom porté par une notice et son scellé : jamais le nom d'une personne (US-02.12). */
+  public static final String CACHET_PLATEFORME = "Cachet électronique de la plateforme e-mine";
+
+  private static boolean estScelleParLaPlateforme(String signature) {
+    return signature != null && signature.contains(MARQUE_CACHET);
   }
 }
