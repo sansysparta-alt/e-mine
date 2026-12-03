@@ -35,12 +35,17 @@ export async function declarer(
   id: number,
   recevable: boolean,
   motif: string | null,
+  francaisAtteste?: boolean,
 ): Promise<ResultatAction<ResultatRecevabiliteDto>> {
   try {
     const session = await lireSession();
     const reponse = await declarerRecevabilite(
       id,
-      { recevable, motif: recevable ? null : motif },
+      {
+        recevable,
+        motif: recevable ? null : motif,
+        francaisAtteste: recevable ? francaisAtteste === true : null,
+      },
       { headers: await enTetesApi(session) },
     );
     return { ok: true, valeur: reponse.data };

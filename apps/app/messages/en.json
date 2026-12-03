@@ -903,7 +903,9 @@
         "aide": "Say precisely what is wrong (illegible document, non-compliant document…). At least 10 characters.",
         "annuler": "Cancel",
         "confirmer": "Confirm inadmissibility"
-      }
+      },
+      "francais": "The request is written in French, as required by Decree D/2014/012.",
+      "francaisRequis": "Tick this box after checking the language of the request: it must be written in French."
     },
     "decision": {
       "sens": "Your decision",

@@ -56,9 +56,7 @@ public class ServiceDelaiDroits {
       throw new ErreurMetier(CodeErreur.PERM_001, Map.of());
     }
     Demandes.DemandeResume demande =
-        demandes
-            .lire(id)
-            .orElseThrow(() -> new ErreurMetier(CodeErreur.DEM_002, Map.of("id", id)));
+        demandes.lire(id).orElseThrow(() -> new ErreurMetier(CodeErreur.DEM_002, Map.of("id", id)));
     if (!"decision".equals(demande.statut()) || !instruction.paiementDroitsDepasse(id)) {
       throw new ErreurMetier(CodeErreur.DEM_020, Map.of("id", id));
     }

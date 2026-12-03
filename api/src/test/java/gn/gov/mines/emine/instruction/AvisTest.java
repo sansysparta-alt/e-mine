@@ -149,7 +149,7 @@ class AvisTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("recevable"));
     mvc.perform(get(decision(id)).with(jeton(Personas.DIRECTEUR, "DIRECTEUR")))
@@ -228,7 +228,7 @@ class AvisTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("en_instruction"));
     return id;

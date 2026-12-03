@@ -115,7 +115,8 @@ class ParametresDelaiController {
    * @param delaiDroitsJours droits à payer sous ce nombre de jours ouvrables ({@code null} : aucun
    *     délai)
    * @param rappelDroitsJours rappel à l'usager ce nombre de jours ouvrables avant l'échéance
-   * @param joursFeries calendrier des jours fériés (jours ouvrables : lundi à vendredi, hors fériés)
+   * @param joursFeries calendrier des jours fériés (jours ouvrables : lundi à vendredi, hors
+   *     fériés)
    */
   record ParametresDelaiDto(
       @Pattern(regexp = "^(paiement_frais|depot)$") String depart,

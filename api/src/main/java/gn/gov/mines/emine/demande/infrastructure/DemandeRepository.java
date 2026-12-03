@@ -1202,9 +1202,9 @@ public class DemandeRepository {
   }
 
   /**
-   * Le profil est celui du guichet unique (service instructeur CPDM, V51) : il enregistre les dépôts
-   * au nom du Secrétariat central et décide du rejet des dossiers dont les droits ne sont pas payés
-   * dans le délai (V57, L7-Q10, L7-SC).
+   * Le profil est celui du guichet unique (service instructeur CPDM, V51) : il enregistre les
+   * dépôts au nom du Secrétariat central et décide du rejet des dossiers dont les droits ne sont
+   * pas payés dans le délai (V57, L7-Q10, L7-SC).
    */
   public boolean estProfilGuichetUnique(String profilCode) {
     return dsl.fetchExists(

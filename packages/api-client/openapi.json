@@ -5455,9 +5455,12 @@
           },
           "motif" : {
             "type" : [ "string", "null" ]
+          },
+          "francaisAtteste" : {
+            "type" : [ "boolean", "null" ]
           }
         },
-        "required" : [ "motif", "recevable" ]
+        "required" : [ "francaisAtteste", "motif", "recevable" ]
       },
       "ResultatRecevabiliteDto" : {
         "type" : "object",

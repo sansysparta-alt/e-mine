@@ -32,10 +32,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * US-05.6 : règle unique des délais ({@code RegleDelais}, V17). Le délai du catalogue court à
- * partir du paiement des frais, jour de départ non compté (V57), en jours calendaires ; il est en pause
- * pendant un complément et pendant l'attente des droits ; « proche du dépassement » = 20 % du délai
- * restant, 2 jours au moins. Les mêmes chiffres sur la fiche, la liste filtrée et l'indicateur, et
- * tout est paramétrable.
+ * partir du paiement des frais, jour de départ non compté (V57), en jours calendaires ; il est en
+ * pause pendant un complément et pendant l'attente des droits ; « proche du dépassement » = 20 % du
+ * délai restant, 2 jours au moins. Les mêmes chiffres sur la fiche, la liste filtrée et
+ * l'indicateur, et tout est paramétrable.
  */
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

@@ -62,7 +62,7 @@ class ParcoursDroitsTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("en_instruction"));
     // US-05.3 : le PR requiert les avis de la DNM et du géologue avant la décision.

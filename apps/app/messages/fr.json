@@ -903,7 +903,9 @@
         "aide": "Dites précisément ce qui ne va pas (pièce illisible, document non conforme…). 10 caractères au moins.",
         "annuler": "Annuler",
         "confirmer": "Confirmer la non-recevabilité"
-      }
+      },
+      "francais": "Le dossier est rédigé en français, comme l’exige le décret D/2014/012.",
+      "francaisRequis": "Cochez cette case après avoir vérifié la langue du dossier : il doit être rédigé en français."
     },
     "decision": {
       "sens": "Votre décision",

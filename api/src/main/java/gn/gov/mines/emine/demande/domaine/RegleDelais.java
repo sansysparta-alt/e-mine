@@ -26,9 +26,9 @@ import java.util.List;
  *       #SEUIL_POURCENT_DEFAUT} % du délai, {@value #SEUIL_MIN_JOURS_DEFAUT} jours au moins
  *       (valeurs par défaut) ;
  *   <li><b>droits</b> (V57, décret D/2014/012, L7-Q10) : à payer sous un délai en <b>jours
- *       ouvrables</b> (lundi à vendredi, hors jours fériés du calendrier), avec un rappel à l'usager
- *       avant l'échéance ; l'échéance passée, le dossier est signalé au guichet unique, qui décide
- *       du rejet motivé (aucune décision automatique).
+ *       ouvrables</b> (lundi à vendredi, hors jours fériés du calendrier), avec un rappel à
+ *       l'usager avant l'échéance ; l'échéance passée, le dossier est signalé au guichet unique,
+ *       qui décide du rejet motivé (aucune décision automatique).
  * </ul>
  */
 public final class RegleDelais {

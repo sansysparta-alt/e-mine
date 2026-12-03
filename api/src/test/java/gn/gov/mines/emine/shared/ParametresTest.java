@@ -141,27 +141,63 @@ class ParametresTest extends TestIntegration {
     origine.path("joursFeries").forEach(j -> assertThat(j.path("aConfirmer").asBoolean()).isTrue());
 
     List<Map<String, Object>> feries = new java.util.ArrayList<>();
-    origine.path("joursFeries").forEach(j -> feries.add(Map.of(
-        "date", j.path("date").asString(), "libelleFr", j.path("libelleFr").asString())));
+    origine
+        .path("joursFeries")
+        .forEach(
+            j ->
+                feries.add(
+                    Map.of(
+                        "date",
+                        j.path("date").asString(),
+                        "libelleFr",
+                        j.path("libelleFr").asString())));
     String jour = aujourdhui.plusYears(20).withMonth(10).withDayOfMonth(2).toString();
-    feries.add(Map.of("date", jour, "libelleFr", "Fête de l’Indépendance",
-        "libelleEn", "Independence Day", "source", "Texte de test n° 1"));
-    Map<String, Object> regle = new java.util.HashMap<>(Map.of(
-        "depart", "paiement_frais", "pauseComplement", true, "pauseDroits", true,
-        "seuilProchePourcent", 20, "seuilProcheMinJours", 2,
-        "delaiDroitsJours", 15, "rappelDroitsJours", 5, "joursFeries", feries,
-        "dateEffet", aujourdhui.toString(), "motif", "Calendrier complété (test)"));
+    feries.add(
+        Map.of(
+            "date",
+            jour,
+            "libelleFr",
+            "Fête de l’Indépendance",
+            "libelleEn",
+            "Independence Day",
+            "source",
+            "Texte de test n° 1"));
+    Map<String, Object> regle =
+        new java.util.HashMap<>(
+            Map.of(
+                "depart",
+                "paiement_frais",
+                "pauseComplement",
+                true,
+                "pauseDroits",
+                true,
+                "seuilProchePourcent",
+                20,
+                "seuilProcheMinJours",
+                2,
+                "delaiDroitsJours",
+                15,
+                "rappelDroitsJours",
+                5,
+                "joursFeries",
+                feries,
+                "dateEffet",
+                aujourdhui.toString(),
+                "motif",
+                "Calendrier complété (test)"));
 
     // Invalide : rappel au-delà du délai, date en double.
     Map<String, Object> rappelTardif = new java.util.HashMap<>(regle);
     rappelTardif.put("rappelDroitsJours", 15);
-    proposer(admin, rappelTardif).andExpect(status().isBadRequest())
+    proposer(admin, rappelTardif)
+        .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"));
     List<Map<String, Object>> doublon = new java.util.ArrayList<>(feries);
     doublon.add(Map.of("date", jour, "libelleFr", "Doublon"));
     Map<String, Object> enDouble = new java.util.HashMap<>(regle);
     enDouble.put("joursFeries", doublon);
-    proposer(admin, enDouble).andExpect(status().isBadRequest())
+    proposer(admin, enDouble)
+        .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"));
 
     int v = numero(proposer(admin, regle).andExpect(status().isCreated()));
@@ -176,8 +212,8 @@ class ParametresTest extends TestIntegration {
     assertThat(ajoute).isNotNull();
     assertThat(ajoute.path("aConfirmer").asBoolean()).isFalse();
     assertThat(ajoute.path("source").asString()).isEqualTo("Texte de test n° 1");
-    assertThat(jdbc.queryForObject(
-            "SELECT fn_est_ouvrable(?::date)", Boolean.class, jour)).isFalse();
+    assertThat(jdbc.queryForObject("SELECT fn_est_ouvrable(?::date)", Boolean.class, jour))
+        .isFalse();
 
     // Retour au calendrier d'origine, par le même circuit.
     Map<String, Object> retour = new java.util.HashMap<>(regle);
@@ -253,16 +289,26 @@ class ParametresTest extends TestIntegration {
     return proposer(
         qui,
         Map.of(
-            "depart", depart,
-            "pauseComplement", complement,
-            "pauseDroits", droits,
-            "seuilProchePourcent", pct,
-            "seuilProcheMinJours", min,
-            "delaiDroitsJours", enVigueur.path("delaiDroitsJours").asInt(),
-            "rappelDroitsJours", enVigueur.path("rappelDroitsJours").asInt(),
-            "joursFeries", enVigueur.path("joursFeries"),
-            "dateEffet", effet.toString(),
-            "motif", "Ajustement de la règle (test)"));
+            "depart",
+            depart,
+            "pauseComplement",
+            complement,
+            "pauseDroits",
+            droits,
+            "seuilProchePourcent",
+            pct,
+            "seuilProcheMinJours",
+            min,
+            "delaiDroitsJours",
+            enVigueur.path("delaiDroitsJours").asInt(),
+            "rappelDroitsJours",
+            enVigueur.path("rappelDroitsJours").asInt(),
+            "joursFeries",
+            enVigueur.path("joursFeries"),
+            "dateEffet",
+            effet.toString(),
+            "motif",
+            "Ajustement de la règle (test)"));
   }
 
   private ResultActions proposer(RequestPostProcessor qui, Map<String, Object> regle)

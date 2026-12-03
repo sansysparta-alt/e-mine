@@ -8,13 +8,13 @@ import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 
 import gn.gov.mines.emine.instruction.domaine.AvisRendu;
 import gn.gov.mines.emine.instruction.domaine.DecisionRendue;
+import gn.gov.mines.emine.shared.jooq.Routines;
 import gn.gov.mines.emine.shared.jooq.enums.NatureAvis;
 import gn.gov.mines.emine.shared.jooq.enums.SensAvis;
 import gn.gov.mines.emine.shared.jooq.enums.StatutDemande;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import gn.gov.mines.emine.shared.jooq.Routines;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
@@ -39,6 +39,8 @@ public class InstructionRepository {
     return dsl.update(DEMANDE)
         .set(DEMANDE.STATUT, StatutDemande.recevable)
         .set(DEMANDE.DATE_RECEVABILITE, le)
+        // US-02.16 : recevabilité en français attestée par l'agent (V58).
+        .set(DEMANDE.FRANCAIS_VERIFIE_LE, le)
         .where(DEMANDE.ID.eq(id))
         .and(DEMANDE.STATUT.eq(StatutDemande.deposee))
         .and(DEMANDE.DELETED_AT.isNull())

@@ -35,7 +35,8 @@ class DelaiDroitsController {
       summary =
           "Rejet motivé d'un dossier dont les droits ne sont pas payés dans le délai (guichet"
               + " unique)")
-  ResultatRejetPaiementDto rejeter(@PathVariable long id, @Valid @RequestBody MotifRejetPaiementDto corps) {
+  ResultatRejetPaiementDto rejeter(
+      @PathVariable long id, @Valid @RequestBody MotifRejetPaiementDto corps) {
     return new ResultatRejetPaiementDto(id, service.rejeter(id, corps.motif()));
   }
 
