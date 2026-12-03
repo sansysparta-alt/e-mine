@@ -1,7 +1,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <title th:text="(${d.notice()} ? 'Notice d’enregistrement du titre' : ${d.libelleDocument}) + ' ' + ${d.numero}">
+    <title
+      th:text="(${d.notice()} ? 'Notice d’enregistrement du titre' : ${d.libelleDocument}) + ' ' + ${d.numero}"
+    >
       Document
     </title>
     <meta name="subject" th:content="'Document officiel délivré par e-mine · ' + ${d.numero}" />
@@ -183,7 +185,11 @@
       DOCUMENT OFFICIEL
     </div>
     <h1 th:if="${d.notice()}">Notice d’enregistrement du titre</h1>
-    <div th:if="${d.notice()}" class="sous-titre" th:text="${d.libelleDocument} + ' · ' + ${d.codeType}">
+    <div
+      th:if="${d.notice()}"
+      class="sous-titre"
+      th:text="${d.libelleDocument} + ' · ' + ${d.codeType}"
+    >
       PERMIS D’EXPLOITATION
     </div>
 
@@ -263,10 +269,10 @@
         <td class="signature" th:if="${d.notice()}">
           <div class="fonction">Cachet électronique de la plateforme e-mine</div>
           <div class="cadre">
-            Notice scellée électroniquement (PAdES) par le cachet de la plateforme. Elle ne porte pas
-            la signature du signataire du décret
-            (<span th:text="${d.signataireFonction}">signataire</span>), qui le signe hors
-            plateforme.
+            Notice scellée électroniquement (PAdES) par le cachet de la plateforme. Elle ne porte
+            pas la signature du signataire du décret (<span th:text="${d.signataireFonction}"
+              >signataire</span
+            >), qui le signe hors plateforme.
           </div>
         </td>
         <td class="signature" th:if="${!d.notice()}">

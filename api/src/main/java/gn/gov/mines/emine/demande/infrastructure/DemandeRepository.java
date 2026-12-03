@@ -844,10 +844,19 @@ public class DemandeRepository {
 
   /**
    * Titre attribué par décret présidentiel : le signataire de la fiche du dépôt est le Président de
-   * la République (V55, {@code fn_decret_requis}).
+   * la République (même règle que {@code fn_decret_requis}, V55). Écrit en sous-requête : la
+   * fonction, appelée ligne à ligne, coûte plusieurs secondes sur un volume réel (MesuresApiTest).
    */
   static final Condition DECRET_REQUIS =
-      DSL.condition(Routines.fnDecretRequis(DEMANDE.ID).isTrue());
+      DSL.condition(
+          "exists (select 1 from {0} td left join {1} v on v.id = {2}"
+              + " join {3} ts on ts.libelle = fn_titre_officiel(coalesce(v.signe_par, td.signe_par))"
+              + " where td.id = {4} and ts.decret_presidentiel)",
+          TYPE_DOCUMENT,
+          VERSION_DOCUMENT,
+          DEMANDE.VERSION_DOCUMENT_ID,
+          TITRE_SIGNATAIRE,
+          DEMANDE.TYPE_DOCUMENT_ID);
 
   static final Field<Boolean> DECRET_REQUIS_CHAMP = DSL.field(DECRET_REQUIS).as("decret_requis");
 
@@ -867,9 +876,22 @@ public class DemandeRepository {
               .where(ACTE_PRESIDENTIEL.DEMANDE_ID.eq(DEMANDE.ID))
               .and(ACTE_PRESIDENTIEL.NATURE.eq("decret")));
 
-  /** Titre décidé avant V55, sans décret ni document délivré : décret à enregistrer (V56). */
+  /**
+   * Titre décidé avant V55, sans décret ni document délivré : décret à enregistrer (même règle que
+   * {@code fn_decret_a_regulariser}, V56). Écrit en sous-requêtes pour les comptages, comme {@link
+   * #AVIS_INSTANCE_MANQUANT} : la fonction coûtait environ 25 s par comptage sur 48 000 dossiers.
+   */
   static final Condition DECRET_A_REGULARISER =
-      DSL.condition(Routines.fnDecretARegulariser(DEMANDE.ID));
+      DEMANDE
+          .STATUT
+          .in(StatutDemande.decision, StatutDemande.droits_payes)
+          .and(DECRET_REQUIS)
+          .and(DSL.not(DECRET_ENREGISTRE))
+          .and(
+              DSL.notExists(
+                  DSL.selectOne()
+                      .from(DOCUMENT_DELIVRE)
+                      .where(DOCUMENT_DELIVRE.DEMANDE_ID.eq(DEMANDE.ID))));
 
   /**
    * Prête pour la décision : décision attendue, avis des instances enregistrés et, s'il est requis,
