@@ -174,7 +174,9 @@ class AvisTest extends TestIntegration {
                     "sans-reponse",
                     "conseil-ministres",
                     "decret",
-                    "notice")));
+                    "notice",
+                    // US-02.16 : droits non payés dans le délai (rejet motivé).
+                    "paiement-depasse")));
     mvc.perform(
             get("/api/v1/demandes")
                 .param("groupe", "avis-a-rendre")

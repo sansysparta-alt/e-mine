@@ -2312,9 +2312,40 @@
         "pauses": "The deadline is paused",
         "aucunePause": "Never",
         "seuil": "“Close to the deadline”",
-        "seuilValeur": "at most {pct}% of the deadline remains, and at least {min, plural, =0 {0 days} one {# day} other {# days}}"
+        "seuilValeur": "at most {pct}% of the deadline remains, and at least {min, plural, =0 {0 days} one {# day} other {# days}}",
+        "droits": "Duties to pay",
+        "droitsValeur": "within {delai, plural, one {# working day} other {# working days}} of the decision, reminder {rappel, plural, one {# working day} other {# working days}} before the deadline",
+        "aucunDelai": "No deadline",
+        "feries": "Public holidays",
+        "aucunFerie": "None",
+        "aConfirmer": "to be confirmed"
       },
-      "historique": "History of the deadline rule"
+      "historique": "History of the deadline rule",
+      "droits": {
+        "titre": "Payment of duties",
+        "aide": "After a favourable decision, duties are paid within this period, in working days (Monday to Friday, excluding public holidays). The applicant is reminded before the deadline; after it, the one-stop shop decides on a reasoned rejection.",
+        "delai": "Payment period",
+        "rappel": "Reminder before the deadline",
+        "unite": "working days",
+        "erreurDelai": "Enter a whole number from 1 to 90 working days.",
+        "erreurRappel": "Enter a whole number from 1 to 30, lower than the payment period."
+      },
+      "feries": {
+        "titre": "Public holidays",
+        "aide": "These dates do not count in periods expressed in working days. A date without a source text is flagged “to be confirmed”.",
+        "date": "Date",
+        "libelleFr": "Name in French",
+        "libelleEn": "Name in English",
+        "source": "Source text",
+        "sourceExemple": "Example: decree No. D/…",
+        "retirer": "Remove",
+        "ajouter": "Add a public holiday",
+        "erreurs": {
+          "date": "Enter the date of the public holiday.",
+          "libelle": "Enter the name in French, 2 to 80 characters.",
+          "doublon": "This date is already in the calendar."
+        }
+      }
     },
     "canaux": {
       "titre": "Notification channels",

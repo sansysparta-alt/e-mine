@@ -2312,9 +2312,40 @@
         "pauses": "Le délai est en pause",
         "aucunePause": "Jamais",
         "seuil": "« Proche du dépassement »",
-        "seuilValeur": "il reste au plus {pct} % du délai, et au moins {min, plural, =0 {0 jour} one {# jour} other {# jours}}"
+        "seuilValeur": "il reste au plus {pct} % du délai, et au moins {min, plural, =0 {0 jour} one {# jour} other {# jours}}",
+        "droits": "Droits à payer",
+        "droitsValeur": "sous {delai, plural, one {# jour ouvrable} other {# jours ouvrables}} après la décision, rappel {rappel, plural, one {# jour ouvrable} other {# jours ouvrables}} avant l’échéance",
+        "aucunDelai": "Aucun délai",
+        "feries": "Jours fériés",
+        "aucunFerie": "Aucun",
+        "aConfirmer": "à confirmer"
       },
-      "historique": "Historique de la règle des délais"
+      "historique": "Historique de la règle des délais",
+      "droits": {
+        "titre": "Paiement des droits",
+        "aide": "Après une décision favorable, les droits se paient dans ce délai, en jours ouvrables (du lundi au vendredi, hors jours fériés). Le demandeur est rappelé avant l’échéance ; au-delà, le guichet unique décide du rejet motivé.",
+        "delai": "Délai de paiement",
+        "rappel": "Rappel avant l’échéance",
+        "unite": "jours ouvrables",
+        "erreurDelai": "Saisissez un nombre entier de 1 à 90 jours ouvrables.",
+        "erreurRappel": "Saisissez un nombre entier de 1 à 30, inférieur au délai de paiement."
+      },
+      "feries": {
+        "titre": "Jours fériés",
+        "aide": "Ces dates ne comptent pas dans les délais en jours ouvrables. Une date sans texte source est signalée « à confirmer ».",
+        "date": "Date",
+        "libelleFr": "Nom en français",
+        "libelleEn": "Nom en anglais",
+        "source": "Texte source",
+        "sourceExemple": "Exemple : décret n° D/…",
+        "retirer": "Retirer",
+        "ajouter": "Ajouter un jour férié",
+        "erreurs": {
+          "date": "Saisissez la date du jour férié.",
+          "libelle": "Saisissez le nom en français, de 2 à 80 caractères.",
+          "doublon": "Cette date figure déjà dans le calendrier."
+        }
+      }
     },
     "canaux": {
       "titre": "Canaux des notifications",
