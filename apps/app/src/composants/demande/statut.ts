@@ -27,6 +27,16 @@ export type DemandeAffichee = {
   etapeCircuit?: string | null;
   /** Avis conforme défavorable (US-02.13, API) : seul le rejet motivé reste possible. */
   avisConformeDefavorable?: boolean;
+  /**
+   * Titre attribué par décret présidentiel (US-02.12, API) : le décret fait la décision et la
+   * notice est scellée par la plateforme, aucun libellé ne parle de signature.
+   */
+  parDecret?: boolean;
+  /**
+   * L'avis technique du profil connecté est attendu (API) ; faux quand l'action attendue est
+   * d'enregistrer l'avis des instances (guichet unique, US-02.13).
+   */
+  avisARendreParMoi?: boolean;
 };
 
 const INSTRUCTION = new Set(["recevable", "en_instruction", "avis_rendu"]);
@@ -36,8 +46,14 @@ function demandeur({
   fraisPayes,
   paiementEnVerification: enVerification,
   documentRevoque,
+  etapeCircuit,
+  parDecret,
 }: DemandeAffichee): [string, TonBadge] {
   if (statut === "brouillon") return ["aCompleter", "neutre"];
+  // US-02.12 : titre attribué par décret, l'usager voit où en est le circuit du décret.
+  if (INSTRUCTION.has(statut) && etapeCircuit === "conseil-ministres")
+    return ["auConseilMinistres", "info"];
+  if (INSTRUCTION.has(statut) && etapeCircuit === "decret") return ["decretAttendu", "info"];
   if (statut === "deposee") {
     if (fraisPayes) return ["verification", "info"];
     return enVerification ? ["paiementEnVerification", "neutre"] : ["fraisAPayer", "avertissement"];
@@ -48,7 +64,7 @@ function demandeur({
     return enVerification
       ? ["paiementEnVerification", "neutre"]
       : ["droitsAPayer", "avertissement"];
-  if (statut === "droits_payes") return ["preparation", "info"];
+  if (statut === "droits_payes") return [parDecret ? "noticeEnPreparation" : "preparation", "info"];
   if (statut === "delivree")
     return documentRevoque ? ["documentRevoque", "danger"] : ["delivre", "succes"];
   if (statut === "rejetee") return ["rejetee", "danger"];
@@ -63,6 +79,8 @@ function agent({
   documentRevoque,
   etapeCircuit,
   avisConformeDefavorable,
+  parDecret,
+  avisARendreParMoi,
 }: DemandeAffichee): [string, TonBadge] {
   if (statut === "deposee") {
     if (!fraisPayes)
@@ -85,21 +103,31 @@ function agent({
     if (etapeCircuit === "visa") return moi ? ["aViser", "avertissement"] : ["auParapheur", "info"];
     // US-02.12 : titre attribué par décret, actes enregistrés par le guichet unique (CPDM).
     if (etapeCircuit === "conseil-ministres")
-      return moi ? ["acteAEnregistrer", "avertissement"] : ["auConseilMinistres", "info"];
+      return moi ? ["deliberationAEnregistrer", "avertissement"] : ["auConseilMinistres", "info"];
     if (etapeCircuit === "decret")
-      return moi ? ["acteAEnregistrer", "avertissement"] : ["decretAttendu", "info"];
+      return moi ? ["decretAEnregistrer", "avertissement"] : ["decretAttendu", "info"];
     // Seul un rejet motivé est possible : c'est une décision à prendre, pas un document à signer.
     if (avisConformeDefavorable)
       return moi ? ["aDecider", "avertissement"] : ["attenteDecision", "info"];
     return moi ? ["aSigner", "avertissement"] : ["attenteDecision", "info"];
   }
   // US-05.3 : l'avis du profil connecté est attendu (orange), sinon l'instruction suit son cours.
-  if (statut === "en_instruction")
-    return moi ? ["avisARendre", "avertissement"] : ["instruction", "info"];
+  // Le guichet unique, lui, enregistre les avis des instances consultées (« Avis à enregistrer »).
+  if (statut === "en_instruction") {
+    if (!moi) return ["instruction", "info"];
+    return avisARendreParMoi === false
+      ? ["avisInstancesAEnregistrer", "avertissement"]
+      : ["avisARendre", "avertissement"];
+  }
+  // US-02.12 : titre décidé avant le décret (avant V55) : le guichet enregistre le décret.
+  if ((statut === "decision" || statut === "droits_payes") && etapeCircuit === "decret")
+    return moi ? ["decretAEnregistrer", "avertissement"] : ["decretAttendu", "info"];
   if (statut === "decision")
     return enVerification ? ["paiementEnVerification", "neutre"] : ["droitsAttendus", "neutre"];
-  if (statut === "droits_payes")
+  if (statut === "droits_payes") {
+    if (parDecret) return moi ? ["noticeADelivrer", "avertissement"] : ["attenteNotice", "info"];
     return moi ? ["aSigner", "avertissement"] : ["attenteSignature", "info"];
+  }
   if (statut === "delivree")
     return documentRevoque ? ["documentRevoque", "danger"] : ["delivree", "succes"];
   if (statut === "rejetee") return ["rejetee", "danger"];

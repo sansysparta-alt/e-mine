@@ -111,7 +111,7 @@
     "nonValide": {
       "titre": "NOT VALID",
       "texte": "This document has been revoked by the administration: it must no longer be accepted.",
-      "texteAbrogation": "This title was repealed by decree No. {numero} of {date} of the President of the Republic: the notice must no longer be accepted."
+      "texteAbrogation": "This title was repealed by decree No. {numero} of {date}: the notice must no longer be accepted."
     },
     "inconnu": {
       "titre": "No document matches this code",

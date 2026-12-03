@@ -38,6 +38,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const vide: EtatTitrePresidentielDto = {
   decretRequis: true,
+  aRegulariser: false,
   signataire: "Président de la République",
   pretPourConseil: true,
   avisConformeDefavorable: false,
@@ -87,8 +88,9 @@ describe("titre attribué par décret présidentiel (US-02.12)", () => {
     expect(screen.getByText(/Délibération du 26\/11\/2026 · projet adopté/)).toBeInTheDocument();
     expect(screen.getByText(/Décret n° D\/2026\/001\/PRG\/SGG du 30\/11\/2026/)).toBeVisible();
     expect(screen.getAllByText("Enregistré par Mariama Camara le 01/12/2026")).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Voir la copie" })).toHaveLength(2);
-    expect(screen.getByText(/la plateforme ne décide rien à sa place/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Voir la copie du relevé" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Voir la copie du décret" })).toBeVisible();
+    expect(screen.getByText(/enregistre chaque acte avec sa copie/)).toBeInTheDocument();
   });
 
   it("la délibération exige le sens, la date et la copie avant tout envoi", async () => {
@@ -206,7 +208,9 @@ describe("titre attribué par décret présidentiel (US-02.12)", () => {
       aTraiterParMoi: moi,
       etapeCircuit,
     });
-    expect(presentationStatut(d("conseil-ministres", true), true).cle).toBe("acteAEnregistrer");
+    expect(presentationStatut(d("conseil-ministres", true), true).cle).toBe(
+      "deliberationAEnregistrer",
+    );
     expect(presentationStatut(d("conseil-ministres", false), true).cle).toBe("auConseilMinistres");
     expect(presentationStatut(d("decret", false), true).cle).toBe("decretAttendu");
 

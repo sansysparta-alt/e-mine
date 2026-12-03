@@ -130,7 +130,7 @@ export function ActesPresidentiels({
                   onClick={() => ouvrir(documentDeCopieActe(demandeId, l.nature, l.copie))}
                 >
                   <Eye aria-hidden="true" className="size-4" />
-                  {t("voirCopie")}
+                  {t(`voirCopieActe.${l.nature}`)}
                 </Bouton>
               </div>
             </li>
@@ -242,8 +242,7 @@ export function EnregistrerActe({
     setErreurApi(null);
     setSucces(null);
     if (!verifier()) return;
-    if (conseil) envoyer();
-    else setConfirmation(true);
+    setConfirmation(true);
   }
 
   function envoyer() {
@@ -322,7 +321,12 @@ export function EnregistrerActe({
                   }}
                   className="size-5 accent-royal"
                 />
-                {valeur ? t("champs.adopteOui") : t("champs.adopteNon")}
+                <span className="flex flex-col">
+                  <span>{valeur ? t("champs.adopteOui") : t("champs.adopteNon")}</span>
+                  {valeur ? null : (
+                    <span className="text-sm text-texte-doux">{t("champs.adopteNonAide")}</span>
+                  )}
+                </span>
               </label>
             ))}
           </div>
@@ -478,9 +482,11 @@ export function EnregistrerActe({
       <Dialogue
         ouvert={confirmation}
         titre={
-          nature === "decret"
-            ? t("confirmation.decretTitre", { numero })
-            : t("titres.abrogation", { numero: numeroDocument ?? numero })
+          conseil
+            ? t("confirmation.conseilTitre", { numero })
+            : nature === "decret"
+              ? t("confirmation.decretTitre", { numero })
+              : t("titres.abrogation", { numero: numeroDocument ?? numero })
         }
         surFermeture={enCours ? undefined : () => setConfirmation(false)}
         actions={
@@ -499,11 +505,27 @@ export function EnregistrerActe({
           </>
         }
       >
-        <p>
-          {nature === "decret"
-            ? t("confirmation.decret", { decret: numeroActe.trim() })
-            : t("confirmation.abrogation")}
-        </p>
+        {conseil ? (
+          <div className="flex flex-col gap-3">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
+              <dt className="font-semibold">{t("champs.adopte")}</dt>
+              <dd>{adopte ? t("champs.adopteOui") : t("champs.adopteNon")}</dd>
+              <dt className="font-semibold">{t("champs.dateConseil")}</dt>
+              <dd>{date ? formaterDate(date) : "—"}</dd>
+              <dt className="font-semibold">{t("champs.motifConseil")}</dt>
+              <dd className="whitespace-pre-line">{motif.trim()}</dd>
+              <dt className="font-semibold">{t("champs.fichierConseil")}</dt>
+              <dd className="break-all">{fichier?.name ?? "—"}</dd>
+            </dl>
+            <p>{adopte ? t("confirmation.conseilAdopte") : t("confirmation.conseilNonAdopte")}</p>
+          </div>
+        ) : (
+          <p>
+            {nature === "decret"
+              ? t("confirmation.decret", { decret: numeroActe.trim() })
+              : t("confirmation.abrogation")}
+          </p>
+        )}
       </Dialogue>
     </div>
   );

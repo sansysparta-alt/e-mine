@@ -111,7 +111,7 @@
     "nonValide": {
       "titre": "NON VALIDE",
       "texte": "Ce document a été révoqué par l’administration : il ne doit plus être accepté.",
-      "texteAbrogation": "Ce titre a été abrogé par le décret n° {numero} du {date} du Président de la République : la notice ne doit plus être acceptée."
+      "texteAbrogation": "Ce titre a été abrogé par le décret n° {numero} du {date} : la notice ne doit plus être acceptée."
     },
     "inconnu": {
       "titre": "Aucun document ne correspond à ce code",

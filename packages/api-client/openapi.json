@@ -4416,6 +4416,14 @@
             "type" : "boolean",
             "description" : "Un avis conforme (Comité technique des titres) est défavorable : seul le rejet motivé reste possible (profils internes)"
           },
+          "parDecret" : {
+            "type" : "boolean",
+            "description" : "Titre attribué par décret présidentiel (PEI, PESI, CM ; US-02.12) : la décision est le décret, la notice d'enregistrement est scellée par la plateforme ; aucun vocabulaire de signature à l'écran"
+          },
+          "avisARendreParMoi" : {
+            "type" : "boolean",
+            "description" : "L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3) ; faux quand l'action attendue est d'enregistrer l'avis des instances"
+          },
           "avancement" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Avancement"
@@ -4424,7 +4432,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",

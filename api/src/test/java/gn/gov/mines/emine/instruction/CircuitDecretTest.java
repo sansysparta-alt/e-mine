@@ -123,7 +123,10 @@ class CircuitDecretTest extends TestIntegration {
         .andExpect(jsonPath("$.etapeCircuit").value("avis-instances"))
         // Sigle officiel de la fiche du dépôt, affiché à la place du code (L7-Q4).
         .andExpect(jsonPath("$.sigle").value("PR"))
-        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true))
+        // Le guichet enregistre l'avis des instances : ce n'est pas un avis technique à rendre.
+        .andExpect(jsonPath("$.avisARendreParMoi").value(false))
+        .andExpect(jsonPath("$.parDecret").value(false));
     // L'avis du Service juridique pour le PR est enregistré par la CPDM, pas par la DNM.
     enregistrer(id, "SERVICE_JURIDIQUE", true, jeton(DNM, "DNM"))
         .andExpect(status().isForbidden())

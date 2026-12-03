@@ -464,14 +464,16 @@
       "signataireDeciderPieces": "Cette demande est recevable et vous en êtes le signataire. Consultez le dossier et les pièces jointes ci-dessous, puis enregistrez votre décision, favorable ou de rejet.",
       "signataireRejetSeul": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier ci-dessous, puis enregistrez un rejet motivé.",
       "signataireRejetSeulPieces": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier et les pièces jointes ci-dessous, puis enregistrez un rejet motivé.",
-      "cpdmConseil": "Le Secrétaire général a transmis le dossier : le projet de décret est soumis au Conseil des ministres. Enregistrez sa délibération, avec sa date, son motif et la copie du relevé.",
-      "cpdmDecret": "Le Conseil des ministres a adopté le projet. Enregistrez le décret signé par le Président de la République : son numéro, sa date et sa copie. Il vaut décision favorable.",
+      "cpdmConseil": "Le Secrétaire général a transmis le dossier : le projet de décret est soumis au Conseil des ministres. Enregistrez sa délibération, avec sa date, le résumé de la délibération et la copie du relevé de décisions.",
+      "cpdmDecret": "Le Conseil des ministres a adopté le projet. Enregistrez le décret présidentiel : son numéro, sa date et sa copie. Il vaut décision favorable.",
       "cpdmRejet": "Le titre ne peut pas être attribué (projet non adopté, ou avis conforme défavorable). Enregistrez le rejet motivé de la demande.",
-      "cpdmNotice": "Les droits sont payés : délivrez la notice d’enregistrement du titre. Elle cite le décret et porte le cachet électronique de la plateforme, jamais la signature du Président.",
+      "cpdmNotice": "Les droits sont payés : délivrez la notice d’enregistrement du titre. Elle cite le décret, porte le cachet électronique de la plateforme et la copie du décret l’accompagne.",
       "agentAttenteConseil": "Le projet de décret est soumis au Conseil des ministres ; le guichet unique (CPDM) enregistrera sa délibération.",
       "agentAttenteDecret": "Le Conseil des ministres a adopté le projet ; le guichet unique (CPDM) enregistrera le décret du Président de la République.",
       "demandeurConseil": "Vous n’avez rien à faire pour le moment. Le projet de décret qui attribue votre titre est soumis au Conseil des ministres ; le décret du Président de la République suivra s’il est adopté.",
-      "demandeurDecret": "Vous n’avez rien à faire pour le moment. Le Conseil des ministres a adopté le projet de décret ; la signature du décret par le Président de la République est attendue."
+      "demandeurDecret": "Vous n’avez rien à faire pour le moment. Le Conseil des ministres a adopté le projet de décret ; le décret du Président de la République est attendu.",
+      "sgViserDecret": "Vérifiez le dossier, puis transmettez-le pour le Conseil des ministres ou renvoyez-le au service instructeur. La décision ne se prend pas dans la plateforme : le guichet unique (CPDM) enregistrera la délibération, puis le décret.",
+      "cpdmRegulariser": "La décision favorable de ce titre a été enregistrée avant le circuit du décret. Enregistrez le décret présidentiel : son numéro, sa date et sa copie. La notice d’enregistrement pourra ensuite être délivrée."
     },
     "fraisPayes": "Frais payés",
     "paiements": {
@@ -936,7 +938,13 @@
         "le": "Rendue le",
         "par": "Par",
         "motif": "Motif",
-        "observations": "Observations"
+        "observations": "Observations",
+        "decret": {
+          "sens": "Décret enregistré",
+          "le": "Enregistré le",
+          "par": "Décret enregistré par",
+          "acte": "Décret"
+        }
       },
       "avisConforme": {
         "titre": "Avis conforme défavorable",
@@ -1097,7 +1105,19 @@
           "renvoyee": "Renvoyé au service instructeur par {auteur} le {date}, pour ce motif :",
           "presentee": "Présenté de nouveau par {auteur} le {date}"
         },
-        "boutonChoisir": "Choisissez une action"
+        "boutonChoisir": "Choisissez une action",
+        "decret": {
+          "options": {
+            "transmettre": "Transmettre pour le Conseil des ministres",
+            "transmettreAide": "Le dossier est complet : le guichet unique (CPDM) enregistrera la délibération du Conseil des ministres, puis le décret ({signataire}) : la décision ne se prend pas dans la plateforme."
+          },
+          "boutonTransmettre": "Transmettre pour le Conseil des ministres",
+          "confirmation": {
+            "titreTransmission": "Transmettre la demande {numero} pour le Conseil des ministres ?",
+            "transmission": "Le projet de décret suit le circuit du Conseil des ministres, hors plateforme. Le guichet unique (CPDM) enregistrera la délibération, puis le décret ({signataire}). Cette action est tracée."
+          },
+          "transmise": "Transmis pour le Conseil des ministres par {auteur} le {date}"
+        }
       },
       "presenter": {
         "explication": "Le Secrétaire général vous a renvoyé ce dossier. Faites le nécessaire, puis présentez-le-lui de nouveau.",
@@ -1109,7 +1129,7 @@
     },
     "titre": {
       "signataire": "Président de la République, après le Conseil des ministres",
-      "explication": "Ce titre est attribué par décret du Président de la République, pris en Conseil des ministres. Le guichet unique (CPDM) enregistre chaque acte avec sa copie ; la plateforme ne décide rien à sa place.",
+      "explication": "Titre attribué par décret pris en Conseil des ministres. Le guichet unique (CPDM) enregistre chaque acte avec sa copie.",
       "aucunActe": "Aucun acte enregistré pour le moment.",
       "conseil": "Conseil des ministres",
       "adopte": "projet adopté",
@@ -1120,7 +1140,6 @@
       "abrogationNumero": "Décret n° {numero} du {date}",
       "acteDu": "Délibération du {date}",
       "enregistre": "Enregistré par {agent} le {le}",
-      "voirCopie": "Voir la copie",
       "obligatoires": "* champ obligatoire",
       "champs": {
         "adopte": "Délibération",
@@ -1140,7 +1159,8 @@
         "motifAbrogationAide": "Tel qu’il ressort du décret, de 10 à 2 000 caractères.",
         "fichierAbrogation": "Copie du décret d’abrogation signé",
         "fichierAide": "PDF, JPG ou PNG, 10 Mo au plus. La copie reste interne au Ministère.",
-        "choisi": "Fichier choisi : {nom}"
+        "choisi": "Fichier choisi : {nom}",
+        "adopteNonAide": "Vous enregistrerez ensuite le rejet motivé de la demande."
       },
       "erreurs": {
         "adopte": "Indiquez si le projet de décret a été adopté.",
@@ -1153,7 +1173,7 @@
         "taille": "Ce fichier dépasse 10 Mo : réduisez-le ou numérisez-le en plus basse résolution."
       },
       "boutons": {
-        "conseil": "Enregistrer la délibération",
+        "conseil": "Enregistrer la délibération…",
         "decret": "Enregistrer le décret…",
         "rejet": "Enregistrer le rejet motivé…",
         "abrogation": "Enregistrer le décret d’abrogation…",
@@ -1172,14 +1192,22 @@
         "decret": "Le décret n° {decret} vaut décision favorable : le demandeur en est informé. L’enregistrement est définitif et tracé.",
         "rejetTitre": "Rejeter la demande {numero} ?",
         "rejet": "Le demandeur lira ce motif. Le rejet est définitif et tracé.",
-        "abrogation": "Le document deviendra « NON VALIDE » sur la page publique de vérification, avec la référence du décret d’abrogation. L’enregistrement est définitif et tracé."
+        "abrogation": "Le document deviendra « NON VALIDE » sur la page publique de vérification, avec la référence du décret d’abrogation. L’enregistrement est définitif et tracé.",
+        "conseilTitre": "Enregistrer la délibération du Conseil des ministres pour la demande {numero} ?",
+        "conseilAdopte": "Suite : vous enregistrerez ensuite le décret présidentiel, avec son numéro, sa date et sa copie. L’enregistrement est définitif et tracé.",
+        "conseilNonAdopte": "Suite : vous enregistrerez ensuite le rejet motivé de la demande. L’enregistrement est définitif et tracé."
       },
       "rejetMotif": "Motif du rejet",
       "rejetMotifAide": "Le demandeur lira ce motif, de 10 à 2 000 caractères. Exemple : projet de décret non adopté par le Conseil des ministres.",
       "echec": "L’acte n’a pas été enregistré",
       "succesConseil": "Délibération enregistrée",
       "succesAbrogation": "Décret d’abrogation enregistré : le document n’est plus valide.",
-      "apercuRejet": "Aperçu : le demandeur lira ce motif"
+      "apercuRejet": "Aperçu : le demandeur lira ce motif",
+      "voirCopieActe": {
+        "conseil-ministres": "Voir la copie du relevé",
+        "decret": "Voir la copie du décret",
+        "abrogation": "Voir la copie du décret d’abrogation"
+      }
     }
   },
   "audit": {
@@ -1415,8 +1443,8 @@
       "notice": {
         "explication": "Vous délivrez, pour le guichet unique (CPDM), la notice d’enregistrement du titre attribué par décret.",
         "etapes": {
-          "etablir": "La notice du titre « {document} » est établie au format PDF/A : numéro et date du décret, empreinte de sa copie, QR.",
-          "sceller": "Elle est scellée par le cachet électronique de la plateforme (PAdES), jamais au nom du Président de la République.",
+          "etablir": "La notice du titre « {document} » est établie au format PDF/A : numéro et date du décret, empreinte de sa copie, QR. La copie du décret lui est jointe.",
+          "sceller": "Elle est scellée par le cachet électronique de la plateforme (PAdES), au nom d’aucune personne.",
           "archiver": "Elle est archivée et inscrite au registre avec son empreinte.",
           "remettre": "Le demandeur la reçoit aussitôt dans son espace."
         },
@@ -1424,7 +1452,7 @@
         "enCours": "Délivrance en cours…",
         "confirmation": {
           "titre": "Délivrer la notice de la demande {numero}",
-          "texte": "La notice d’enregistrement du titre « {document} » va être scellée par le cachet de la plateforme et remise au demandeur.",
+          "texte": "La notice d’enregistrement du titre « {document} » va être scellée par le cachet de la plateforme et remise au demandeur, avec la copie du décret.",
           "definitive": "Une fois délivrée, la notice ne peut plus être modifiée ; seul un décret d’abrogation la rend non valide.",
           "confirmer": "Délivrer la notice"
         }
@@ -1450,7 +1478,24 @@
       },
       "revoquePar": "Révoqué par",
       "detailAutorite": "Révoqué par : {autorite}",
-      "detailMotif": "Motif : {motif}"
+      "detailMotif": "Motif : {motif}",
+      "notice": {
+        "scellePar": "Scellé par",
+        "cachet": "Cachet électronique de la plateforme e-mine",
+        "copieDecret": "Copie du décret",
+        "copieDecretAide": "Jointe à la notice : la copie du décret présidentiel enregistrée par le guichet unique.",
+        "voirCopieDecret": "Voir la copie du décret",
+        "abrogee": "Abrogée",
+        "abrogeeLe": "Abrogée le",
+        "abrogeePar": "Abrogée par",
+        "motif": "Motif de l’abrogation",
+        "detailAutorite": "Abrogée par : {autorite}",
+        "alerteAbrogee": {
+          "titre": "Cette notice a été abrogée",
+          "texte": "Un décret d’abrogation a été enregistré : la notice n’est plus valide et sa vérification par code QR indique « NON VALIDE ».",
+          "visualiseur": "Notice abrogée le {date} : elle n’est plus valide."
+        }
+      }
     },
     "revocation": {
       "action": "Révoquer…",
@@ -1515,7 +1560,8 @@
         "echec": "Le signalement n’a pas été classé",
         "succes": "Signalement classé : le document reste valide.",
         "apercu": "Aperçu : la Brigade anti-fraude lira ce motif"
-      }
+      },
+      "noticeParDecret": "Notice d’un titre attribué par décret : elle n’est pas révoquée dans la plateforme. Si le titre doit être retiré, le guichet unique enregistre le décret d’abrogation sur le dossier (« Enregistrer le décret d’abrogation ») ; le signalement se classe ensuite avec un motif."
     }
   },
   "travail": {
@@ -1646,7 +1692,10 @@
     },
     "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer}}",
     "pourInformation": "Pour information :",
-    "descriptionInformation": "Dossiers à suivre, sans action de votre part pour l’instant."
+    "descriptionInformation": "Dossiers à suivre, sans action de votre part pour l’instant.",
+    "plusDeFiltres": "Plus de filtres",
+    "plusDeFiltresTitre": "Autres files",
+    "effacerFiltre": "Revenir à la première file"
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1661,7 +1710,10 @@
       "rejetee": "Rejetée",
       "archivee": "Archivée",
       "documentRevoque": "Document révoqué",
-      "paiementEnVerification": "Paiement en vérification"
+      "paiementEnVerification": "Paiement en vérification",
+      "auConseilMinistres": "Au Conseil des ministres",
+      "decretAttendu": "Décret attendu",
+      "noticeEnPreparation": "Notice en préparation"
     },
     "agent": {
       "fraisAttendus": "Frais attendus",
@@ -1687,9 +1739,12 @@
       "aPresenter": "À présenter de nouveau",
       "renvoye": "Renvoyé au service instructeur",
       "aDecider": "À décider",
-      "acteAEnregistrer": "Acte à enregistrer",
       "auConseilMinistres": "Au Conseil des ministres",
-      "decretAttendu": "Décret attendu"
+      "decretAttendu": "Décret attendu",
+      "deliberationAEnregistrer": "Délibération à enregistrer",
+      "decretAEnregistrer": "Décret à enregistrer",
+      "noticeADelivrer": "Notice à délivrer",
+      "attenteNotice": "En attente de la notice"
     }
   },
   "dates": {
@@ -1744,8 +1799,9 @@
       "avisInstances": "{nombre, plural, one {# avis attendu} other {# avis attendus}}",
       "visa": "Décision ensuite : {signataire}",
       "renvoi": "Dossier repris par le service instructeur",
-      "conseilMinistres": "Projet de décret soumis au Conseil des ministres",
-      "decret": "Décret attendu : Président de la République"
+      "conseilMinistres": "Délibération attendue",
+      "decret": "Décret attendu : {signataire}",
+      "visaDecret": "Ensuite : Conseil des ministres"
     }
   },
   "notifications": {

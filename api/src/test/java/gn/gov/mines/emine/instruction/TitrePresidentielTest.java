@@ -352,6 +352,8 @@ class TitrePresidentielTest extends TestIntegration {
 
     mvc.perform(get(chemin(id, "")).with(guichet()))
         .andExpect(jsonPath("$.etapeCircuit").value("decret"))
+        .andExpect(jsonPath("$.parDecret").value(true))
+        .andExpect(jsonPath("$.avisARendreParMoi").value(false))
         .andExpect(jsonPath("$.aTraiterParMoi").value(true));
     assertThat(files(id)).containsExactly("decret");
     mvc.perform(get(chemin(id, "/delivrance")).with(guichet()))

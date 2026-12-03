@@ -182,7 +182,9 @@ export type ListeSignalementsProps = {
 
 /**
  * Signalements du document (profils internes) : motif, auteur, date, décision ; le signataire
- * révoque le document ou classe le signalement, avec un motif (US-06.8).
+ * révoque le document ou classe le signalement, avec un motif (US-06.8). Notice d'un titre
+ * attribué par décret (`annulable` faux, US-02.12) : pas de révocation par la plateforme, seul le
+ * décret d'abrogation enregistré la rend non valide ; le signalement se classe.
  */
 export function ListeSignalements({ signalements, decider }: ListeSignalementsProps) {
   const t = useTranslations("delivrance.signalements");
@@ -225,27 +227,32 @@ export function ListeSignalements({ signalements, decider }: ListeSignalementsPr
                   ) : null}
                 </div>
               ) : null}
+              {s.aTraiterParMoi && !s.annulable ? (
+                <p className="text-sm text-texte-doux">{t("noticeParDecret")}</p>
+              ) : null}
               {s.aTraiterParMoi ? (
                 <div className="flex flex-wrap items-start gap-3">
-                  <ActionMotif
-                    danger
-                    bouton={
-                      <>
-                        <Ban aria-hidden="true" className="size-4" />
-                        {t("revoquer.action")}
-                      </>
-                    }
-                    titre={t("revoquer.titre", { numero: s.numeroDocument })}
-                    explication={t("revoquer.explication")}
-                    libelleMotif={t("revoquer.motif")}
-                    aide={t("revoquer.aide")}
-                    confirmer={t("revoquer.confirmer")}
-                    enCours={t("revoquer.enCours")}
-                    echec={t("revoquer.echec")}
-                    succes={t("revoquer.succes", { numero: s.numeroDocument })}
-                    apercu={t("revoquer.apercu")}
-                    executer={(motif) => decider(s.id, "ANNULER", motif)}
-                  />
+                  {s.annulable ? (
+                    <ActionMotif
+                      danger
+                      bouton={
+                        <>
+                          <Ban aria-hidden="true" className="size-4" />
+                          {t("revoquer.action")}
+                        </>
+                      }
+                      titre={t("revoquer.titre", { numero: s.numeroDocument })}
+                      explication={t("revoquer.explication")}
+                      libelleMotif={t("revoquer.motif")}
+                      aide={t("revoquer.aide")}
+                      confirmer={t("revoquer.confirmer")}
+                      enCours={t("revoquer.enCours")}
+                      echec={t("revoquer.echec")}
+                      succes={t("revoquer.succes", { numero: s.numeroDocument })}
+                      apercu={t("revoquer.apercu")}
+                      executer={(motif) => decider(s.id, "ANNULER", motif)}
+                    />
+                  ) : null}
                   <ActionMotif
                     bouton={
                       <>

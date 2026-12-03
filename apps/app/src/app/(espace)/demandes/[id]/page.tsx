@@ -244,7 +244,8 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   // US-02.12 : titre attribué par décret présidentiel. Le guichet unique (CPDM) enregistre le
   // Conseil des ministres, le décret, le rejet motivé ou l'abrogation, puis délivre la notice.
   const parDecret =
-    etatDecision?.parDecret ?? suivi.data.etapes.some((e) => e.cle === "conseil-ministres");
+    demande.parDecret ||
+    (etatDecision?.parDecret ?? suivi.data.etapes.some((e) => e.cle === "conseil-ministres"));
   const etatTitre =
     moi.interne && etatDecision?.parDecret
       ? (await appelPage(chemin, async () => lireTitrePresidentiel(Number(id), await optionsApi())))
@@ -323,7 +324,9 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     : etatTitre?.peutConseil
       ? "cpdmConseil"
       : etatTitre?.peutDecret
-        ? "cpdmDecret"
+        ? etatTitre.aRegulariser
+          ? "cpdmRegulariser"
+          : "cpdmDecret"
         : etatDelivrance?.peutDelivrer && etatDelivrance.notice
           ? "cpdmNotice"
           : null;
@@ -340,7 +343,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       : etatDelivrance?.peutDelivrer
         ? { cle: "signataireDelivrer", pour: "agent" as const }
         : circuit?.peutViser
-          ? { cle: "sgViser", pour: "agent" as const }
+          ? { cle: parDecret ? "sgViserDecret" : "sgViser", pour: "agent" as const }
           : circuit?.peutPresenter
             ? { cle: "agentPresenter", pour: "agent" as const }
             : etatAvis?.peutRendre
@@ -524,9 +527,13 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   const tTitre = await getTranslations("instruction.titre");
   // Titre attribué par décret : le dossier va au Président de la République par le Conseil des
   // ministres (le Secrétaire général le transmet au guichet unique qui en enregistre les actes).
-  const signataire = parDecret
-    ? tTitre("signataire")
-    : libelleSignataire(etatDecision?.signataire ?? document?.signataire ?? "", tReferentiels);
+  // Signataire du catalogue (D4) ; repli pour un titre par décret si la fiche n'est pas lue.
+  const signataireCatalogue = etatDecision?.signataire ?? (parDecret ? null : document?.signataire);
+  const signataire = signataireCatalogue
+    ? libelleSignataire(signataireCatalogue, tReferentiels)
+    : parDecret
+      ? tTitre("signataire")
+      : "";
   // Chaque précision va à son étape de la frise : avis techniques à l'instruction, signataire
   // attendu à la décision (US-07.6).
   const precisions: Record<string, string> = {};
@@ -544,13 +551,15 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       : (document?.avisInstances.length ?? 0);
     precisions["avis-instances"] = tSuivi("precisions.avisInstances", { nombre: attendues });
   } else if (demande.etapeCircuit === "visa") {
-    precisions.visa = tSuivi("precisions.visa", { signataire });
+    precisions.visa = parDecret
+      ? tSuivi("precisions.visaDecret")
+      : tSuivi("precisions.visa", { signataire });
   } else if (demande.etapeCircuit === "renvoi") {
     precisions.visa = tSuivi("precisions.renvoi");
   } else if (demande.etapeCircuit === "conseil-ministres") {
     precisions["conseil-ministres"] = tSuivi("precisions.conseilMinistres");
   } else if (demande.etapeCircuit === "decret") {
-    precisions.decision = tSuivi("precisions.decret");
+    precisions.decision = tSuivi("precisions.decret", { signataire });
   } else if (demande.statut === "recevable" || demande.statut === "avis_rendu") {
     precisions.decision = tSuivi("precisions.decision", { signataire });
   }
@@ -640,7 +649,12 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             : tCircuit("parapheur.titre")
         }
       >
-        <ListeAvisInstances demandeId={demande.id} circuit={circuit} langue={langue} />
+        <ListeAvisInstances
+          demandeId={demande.id}
+          circuit={circuit}
+          langue={langue}
+          parDecret={parDecret}
+        />
       </Carte>
     ) : null;
   // Actes présidentiels (US-02.12) ; le décret d'abrogation s'enregistre ici, après la délivrance.
@@ -824,6 +838,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             demandeId={demande.id}
             numero={numero}
             signataire={signataire}
+            parDecret={parDecret}
             transmettre={transmettreLeDossier}
             renvoyer={renvoyerLeDossier}
             serie={serie}

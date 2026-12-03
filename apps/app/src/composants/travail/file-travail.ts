@@ -101,6 +101,41 @@ export function groupesDepuis(aTraiter: CompteurATraiter, p: ProfilTravail): Gro
   return groupes;
 }
 
+/** Nombre de filtres de la rangée principale (skill ecran : 4 ou 5 filtres métier). */
+export const FILTRES_VISIBLES_MAX = 5;
+
+/**
+ * Répartition des files entre la rangée principale et « Plus de filtres » (skill ecran : 4 ou 5
+ * filtres) : au-delà de cinq, la rangée garde « Tout », la file affichée et les files qui ont des
+ * dossiers, dans l'ordre ; les autres (vides d'abord) et les files d'information passent dans « Plus
+ * de filtres ». En deçà, rien ne change (files d'information à part, « Pour information »).
+ */
+export function repartirFiltres(
+  groupes: readonly Groupe[],
+  actif: CleGroupe,
+  totaux: Record<string, number>,
+): { visibles: Groupe[]; information: Groupe[]; plus: Groupe[] } {
+  const actions = groupes.filter((g) => g.actionnable);
+  const information = groupes.filter((g) => !g.actionnable);
+  if (actions.length + information.length <= FILTRES_VISIBLES_MAX) {
+    return { visibles: actions, information, plus: [] };
+  }
+  const prioritaire = (g: Groupe) =>
+    g.cle === "tout" || g.cle === actif ? 0 : (totaux[g.cle] ?? 0) > 0 ? 1 : 2;
+  const gardes = new Set(
+    [...actions]
+      .map((g, i) => ({ g, i }))
+      .sort((x, y) => prioritaire(x.g) - prioritaire(y.g) || x.i - y.i)
+      .slice(0, FILTRES_VISIBLES_MAX)
+      .map(({ g }) => g.cle),
+  );
+  return {
+    visibles: actions.filter((g) => gardes.has(g.cle)),
+    information: [],
+    plus: [...actions.filter((g) => !gardes.has(g.cle)), ...information],
+  };
+}
+
 /** Clé du libellé d'une file : « signataire » quand « Tout » ne réunit que des décisions et signatures. */
 export type CleLibelleFile = CleGroupe | "signataire";
 

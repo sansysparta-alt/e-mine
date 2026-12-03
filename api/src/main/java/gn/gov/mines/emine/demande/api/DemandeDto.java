@@ -81,6 +81,17 @@ record DemandeDto(
                     + " motivé reste possible (profils internes)")
         boolean avisConformeDefavorable,
     @Schema(
+            description =
+                "Titre attribué par décret présidentiel (PEI, PESI, CM ; US-02.12) : la décision"
+                    + " est le décret, la notice d'enregistrement est scellée par la plateforme"
+                    + " ; aucun vocabulaire de signature à l'écran")
+        boolean parDecret,
+    @Schema(
+            description =
+                "L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3) ;"
+                    + " faux quand l'action attendue est d'enregistrer l'avis des instances")
+        boolean avisARendreParMoi,
+    @Schema(
             nullable = true,
             description =
                 "Étape en cours dans le circuit (« Étape 3 sur 6 »), d'après la frise de suivi ;"
@@ -130,6 +141,8 @@ record DemandeDto(
         d.documentRevoque(),
         d.circuit() == null ? null : d.circuit().etapeEnCours(),
         d.avisConformeDefavorable(),
+        d.circuit() != null && d.circuit().decretRequis(),
+        d.avisARendreParMoi(),
         d.avancement() == null
             ? null
             : new Avancement(d.avancement().etape(), d.avancement().total()));

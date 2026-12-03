@@ -34,6 +34,8 @@ import java.time.Instant;
  *     fiche en vigueur ; affiché à la place du code technique
  * @param avisConformeDefavorable un avis conforme (Comité technique des titres) est défavorable :
  *     seul le rejet motivé reste possible (US-02.13)
+ * @param avisARendreParMoi l'avis technique du profil connecté est attendu (US-05.3) ; faux quand
+ *     l'action attendue est d'enregistrer l'avis des instances (guichet, US-02.13)
  * @param circuit avis des instances consultées et parapheur du Secrétaire général de la fiche du
  *     dépôt (US-02.13) : étapes de la frise et de l'avancement
  */
@@ -69,6 +71,7 @@ public record DemandeDetail(
     boolean documentRevoque,
     RegleSuivi.Circuit circuit,
     boolean avisConformeDefavorable,
+    boolean avisARendreParMoi,
     RegleSuivi.Avancement avancement) {
 
   /** La même demande, avec son avancement dans le circuit (calculé avec le catalogue). */
@@ -105,6 +108,7 @@ public record DemandeDetail(
         documentRevoque,
         circuit,
         avisConformeDefavorable,
+        avisARendreParMoi,
         a);
   }
 

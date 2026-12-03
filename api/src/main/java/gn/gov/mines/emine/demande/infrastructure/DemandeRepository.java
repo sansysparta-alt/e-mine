@@ -913,6 +913,9 @@ public class DemandeRepository {
   /** Colonne calculée : la demande est « à traiter » par le profil connecté. */
   static final String A_TRAITER_PAR_MOI = "a_traiter_par_moi";
 
+  /** L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3). */
+  static final String AVIS_A_RENDRE_PAR_MOI = "avis_a_rendre_par_moi";
+
   /** Colonne calculée : la demande est en retard sur le délai du catalogue, à ce jour. */
   static final String EN_RETARD = "en_retard";
 
@@ -928,6 +931,13 @@ public class DemandeRepository {
     Field<Boolean> aTraiterParMoi =
         DSL.field(moi == null ? DSL.falseCondition() : conditionATraiter(moi))
             .as(A_TRAITER_PAR_MOI);
+    // Distingue l'avis technique à rendre de l'avis des instances que le guichet enregistre.
+    Field<Boolean> avisARendreParMoi =
+        DSL.field(
+                moi == null || !moi.groupes().contains(GroupeATraiter.AVIS_A_RENDRE)
+                    ? DSL.falseCondition()
+                    : condition(GroupeATraiter.AVIS_A_RENDRE, moi.profilCode()))
+            .as(AVIS_A_RENDRE_PAR_MOI);
     Instant maintenant = Instant.now();
     Field<Boolean> enRetard = DSL.field(conditionEnRetard(maintenant)).as(EN_RETARD);
     Field<Integer> joursRestants =
@@ -970,6 +980,7 @@ public class DemandeRepository {
             ETAPE_DEPUIS,
             PASSAGES,
             aTraiterParMoi,
+            avisARendreParMoi,
             enRetard,
             joursRestants,
             proche,
@@ -1034,6 +1045,7 @@ public class DemandeRepository {
         Boolean.TRUE.equals(r.get(DOCUMENT_REVOQUE)),
         circuit(r),
         Boolean.TRUE.equals(r.get(AVIS_CONFORME_DEFAVORABLE)),
+        Boolean.TRUE.equals(r.get(AVIS_A_RENDRE_PAR_MOI, Boolean.class)),
         null);
   }
 
