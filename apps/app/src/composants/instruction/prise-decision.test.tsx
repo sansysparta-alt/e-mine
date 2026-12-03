@@ -114,6 +114,7 @@ describe("décision rendue et file des décisions", () => {
     signataire: "Ministre",
     signataireProfil: "MINISTRE",
     peutDecider: false,
+    parDecret: false,
     droitsGnf: 15_000_000,
     decisionFavorable: false,
     decisionMotif: "Le périmètre chevauche un titre.",

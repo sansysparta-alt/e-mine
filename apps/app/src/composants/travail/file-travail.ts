@@ -14,6 +14,10 @@ export const CLES_GROUPE = [
   "frais-attendus",
   "a-decider",
   "a-signer",
+  // US-02.12 : titre attribué par décret présidentiel (guichet unique, CPDM).
+  "conseil-ministres",
+  "decret",
+  "notice",
 ] as const;
 export type CleGroupe = (typeof CLES_GROUPE)[number];
 
@@ -56,6 +60,10 @@ const CLES_AGENT: readonly string[] = [
   "sans-reponse",
   "a-decider",
   "a-signer",
+  // US-02.12 : actes présidentiels enregistrés par la CPDM, puis notice d'enregistrement.
+  "conseil-ministres",
+  "decret",
+  "notice",
 ];
 
 /**
@@ -147,6 +155,8 @@ const RESULTATS = [
   "transmise",
   "renvoyee",
   "presentee",
+  "conseil",
+  "decret",
 ] as const;
 export type ResultatAction = (typeof RESULTATS)[number];
 const NUMERO = /^DEM-\d{4}-\d{6}$/;

@@ -463,7 +463,15 @@
       "demandeurReprise": "Vous n’avez rien à faire pour le moment. Le Ministère reprend la vérification de votre dossier avant la décision du signataire ({signataire}).",
       "signataireDeciderPieces": "Cette demande est recevable et vous en êtes le signataire. Consultez le dossier et les pièces jointes ci-dessous, puis enregistrez votre décision, favorable ou de rejet.",
       "signataireRejetSeul": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier ci-dessous, puis enregistrez un rejet motivé.",
-      "signataireRejetSeulPieces": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier et les pièces jointes ci-dessous, puis enregistrez un rejet motivé."
+      "signataireRejetSeulPieces": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier et les pièces jointes ci-dessous, puis enregistrez un rejet motivé.",
+      "cpdmConseil": "Le Secrétaire général a transmis le dossier : le projet de décret est soumis au Conseil des ministres. Enregistrez sa délibération, avec sa date, son motif et la copie du relevé.",
+      "cpdmDecret": "Le Conseil des ministres a adopté le projet. Enregistrez le décret signé par le Président de la République : son numéro, sa date et sa copie. Il vaut décision favorable.",
+      "cpdmRejet": "Le titre ne peut pas être attribué (projet non adopté, ou avis conforme défavorable). Enregistrez le rejet motivé de la demande.",
+      "cpdmNotice": "Les droits sont payés : délivrez la notice d’enregistrement du titre. Elle cite le décret et porte le cachet électronique de la plateforme, jamais la signature du Président.",
+      "agentAttenteConseil": "Le projet de décret est soumis au Conseil des ministres ; le guichet unique (CPDM) enregistrera sa délibération.",
+      "agentAttenteDecret": "Le Conseil des ministres a adopté le projet ; le guichet unique (CPDM) enregistrera le décret du Président de la République.",
+      "demandeurConseil": "Vous n’avez rien à faire pour le moment. Le projet de décret qui attribue votre titre est soumis au Conseil des ministres ; le décret du Président de la République suivra s’il est adopté.",
+      "demandeurDecret": "Vous n’avez rien à faire pour le moment. Le Conseil des ministres a adopté le projet de décret ; la signature du décret par le Président de la République est attendue."
     },
     "fraisPayes": "Frais payés",
     "paiements": {
@@ -499,7 +507,8 @@
       "anciennes": "Versions précédentes : {piece}"
     },
     "delaiNonDemarre": "commence au paiement des frais",
-    "delaiPauseDroits": "en pause dans l’attente du paiement des droits"
+    "delaiPauseDroits": "en pause dans l’attente du paiement des droits",
+    "titrePresidentiel": "Titre attribué par décret présidentiel"
   },
   "mesDemandes": {
     "titre": "Mes demandes",
@@ -1097,6 +1106,80 @@
         "enCours": "Envoi…",
         "echec": "Le dossier n’a pas été présenté"
       }
+    },
+    "titre": {
+      "signataire": "Président de la République, après le Conseil des ministres",
+      "explication": "Ce titre est attribué par décret du Président de la République, pris en Conseil des ministres. Le guichet unique (CPDM) enregistre chaque acte avec sa copie ; la plateforme ne décide rien à sa place.",
+      "aucunActe": "Aucun acte enregistré pour le moment.",
+      "conseil": "Conseil des ministres",
+      "adopte": "projet adopté",
+      "nonAdopte": "projet non adopté",
+      "decret": "Décret présidentiel",
+      "decretNumero": "Décret n° {numero} du {date}",
+      "abrogation": "Décret d’abrogation",
+      "abrogationNumero": "Décret n° {numero} du {date}",
+      "acteDu": "Délibération du {date}",
+      "enregistre": "Enregistré par {agent} le {le}",
+      "voirCopie": "Voir la copie",
+      "obligatoires": "* champ obligatoire",
+      "champs": {
+        "adopte": "Délibération",
+        "adopteOui": "Projet de décret adopté",
+        "adopteNon": "Projet de décret non adopté",
+        "dateConseil": "Date du Conseil des ministres",
+        "motifConseil": "Résumé de la délibération",
+        "motifConseilAide": "De 10 à 2 000 caractères. Exemple : projet adopté sans réserve lors de la séance ordinaire.",
+        "fichierConseil": "Copie du relevé de décisions",
+        "numero": "Numéro du décret",
+        "numeroAide": "Tel qu’il figure sur le décret signé, de 3 à 60 caractères. Exemple : D/2026/001/PRG/SGG.",
+        "dateDecret": "Date du décret",
+        "fichierDecret": "Copie du décret signé",
+        "numeroAbrogation": "Numéro du décret d’abrogation",
+        "dateAbrogation": "Date du décret d’abrogation",
+        "motifAbrogation": "Motif de l’abrogation",
+        "motifAbrogationAide": "Tel qu’il ressort du décret, de 10 à 2 000 caractères.",
+        "fichierAbrogation": "Copie du décret d’abrogation signé",
+        "fichierAide": "PDF, JPG ou PNG, 10 Mo au plus. La copie reste interne au Ministère.",
+        "choisi": "Fichier choisi : {nom}"
+      },
+      "erreurs": {
+        "adopte": "Indiquez si le projet de décret a été adopté.",
+        "date": "Indiquez la date, au format JJ/MM/AAAA.",
+        "dateFuture": "La date ne peut pas être après aujourd’hui.",
+        "dateAvant": "La date ne peut pas être avant le {date}.",
+        "numero": "Indiquez le numéro du décret, de 3 à 60 caractères.",
+        "fichier": "Joignez la copie (PDF, JPG ou PNG).",
+        "format": "Ce fichier n’est pas accepté : choisissez un PDF, un JPG ou un PNG.",
+        "taille": "Ce fichier dépasse 10 Mo : réduisez-le ou numérisez-le en plus basse résolution."
+      },
+      "boutons": {
+        "conseil": "Enregistrer la délibération",
+        "decret": "Enregistrer le décret…",
+        "rejet": "Enregistrer le rejet motivé…",
+        "abrogation": "Enregistrer le décret d’abrogation…",
+        "enCours": "Enregistrement…",
+        "annuler": "Revenir au dossier",
+        "confirmer": "Confirmer"
+      },
+      "titres": {
+        "conseil": "Délibération du Conseil des ministres",
+        "decret": "Décret du Président de la République",
+        "rejet": "Rejet motivé",
+        "abrogation": "Enregistrer le décret d’abrogation du document {numero}"
+      },
+      "confirmation": {
+        "decretTitre": "Enregistrer le décret de la demande {numero} ?",
+        "decret": "Le décret n° {decret} vaut décision favorable : le demandeur en est informé. L’enregistrement est définitif et tracé.",
+        "rejetTitre": "Rejeter la demande {numero} ?",
+        "rejet": "Le demandeur lira ce motif. Le rejet est définitif et tracé.",
+        "abrogation": "Le document deviendra « NON VALIDE » sur la page publique de vérification, avec la référence du décret d’abrogation. L’enregistrement est définitif et tracé."
+      },
+      "rejetMotif": "Motif du rejet",
+      "rejetMotifAide": "Le demandeur lira ce motif, de 10 à 2 000 caractères. Exemple : projet de décret non adopté par le Conseil des ministres.",
+      "echec": "L’acte n’a pas été enregistré",
+      "succesConseil": "Délibération enregistrée",
+      "succesAbrogation": "Décret d’abrogation enregistré : le document n’est plus valide.",
+      "apercuRejet": "Aperçu : le demandeur lira ce motif"
     }
   },
   "audit": {
@@ -1328,6 +1411,23 @@
         "definitive": "Une fois délivré, le document ne peut plus être modifié ; seule une révocation est possible.",
         "annuler": "Revenir au dossier",
         "confirmer": "Signer et délivrer"
+      },
+      "notice": {
+        "explication": "Vous délivrez, pour le guichet unique (CPDM), la notice d’enregistrement du titre attribué par décret.",
+        "etapes": {
+          "etablir": "La notice du titre « {document} » est établie au format PDF/A : numéro et date du décret, empreinte de sa copie, QR.",
+          "sceller": "Elle est scellée par le cachet électronique de la plateforme (PAdES), jamais au nom du Président de la République.",
+          "archiver": "Elle est archivée et inscrite au registre avec son empreinte.",
+          "remettre": "Le demandeur la reçoit aussitôt dans son espace."
+        },
+        "action": "Délivrer la notice…",
+        "enCours": "Délivrance en cours…",
+        "confirmation": {
+          "titre": "Délivrer la notice de la demande {numero}",
+          "texte": "La notice d’enregistrement du titre « {document} » va être scellée par le cachet de la plateforme et remise au demandeur.",
+          "definitive": "Une fois délivrée, la notice ne peut plus être modifiée ; seul un décret d’abrogation la rend non valide.",
+          "confirmer": "Délivrer la notice"
+        }
       }
     },
     "document": {
@@ -1431,7 +1531,10 @@
       "sans-reponse": "Sans réponse",
       "avis-a-rendre": "Avis à rendre",
       "avis-instances": "Avis des instances",
-      "au-parapheur": "Au parapheur"
+      "au-parapheur": "Au parapheur",
+      "conseil-ministres": "Conseil des ministres",
+      "decret": "Décrets attendus",
+      "notice": "Notices à délivrer"
     },
     "commencer": "{nombre, plural, one {Commencer le traitement (#)} other {Commencer le traitement (#)}}",
     "continuer": "{nombre, plural, one {Continuer : # dossier restant} other {Continuer : # dossiers restants}}",
@@ -1451,7 +1554,10 @@
       "sans-reponse": "Compléments demandés par votre service, restés sans réponse au-delà du délai de 5 jours : relancez le demandeur ou clôturez le dossier.",
       "avis-a-rendre": "Demandes à l’instruction pour lesquelles le catalogue requiert l’avis de votre service : rendez un avis motivé, ou demandez un complément.",
       "avis-instances": "Demandes dont votre service enregistre les avis du Comité technique, de la Commission nationale ou du Service juridique, et dossiers renvoyés par le Secrétaire général.",
-      "au-parapheur": "Dossiers d’un document du Ministre ou du Président de la République, avec tous les avis requis : transmettez au signataire ou renvoyez au service instructeur."
+      "au-parapheur": "Dossiers d’un document du Ministre ou du Président de la République, avec tous les avis requis : transmettez au signataire ou renvoyez au service instructeur.",
+      "conseil-ministres": "Titres attribués par décret, transmis par le Secrétaire général : enregistrez la délibération du Conseil des ministres, ou le rejet motivé.",
+      "decret": "Projets de décret adoptés en Conseil des ministres : enregistrez le décret signé par le Président de la République, avec son numéro, sa date et sa copie.",
+      "notice": "Droits payés sur un titre attribué par décret : délivrez la notice d’enregistrement, scellée par le cachet de la plateforme."
     },
     "colonnes": {
       "numero": "Numéro",
@@ -1471,7 +1577,10 @@
       "description": "Les nouveaux dossiers apparaîtront ici dès qu’ils attendront votre action.",
       "recherche": "Aucun dossier ne correspond à cette recherche",
       "avis-instances": "Aucun avis à enregistrer",
-      "au-parapheur": "Aucun dossier au parapheur"
+      "au-parapheur": "Aucun dossier au parapheur",
+      "conseil-ministres": "Aucun dossier au Conseil des ministres",
+      "decret": "Aucun décret attendu",
+      "notice": "Aucune notice à délivrer"
     },
     "fait": {
       "recevable": "Demande {numero} déclarée recevable.",
@@ -1486,7 +1595,9 @@
       "avis_rendu": "Avis enregistré pour la demande {numero} : tous les avis sont rendus, la décision revient au signataire.",
       "transmise": "Demande {numero} transmise au signataire.",
       "renvoyee": "Demande {numero} renvoyée au service instructeur.",
-      "presentee": "Demande {numero} présentée de nouveau au Secrétaire général."
+      "presentee": "Demande {numero} présentée de nouveau au Secrétaire général.",
+      "conseil": "Délibération du Conseil des ministres enregistrée pour la demande {numero}.",
+      "decret": "Décret enregistré pour la demande {numero} : décision favorable."
     },
     "serie": {
       "libelle": "Traitement en série",
@@ -1500,7 +1611,10 @@
         "a-signer": "Documents à signer et délivrer",
         "signataire": "Documents à signer",
         "avis-instances": "Avis des instances",
-        "au-parapheur": "Dossiers au parapheur"
+        "au-parapheur": "Dossiers au parapheur",
+        "conseil-ministres": "Dossiers au Conseil des ministres",
+        "decret": "Décrets attendus",
+        "notice": "Notices à délivrer"
       },
       "progression": "{titre} : {position} sur {total}",
       "progressionHorsFile": "{titre} : {reste}",
@@ -1572,7 +1686,10 @@
       "auParapheur": "Au parapheur",
       "aPresenter": "À présenter de nouveau",
       "renvoye": "Renvoyé au service instructeur",
-      "aDecider": "À décider"
+      "aDecider": "À décider",
+      "acteAEnregistrer": "Acte à enregistrer",
+      "auConseilMinistres": "Au Conseil des ministres",
+      "decretAttendu": "Décret attendu"
     }
   },
   "dates": {
@@ -1601,7 +1718,12 @@
       "paiement-droits": "Paiement des droits",
       "signe": "Document signé",
       "avis-instances": "Avis des instances",
-      "visa": "Visa du Secrétaire général"
+      "visa": "Visa du Secrétaire général",
+      "conseil-ministres": "Conseil des ministres",
+      "decret": {
+        "decision": "Décret présidentiel",
+        "signe": "Notice d’enregistrement"
+      }
     },
     "etats": {
       "faiteLe": "le {date}",
@@ -1621,7 +1743,9 @@
       "decision": "Décision attendue : {signataire}",
       "avisInstances": "{nombre, plural, one {# avis attendu} other {# avis attendus}}",
       "visa": "Décision ensuite : {signataire}",
-      "renvoi": "Dossier repris par le service instructeur"
+      "renvoi": "Dossier repris par le service instructeur",
+      "conseilMinistres": "Projet de décret soumis au Conseil des ministres",
+      "decret": "Décret attendu : Président de la République"
     }
   },
   "notifications": {

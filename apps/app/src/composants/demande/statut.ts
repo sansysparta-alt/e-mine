@@ -83,6 +83,11 @@ function agent({
     if (etapeCircuit === "renvoi")
       return moi ? ["aPresenter", "avertissement"] : ["renvoye", "info"];
     if (etapeCircuit === "visa") return moi ? ["aViser", "avertissement"] : ["auParapheur", "info"];
+    // US-02.12 : titre attribué par décret, actes enregistrés par le guichet unique (CPDM).
+    if (etapeCircuit === "conseil-ministres")
+      return moi ? ["acteAEnregistrer", "avertissement"] : ["auConseilMinistres", "info"];
+    if (etapeCircuit === "decret")
+      return moi ? ["acteAEnregistrer", "avertissement"] : ["decretAttendu", "info"];
     // Seul un rejet motivé est possible : c'est une décision à prendre, pas un document à signer.
     if (avisConformeDefavorable)
       return moi ? ["aDecider", "avertissement"] : ["attenteDecision", "info"];
