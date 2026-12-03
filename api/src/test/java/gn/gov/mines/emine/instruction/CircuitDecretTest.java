@@ -293,6 +293,8 @@ class CircuitDecretTest extends TestIntegration {
     long id = aLInstruction("PRE");
     // Fiche du dépôt sans avis d'instance ni parapheur (version précédente de la fiche) : la fiche
     // d'une demande déposée est figée par trigger, levé ici en propriétaire pour ce seul test.
+    // Les deux critères comptent : une autre classe de test (NotificationsAgentsTest) pose sur la
+    // même base une copie de fiche PRE sans instance mais avec parapheur, de numéro plus élevé.
     try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
       c.setAutoCommit(false);
       try (var st = c.createStatement();
@@ -300,7 +302,8 @@ class CircuitDecretTest extends TestIntegration {
               c.prepareStatement(
                   "UPDATE demande SET version_document_id = (SELECT v.id FROM version_document v"
                       + " WHERE v.type_document_id = demande.type_document_id"
-                      + " AND cardinality(v.avis_instances) = 0 ORDER BY v.numero DESC LIMIT 1)"
+                      + " AND cardinality(v.avis_instances) = 0"
+                      + " AND NOT v.visa_secretaire_general ORDER BY v.numero DESC LIMIT 1)"
                       + " WHERE id = ?")) {
         st.execute("ALTER TABLE demande DISABLE TRIGGER trg_demande_avant");
         ps.setLong(1, id);
