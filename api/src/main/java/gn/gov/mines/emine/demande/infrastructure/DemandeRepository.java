@@ -299,11 +299,22 @@ public class DemandeRepository {
       case A_DECIDER -> PRET_POUR_DECISION.and(signataire).and(DSL.not(DECRET_REQUIS));
       case CONSEIL_MINISTRES ->
           PRET_POUR_DECISION.and(signataire).and(DECRET_REQUIS).and(DSL.not(CONSEIL_ENREGISTRE));
-      case DECRET -> PRET_POUR_DECISION.and(signataire).and(DECRET_REQUIS).and(CONSEIL_ENREGISTRE);
+      // Mêmes règles que fn_files_demande (V56) : titre décidé avant V55 sans décret compris.
+      case DECRET ->
+          PRET_POUR_DECISION
+              .and(DECRET_REQUIS)
+              .and(CONSEIL_ENREGISTRE)
+              .or(DECRET_A_REGULARISER)
+              .and(signataire);
       case A_SIGNER ->
           DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire).and(DSL.not(DECRET_REQUIS));
       case NOTICE ->
-          DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire).and(DECRET_REQUIS);
+          DEMANDE
+              .STATUT
+              .eq(StatutDemande.droits_payes)
+              .and(signataire)
+              .and(DECRET_REQUIS)
+              .and(DECRET_ENREGISTRE);
     };
   }
 
@@ -847,6 +858,18 @@ public class DemandeRepository {
               .from(ACTE_PRESIDENTIEL)
               .where(ACTE_PRESIDENTIEL.DEMANDE_ID.eq(DEMANDE.ID))
               .and(ACTE_PRESIDENTIEL.NATURE.eq("conseil_ministres")));
+
+  /** Décret présidentiel enregistré (V55) : la notice peut être délivrée. */
+  static final Condition DECRET_ENREGISTRE =
+      DSL.exists(
+          DSL.selectOne()
+              .from(ACTE_PRESIDENTIEL)
+              .where(ACTE_PRESIDENTIEL.DEMANDE_ID.eq(DEMANDE.ID))
+              .and(ACTE_PRESIDENTIEL.NATURE.eq("decret")));
+
+  /** Titre décidé avant V55, sans décret ni document délivré : décret à enregistrer (V56). */
+  static final Condition DECRET_A_REGULARISER =
+      DSL.condition(Routines.fnDecretARegulariser(DEMANDE.ID));
 
   /**
    * Prête pour la décision : décision attendue, avis des instances enregistrés et, s'il est requis,

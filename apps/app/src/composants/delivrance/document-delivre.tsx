@@ -39,7 +39,8 @@ export function copieDecretAffichee(demandeId: number, nomFichier: string): Docu
   const base = `/api/demandes/${demandeId}/document/copie-decret`;
   return {
     nomFichier,
-    typeMime: "application/pdf",
+    // Copie déposée en PDF, JPG ou PNG (même règle que les copies des actes).
+    typeMime: /\.pdf$/i.test(nomFichier) ? "application/pdf" : "image/*",
     urlAffichage: `${base}?inline=1`,
     urlTelechargement: base,
   };

@@ -93,6 +93,14 @@ describe("titre attribué par décret présidentiel (US-02.12)", () => {
     expect(screen.getByText(/enregistre chaque acte avec sa copie/)).toBeInTheDocument();
   });
 
+  it("notice délivrée : la copie du décret ne se propose qu'une fois, avec la notice", () => {
+    avecIntl(<ActesPresidentiels demandeId={7} etat={decrete} copieDecretAvecLaNotice />);
+    expect(screen.getByRole("button", { name: "Voir la copie du relevé" })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Voir la copie du décret" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("la délibération exige le sens, la date et la copie avant tout envoi", async () => {
     const envoi = vi.fn();
     vi.stubGlobal("fetch", envoi);

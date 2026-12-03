@@ -586,7 +586,9 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       </Carte>
     ) : null;
   const blocDocument = documentDelivre ? (
-    <Carte titre={t("documentDelivre")}>
+    <Carte
+      titre={documentDelivre.scelleParLaPlateforme ? t("noticeDelivree") : t("documentDelivre")}
+    >
       <DocumentDelivre
         demandeId={demande.id}
         document={documentDelivre}
@@ -621,8 +623,10 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       ) : null}
     </Carte>
   ) : null;
+  // Titre par décret : pour les agents, la carte des actes dit déjà le décret ; la carte
+  // « Décision » reste pour l'investisseur, qui ne voit pas celle des actes.
   const blocDecision =
-    etatDecision && decisionRendue ? (
+    etatDecision && decisionRendue && !(moi.interne && etatTitre?.decretNumero != null) ? (
       <Carte titre={t("decision")}>
         <DecisionRendue etat={etatDecision} />
       </Carte>
@@ -662,7 +666,11 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     etatTitre &&
     (etatTitre.conseilDate != null || etatTitre.decretNumero != null || etatTitre.peutAbroger) ? (
       <Carte titre={t("titrePresidentiel")}>
-        <ActesPresidentiels demandeId={demande.id} etat={etatTitre} />
+        <ActesPresidentiels
+          demandeId={demande.id}
+          etat={etatTitre}
+          copieDecretAvecLaNotice={documentDelivre?.copieDecretNom != null}
+        />
         {etatTitre.peutAbroger && documentDelivre ? (
           <details className="mt-4 border-t border-bordure pt-4">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-royal">

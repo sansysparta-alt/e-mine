@@ -84,6 +84,24 @@ class RedacteurNotificationsTest {
         .isEqualTo(cles("messages/notifications.properties"));
   }
 
+  /**
+   * Aucun caractère de contrôle perdu dans les modèles (US-02.12 : un caractère de contrôle à la
+   * place de « : »).
+   */
+  @Test
+  void lesModelesNeContiennentAucunCaractereDeControle() throws IOException {
+    for (String fichier :
+        List.of("messages/notifications.properties", "messages/notifications_en.properties")) {
+      try (var flux =
+          RedacteurNotificationsTest.class.getClassLoader().getResourceAsStream(fichier)) {
+        String texte = new String(flux.readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(texte.chars().filter(c -> c < 32 && c != 10 && c != 13 && c != 9))
+            .as(fichier)
+            .isEmpty();
+      }
+    }
+  }
+
   private static Set<String> cles(String fichier) throws IOException {
     Properties p = new Properties();
     try (Reader r =

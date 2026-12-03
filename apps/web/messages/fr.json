@@ -134,7 +134,8 @@
       "decret": "Décret présidentiel",
       "decretValeur": "N° {numero} du {date}",
       "abrogation": "Décret d’abrogation",
-      "cachet": "Cachet électronique de la plateforme e-mine (pour le guichet unique, CPDM)"
+      "cachet": "Cachet électronique de la plateforme e-mine (pour le guichet unique, CPDM)",
+      "scellePar": "Scellé par"
     },
     "fichier": {
       "titre": "Comparer le fichier que l’on vous présente",

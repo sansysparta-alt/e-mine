@@ -134,7 +134,8 @@
       "decret": "Presidential decree",
       "decretValeur": "No. {numero} of {date}",
       "abrogation": "Repeal decree",
-      "cachet": "Electronic seal of the e-mine platform (for the one-stop shop, CPDM)"
+      "cachet": "Electronic seal of the e-mine platform (for the one-stop shop, CPDM)",
+      "scellePar": "Sealed by"
     },
     "fichier": {
       "titre": "Compare the file you are shown",

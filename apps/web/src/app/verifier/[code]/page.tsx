@@ -173,7 +173,9 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
           ) : null}
           {v.signataire ? (
             <>
-              <dt className="font-semibold">{t("details.signataire")}</dt>
+              <dt className="font-semibold">
+                {notice ? t("details.scellePar") : t("details.signataire")}
+              </dt>
               <dd>
                 {notice
                   ? t("details.cachet")

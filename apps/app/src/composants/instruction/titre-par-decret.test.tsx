@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import { attendrePdf } from "@/test/pdf";
-import { DocumentDelivre } from "../delivrance/document-delivre";
+import { copieDecretAffichee, DocumentDelivre } from "../delivrance/document-delivre";
 import { ListeSignalements } from "../delivrance/signalements";
 import { presentationStatut } from "../demande/statut";
 import { type Groupe, repartirFiltres } from "../travail/file-travail";
@@ -304,6 +304,25 @@ describe("titre attribué par décret : aucun vocabulaire de signature (US-02.12
     fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
     await vi.waitFor(() => expect(envoi).toHaveBeenCalled());
     vi.unstubAllGlobals();
+  });
+});
+
+describe("aide du dépôt de la copie, par nature d'acte (US-02.12)", () => {
+  it.each([
+    ["conseil-ministres", /copie du relevé reste interne au Ministère/],
+    ["decret", /remise au titulaire avec la notice d’enregistrement/],
+    ["abrogation", /copie du décret d’abrogation reste interne au Ministère/],
+  ] as const)("%s", (nature, aide) => {
+    avecIntl(<EnregistrerActe demandeId={7} numero="DEM-2026-000007" nature={nature} />);
+    expect(screen.getByText(aide)).toBeVisible();
+    if (nature === "decret") expect(screen.queryByText(/reste interne/)).not.toBeInTheDocument();
+  });
+});
+
+describe("notice délivrée : copie du décret (US-02.12)", () => {
+  it("le type de la copie suit son extension (PDF, JPG ou PNG)", () => {
+    expect(copieDecretAffichee(41, "decret.pdf").typeMime).toBe("application/pdf");
+    expect(copieDecretAffichee(41, "decret.jpg").typeMime).toBe("image/*");
   });
 });
 

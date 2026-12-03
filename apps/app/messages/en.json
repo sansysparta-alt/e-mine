@@ -467,12 +467,12 @@
       "cpdmConseil": "The Secretary General has forwarded the file: the draft decree is before the Council of Ministers. Record its deliberation, with its date, the summary of the deliberation and the copy of the record of decisions.",
       "cpdmDecret": "The Council of Ministers adopted the draft. Record the presidential decree: its number, date and copy. It stands as the favourable decision.",
       "cpdmRejet": "The title cannot be granted (draft not adopted, or binding opinion unfavourable). Record the reasoned rejection of the request.",
-      "cpdmNotice": "The duties are paid: issue the title registration notice. It cites the decree, bears the platform’s electronic seal and is accompanied by the copy of the decree.",
+      "cpdmNotice": "The duties are paid: issue the title registration notice.",
       "agentAttenteConseil": "The draft decree is before the Council of Ministers; the one-stop shop (CPDM) will record its deliberation.",
-      "agentAttenteDecret": "The Council of Ministers adopted the draft; the one-stop shop (CPDM) will record the President of the Republic’s decree.",
-      "demandeurConseil": "You have nothing to do for now. The draft decree granting your title is before the Council of Ministers; the President of the Republic’s decree will follow if it is adopted.",
-      "demandeurDecret": "You have nothing to do for now. The Council of Ministers adopted the draft decree; the President of the Republic’s decree is awaited.",
-      "sgViserDecret": "Check the file, then forward it for the Council of Ministers or send it back to the processing department. The decision is not taken in the platform: the one-stop shop (CPDM) will record the deliberation, then the decree.",
+      "agentAttenteDecret": "The Council of Ministers adopted the draft; the one-stop shop (CPDM) will record the decree ({signataire}).",
+      "demandeurConseil": "You have nothing to do for now. The draft decree granting your title is before the Council of Ministers; the decree ({signataire}) will follow if it is adopted.",
+      "demandeurDecret": "You have nothing to do for now. The Council of Ministers adopted the draft decree; the decree ({signataire}) is awaited.",
+      "sgViserDecret": "Check the file, then forward it for the Council of Ministers or send it back to the processing department.",
       "cpdmRegulariser": "The favourable decision on this title was recorded before the decree procedure. Record the presidential decree: its number, date and copy. The registration notice can then be issued."
     },
     "fraisPayes": "Fee paid",
@@ -510,7 +510,8 @@
     },
     "delaiNonDemarre": "starts when the fees are paid",
     "delaiPauseDroits": "paused until the duties are paid",
-    "titrePresidentiel": "Title granted by presidential decree"
+    "titrePresidentiel": "Title granted by presidential decree",
+    "noticeDelivree": "Registration notice"
   },
   "mesDemandes": {
     "titre": "My requests",
@@ -1109,7 +1110,7 @@
         "decret": {
           "options": {
             "transmettre": "Forward for the Council of Ministers",
-            "transmettreAide": "The file is complete: the one-stop shop (CPDM) will record the deliberation of the Council of Ministers, then the decree ({signataire})."
+            "transmettreAide": "The file is complete: the one-stop shop (CPDM) will record the deliberation of the Council of Ministers, then the decree ({signataire}): the decision is not taken in the platform."
           },
           "boutonTransmettre": "Forward for the Council of Ministers",
           "confirmation": {
@@ -1128,7 +1129,7 @@
       }
     },
     "titre": {
-      "signataire": "President of the Republic, after the Council of Ministers",
+      "signataire": "Decree adopted in the Council of Ministers",
       "explication": "Title granted by decree adopted in the Council of Ministers. The one-stop shop (CPDM) records each act with its copy.",
       "aucunActe": "No act recorded yet.",
       "conseil": "Council of Ministers",
@@ -1158,9 +1159,11 @@
         "motifAbrogation": "Reason for the repeal",
         "motifAbrogationAide": "As stated in the decree, 10 to 2,000 characters.",
         "fichierAbrogation": "Copy of the signed repeal decree",
-        "fichierAide": "PDF, JPG or PNG, 10 MB at most. The copy stays internal to the Ministry.",
         "choisi": "File chosen: {nom}",
-        "adopteNonAide": "You will then record the reasoned rejection of the request."
+        "adopteNonAide": "You will then record the reasoned rejection of the request.",
+        "fichierAideConseil": "PDF, JPG or PNG, 10 MB at most. The copy of the record stays internal to the Ministry.",
+        "fichierAideDecret": "PDF, JPG or PNG, 10 MB at most. This copy will be handed to the holder with the registration notice, in their account (never on the public page).",
+        "fichierAideAbrogation": "PDF, JPG or PNG, 10 MB at most. The copy of the repeal decree stays internal to the Ministry; its reference is shown on the public check."
       },
       "erreurs": {
         "adopte": "State whether the draft decree was adopted.",
@@ -1183,7 +1186,7 @@
       },
       "titres": {
         "conseil": "Council of Ministers’ deliberation",
-        "decret": "Decree of the President of the Republic",
+        "decret": "Presidential decree",
         "rejet": "Reasoned rejection",
         "abrogation": "Record the repeal decree of document {numero}"
       },
@@ -1444,7 +1447,7 @@
         "explication": "You issue, for the one-stop shop (CPDM), the registration notice of the title granted by decree.",
         "etapes": {
           "etablir": "The notice of the title “{document}” is produced as PDF/A: decree number and date, fingerprint of its copy, QR code. The copy of the decree is attached.",
-          "sceller": "It is sealed by the platform’s electronic seal (PAdES), in no person’s name.",
+          "sceller": "It is sealed by the platform’s electronic seal (PAdES).",
           "archiver": "It is archived and entered in the register with its fingerprint.",
           "remettre": "The applicant receives it at once in their space."
         },
@@ -1602,7 +1605,7 @@
       "avis-instances": "Requests for which your department records the opinions of the Technical Committee, the National Mining Commission or the Legal Department, and files sent back by the Secretary General.",
       "au-parapheur": "Files of a document signed by the Minister or the President of the Republic, with all required opinions: forward to the signatory or send back to the processing department.",
       "conseil-ministres": "Titles granted by decree, forwarded by the Secretary General: record the Council of Ministers’ deliberation, or the reasoned rejection.",
-      "decret": "Draft decrees adopted by the Council of Ministers: record the decree signed by the President of the Republic, with its number, date and copy.",
+      "decret": "Draft decrees adopted by the Council of Ministers, and titles decided before the decree procedure: record the decree, with its number, date and copy.",
       "notice": "Duties paid on a title granted by decree: issue the registration notice, sealed by the platform’s seal."
     },
     "colonnes": {

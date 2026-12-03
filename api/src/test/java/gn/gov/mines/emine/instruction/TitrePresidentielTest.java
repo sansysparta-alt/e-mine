@@ -356,6 +356,19 @@ class TitrePresidentielTest extends TestIntegration {
         .andExpect(jsonPath("$.avisARendreParMoi").value(false))
         .andExpect(jsonPath("$.aTraiterParMoi").value(true));
     assertThat(files(id)).containsExactly("decret");
+    // Listes de « À traiter » alignées sur les files (V56) : « Décrets attendus », pas les notices.
+    mvc.perform(
+            get("/api/v1/demandes")
+                .param("groupe", "decret")
+                .param("taille", "100")
+                .with(guichet()))
+        .andExpect(jsonPath("$.elements[*].id", hasItem((int) id)));
+    mvc.perform(
+            get("/api/v1/demandes")
+                .param("groupe", "notice")
+                .param("taille", "100")
+                .with(guichet()))
+        .andExpect(jsonPath("$.elements[*].id", not(hasItem((int) id))));
     mvc.perform(get(chemin(id, "/delivrance")).with(guichet()))
         .andExpect(jsonPath("$.peutDelivrer").value(false));
     mvc.perform(get(chemin(id, "/delivrance")).with(ministre()))
@@ -371,6 +384,18 @@ class TitrePresidentielTest extends TestIntegration {
     mvc.perform(get(chemin(id, "")).with(guichet()))
         .andExpect(jsonPath("$.etapeCircuit").isEmpty());
     assertThat(files(id)).containsExactly("notice");
+    mvc.perform(
+            get("/api/v1/demandes")
+                .param("groupe", "notice")
+                .param("taille", "100")
+                .with(guichet()))
+        .andExpect(jsonPath("$.elements[*].id", hasItem((int) id)));
+    mvc.perform(
+            get("/api/v1/demandes")
+                .param("groupe", "decret")
+                .param("taille", "100")
+                .with(guichet()))
+        .andExpect(jsonPath("$.elements[*].id", not(hasItem((int) id))));
     mvc.perform(get(chemin(id, "/delivrance")).with(guichet()))
         .andExpect(jsonPath("$.peutDelivrer").value(true));
     mvc.perform(post(chemin(id, "/delivrance")).with(guichet())).andExpect(status().isOk());

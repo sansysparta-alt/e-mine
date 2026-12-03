@@ -467,12 +467,12 @@
       "cpdmConseil": "Le Secrétaire général a transmis le dossier : le projet de décret est soumis au Conseil des ministres. Enregistrez sa délibération, avec sa date, le résumé de la délibération et la copie du relevé de décisions.",
       "cpdmDecret": "Le Conseil des ministres a adopté le projet. Enregistrez le décret présidentiel : son numéro, sa date et sa copie. Il vaut décision favorable.",
       "cpdmRejet": "Le titre ne peut pas être attribué (projet non adopté, ou avis conforme défavorable). Enregistrez le rejet motivé de la demande.",
-      "cpdmNotice": "Les droits sont payés : délivrez la notice d’enregistrement du titre. Elle cite le décret, porte le cachet électronique de la plateforme et la copie du décret l’accompagne.",
+      "cpdmNotice": "Les droits sont payés : délivrez la notice d’enregistrement du titre.",
       "agentAttenteConseil": "Le projet de décret est soumis au Conseil des ministres ; le guichet unique (CPDM) enregistrera sa délibération.",
-      "agentAttenteDecret": "Le Conseil des ministres a adopté le projet ; le guichet unique (CPDM) enregistrera le décret du Président de la République.",
-      "demandeurConseil": "Vous n’avez rien à faire pour le moment. Le projet de décret qui attribue votre titre est soumis au Conseil des ministres ; le décret du Président de la République suivra s’il est adopté.",
-      "demandeurDecret": "Vous n’avez rien à faire pour le moment. Le Conseil des ministres a adopté le projet de décret ; le décret du Président de la République est attendu.",
-      "sgViserDecret": "Vérifiez le dossier, puis transmettez-le pour le Conseil des ministres ou renvoyez-le au service instructeur. La décision ne se prend pas dans la plateforme : le guichet unique (CPDM) enregistrera la délibération, puis le décret.",
+      "agentAttenteDecret": "Le Conseil des ministres a adopté le projet ; le guichet unique (CPDM) enregistrera le décret ({signataire}).",
+      "demandeurConseil": "Vous n’avez rien à faire pour le moment. Le projet de décret qui attribue votre titre est soumis au Conseil des ministres ; le décret ({signataire}) suivra s’il est adopté.",
+      "demandeurDecret": "Vous n’avez rien à faire pour le moment. Le Conseil des ministres a adopté le projet de décret ; le décret ({signataire}) est attendu.",
+      "sgViserDecret": "Vérifiez le dossier, puis transmettez-le pour le Conseil des ministres ou renvoyez-le au service instructeur.",
       "cpdmRegulariser": "La décision favorable de ce titre a été enregistrée avant le circuit du décret. Enregistrez le décret présidentiel : son numéro, sa date et sa copie. La notice d’enregistrement pourra ensuite être délivrée."
     },
     "fraisPayes": "Frais payés",
@@ -510,7 +510,8 @@
     },
     "delaiNonDemarre": "commence au paiement des frais",
     "delaiPauseDroits": "en pause dans l’attente du paiement des droits",
-    "titrePresidentiel": "Titre attribué par décret présidentiel"
+    "titrePresidentiel": "Titre attribué par décret présidentiel",
+    "noticeDelivree": "Notice d’enregistrement"
   },
   "mesDemandes": {
     "titre": "Mes demandes",
@@ -1109,7 +1110,7 @@
         "decret": {
           "options": {
             "transmettre": "Transmettre pour le Conseil des ministres",
-            "transmettreAide": "Le dossier est complet : le guichet unique (CPDM) enregistrera la délibération du Conseil des ministres, puis le décret ({signataire})."
+            "transmettreAide": "Le dossier est complet : le guichet unique (CPDM) enregistrera la délibération du Conseil des ministres, puis le décret ({signataire}) : la décision ne se prend pas dans la plateforme."
           },
           "boutonTransmettre": "Transmettre pour le Conseil des ministres",
           "confirmation": {
@@ -1128,7 +1129,7 @@
       }
     },
     "titre": {
-      "signataire": "Président de la République, après le Conseil des ministres",
+      "signataire": "Décret pris en Conseil des ministres",
       "explication": "Titre attribué par décret pris en Conseil des ministres. Le guichet unique (CPDM) enregistre chaque acte avec sa copie.",
       "aucunActe": "Aucun acte enregistré pour le moment.",
       "conseil": "Conseil des ministres",
@@ -1158,9 +1159,11 @@
         "motifAbrogation": "Motif de l’abrogation",
         "motifAbrogationAide": "Tel qu’il ressort du décret, de 10 à 2 000 caractères.",
         "fichierAbrogation": "Copie du décret d’abrogation signé",
-        "fichierAide": "PDF, JPG ou PNG, 10 Mo au plus. La copie reste interne au Ministère.",
         "choisi": "Fichier choisi : {nom}",
-        "adopteNonAide": "Vous enregistrerez ensuite le rejet motivé de la demande."
+        "adopteNonAide": "Vous enregistrerez ensuite le rejet motivé de la demande.",
+        "fichierAideConseil": "PDF, JPG ou PNG, 10 Mo au plus. La copie du relevé reste interne au Ministère.",
+        "fichierAideDecret": "PDF, JPG ou PNG, 10 Mo au plus. Cette copie sera remise au titulaire avec la notice d’enregistrement, dans son espace (jamais sur la page publique).",
+        "fichierAideAbrogation": "PDF, JPG ou PNG, 10 Mo au plus. La copie du décret d’abrogation reste interne au Ministère ; sa référence s’affiche à la vérification publique."
       },
       "erreurs": {
         "adopte": "Indiquez si le projet de décret a été adopté.",
@@ -1183,7 +1186,7 @@
       },
       "titres": {
         "conseil": "Délibération du Conseil des ministres",
-        "decret": "Décret du Président de la République",
+        "decret": "Décret présidentiel",
         "rejet": "Rejet motivé",
         "abrogation": "Enregistrer le décret d’abrogation du document {numero}"
       },
@@ -1444,7 +1447,7 @@
         "explication": "Vous délivrez, pour le guichet unique (CPDM), la notice d’enregistrement du titre attribué par décret.",
         "etapes": {
           "etablir": "La notice du titre « {document} » est établie au format PDF/A : numéro et date du décret, empreinte de sa copie, QR. La copie du décret lui est jointe.",
-          "sceller": "Elle est scellée par le cachet électronique de la plateforme (PAdES), au nom d’aucune personne.",
+          "sceller": "Elle est scellée par le cachet électronique de la plateforme (PAdES).",
           "archiver": "Elle est archivée et inscrite au registre avec son empreinte.",
           "remettre": "Le demandeur la reçoit aussitôt dans son espace."
         },
@@ -1602,7 +1605,7 @@
       "avis-instances": "Demandes dont votre service enregistre les avis du Comité technique, de la Commission nationale ou du Service juridique, et dossiers renvoyés par le Secrétaire général.",
       "au-parapheur": "Dossiers d’un document du Ministre ou du Président de la République, avec tous les avis requis : transmettez au signataire ou renvoyez au service instructeur.",
       "conseil-ministres": "Titres attribués par décret, transmis par le Secrétaire général : enregistrez la délibération du Conseil des ministres, ou le rejet motivé.",
-      "decret": "Projets de décret adoptés en Conseil des ministres : enregistrez le décret signé par le Président de la République, avec son numéro, sa date et sa copie.",
+      "decret": "Projets de décret adoptés en Conseil des ministres, et titres décidés avant le circuit du décret : enregistrez le décret, avec son numéro, sa date et sa copie.",
       "notice": "Droits payés sur un titre attribué par décret : délivrez la notice d’enregistrement, scellée par le cachet de la plateforme."
     },
     "colonnes": {

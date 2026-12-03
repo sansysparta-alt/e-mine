@@ -38,9 +38,12 @@ export function documentDeCopieActe(demandeId: number, nature: NatureActe, nom: 
 export function ActesPresidentiels({
   demandeId,
   etat,
+  copieDecretAvecLaNotice = false,
 }: {
   demandeId: number;
   etat: EtatTitrePresidentielDto;
+  /** Notice délivrée : la copie du décret se consulte avec elle, un seul bouton sur l'écran. */
+  copieDecretAvecLaNotice?: boolean;
 }) {
   const t = useTranslations("instruction.titre");
   const { ouvrir, visualiseur } = useVisualiseurDocument();
@@ -122,17 +125,19 @@ export function ActesPresidentiels({
                 {t("enregistre", { agent: l.par ?? "", le: l.le ? formaterDate(l.le) : "" })}
               </p>
               {l.motif ? <p className="pl-7 whitespace-pre-line">{l.motif}</p> : null}
-              <div className="pl-7">
-                <Bouton
-                  type="button"
-                  variante="secondaire"
-                  taille="ligne"
-                  onClick={() => ouvrir(documentDeCopieActe(demandeId, l.nature, l.copie))}
-                >
-                  <Eye aria-hidden="true" className="size-4" />
-                  {t(`voirCopieActe.${l.nature}`)}
-                </Bouton>
-              </div>
+              {l.nature === "decret" && copieDecretAvecLaNotice ? null : (
+                <div className="pl-7">
+                  <Bouton
+                    type="button"
+                    variante="secondaire"
+                    taille="ligne"
+                    onClick={() => ouvrir(documentDeCopieActe(demandeId, l.nature, l.copie))}
+                  >
+                    <Eye aria-hidden="true" className="size-4" />
+                    {t(`voirCopieActe.${l.nature}`)}
+                  </Bouton>
+                </div>
+              )}
             </li>
           );
         })}
@@ -422,7 +427,7 @@ export function EnregistrerActe({
           </span>
         </label>
         <p id={aideFichier} className="text-sm text-texte-doux">
-          {t("champs.fichierAide")}
+          {t(`champs.fichierAide${cle}`)}
         </p>
         <input
           ref={champFichier}
