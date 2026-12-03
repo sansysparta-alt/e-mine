@@ -20,7 +20,8 @@ import java.time.Instant;
  * @param urlVerification adresse publique de vérification (encodée dans le QR)
  * @param codeVerification code de vérification du registre
  * @param decretNumero titre attribué par décret présidentiel (US-02.12) : numéro du décret ; le
- *     document est alors la notice d'enregistrement du titre, scellée par le cachet de la plateforme
+ *     document est alors la notice d'enregistrement du titre, scellée par le cachet de la
+ *     plateforme
  * @param decretDate date du décret
  * @param decretCopieSha256 empreinte de la copie du décret signé jointe au registre
  */

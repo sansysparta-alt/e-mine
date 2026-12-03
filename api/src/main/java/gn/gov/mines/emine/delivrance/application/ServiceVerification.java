@@ -36,13 +36,14 @@ public class ServiceVerification {
    *
    * @param authentique document inscrit au registre et non révoqué
    * @param document libellé du document au catalogue
-   * @param signataire fonction du signataire au catalogue (D4), jamais le nom d'une personne
+   * @param signataire fonction du signataire au catalogue (D4), jamais le nom d'une personne ; pour
+   *     une notice, le cachet électronique de la plateforme
    * @param empreinteSha256 empreinte du PDF délivré, pour comparer un fichier
    * @param valableJusquAu dernier jour de validité (US-02.14), {@code null} si la durée est à
    *     confirmer
    * @param expire document authentique dont la date de validité est passée
-   * @param decret titre attribué par décret présidentiel : décret d'attribution et, s'il y en a
-   *     un, d'abrogation (numéros et dates, actes publics ; US-02.12)
+   * @param decret titre attribué par décret présidentiel : décret d'attribution et, s'il y en a un,
+   *     d'abrogation (numéros et dates, actes publics ; US-02.12)
    */
   public record Verification(
       boolean authentique,
@@ -55,8 +56,8 @@ public class ServiceVerification {
       String empreinteSha256,
       java.time.LocalDate valableJusquAu,
       boolean expire,
-      java.util.Optional<gn.gov.mines.emine.delivrance.infrastructure.DelivranceRepository
-              .DecretsDuDocument>
+      java.util.Optional<
+              gn.gov.mines.emine.delivrance.infrastructure.DelivranceRepository.DecretsDuDocument>
           decret) {}
 
   /** DOC-007 si le code est mal formé ou inconnu (même réponse dans les deux cas). */
@@ -76,7 +77,11 @@ public class ServiceVerification {
         type == null ? d.codeType() : type.sigle(),
         type == null ? d.codeType() : type.libelleFr(),
         d.delivreLe(),
-        type == null ? null : type.signataire(),
+        // Notice d'un titre attribué par décret : scellée par le cachet de la plateforme
+        // (US-02.12).
+        d.scelleParLaPlateforme()
+            ? DelivranceRepository.CACHET_PLATEFORME
+            : type == null ? null : type.signataire(),
         d.empreinteSha256(),
         fin,
         d.valide()

@@ -58,7 +58,9 @@ class RegleTitrePresidentielTest {
 
   @Test
   void laDecisionFavorableCiteLeDecret() {
-    assertThat(RegleTitrePresidentiel.observationDecret("D/2026/001/PRG/SGG", LE))
+    assertThat(
+            RegleTitrePresidentiel.observationDecret(
+                "D/2026/001/PRG/SGG", LE, "Président de la République"))
         .isEqualTo("Décret n° D/2026/001/PRG/SGG du 01/12/2026 (Président de la République).");
   }
 }

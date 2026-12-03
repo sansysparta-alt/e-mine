@@ -183,6 +183,8 @@ class TitrePresidentielController {
    * @param peutDecret l'agent connecté peut enregistrer le décret
    * @param peutRejeter l'agent connecté peut prononcer le rejet motivé
    * @param peutAbroger l'agent connecté peut enregistrer le décret d'abrogation
+   * @param aRegulariser titre décidé avant V55, sans décret : le décret s'enregistre avant la
+   *     notice (V56)
    */
   record EtatTitrePresidentielDto(
       boolean decretRequis,
@@ -209,7 +211,8 @@ class TitrePresidentielController {
       boolean peutConseil,
       boolean peutDecret,
       boolean peutRejeter,
-      boolean peutAbroger) {
+      boolean peutAbroger,
+      boolean aRegulariser) {
 
     static EtatTitrePresidentielDto depuis(EtatTitre e) {
       ActePresidentiel c = e.conseil().orElse(null);
@@ -240,7 +243,8 @@ class TitrePresidentielController {
           e.actions().conseil(),
           e.actions().decret(),
           e.actions().rejet(),
-          e.actions().abrogation());
+          e.actions().abrogation(),
+          e.aRegulariser());
     }
 
     private static <T> T champ(

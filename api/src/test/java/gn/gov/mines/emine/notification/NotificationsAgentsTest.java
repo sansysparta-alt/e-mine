@@ -308,8 +308,8 @@ class NotificationsAgentsTest extends TestIntegration {
 
   /**
    * US-02.12 : titre attribué par décret présidentiel. Le signataire « Président de la République »
-   * est porté par la CPDM, qui n'a pas le droit de signer : elle est prévenue, à chaque passage,
-   * de l'acte à enregistrer (Conseil des ministres, décret) puis de la notice à délivrer ; jamais
+   * est porté par la CPDM, qui n'a pas le droit de signer : elle est prévenue, à chaque passage, de
+   * l'acte à enregistrer (Conseil des ministres, décret) puis de la notice à délivrer ; jamais
    * l'auteur de l'action.
    */
   @Test
@@ -347,8 +347,7 @@ class NotificationsAgentsTest extends TestIntegration {
     assertThat(recues(GUICHET, id, "DECRET_A_ENREGISTRER")).isZero();
     mvc.perform(get("/api/v1/notifications").with(guichet()))
         .andExpect(
-            jsonPath(
-                textes("CONSEIL_MINISTRES_A_ENREGISTRER", id), everyItem(startsWith(TRAITE))));
+            jsonPath(textes("CONSEIL_MINISTRES_A_ENREGISTRER", id), everyItem(startsWith(TRAITE))));
 
     // Décret puis droits payés (paiement confirmé hors de la CPDM) : la notice est à délivrer.
     mvc.perform(

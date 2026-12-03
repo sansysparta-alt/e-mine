@@ -298,18 +298,10 @@ public class DemandeRepository {
       // attribué par décret passe par le Conseil des ministres et le décret (US-02.12, V55).
       case A_DECIDER -> PRET_POUR_DECISION.and(signataire).and(DSL.not(DECRET_REQUIS));
       case CONSEIL_MINISTRES ->
-          PRET_POUR_DECISION
-              .and(signataire)
-              .and(DECRET_REQUIS)
-              .and(DSL.not(CONSEIL_ENREGISTRE));
-      case DECRET ->
-          PRET_POUR_DECISION.and(signataire).and(DECRET_REQUIS).and(CONSEIL_ENREGISTRE);
+          PRET_POUR_DECISION.and(signataire).and(DECRET_REQUIS).and(DSL.not(CONSEIL_ENREGISTRE));
+      case DECRET -> PRET_POUR_DECISION.and(signataire).and(DECRET_REQUIS).and(CONSEIL_ENREGISTRE);
       case A_SIGNER ->
-          DEMANDE
-              .STATUT
-              .eq(StatutDemande.droits_payes)
-              .and(signataire)
-              .and(DSL.not(DECRET_REQUIS));
+          DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire).and(DSL.not(DECRET_REQUIS));
       case NOTICE ->
           DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire).and(DECRET_REQUIS);
     };
@@ -811,10 +803,17 @@ public class DemandeRepository {
 
   /**
    * Étape du circuit en cours d'une demande qui attend la décision ({@code avis-instances}, {@code
-   * visa} ou {@code null} : V51), calculée seulement pour ces statuts.
+   * visa} ou {@code null} : V51), calculée seulement pour ces statuts ; {@code decret} pour un
+   * titre présidentiel décidé avant V55, décret à enregistrer (V56).
    */
   static final Field<String> CIRCUIT_EN_COURS_BRUT =
-      DSL.when(ATTEND_DECISION_STATUT, Routines.fnCircuitEtapeEnCours(DEMANDE.ID));
+      DSL.when(ATTEND_DECISION_STATUT, Routines.fnCircuitEtapeEnCours(DEMANDE.ID))
+          .when(
+              DEMANDE
+                  .STATUT
+                  .in(StatutDemande.decision, StatutDemande.droits_payes)
+                  .and(DSL.condition(Routines.fnDecretARegulariser(DEMANDE.ID))),
+              DSL.inline("decret"));
 
   static final Field<String> CIRCUIT_EN_COURS = CIRCUIT_EN_COURS_BRUT.as("circuit_en_cours");
 
@@ -839,8 +838,7 @@ public class DemandeRepository {
   static final Condition DECRET_REQUIS =
       DSL.condition(Routines.fnDecretRequis(DEMANDE.ID).isTrue());
 
-  static final Field<Boolean> DECRET_REQUIS_CHAMP =
-      DSL.field(DECRET_REQUIS).as("decret_requis");
+  static final Field<Boolean> DECRET_REQUIS_CHAMP = DSL.field(DECRET_REQUIS).as("decret_requis");
 
   /** Délibération du Conseil des ministres enregistrée (V55). */
   static final Condition CONSEIL_ENREGISTRE =
@@ -1062,9 +1060,9 @@ public class DemandeRepository {
   }
 
   /**
-   * Le profil porte un signataire dont les titres sont attribués par décret présidentiel (CPDM
-   * pour le Président de la République, V55) : il enregistre le Conseil des ministres, le décret
-   * et délivre la notice.
+   * Le profil porte un signataire dont les titres sont attribués par décret présidentiel (CPDM pour
+   * le Président de la République, V55) : il enregistre le Conseil des ministres, le décret et
+   * délivre la notice.
    */
   public boolean portePresidentiel(String profilCode) {
     return dsl.fetchExists(

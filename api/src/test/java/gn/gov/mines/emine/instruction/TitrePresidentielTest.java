@@ -3,6 +3,7 @@ package gn.gov.mines.emine.instruction;
 import static gn.gov.mines.emine.support.Personas.DNM;
 import static gn.gov.mines.emine.support.Personas.GUICHET;
 import static gn.gov.mines.emine.support.Personas.INVESTISSEUR;
+import static gn.gov.mines.emine.support.Personas.INVESTISSEUR_2;
 import static gn.gov.mines.emine.support.Personas.MINISTRE;
 import static gn.gov.mines.emine.support.Personas.SECRETAIRE_GENERAL;
 import static gn.gov.mines.emine.support.Personas.jeton;
@@ -72,9 +73,22 @@ class TitrePresidentielTest extends TestIntegration {
   @Autowired MockMvc mvc;
   @Autowired StockageEnMemoire stockage;
 
+  /** Agent fictif de la Brigade anti-fraude (signalement d'une notice). */
+  private final String brigade = java.util.UUID.randomUUID().toString();
+
   @BeforeAll
   void personas() throws Exception {
     Personas.charger();
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "INSERT INTO utilisateur (profil_id, nom, prenom, email, telephone, keycloak_id)"
+                    + " SELECT id, 'Fictif', 'Brigade', ?, '+224600000015', ?::uuid FROM profil"
+                    + " WHERE code = 'BRIGADE'")) {
+      ps.setString(1, "brigade." + brigade + "@exemple.test");
+      ps.setString(2, brigade);
+      ps.executeUpdate();
+    }
   }
 
   @Test
@@ -204,7 +218,51 @@ class TitrePresidentielTest extends TestIntegration {
         .andExpect(jsonPath("$.statut").value("AUTHENTIQUE"))
         .andExpect(jsonPath("$.decretNumero").value(numeroDecret))
         .andExpect(jsonPath("$.decretDate").value(AUJOURDHUI.toString()))
-        .andExpect(jsonPath("$.signataire").value("Président de la République"));
+        .andExpect(jsonPath("$.signataire").value("Cachet électronique de la plateforme e-mine"));
+
+    // Copie jointe : le titulaire et les agents téléchargent la copie du décret avec la notice ;
+    // personne d'autre (RLS), jamais la page publique.
+    mvc.perform(get(chemin(id, "/document")).with(investisseur()))
+        .andExpect(jsonPath("$.scelleParLaPlateforme").value(true))
+        .andExpect(jsonPath("$.copieDecretNom").value("decret.pdf"));
+    mvc.perform(get(chemin(id, "/document/copie-decret")).with(investisseur()))
+        .andExpect(status().isOk())
+        .andExpect(
+            result -> assertThat(result.getResponse().getContentAsByteArray()).isEqualTo(PDF));
+    mvc.perform(get(chemin(id, "/document/copie-decret")).with(guichet()))
+        .andExpect(status().isOk());
+    mvc.perform(
+            get(chemin(id, "/document/copie-decret")).with(jeton(INVESTISSEUR_2, "INVESTISSEUR")))
+        .andExpect(status().isNotFound());
+    // Les autres copies internes (avis, délibération) restent invisibles du titulaire.
+    mvc.perform(get(chemin(id, "/titre-presidentiel/conseil-ministres/copie")).with(investisseur()))
+        .andExpect(status().isForbidden());
+
+    // Signalement de la Brigade : la CPDM le classe ; elle ne peut pas annuler la notice.
+    mvc.perform(
+            post(chemin(id, "/document/signalements"))
+                .with(jeton(brigade, "BRIGADE"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"motif\":\"Notice présentée par un tiers, à vérifier.\"}"))
+        .andExpect(status().isCreated());
+    String etatSignalements =
+        mvc.perform(get(chemin(id, "/document/signalements")).with(guichet()))
+            .andExpect(jsonPath("$.peutAnnuler").value(false))
+            .andExpect(jsonPath("$.signalements[0].aTraiterParMoi").value(true))
+            .andExpect(jsonPath("$.signalements[0].annulable").value(false))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    long signalement =
+        JSON.readTree(etatSignalements).path("signalements").get(0).path("id").asLong();
+    mvc.perform(
+            post("/api/v1/signalements/" + signalement + "/decision")
+                .with(guichet())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"decision\":\"ANNULER\",\"motif\":\"Notice contestée par la Brigade.\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("DOC-013"));
 
     // Jamais annulée par la plateforme, ni par son « signataire » du catalogue.
     mvc.perform(
@@ -238,6 +296,9 @@ class TitrePresidentielTest extends TestIntegration {
         .andExpect(
             jsonPath("$.revoqueAutorite")
                 .value(org.hamcrest.Matchers.startsWith("Président de la République (décret n° ")));
+    // Le titulaire garde la copie du décret d'attribution après l'abrogation.
+    mvc.perform(get(chemin(id, "/document/copie-decret")).with(investisseur()))
+        .andExpect(status().isOk());
 
     // Tout est tracé.
     assertThat(journal(id)).isEqualTo(3);
@@ -276,6 +337,83 @@ class TitrePresidentielTest extends TestIntegration {
         .andExpect(jsonPath("$.code").value("DEM-019"));
     mvc.perform(get("/api/v1/demandes/a-traiter").with(ministre()))
         .andExpect(jsonPath("$.groupes[*].cle", not(hasItem("conseil-ministres"))));
+  }
+
+  /**
+   * Titre décidé avant V55 (décision favorable sans décret, rien de délivré) : il n'est ni à signer
+   * ni dans les notices ; la CPDM enregistre le décret, puis délivre la notice (V56).
+   */
+  @Test
+  void unTitreDecideAvantLeDecretEstRegulariseParLaCpdm() throws Exception {
+    long id = transmisParLeSecretaireGeneral("PEI");
+    decideSansDecret(id);
+    DemandesDeTest.payer(id, "DROITS", droits(id));
+    assertThat(DemandesDeTest.statutEtMotif(id)[0]).isEqualTo("droits_payes");
+
+    mvc.perform(get(chemin(id, "")).with(guichet()))
+        .andExpect(jsonPath("$.etapeCircuit").value("decret"))
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
+    assertThat(files(id)).containsExactly("decret");
+    mvc.perform(get(chemin(id, "/delivrance")).with(guichet()))
+        .andExpect(jsonPath("$.peutDelivrer").value(false));
+    mvc.perform(get(chemin(id, "/delivrance")).with(ministre()))
+        .andExpect(jsonPath("$.peutDelivrer").value(false));
+    mvc.perform(get(chemin(id, "/titre-presidentiel")).with(guichet()))
+        .andExpect(jsonPath("$.aRegulariser").value(true))
+        .andExpect(jsonPath("$.peutDecret").value(true))
+        .andExpect(jsonPath("$.peutConseil").value(false));
+
+    decret(id, "D/2025/" + id + "/PRG/SGG", AUJOURDHUI, guichet())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.statut").value("droits_payes"));
+    mvc.perform(get(chemin(id, "")).with(guichet()))
+        .andExpect(jsonPath("$.etapeCircuit").isEmpty());
+    assertThat(files(id)).containsExactly("notice");
+    mvc.perform(get(chemin(id, "/delivrance")).with(guichet()))
+        .andExpect(jsonPath("$.peutDelivrer").value(true));
+    mvc.perform(post(chemin(id, "/delivrance")).with(guichet())).andExpect(status().isOk());
+    assertThat(files(id)).isEmpty();
+  }
+
+  /** Files « à traiter » ouvertes pour la demande (V52). */
+  private static java.util.List<String> files(long demande) throws Exception {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT DISTINCT groupe FROM demande_file WHERE demande_id = ?"
+                    + " AND sortie_le IS NULL ORDER BY groupe")) {
+      ps.setLong(1, demande);
+      ResultSet rs = ps.executeQuery();
+      java.util.List<String> groupes = new java.util.ArrayList<>();
+      while (rs.next()) {
+        groupes.add(rs.getString(1));
+      }
+      return groupes;
+    }
+  }
+
+  /**
+   * Décision favorable rendue sans décret, comme avant V55 (garde de V55 levée le temps de la
+   * reprise).
+   */
+  private static void decideSansDecret(long id) throws Exception {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement()) {
+      c.setAutoCommit(false);
+      st.execute("ALTER TABLE demande DISABLE TRIGGER trg_demande_decision_decret");
+      st.execute("UPDATE demande SET statut = 'decision' WHERE id = " + id);
+      st.execute(
+          "INSERT INTO avis_decision (demande_id, auteur_id, nature, sens, motif)"
+              + " SELECT "
+              + id
+              + ", u.id, 'decision', 'favorable', 'Décision rendue avant V55.'"
+              + " FROM utilisateur u WHERE u.keycloak_id = '"
+              + MINISTRE
+              + "'::uuid");
+      st.execute("SET CONSTRAINTS ALL IMMEDIATE");
+      st.execute("ALTER TABLE demande ENABLE TRIGGER trg_demande_decision_decret");
+      c.commit();
+    }
   }
 
   /** PEI ou PESI : déposé, frais payés, recevable, avis rendus et transmis par le SG. */

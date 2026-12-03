@@ -90,7 +90,12 @@ class ATraiterTest extends TestIntegration {
     // ministres, décret, notice d'enregistrement).
     assertThat(groupes.keySet())
         .containsExactly(
-            "a-examiner", "avis-instances", "sans-reponse", "conseil-ministres", "decret", "notice");
+            "a-examiner",
+            "avis-instances",
+            "sans-reponse",
+            "conseil-ministres",
+            "decret",
+            "notice");
     assertThat(groupes.get("a-examiner")).contains(aExaminer).doesNotContain(fraisDus, pexADecider);
   }
 

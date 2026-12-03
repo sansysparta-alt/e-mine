@@ -3807,6 +3807,43 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/document/copie-decret" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Copie du décret présidentiel remise avec la notice d'enregistrement (titulaire et agents ; à afficher dans le visualiseur : inline=true)",
+        "operationId" : "telechargerCopieDecret",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/document/contenu" : {
       "get" : {
         "tags" : [ "Délivrance" ],
@@ -5432,9 +5469,15 @@
           },
           "signataire" : {
             "type" : "string"
+          },
+          "scelleParLaPlateforme" : {
+            "type" : "boolean"
+          },
+          "copieDecretNom" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "codeType", "delivreLe", "empreinteSha256", "motifInvalidation", "numero", "revoqueAutorite", "revoqueAutoriteEn", "revoqueLe", "signataire", "urlVerification", "valide" ]
+        "required" : [ "codeType", "copieDecretNom", "delivreLe", "empreinteSha256", "motifInvalidation", "numero", "revoqueAutorite", "revoqueAutoriteEn", "revoqueLe", "scelleParLaPlateforme", "signataire", "urlVerification", "valide" ]
       },
       "DepotDto" : {
         "type" : "object",
@@ -6105,9 +6148,12 @@
           },
           "aTraiterParMoi" : {
             "type" : "boolean"
+          },
+          "annulable" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aTraiterParMoi", "auteur", "decideLe", "decidePar", "demandeId", "id", "motif", "motifDecision", "numeroDemande", "numeroDocument", "signaleLe", "statut" ]
+        "required" : [ "aTraiterParMoi", "annulable", "auteur", "decideLe", "decidePar", "demandeId", "id", "motif", "motifDecision", "numeroDemande", "numeroDocument", "signaleLe", "statut" ]
       },
       "PageSignalementsDto" : {
         "type" : "object",
@@ -7671,9 +7717,12 @@
           },
           "peutAbroger" : {
             "type" : "boolean"
+          },
+          "aRegulariser" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "abrogationCopieNom", "abrogationDate", "abrogationEnregistreLe", "abrogationEnregistrePar", "abrogationMotif", "abrogationNumero", "avisConformeDefavorable", "conseilAdopte", "conseilCopieNom", "conseilDate", "conseilEnregistreLe", "conseilEnregistrePar", "conseilMotif", "decretCopieNom", "decretDate", "decretEnregistreLe", "decretEnregistrePar", "decretNumero", "decretRequis", "peutAbroger", "peutConseil", "peutDecret", "peutRejeter", "pretPourConseil", "signataire" ]
+        "required" : [ "aRegulariser", "abrogationCopieNom", "abrogationDate", "abrogationEnregistreLe", "abrogationEnregistrePar", "abrogationMotif", "abrogationNumero", "avisConformeDefavorable", "conseilAdopte", "conseilCopieNom", "conseilDate", "conseilEnregistreLe", "conseilEnregistrePar", "conseilMotif", "decretCopieNom", "decretDate", "decretEnregistreLe", "decretEnregistrePar", "decretNumero", "decretRequis", "peutAbroger", "peutConseil", "peutDecret", "peutRejeter", "pretPourConseil", "signataire" ]
       },
       "EtapeSuiviDto" : {
         "type" : "object",

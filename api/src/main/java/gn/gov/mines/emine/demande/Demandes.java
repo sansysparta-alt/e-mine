@@ -50,6 +50,20 @@ public class Demandes {
     return new FichierJoint(c.piece().nomFichier(), c.piece().typeMime(), c.flux());
   }
 
+  /**
+   * Copie du décret présidentiel remise avec la notice (US-02.12) : nom, format et flux du contenu
+   * (l'appelant ferme le flux) ; DOC-003 si elle n'est pas visible.
+   */
+  public FichierJoint copieDecret(long id) {
+    ServicePieces.Contenu c = servicePieces.contenuCopieDecret(id);
+    return new FichierJoint(c.piece().nomFichier(), c.piece().typeMime(), c.flux());
+  }
+
+  /** Nom et format de la copie du décret remise avec la notice, s'il y en a une de visible. */
+  public Optional<InfosFichier> infosCopieDecret(long id) {
+    return servicePieces.copieDecret(id).map(p -> new InfosFichier(p.nomFichier(), p.typeMime()));
+  }
+
   /** Justificatif d'un virement : nom, format et flux du contenu (l'appelant ferme le flux). */
   public FichierJoint justificatifVirement(long id, long pieceId) {
     ServicePieces.Contenu c = servicePieces.contenuJustificatif(id, pieceId);

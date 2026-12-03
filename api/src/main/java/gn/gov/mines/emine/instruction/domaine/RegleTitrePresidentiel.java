@@ -49,6 +49,31 @@ public final class RegleTitrePresidentiel {
       Optional<ActePresidentiel> decret,
       Optional<ActePresidentiel> abrogation,
       boolean noticeValide) {
+    return actions(
+        agent,
+        pretPourDecision,
+        avisConformeDefavorable,
+        conseil,
+        decret,
+        abrogation,
+        noticeValide,
+        false);
+  }
+
+  /**
+   * Même règle, avec la régularisation d'un titre décidé avant V55 ({@code aRegulariser} : décision
+   * favorable rendue, rien de délivré, pas de décret) : seul l'enregistrement du décret est ouvert,
+   * avant la notice (V56).
+   */
+  public static Actions actions(
+      boolean agent,
+      boolean pretPourDecision,
+      boolean avisConformeDefavorable,
+      Optional<ActePresidentiel> conseil,
+      Optional<ActePresidentiel> decret,
+      Optional<ActePresidentiel> abrogation,
+      boolean noticeValide,
+      boolean aRegulariser) {
     if (!agent) {
       return Actions.AUCUNE;
     }
@@ -57,17 +82,23 @@ public final class RegleTitrePresidentiel {
     boolean nonAdopte = conseil.map(c -> Boolean.FALSE.equals(c.adopte())).orElse(false);
     return new Actions(
         avantDecret && conseil.isEmpty() && !avisConformeDefavorable,
-        avantDecret && adopte && !avisConformeDefavorable,
+        (avantDecret && adopte && !avisConformeDefavorable) || (aRegulariser && decret.isEmpty()),
         avantDecret && (nonAdopte || avisConformeDefavorable),
         noticeValide && decret.isPresent() && abrogation.isEmpty());
   }
 
-  /** Observation de la décision favorable : le décret qui la porte. */
-  public static String observationDecret(String numero, java.time.LocalDate date) {
+  /**
+   * Observation de la décision favorable : le décret qui la porte et son auteur, le signataire du
+   * catalogue (D4).
+   */
+  public static String observationDecret(
+      String numero, java.time.LocalDate date, String signataire) {
     return "Décret n° "
         + numero
         + " du "
         + date.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-        + " (Président de la République).";
+        + " ("
+        + signataire
+        + ").";
   }
 }

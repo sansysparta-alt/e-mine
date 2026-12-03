@@ -246,13 +246,15 @@ class RegleSuiviTest {
   void unTitrePresidentielPasseParLeConseilDesMinistresPuisLeDecret() {
     var conseil = new RegleSuivi.Circuit(true, true, "conseil-ministres", J5, J6, true, null);
     var frise =
-        RegleSuivi.suivi(new Situation("avis_rendu", true, false, true, true, null, TOUTES, conseil));
+        RegleSuivi.suivi(
+            new Situation("avis_rendu", true, false, true, true, null, TOUTES, conseil));
     assertThat(cles(frise)).containsSubsequence("visa", "conseil-ministres", "decision");
     assertThat(frise.get(6).etape().cle()).isEqualTo("conseil-ministres");
     assertThat(frise.get(6).etat().cle()).isEqualTo("en-cours");
     var decret = new RegleSuivi.Circuit(true, true, "decret", J5, J6, true, J6);
     var attendDecret =
-        RegleSuivi.suivi(new Situation("avis_rendu", true, false, true, true, null, TOUTES, decret));
+        RegleSuivi.suivi(
+            new Situation("avis_rendu", true, false, true, true, null, TOUTES, decret));
     assertThat(attendDecret.get(6).etat().cle()).isEqualTo("faite");
     assertThat(attendDecret.get(6).date()).isEqualTo(J6);
     assertThat(attendDecret.get(7).etat().cle()).isEqualTo("en-cours");

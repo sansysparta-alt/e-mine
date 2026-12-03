@@ -196,7 +196,8 @@
       <p>
         Le guichet unique (CPDM) enregistre sur la plateforme e-mine le titre attribué par le
         <strong th:text="'décret n° ' + ${d.decretNumero} + ' du ' + ${decretDate}">décret</strong>
-        du Président de la République, pris en Conseil des ministres, à la suite de la demande
+        signé par : <span th:text="${d.signataireFonction}">signataire</span>, et pris en Conseil
+        des ministres, à la suite de la demande
         <strong th:text="${d.demandeNumero}">DEM-2026-000001</strong>. Le décret fait seul foi : la
         présente notice en atteste l’enregistrement au profit de :
       </p>
@@ -239,7 +240,8 @@
       <tr th:if="${d.notice()}">
         <th>Copie du décret signé</th>
         <td>
-          Jointe au registre du guichet unique (CPDM), empreinte SHA-256 :
+          Jointe à la présente notice : elle l’accompagne dans l’espace du titulaire sur la
+          plateforme e-mine. Empreinte SHA-256 de la copie :
           <span class="code" th:text="${d.decretCopieSha256}">empreinte</span>
         </td>
       </tr>
@@ -262,7 +264,9 @@
           <div class="fonction">Cachet électronique de la plateforme e-mine</div>
           <div class="cadre">
             Notice scellée électroniquement (PAdES) par le cachet de la plateforme. Elle ne porte pas
-            la signature du Président de la République, qui signe le décret hors plateforme.
+            la signature du signataire du décret
+            (<span th:text="${d.signataireFonction}">signataire</span>), qui le signe hors
+            plateforme.
           </div>
         </td>
         <td class="signature" th:if="${!d.notice()}">

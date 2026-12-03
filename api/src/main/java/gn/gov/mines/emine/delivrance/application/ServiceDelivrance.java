@@ -98,8 +98,11 @@ public class ServiceDelivrance {
   public EtatDelivrance etat(long demandeId) {
     DemandeResume demande = demande(demandeId);
     TypeDocument type = type(demande);
-    boolean aDelivrer = "droits_payes".equals(demande.statut());
     boolean notice = registre.decretRequis(demandeId);
+    // Notice : le décret doit être enregistré (titre décidé avant V55 : décret d'abord, V56).
+    boolean aDelivrer =
+        "droits_payes".equals(demande.statut())
+            && (!notice || registre.decret(demandeId).isPresent());
     boolean autorise = utilisateurCourant.get().map(u -> autorise(u, type, notice)).orElse(false);
     return new EtatDelivrance(aDelivrer, aDelivrer && autorise, type.signataire(), notice);
   }
@@ -147,7 +150,8 @@ public class ServiceDelivrance {
             .decisionFavorable(demandeId)
             .orElseThrow(() -> new ErreurMetier(CodeErreur.DEM_001, Map.of("id", demandeId)));
     // Notice : scellée par le cachet de la plateforme, jamais au nom du Président ni de l'agent ;
-    // la durée du titre court depuis la date du décret (L7-Q6).
+    // la durée du titre court depuis la date du décret (décision prise seule, à confirmer par le
+    // porteur : docs/02 §6).
     String signataireNom = notice ? CACHET_PLATEFORME : (moi.prenom() + " " + moi.nom()).strip();
     java.time.Instant delivreLe = horloge.instant();
     java.time.Instant debutValidite =
@@ -258,6 +262,34 @@ public class ServiceDelivrance {
       String recherche,
       DelivranceRepository.Validite validite) {
     return registre.listerVisibles(pagination, recherche, validite);
+  }
+
+  /**
+   * Copie du décret présidentiel remise avec la notice (US-02.12, « copie jointe ») : agents et
+   * titulaire (RLS, V56), jamais la page publique. DOC-005 sans document délivré, DOC-003 sans
+   * copie visible. Chaque téléchargement est tracé.
+   */
+  @Transactional(readOnly = true)
+  public Demandes.FichierJoint copieDecret(long demandeId) {
+    DocumentDelivre document = lire(demandeId);
+    Demandes.FichierJoint copie = demandes.copieDecret(demandeId);
+    LOG.info(
+        "Copie du décret de la notice {} lue par l'utilisateur {}",
+        document.numero(),
+        utilisateurCourant.get().map(UtilisateurConnecte::id).orElse(null));
+    return copie;
+  }
+
+  /** Nom de la copie du décret remise avec la notice, si l'utilisateur la voit. */
+  @Transactional(readOnly = true)
+  public java.util.Optional<String> nomCopieDecret(long demandeId) {
+    return demandes.infosCopieDecret(demandeId).map(Demandes.InfosFichier::nomFichier);
+  }
+
+  /** Le titre de la demande est attribué par décret présidentiel (fiche du dépôt, US-02.12). */
+  @Transactional(readOnly = true)
+  public boolean parDecret(long demandeId) {
+    return registre.decretRequis(demandeId);
   }
 
   /** Document et flux du PDF signé archivé. */

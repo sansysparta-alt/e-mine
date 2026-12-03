@@ -27,6 +27,12 @@ public class TitrePresidentielRepository {
     this.dsl = dsl;
   }
 
+  /** Titre décidé avant V55, sans décret ni document délivré : décret à enregistrer (V56). */
+  public boolean aRegulariser(long demandeId) {
+    return Boolean.TRUE.equals(
+        dsl.select(Routines.fnDecretARegulariser(demandeId)).fetchOne(0, Boolean.class));
+  }
+
   /** Le titre de la demande est attribué par décret présidentiel (fiche du dépôt, V55). */
   public boolean decretRequis(long demandeId) {
     return Boolean.TRUE.equals(

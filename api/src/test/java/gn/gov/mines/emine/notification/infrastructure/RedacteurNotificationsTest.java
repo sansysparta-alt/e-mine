@@ -95,6 +95,37 @@ class RedacteurNotificationsTest {
     return new TreeSet<>(p.stringPropertyNames());
   }
 
+  /**
+   * US-02.12 : pour un titre attribué par décret présidentiel, le demandeur ne lit jamais « signé »
+   * ni « signature » : le décret fait la décision, la notice est scellée par la plateforme.
+   */
+  @ParameterizedTest
+  @MethodSource("modelesDuDecret")
+  void unTitreParDecretNeParleJamaisDeSignatureAuDemandeur(String modele, String langue) {
+    Map<String, Object> contenu = new HashMap<>();
+    contenu.put("titre_decret", true);
+    contenu.put("document_fr", "Permis d'exploitation industrielle");
+    contenu.put("document_en", "Industrial mining licence");
+    contenu.put("montant_gnf", 5_000_000);
+    contenu.put("document_numero", "PEI-2026-0001");
+    contenu.put("autorite", "Président de la République (décret n° D/2026/002 du 03/12/2026)");
+    contenu.put("motif", "Titre abrogé par décret pour manquement aux obligations.");
+    Message m = redacteur.rediger(notification(modele, langue, contenu));
+    String tout = (m.sujet() + " " + m.texte() + " " + m.sms()).toLowerCase(java.util.Locale.ROOT);
+    assertThat(tout).doesNotContain("sign").containsAnyOf("décret", "decree");
+  }
+
+  static List<org.junit.jupiter.params.provider.Arguments> modelesDuDecret() {
+    List<org.junit.jupiter.params.provider.Arguments> cas = new java.util.ArrayList<>();
+    for (String modele :
+        List.of("DECISION_DROITS", "DECISION_FAVORABLE", "DOCUMENT_DELIVRE", "DOCUMENT_REVOQUE")) {
+      for (String langue : List.of("fr", "en")) {
+        cas.add(org.junit.jupiter.params.provider.Arguments.of(modele, langue));
+      }
+    }
+    return cas;
+  }
+
   @Test
   void lesMontantsSontEnGnfEntiersEtLesDatesAuFormatJjMmAaaaAConakry() {
     assertThat(RedacteurNotifications.montant(5_000_000)).isEqualTo("5 000 000 GNF");

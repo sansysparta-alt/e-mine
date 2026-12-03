@@ -67,6 +67,8 @@ public class ServiceTitrePresidentiel {
    * @param signataire signataire du catalogue (« Président de la République »)
    * @param pretPourConseil avis enregistrés et dossier transmis par le Secrétaire général
    * @param actions actions possibles pour l'agent connecté
+   * @param aRegulariser titre décidé avant V55, sans décret : le décret s'enregistre avant la
+   *     notice (V56)
    */
   public record EtatTitre(
       boolean decretRequis,
@@ -76,7 +78,8 @@ public class ServiceTitrePresidentiel {
       Optional<ActePresidentiel> decret,
       Optional<ActePresidentiel> abrogation,
       boolean avisConformeDefavorable,
-      Actions actions) {}
+      Actions actions,
+      boolean aRegulariser) {}
 
   @Transactional(readOnly = true)
   public EtatTitre etat(long id) {
@@ -96,13 +99,15 @@ public class ServiceTitrePresidentiel {
           Optional.empty(),
           Optional.empty(),
           false,
-          Actions.AUCUNE);
+          Actions.AUCUNE,
+          false);
     }
     List<ActePresidentiel> actes = titres.actes(demande.id());
     Optional<ActePresidentiel> conseil = acte(actes, ActePresidentiel.CONSEIL_MINISTRES);
     Optional<ActePresidentiel> decret = acte(actes, ActePresidentiel.DECRET);
     Optional<ActePresidentiel> abrogation = acte(actes, ActePresidentiel.ABROGATION);
     ServiceCircuitInstances.EtatCircuit etatCircuit = circuit.etatPourDecision(demande, type);
+    boolean aRegulariser = titres.aRegulariser(demande.id());
     boolean pret =
         RegleDecision.aDecider(demande.statut(), !type.avisRequis().isEmpty())
             && etatCircuit.pretPourLaDecision();
@@ -114,7 +119,8 @@ public class ServiceTitrePresidentiel {
             conseil,
             decret,
             abrogation,
-            titres.documentValide(demande.id()));
+            titres.documentValide(demande.id()),
+            aRegulariser);
     return new EtatTitre(
         true,
         type.signataire(),
@@ -123,7 +129,8 @@ public class ServiceTitrePresidentiel {
         decret,
         abrogation,
         etatCircuit.avisConformeDefavorable(),
-        actions);
+        actions,
+        aRegulariser);
   }
 
   /**
@@ -176,12 +183,20 @@ public class ServiceTitrePresidentiel {
       champInvalide(
           "dateActe", "Le décret ne peut pas précéder la délibération du Conseil des ministres.");
     }
+    // Titre décidé avant V55 : la décision favorable est déjà rendue ; seul le décret s'ajoute.
+    boolean regularisation = titres.aRegulariser(id);
     long copieId = demandes.deposerCopieAvis(id, nomFichier, copie);
     titres.enregistrer(id, ActePresidentiel.DECRET, null, net, date, null, copieId, c.moi().id());
+    if (regularisation) {
+      return c.demande().statut();
+    }
     StatutDemande actuel = StatutDemande.lookupLiteral(c.demande().statut());
     exiger(instruction.changerStatut(id, actuel, StatutDemande.decision), id);
     instruction.enregistrerDecision(
-        id, c.moi().id(), true, RegleTitrePresidentiel.observationDecret(net, date));
+        id,
+        c.moi().id(),
+        true,
+        RegleTitrePresidentiel.observationDecret(net, date, c.type().signataire()));
     String statut = RegleDecision.statutApresFavorable(c.type().tarifs().droitsGnf());
     if ("droits_payes".equals(statut)) {
       exiger(instruction.changerStatut(id, StatutDemande.decision, StatutDemande.droits_payes), id);

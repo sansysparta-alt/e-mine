@@ -239,8 +239,7 @@ public class DelivranceRepository {
    *
    * @param copieSha256 empreinte de la copie du décret signé, jointe au registre
    */
-  public record DecretEnregistre(
-      String numero, java.time.LocalDate date, String copieSha256) {}
+  public record DecretEnregistre(String numero, java.time.LocalDate date, String copieSha256) {}
 
   /** Le titre de la demande est attribué par décret présidentiel (fiche du dépôt, V55). */
   public boolean decretRequis(long demandeId) {
@@ -251,7 +250,8 @@ public class DelivranceRepository {
 
   /** Décret présidentiel enregistré pour la demande (profils internes, RLS). */
   public Optional<DecretEnregistre> decret(long demandeId) {
-    return dsl.select(ACTE_PRESIDENTIEL.NUMERO, ACTE_PRESIDENTIEL.DATE_ACTE, PIECE_JOINTE.EMPREINTE_SHA256)
+    return dsl.select(
+            ACTE_PRESIDENTIEL.NUMERO, ACTE_PRESIDENTIEL.DATE_ACTE, PIECE_JOINTE.EMPREINTE_SHA256)
         .from(ACTE_PRESIDENTIEL)
         .join(PIECE_JOINTE)
         .on(PIECE_JOINTE.ID.eq(ACTE_PRESIDENTIEL.PIECE_JOINTE_ID))
@@ -328,7 +328,7 @@ public class DelivranceRepository {
   }
 
   /** Marque, dans la signature inscrite au registre, d'une notice scellée par la plateforme. */
-  public static final String MARQUE_CACHET = ";cachet=plateforme";
+  public static final String MARQUE_CACHET = DocumentDelivre.MARQUE_CACHET;
 
   /** Nom porté par une notice et son scellé : jamais le nom d'une personne (US-02.12). */
   public static final String CACHET_PLATEFORME = "Cachet électronique de la plateforme e-mine";
