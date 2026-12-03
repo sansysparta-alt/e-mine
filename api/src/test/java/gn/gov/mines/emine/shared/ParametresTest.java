@@ -35,6 +35,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -126,6 +127,68 @@ class ParametresTest extends TestIntegration {
         .andExpect(jsonPath("$.versions[1].motifRefus").isNotEmpty());
   }
 
+  /**
+   * US-02.16 (V57, L7-Q7, L7-Q10) : le délai de paiement des droits (jours ouvrables), le rappel et
+   * le calendrier des jours fériés passent par le même circuit ; une date sans source est « à
+   * confirmer » ; un calendrier invalide est refusé. La règle d'origine est rétablie à la fin.
+   */
+  @Test
+  void leCalendrierDesJoursFeriesEtLeDelaiDesDroitsSontGouvernes() throws Exception {
+    JsonNode origine = lireRegle().path("enVigueur");
+    assertThat(origine.path("delaiDroitsJours").asInt()).isEqualTo(15);
+    assertThat(origine.path("rappelDroitsJours").asInt()).isEqualTo(5);
+    assertThat(origine.path("joursFeries").size()).isPositive();
+    origine.path("joursFeries").forEach(j -> assertThat(j.path("aConfirmer").asBoolean()).isTrue());
+
+    List<Map<String, Object>> feries = new java.util.ArrayList<>();
+    origine.path("joursFeries").forEach(j -> feries.add(Map.of(
+        "date", j.path("date").asString(), "libelleFr", j.path("libelleFr").asString())));
+    String jour = aujourdhui.plusYears(20).withMonth(10).withDayOfMonth(2).toString();
+    feries.add(Map.of("date", jour, "libelleFr", "Fête de l’Indépendance",
+        "libelleEn", "Independence Day", "source", "Texte de test n° 1"));
+    Map<String, Object> regle = new java.util.HashMap<>(Map.of(
+        "depart", "paiement_frais", "pauseComplement", true, "pauseDroits", true,
+        "seuilProchePourcent", 20, "seuilProcheMinJours", 2,
+        "delaiDroitsJours", 15, "rappelDroitsJours", 5, "joursFeries", feries,
+        "dateEffet", aujourdhui.toString(), "motif", "Calendrier complété (test)"));
+
+    // Invalide : rappel au-delà du délai, date en double.
+    Map<String, Object> rappelTardif = new java.util.HashMap<>(regle);
+    rappelTardif.put("rappelDroitsJours", 15);
+    proposer(admin, rappelTardif).andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+    List<Map<String, Object>> doublon = new java.util.ArrayList<>(feries);
+    doublon.add(Map.of("date", jour, "libelleFr", "Doublon"));
+    Map<String, Object> enDouble = new java.util.HashMap<>(regle);
+    enDouble.put("joursFeries", doublon);
+    proposer(admin, enDouble).andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+
+    int v = numero(proposer(admin, regle).andExpect(status().isCreated()));
+    decider(ministre, v, "approbation").andExpect(status().isOk());
+    JsonNode apres = lireRegle().path("enVigueur");
+    JsonNode ajoute = null;
+    for (JsonNode j : apres.path("joursFeries")) {
+      if (jour.equals(j.path("date").asString())) {
+        ajoute = j;
+      }
+    }
+    assertThat(ajoute).isNotNull();
+    assertThat(ajoute.path("aConfirmer").asBoolean()).isFalse();
+    assertThat(ajoute.path("source").asString()).isEqualTo("Texte de test n° 1");
+    assertThat(jdbc.queryForObject(
+            "SELECT fn_est_ouvrable(?::date)", Boolean.class, jour)).isFalse();
+
+    // Retour au calendrier d'origine, par le même circuit.
+    Map<String, Object> retour = new java.util.HashMap<>(regle);
+    retour.put("joursFeries", origine.path("joursFeries"));
+    retour.put("motif", "Retour au calendrier d’origine (test)");
+    int r = numero(proposer(admin, retour).andExpect(status().isCreated()));
+    decider(ministre, r, "approbation").andExpect(status().isOk());
+    assertThat(lireRegle().path("enVigueur").path("joursFeries").size())
+        .isEqualTo(origine.path("joursFeries").size());
+  }
+
   @Test
   void unePropositionInvalideEstRefusee() throws Exception {
     proposer(ministre, "depot", true, true, 20, 2, aujourdhui).andExpect(status().isForbidden());
@@ -185,20 +248,39 @@ class ParametresTest extends TestIntegration {
       int min,
       LocalDate effet)
       throws Exception {
+    // Délai des droits et calendrier : ceux en vigueur (les autres tests en dépendent, L-20).
+    JsonNode enVigueur = lireRegle().path("enVigueur");
+    return proposer(
+        qui,
+        Map.of(
+            "depart", depart,
+            "pauseComplement", complement,
+            "pauseDroits", droits,
+            "seuilProchePourcent", pct,
+            "seuilProcheMinJours", min,
+            "delaiDroitsJours", enVigueur.path("delaiDroitsJours").asInt(),
+            "rappelDroitsJours", enVigueur.path("rappelDroitsJours").asInt(),
+            "joursFeries", enVigueur.path("joursFeries"),
+            "dateEffet", effet.toString(),
+            "motif", "Ajustement de la règle (test)"));
+  }
+
+  private ResultActions proposer(RequestPostProcessor qui, Map<String, Object> regle)
+      throws Exception {
     return mvc.perform(
         post(DELAIS + "/versions")
             .with(qui)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(
-                json.writeValueAsString(
-                    Map.of(
-                        "depart", depart,
-                        "pauseComplement", complement,
-                        "pauseDroits", droits,
-                        "seuilProchePourcent", pct,
-                        "seuilProcheMinJours", min,
-                        "dateEffet", effet.toString(),
-                        "motif", "Ajustement de la règle (test)"))));
+            .content(json.writeValueAsString(regle)));
+  }
+
+  private JsonNode lireRegle() throws Exception {
+    return json.readTree(
+        mvc.perform(get(DELAIS).with(admin))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
   }
 
   private ResultActions decider(RequestPostProcessor qui, int version, String decision)

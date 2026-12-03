@@ -71,7 +71,10 @@ class ParametresDelaiController {
                 p.pauseComplement(),
                 p.pauseDroits(),
                 p.seuilProchePourcent(),
-                p.seuilProcheMinJours()),
+                p.seuilProcheMinJours(),
+                p.delaiDroitsJours(),
+                p.rappelDroitsJours(),
+                p.joursFeries().stream().map(JourFerieDto::versDomaine).toList()),
             p.motif(),
             p.dateEffet()));
   }
@@ -109,13 +112,20 @@ class ParametresDelaiController {
    * @param depart {@code paiement_frais} (paiement des frais de dossier) ou {@code depot}
    * @param seuilProchePourcent « proche du dépassement » : il reste au plus ce pourcentage du délai
    * @param seuilProcheMinJours … et au moins ce nombre de jours
+   * @param delaiDroitsJours droits à payer sous ce nombre de jours ouvrables ({@code null} : aucun
+   *     délai)
+   * @param rappelDroitsJours rappel à l'usager ce nombre de jours ouvrables avant l'échéance
+   * @param joursFeries calendrier des jours fériés (jours ouvrables : lundi à vendredi, hors fériés)
    */
   record ParametresDelaiDto(
       @Pattern(regexp = "^(paiement_frais|depot)$") String depart,
       boolean pauseComplement,
       boolean pauseDroits,
       @Min(1) @Max(100) int seuilProchePourcent,
-      @Min(0) @Max(30) int seuilProcheMinJours) {
+      @Min(0) @Max(30) int seuilProcheMinJours,
+      @Schema(nullable = true) Integer delaiDroitsJours,
+      @Schema(nullable = true) Integer rappelDroitsJours,
+      List<JourFerieDto> joursFeries) {
 
     static ParametresDelaiDto depuis(RegleDelais.Parametres p) {
       return new ParametresDelaiDto(
@@ -123,7 +133,33 @@ class ParametresDelaiController {
           p.pauseComplement(),
           p.pauseDroits(),
           p.seuilProchePourcent(),
-          p.seuilProcheMinJours());
+          p.seuilProcheMinJours(),
+          p.delaiDroitsJours(),
+          p.rappelDroitsJours(),
+          p.joursFeries().stream().map(JourFerieDto::depuis).toList());
+    }
+  }
+
+  /**
+   * Jour férié du calendrier.
+   *
+   * @param libelleEn libellé anglais ({@code null} : repli sur le français)
+   * @param source texte qui le fixe ; sans source, la date est « à confirmer »
+   * @param aConfirmer aucune source : valeur de démonstration, à confirmer par le Ministère
+   */
+  record JourFerieDto(
+      @NotNull LocalDate date,
+      @NotBlank @Size(min = 2, max = 80) String libelleFr,
+      @Schema(nullable = true) @Size(max = 80) String libelleEn,
+      @Schema(nullable = true) @Size(max = 200) String source,
+      @Schema(accessMode = Schema.AccessMode.READ_ONLY) boolean aConfirmer) {
+
+    static JourFerieDto depuis(RegleDelais.JourFerie j) {
+      return new JourFerieDto(j.date(), j.libelleFr(), j.libelleEn(), j.source(), j.aConfirmer());
+    }
+
+    RegleDelais.JourFerie versDomaine() {
+      return new RegleDelais.JourFerie(date, libelleFr, libelleEn, source);
     }
   }
 
@@ -187,6 +223,9 @@ class ParametresDelaiController {
       boolean pauseDroits,
       @Min(1) @Max(100) int seuilProchePourcent,
       @Min(0) @Max(30) int seuilProcheMinJours,
+      @Schema(nullable = true) @Min(1) @Max(90) Integer delaiDroitsJours,
+      @Schema(nullable = true) @Min(1) @Max(30) Integer rappelDroitsJours,
+      @NotNull @Size(max = 200) List<@Valid JourFerieDto> joursFeries,
       @NotNull LocalDate dateEffet,
       @NotBlank @Size(min = 10, max = 2000) String motif) {}
 

@@ -3,6 +3,7 @@ package gn.gov.mines.emine.instruction.infrastructure;
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_DECISION;
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
+import static gn.gov.mines.emine.shared.jooq.Tables.SERVICE_INSTRUCTEUR;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 
 import gn.gov.mines.emine.instruction.domaine.AvisRendu;
@@ -13,7 +14,9 @@ import gn.gov.mines.emine.shared.jooq.enums.StatutDemande;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import gn.gov.mines.emine.shared.jooq.Routines;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -154,5 +157,33 @@ public class InstructionRepository {
                     r.get(AVIS_DECISION.SENS) == SensAvis.favorable,
                     r.get(AVIS_DECISION.MOTIF),
                     r.get(AVIS_DECISION.RENDU_LE)));
+  }
+
+  /**
+   * Le profil est celui du guichet unique (service instructeur CPDM, V51) : il décide du rejet des
+   * dossiers dont les droits ne sont pas payés dans le délai (V57, L7-Q10).
+   */
+  public boolean estGuichetUnique(String profilCode) {
+    return dsl.fetchExists(
+        DSL.selectOne()
+            .from(SERVICE_INSTRUCTEUR)
+            .join(PROFIL)
+            .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+            .where(SERVICE_INSTRUCTEUR.CODE.eq("CPDM"))
+            .and(PROFIL.CODE.eq(profilCode)));
+  }
+
+  /** Délai de paiement des droits dépassé (fonction de la base, V57). */
+  public boolean paiementDroitsDepasse(long demandeId) {
+    return Boolean.TRUE.equals(Routines.fnPaiementDroitsDepasse(dsl.configuration(), demandeId));
+  }
+
+  /**
+   * Tâche horaire (V57) : rappel à l'usager avant l'échéance des droits, puis entrée des dossiers
+   * dont l'échéance est passée dans la file du guichet unique. Retourne le nombre de rappels.
+   */
+  public int traiterDelaisDroits() {
+    Integer n = Routines.fnTraiterDelaisDroits(dsl.configuration());
+    return n == null ? 0 : n;
   }
 }

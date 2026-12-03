@@ -37,7 +37,7 @@ record IndicateursDto(
     @Schema(nullable = true) Double delaiMoyenJours,
     long encaissementsGnf,
     List<ParDocumentDto> parDocument,
-    ParametresDelaiDto parametresDelai) {
+    ParametresDelaiIndicateursDto parametresDelai) {
 
   /**
    * Chiffres d'un document du catalogue.
@@ -65,7 +65,7 @@ record IndicateursDto(
    * @param seuilProchePourcent « proche du dépassement » : % du délai restant
    * @param seuilProcheMinJours « proche du dépassement » : jours restants au moins
    */
-  record ParametresDelaiDto(
+  record ParametresDelaiIndicateursDto(
       @Schema(allowableValues = {"paiement_frais", "depot"}) String depart,
       boolean pauseComplement,
       boolean pauseDroits,
@@ -110,7 +110,7 @@ record IndicateursDto(
                         d.delaiMoyenJours(),
                         d.encaissementsGnf()))
             .toList(),
-        new ParametresDelaiDto(
+        new ParametresDelaiIndicateursDto(
             p.depart(),
             p.pauseComplement(),
             p.pauseDroits(),

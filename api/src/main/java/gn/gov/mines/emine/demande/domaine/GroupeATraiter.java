@@ -63,7 +63,12 @@ public enum GroupeATraiter {
    * Titre attribué par décret présidentiel : notice d'enregistrement du titre à établir et délivrer
    * (droits payés), scellée par le cachet électronique de la plateforme (US-02.12).
    */
-  NOTICE("notice");
+  NOTICE("notice"),
+  /**
+   * Guichet unique (CPDM) : droits non payés dans le délai (jours ouvrables, V57, L7-Q10) ; il
+   * décide du rejet motivé, la plateforme ne rejette rien d'elle-même (US-02.16).
+   */
+  PAIEMENT_DEPASSE("paiement-depasse");
 
   private final String cle;
 

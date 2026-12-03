@@ -4,6 +4,7 @@ import gn.gov.mines.emine.demande.domaine.DemandeDetail;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * Demande telle que publiée par l'API. Les champs facultatifs sont à plat (et non des objets
@@ -94,6 +95,12 @@ record DemandeDto(
     @Schema(
             nullable = true,
             description =
+                "Droits attendus avec un délai de paiement en jours ouvrables (décret"
+                    + " D/2014/012, US-02.16) ; absent sinon")
+        DelaiDroitsDemandeDto delaiDroits,
+    @Schema(
+            nullable = true,
+            description =
                 "Étape en cours dans le circuit (« Étape 3 sur 6 »), d'après la frise de suivi ;"
                     + " dernière étape pour une demande délivrée ; absente pour un brouillon, une"
                     + " demande rejetée ou archivée")
@@ -143,8 +150,24 @@ record DemandeDto(
         d.avisConformeDefavorable(),
         d.circuit() != null && d.circuit().decretRequis(),
         d.avisARendreParMoi(),
+        d.delaiDroits() == null
+            ? null
+            : new DelaiDroitsDemandeDto(
+                d.delaiDroits().echeance(),
+                d.delaiDroits().joursOuvrablesRestants(),
+                d.delaiDroits().depasse()),
         d.avancement() == null
             ? null
             : new Avancement(d.avancement().etape(), d.avancement().total()));
   }
+
+  /**
+   * Délai de paiement des droits (US-02.16).
+   *
+   * @param echeance dernier jour pour payer (heure de Conakry)
+   * @param joursOuvrablesRestants jours ouvrables d'ici l'échéance (négatif : dépassée)
+   * @param depasse « Délai de paiement dépassé » : le guichet unique peut prononcer le rejet motivé
+   */
+  public record DelaiDroitsDemandeDto(
+      LocalDate echeance, int joursOuvrablesRestants, boolean depasse) {}
 }

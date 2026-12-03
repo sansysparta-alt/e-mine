@@ -32,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * US-05.6 : règle unique des délais ({@code RegleDelais}, V17). Le délai du catalogue court à
- * partir du paiement des frais, jour de départ inclus, en jours calendaires ; il est en pause
+ * partir du paiement des frais, jour de départ non compté (V57), en jours calendaires ; il est en pause
  * pendant un complément et pendant l'attente des droits ; « proche du dépassement » = 20 % du délai
  * restant, 2 jours au moins. Les mêmes chiffres sur la fiche, la liste filtrée et l'indicateur, et
  * tout est paramétrable.
@@ -48,6 +48,7 @@ class DelaisTest extends TestIntegration {
   long pexLarge;
   long pexEnRetard;
   long pexDernierJour;
+  long pexDuJour;
   long corProche;
   long corLarge;
   long corEnRetard;
@@ -58,18 +59,19 @@ class DelaisTest extends TestIntegration {
   @BeforeAll
   void donnees() throws Exception {
     Personas.charger();
-    // PEX : 60 jours au catalogue (seuil « proche » : 12). Frais payés il y a N jours = N + 1
-    // jours de traitement (jour du paiement compté).
-    pexProche = fraisPayesIlYA("PEI", 49); // 50 jours : reste 10 ≤ 12
-    pexLarge = fraisPayesIlYA("PEI", 39); // 40 jours : reste 20
-    pexDernierJour = fraisPayesIlYA("PEI", 59); // 60 jours : reste 0, dernier jour
-    pexEnRetard = fraisPayesIlYA("PEI", 60); // 61 jours : dépassé de 1
+    // PEX : 60 jours au catalogue (seuil « proche » : 12). Frais payés il y a N jours = N jours
+    // de traitement (jour du paiement non compté, V57 : il reste 60 jours le jour du paiement).
+    pexProche = fraisPayesIlYA("PEI", 50); // 50 jours : reste 10 ≤ 12
+    pexLarge = fraisPayesIlYA("PEI", 40); // 40 jours : reste 20
+    pexDernierJour = fraisPayesIlYA("PEI", 60); // 60 jours : reste 0, dernier jour
+    pexEnRetard = fraisPayesIlYA("PEI", 61); // 61 jours : dépassé de 1
+    pexDuJour = fraisPayesIlYA("PEI", 0); // jour du paiement : reste 60
     // COR : 5 jours (seuil 2).
-    corProche = fraisPayesIlYA("COR", 2); // 3 jours : reste 2
-    corLarge = fraisPayesIlYA("COR", 1); // 2 jours : reste 3
-    corEnRetard = fraisPayesIlYA("COR", 10); // 11 jours : dépassé de 6 (aucun avis DNM requis)
+    corProche = fraisPayesIlYA("COR", 3); // 3 jours : reste 2
+    corLarge = fraisPayesIlYA("COR", 2); // 2 jours : reste 3
+    corEnRetard = fraisPayesIlYA("COR", 11); // 11 jours : dépassé de 6 (aucun avis DNM requis)
     // Complément ouvert il y a 10 jours, sans réponse : 50 - 10 = 40 jours décomptés, reste 20.
-    pexComplement = fraisPayesIlYA("PEI", 49);
+    pexComplement = fraisPayesIlYA("PEI", 50);
     DemandesDeTest.complementOuvert(pexComplement, GUICHET, "deposee", 10);
     // Droits attendus depuis 10 jours (décision favorable) : 56 - 10 = 46 jours, reste 14.
     pexDroits = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
@@ -77,7 +79,7 @@ class DelaisTest extends TestIntegration {
     DemandesDeTest.changerStatut(pexDroits, "recevable");
     DemandesDeTest.avisRendus(pexDroits);
     DemandesDeTest.changerStatut(pexDroits, "decision");
-    DemandesDeTest.fraisPayesIlYA(pexDroits, 55);
+    DemandesDeTest.fraisPayesIlYA(pexDroits, 56);
     DemandesDeTest.statutIlYA(pexDroits, "decision", 10);
     // Déposé il y a 100 jours, frais jamais payés : le délai n'a pas commencé.
     sansFrais = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
@@ -92,7 +94,8 @@ class DelaisTest extends TestIntegration {
   }
 
   @Test
-  void leDelaiCourtDepuisLePaiementDesFraisJourDuPaiementCompte() throws Exception {
+  void leDelaiCourtDepuisLePaiementDesFraisJourDuPaiementNonCompte() throws Exception {
+    verifier(pexDuJour, 60, false, false, null);
     verifier(pexProche, 10, true, false, null);
     verifier(pexLarge, 20, false, false, null);
     verifier(pexDernierJour, 0, true, false, null);
@@ -206,8 +209,8 @@ class DelaisTest extends TestIntegration {
       // modifiée en place (jamais dans l'application) demande un recalcul.
       executer("SELECT fn_recalculer_delais()");
       assertThat(seuil(pexLarge)).isEqualTo(30);
-      // Départ au dépôt (il y a 100 jours) : 101 jours, dépassé de 41.
-      verifier(sansFrais, -41, false, true, null);
+      // Départ au dépôt (il y a 100 jours) : 100 jours, dépassé de 40.
+      verifier(sansFrais, -40, false, true, null);
       // Sans pause pendant le complément : le délai n'est plus suspendu.
       mvc.perform(get("/api/v1/demandes/" + pexComplement).with(guichet()))
           .andExpect(jsonPath("$.delaiSuspendu").value(false));
@@ -240,7 +243,7 @@ class DelaisTest extends TestIntegration {
                     FROM (SELECT fn_jours_traitement(d.id, t.instant) AS ref,
                                  CASE WHEN dd.depart IS NULL THEN NULL
                                       WHEN dd.jours_figes IS NOT NULL THEN dd.jours_figes
-                                      ELSE greatest(1, (t.instant AT TIME ZONE 'Africa/Conakry')::date
+                                      ELSE greatest(0, (t.instant AT TIME ZONE 'Africa/Conakry')::date
                                                        - dd.echeance + d.delai_jours) END AS tenu
                             FROM demande d CROSS JOIN t
                             LEFT JOIN delai_demande dd ON dd.demande_id = d.id) x
