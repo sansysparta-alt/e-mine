@@ -1109,7 +1109,7 @@
         "decret": {
           "options": {
             "transmettre": "Forward for the Council of Ministers",
-            "transmettreAide": "The file is complete: the one-stop shop (CPDM) will record the deliberation of the Council of Ministers, then the decree ({signataire}): the decision is not taken in the platform."
+            "transmettreAide": "The file is complete: the one-stop shop (CPDM) will record the deliberation of the Council of Ministers, then the decree ({signataire})."
           },
           "boutonTransmettre": "Forward for the Council of Ministers",
           "confirmation": {

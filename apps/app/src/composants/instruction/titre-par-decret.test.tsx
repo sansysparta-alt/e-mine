@@ -189,7 +189,7 @@ describe("titre attribué par décret : aucun vocabulaire de signature (US-02.12
     fireEvent.click(
       screen.getByRole("radio", { name: /Transmettre pour le Conseil des ministres/ }),
     );
-    expect(screen.getByText(/la décision ne se prend pas dans la plateforme/)).toBeVisible();
+    expect(screen.getByText(/enregistrera la délibération du Conseil des ministres/)).toBeVisible();
     fireEvent.click(
       screen.getByRole("button", { name: "Transmettre pour le Conseil des ministres" }),
     );

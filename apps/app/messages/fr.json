@@ -1109,7 +1109,7 @@
         "decret": {
           "options": {
             "transmettre": "Transmettre pour le Conseil des ministres",
-            "transmettreAide": "Le dossier est complet : le guichet unique (CPDM) enregistrera la délibération du Conseil des ministres, puis le décret ({signataire}) : la décision ne se prend pas dans la plateforme."
+            "transmettreAide": "Le dossier est complet : le guichet unique (CPDM) enregistrera la délibération du Conseil des ministres, puis le décret ({signataire})."
           },
           "boutonTransmettre": "Transmettre pour le Conseil des ministres",
           "confirmation": {
