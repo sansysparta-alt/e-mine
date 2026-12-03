@@ -192,6 +192,7 @@ Référence confirmée par le Ministère : l'extrait du décret D/2014/012/PRG/S
 | L7-Q11 | **Capitaux 100 % guinéens (PESI)** : actionnaires de l'organisation (nom, nationalité, part en %), obligatoires pour un PESI ; la CPDM confirme le contrôle, la plateforme ne décide pas | C1 (US-01.9) |
 | L7-SC | **Secrétariat central** (enregistre les dépôts adressés à la CPDM pour le Ministre) : rôle confié à la CPDM, qui enregistre le dépôt au nom du Secrétariat central, sans nouveau profil | B3 |
 | L7-SUP | **Superficie maximale du PR** : 500 km² (bauxite et fer), 100 km² (autres substances) ; la troisième catégorie de **16 km²** est marquée « à confirmer » et n'est pas appliquée | C1 |
+| L7-A2 | **Réponses du porteur du 02/12/2026 (titres par décret)** : (1) le document délivré est une **notice d’enregistrement** citant le numéro et la date du décret, **copie du décret jointe**, avec QR, scellée par le **cachet électronique de la plateforme**, jamais au nom du Président ; (2) le **Secrétaire général** transmet le dossier pour le Conseil des ministres (il ne signe rien) ; (3) l’avis du **Service juridique** est enregistré par le service instructeur avec sa copie ; (4) l’**abrogation** est un décret enregistré par la **CPDM** (numéro, date, motif, copie), jamais une révocation par la plateforme | US-02.12 (A2) |
 
 Hors V1 (notés dans `docs/03`) : convention minière (Cour suprême, ratification par l'Assemblée), cartographie et chevauchements, bornage, dépenses minimales, renouvellement et rétrocession, rapports périodiques, caution de réhabilitation.
 
