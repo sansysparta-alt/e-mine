@@ -1,5 +1,6 @@
 import {
   Bell,
+  BookMarked,
   BookOpen,
   BookText,
   CircleHelp,
@@ -37,6 +38,11 @@ export type EntreeConfig = {
   permission?: string;
   /** Au moins un de ces droits est requis (file de travail commune au guichet et aux signataires). */
   auMoinsUnDroit?: string[];
+  /**
+   * Réservé à ces profils (codes de la base) quand un droit ne suffit pas à les distinguer : un
+   * registre est tenu par un service, pas par tous ceux qui instruisent (US-02.16).
+   */
+  profils?: string[];
   /** Réservé aux profils internes (true) ou externes (false) ; absent = tous. */
   interne?: boolean;
   /** Libellé différent pour les profils internes (clé de traduction). */
@@ -94,6 +100,16 @@ export const NAVIGATION: SectionConfig[] = [
         icone: Inbox,
         // Secrétaire général : dossiers au parapheur (VISER, US-02.13).
         auMoinsUnDroit: ["INSTRUIRE", "SIGNER", "VISER"],
+        interne: true,
+      },
+      // Registres de la CPDM et de la DNM (US-02.16) : tenus par le guichet unique et la DNM,
+      // consultés par le Ministre et le Secrétaire général ; l'API dit lesquels (V58).
+      {
+        cle: "registres",
+        module: "delivrance",
+        href: "/registres",
+        icone: BookMarked,
+        profils: ["GUICHET", "DNM", "DIRECTEUR", "MINISTRE", "SECRETAIRE_GENERAL"],
         interne: true,
       },
       // Signalements de la Brigade sur les documents dont le profil est le signataire (US-06.8).
@@ -272,7 +288,7 @@ export const PAGES_HORS_MENU: { cle: string; href: string }[] = [
   { cle: "mentionsLegales", href: "/mentions-legales" },
 ];
 
-export type Profil = { permissions: string[]; interne: boolean };
+export type Profil = { permissions: string[]; interne: boolean; code?: string };
 
 /** Entrée visible pour ce profil ? */
 export function visible(e: EntreeConfig, profil: Profil): boolean {
@@ -281,6 +297,7 @@ export function visible(e: EntreeConfig, profil: Profil): boolean {
     return false;
   }
   if (e.interne !== undefined && e.interne !== profil.interne) return false;
+  if (e.profils && !(profil.code && e.profils.includes(profil.code))) return false;
   return true;
 }
 

@@ -2902,6 +2902,91 @@
         }
       }
     },
+    "/api/v1/registres" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Registres que l'utilisateur connecté peut consulter (CPDM, DNM)",
+        "operationId" : "listerRegistres",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registres/{registre}" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Page d'un registre pour une année, du numéro d'ordre le plus récent au plus ancien ; recherche par début de numéro de demande ou de document",
+        "operationId" : "lireRegistre",
+        "parameters" : [ {
+          "name" : "registre",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(CPDM|DNM)$"
+          }
+        }, {
+          "name" : "annee",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2000
+          }
+        }, {
+          "name" : "recherche",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "taille",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageRegistreDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/referentiels/substances" : {
       "get" : {
         "tags" : [ "Catalogue" ],
@@ -3782,6 +3867,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SuiviDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/recepisse" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Récépissé de dépôt PDF (numéro d'ordre au registre), à télécharger ou à afficher dans le visualiseur (inline=true)",
+        "operationId" : "telechargerRecepisse",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
                 }
               }
             }
@@ -6572,6 +6694,86 @@
           }
         },
         "required" : [ "elements", "page", "taille", "total", "totalPages" ]
+      },
+      "LigneRegistreDto" : {
+        "type" : "object",
+        "properties" : {
+          "reference" : {
+            "type" : "string"
+          },
+          "numeroOrdre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "demandeNumero" : {
+            "type" : "string"
+          },
+          "documentNumero" : {
+            "type" : "string"
+          },
+          "sigle" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : "string"
+          },
+          "demandeur" : {
+            "type" : "string"
+          },
+          "auNomDe" : {
+            "type" : "string"
+          },
+          "enregistreLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "auNomDe", "demandeId", "demandeNumero", "demandeur", "documentNumero", "enregistreLe", "libelleEn", "libelleFr", "nature", "numeroOrdre", "reference", "sigle" ]
+      },
+      "PageRegistreDto" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRegistreDto"
+            }
+          },
+          "registre" : {
+            "type" : "string"
+          },
+          "annee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "annee", "elements", "page", "registre", "taille", "total", "totalPages" ]
       },
       "SubstanceDto" : {
         "type" : "object",

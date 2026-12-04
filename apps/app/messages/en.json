@@ -514,7 +514,11 @@
     "noticeDelivree": "Registration notice",
     "droits": "Payment of duties",
     "droitsAvant": "before {date} · {jours, plural, =0 {last day} one {# working day left} other {# working days left}}",
-    "droitsDepasse": "Payment deadline passed: duties were due before {date}"
+    "droitsDepasse": "Payment deadline passed: duties were due before {date}",
+    "recepisse": {
+      "libelle": "Filing receipt",
+      "voir": "View the receipt"
+    }
   },
   "mesDemandes": {
     "titre": "My requests",
@@ -661,7 +665,8 @@
       "remboursements": "Refunds",
       "journalEncaissements": "Collections journal",
       "signalements": "Reports",
-      "controleDocuments": "Document control"
+      "controleDocuments": "Document control",
+      "registres": "Registers"
     },
     "compte": {
       "menu": "User menu",
@@ -3455,7 +3460,56 @@
       "motif": "Reason",
       "auteur": "Author",
       "action": "Action",
-      "objet": "Subject"
+      "objet": "Subject",
+      "reference": "Entry no.",
+      "nature": "Type"
     }
+  },
+  "registres": {
+    "titre": "Registers",
+    "description": "Filed requests and issued documents, numbered in order by the platform. A recorded entry is never changed.",
+    "registres": {
+      "CPDM": "One-stop shop (CPDM)",
+      "DNM": "National Directorate of Mines (DNM)"
+    },
+    "filtres": {
+      "registre": "Register",
+      "annee": "Year"
+    },
+    "recherche": {
+      "libelle": "Search the register",
+      "exemple": "Example: DEM-2026-000123",
+      "bouton": "Search"
+    },
+    "natures": {
+      "depot": "Filing",
+      "acte": "Issued document",
+      "copie": "Copy received"
+    },
+    "colonnes": {
+      "reference": "Entry no.",
+      "date": "Recorded on",
+      "nature": "Type",
+      "demande": "Request",
+      "document": "Document",
+      "demandeur": "Applicant"
+    },
+    "documentDelivre": "Document {numero}",
+    "vide": {
+      "titre": "No entries for {annee}",
+      "description": "Filed requests and issued documents for this year will appear here as soon as they are recorded."
+    },
+    "videRecherche": {
+      "titre": "No entry matches “{recherche}”",
+      "description": "Check the request or document number, or clear the search."
+    },
+    "aucunRegistre": {
+      "titre": "No register for your profile",
+      "description": "Registers are kept by the one-stop shop (CPDM) and the National Directorate of Mines."
+    },
+    "note": "The entry number is assigned by the database, per register and per year. A copy of an exploration authorisation issued by the DNM is recorded in the CPDM register.",
+    "element": "entry",
+    "elements": "entries",
+    "auNomDuSecretariat": "On behalf of the Central Secretariat"
   }
 }

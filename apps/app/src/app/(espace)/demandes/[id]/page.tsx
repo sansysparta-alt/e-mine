@@ -41,6 +41,7 @@ import { FriseSuivi } from "@/composants/demande/frise-suivi";
 import { StatutDemande } from "@/composants/demande/statut-demande";
 import { ListePieces } from "@/composants/documents/liste-pieces";
 import { prochaineEtape } from "@/composants/demande/prochaine-etape";
+import { RecepisseDepot } from "@/composants/delivrance/recepisse-depot";
 import { DocumentDelivre } from "@/composants/delivrance/document-delivre";
 import { ListeSignalements, SignalerDocument } from "@/composants/delivrance/signalements";
 import { RevoquerDocument } from "@/composants/delivrance/revoquer-document";
@@ -438,6 +439,14 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         </dd>
         <dt className="font-semibold">{t("deposeLe")}</dt>
         <dd>{demande.deposeLe ? formaterDateHeure(demande.deposeLe) : "—"}</dd>
+        {demande.deposeLe ? (
+          <>
+            <dt className="font-semibold">{t("recepisse.libelle")}</dt>
+            <dd className="-my-2">
+              <RecepisseDepot demandeId={demande.id} numero={demande.numero} />
+            </dd>
+          </>
+        ) : null}
         {STATUTS_EN_COURS.has(demande.statut) ? (
           <>
             <dt className="font-semibold">{tDates("etapeDepuis")}</dt>

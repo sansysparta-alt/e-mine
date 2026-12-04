@@ -514,7 +514,11 @@
     "noticeDelivree": "Notice d’enregistrement",
     "droits": "Paiement des droits",
     "droitsAvant": "avant le {date} · {jours, plural, =0 {dernier jour} one {il reste # jour ouvrable} other {il reste # jours ouvrables}}",
-    "droitsDepasse": "Délai de paiement dépassé : les droits étaient à payer avant le {date}"
+    "droitsDepasse": "Délai de paiement dépassé : les droits étaient à payer avant le {date}",
+    "recepisse": {
+      "libelle": "Récépissé de dépôt",
+      "voir": "Voir le récépissé"
+    }
   },
   "mesDemandes": {
     "titre": "Mes demandes",
@@ -661,7 +665,8 @@
       "remboursements": "Remboursements",
       "journalEncaissements": "Journal des encaissements",
       "signalements": "Signalements",
-      "controleDocuments": "Contrôle des documents"
+      "controleDocuments": "Contrôle des documents",
+      "registres": "Registres"
     },
     "compte": {
       "menu": "Menu de l’utilisateur",
@@ -3455,7 +3460,56 @@
       "motif": "Motif",
       "auteur": "Auteur",
       "action": "Action",
-      "objet": "Objet"
+      "objet": "Objet",
+      "reference": "N° d’ordre",
+      "nature": "Nature"
     }
+  },
+  "registres": {
+    "titre": "Registres",
+    "description": "Dépôts et documents délivrés, numérotés dans l’ordre par la plateforme. Une ligne enregistrée n’est jamais modifiée.",
+    "registres": {
+      "CPDM": "Guichet unique (CPDM)",
+      "DNM": "Direction nationale des Mines (DNM)"
+    },
+    "filtres": {
+      "registre": "Registre",
+      "annee": "Année"
+    },
+    "recherche": {
+      "libelle": "Rechercher dans le registre",
+      "exemple": "Exemple : DEM-2026-000123",
+      "bouton": "Rechercher"
+    },
+    "natures": {
+      "depot": "Dépôt",
+      "acte": "Document délivré",
+      "copie": "Copie reçue"
+    },
+    "colonnes": {
+      "reference": "N° d’ordre",
+      "date": "Enregistré le",
+      "nature": "Nature",
+      "demande": "Demande",
+      "document": "Document",
+      "demandeur": "Demandeur"
+    },
+    "documentDelivre": "Document {numero}",
+    "vide": {
+      "titre": "Aucune ligne pour {annee}",
+      "description": "Les dépôts et les documents délivrés de cette année apparaîtront ici dès leur enregistrement."
+    },
+    "videRecherche": {
+      "titre": "Aucune ligne ne correspond à « {recherche} »",
+      "description": "Vérifiez le numéro de la demande ou du document, ou videz la recherche."
+    },
+    "aucunRegistre": {
+      "titre": "Aucun registre pour votre profil",
+      "description": "Les registres sont tenus par le guichet unique (CPDM) et la Direction nationale des Mines."
+    },
+    "note": "Le numéro d’ordre est attribué par la base de données, par registre et par année. La copie d’une autorisation de reconnaissance délivrée par la DNM est portée au registre de la CPDM.",
+    "element": "ligne",
+    "elements": "lignes",
+    "auNomDuSecretariat": "Au nom du Secrétariat central"
   }
 }
