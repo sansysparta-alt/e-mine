@@ -46,6 +46,8 @@ async function ContenuDelaisInternes() {
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage titre={t("titre")} description={t("description")} />
+      {/* L'administrateur ne règle aucun délai : son action (l'habilitation) passe avant la liste. */}
+      {agents ? <DroitDelaisCpdm agents={agents} changer={changerDroitDelaisCpdm} /> : null}
       {delais.fiches.length === 0 ? (
         <EtatVide
           icone={Hourglass}
@@ -60,7 +62,6 @@ async function ContenuDelaisInternes() {
           regler={reglerDelaiInterneAction}
         />
       )}
-      {agents ? <DroitDelaisCpdm agents={agents} changer={changerDroitDelaisCpdm} /> : null}
     </div>
   );
 }

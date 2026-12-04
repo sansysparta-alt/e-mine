@@ -42,8 +42,9 @@ class MigrationsTest extends TestIntegration {
     // 15 documents initiaux + 13 fiches du décret D/2014/012 (V44).
     assertThat(compter("type_document")).isEqualTo(28);
     // 10 droits de la matrice, + approuver le catalogue (V18), valider un remboursement (V34) et
-    // signaler un document (V39), consulter tous les dossiers (V40) et viser au parapheur (V51).
-    assertThat(compter("permission")).isEqualTo(15);
+    // signaler un document (V39), consulter tous les dossiers (V40) et viser au parapheur (V51),
+    // régler les délais internes de la DNM et de la CPDM (V60).
+    assertThat(compter("permission")).isEqualTo(17);
     assertThat(compter("transition_statut")).isPositive();
     assertThat(compter("tarif")).isPositive();
   }
