@@ -4091,6 +4091,27 @@
         }
       }
     },
+    "/api/v1/organisations/mon/pieces/{pieceId}" : {
+      "delete" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Retire une pièce de mon organisation (remise à vérifier)",
+        "operationId" : "retirerPieceOrganisation",
+        "parameters" : [ {
+          "name" : "pieceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{demandeId}/pieces/{pieceId}" : {
       "delete" : {
         "tags" : [ "Demandes" ],
@@ -4354,6 +4375,9 @@
           "nomFichier" : {
             "type" : "string"
           },
+          "typeMime" : {
+            "type" : "string"
+          },
           "tailleOctets" : {
             "type" : "integer",
             "format" : "int64"
@@ -4363,7 +4387,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "deposeLe", "id", "nomFichier", "tailleOctets", "typePiece" ]
+        "required" : [ "deposeLe", "id", "nomFichier", "tailleOctets", "typeMime", "typePiece" ]
       },
       "BrouillonDto" : {
         "type" : "object",

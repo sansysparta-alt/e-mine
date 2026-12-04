@@ -182,6 +182,16 @@ public class OrganisationRepository {
         .fetchSingle(this::piece);
   }
 
+  /** Retire une pièce (suppression logique) ; {@code true} si elle existait. */
+  public boolean retirerPiece(long organisationId, long pieceId) {
+    return dsl.execute(
+            "UPDATE organisation_piece SET deleted_at = now() WHERE id = ? AND organisation_id = ?"
+                + " AND deleted_at IS NULL",
+            pieceId,
+            organisationId)
+        > 0;
+  }
+
   public Optional<PieceOrganisation> piece(long organisationId, long pieceId) {
     return dsl.resultQuery(
             "SELECT * FROM organisation_piece WHERE id = ? AND organisation_id = ? AND deleted_at"

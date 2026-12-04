@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function DossierOrganisation(props: Props) {
   return (
-    <TraductionsClient espaces={["instruction", "organisation"]}>
+    <TraductionsClient espaces={["demande", "instruction", "organisation", "visualiseur"]}>
       <ContenuDossier {...props} />
     </TraductionsClient>
   );

@@ -134,6 +134,19 @@ public class ServiceOrganisation {
     return piece;
   }
 
+  /** Retire une pièce de son organisation ; l'organisation est remise à vérifier. */
+  @Transactional
+  public void retirerPiece(long pieceId) {
+    UtilisateurConnecte moi = connecte();
+    if (!moi.peut(Permission.DEPOSER) || moi.organisationId() == null) {
+      throw new ErreurMetier(CodeErreur.PERM_001);
+    }
+    if (!organisations.retirerPiece(moi.organisationId(), pieceId)) {
+      throw new ErreurMetier(CodeErreur.DOC_003, Map.of("id", pieceId));
+    }
+    organisations.remettreAVerifier(moi.organisationId());
+  }
+
   /** Pièce d'une organisation : la sienne, ou celle qu'un agent de la CPDM vérifie. */
   @Transactional(readOnly = true)
   public Contenu contenuPiece(long organisationId, long pieceId) {

@@ -267,6 +267,11 @@
           "texte": "Pay the filing fee, then track each step here. You are notified by email."
         }
       }
+    },
+    "organisationsAVerifier": {
+      "titre": "{nombre, plural, one {# organisation to check} other {# organisations to check}}",
+      "texte": "{nombre, plural, one {An investor is waiting for you to check their company before they can file.} other {Investors are waiting for you to check their companies before they can file.}}",
+      "lien": "{nombre, plural, one {Check the organisation} other {Check the organisations}}"
     }
   },
   "demande": {
@@ -3230,13 +3235,13 @@
   "organisation": {
     "titre": "My organisation",
     "description": {
-      "vide": "Declare your company to file requests in its name. The one-stop shop (CPDM) checks it before its first use.",
-      "declaree": "Check that this information is up to date: any change is checked again by the CPDM."
+      "vide": "Declare your company to file requests in its name.",
+      "declaree": "Any change is checked again by the CPDM."
     },
     "obligatoire": "* required field",
     "etat": {
       "titre": "CPDM check",
-      "aVerifier": "The CPDM has not checked your organisation yet. You will be told as soon as it decides.",
+      "aVerifier": "The CPDM has not checked your organisation yet. Come back to this page to follow its decision.",
       "verifiee": "Organisation verified by the CPDM on {date}.",
       "refuseeTitre": "The CPDM rejected your organisation",
       "refuseeAction": "Correct the information or documents mentioned, then save: the CPDM will check again."
@@ -3262,16 +3267,10 @@
       "capital": "Share capital"
     },
     "aides": {
-      "nif": "8 to 20 characters. Example: 1234567-A",
-      "rccm": "8 to 20 characters. Example: GN-KAL-2020-B-00123",
-      "adresse": "Example: Kaloum Building, Conakry",
-      "telephone": "Example: +224 620 00 00 00",
-      "email": "Example: contact@company.test",
-      "capital": "In Guinean francs, no cents."
+      "rccm": "Example: GN-KAL-2020-B-00123"
     },
     "dirigeants": {
       "titre": "Directors",
-      "aide": "At least one director, with their role.",
       "nom": "Director’s name",
       "fonction": "Role",
       "ajouter": "Add a director",
@@ -3279,7 +3278,7 @@
     },
     "actionnaires": {
       "titre": "Shareholders",
-      "aide": "Capital breakdown. It is required for a semi-industrial mining permit, reserved for 100% Guinean-owned capital.",
+      "aide": "Required for a semi-industrial mining permit (100% Guinean capital).",
       "nom": "Shareholder’s name",
       "nationalite": "Nationality",
       "part": "Share (%)",
@@ -3315,29 +3314,13 @@
     },
     "pieces": {
       "titre": "Organisation documents",
-      "consigne": "Attach your articles of association, the RCCM extract and, for a semi-industrial permit, the capital breakdown. PDF, JPEG or PNG, up to 10 MB.",
+      "consigne": "PDF, JPEG or PNG, up to 10 MB.",
       "consigneCpdm": "Read the documents before deciding.",
       "apresDeclaration": "You will be able to attach your articles, the RCCM extract and the capital breakdown once the company is declared.",
       "types": {
         "statuts": "Articles of association",
         "extrait_rccm": "RCCM extract",
         "repartition_capital": "Capital breakdown"
-      },
-      "aides": {
-        "statuts": "Signed articles of association.",
-        "extrait_rccm": "Recent trade register extract.",
-        "repartition_capital": "Proof of 100% Guinean capital (semi-industrial permit)."
-      },
-      "ajouter": "Attach a file",
-      "remplacer": "Attach another file",
-      "envoiEnCours": "Uploading…",
-      "aucune": "No file attached.",
-      "deposeLe": "uploaded on {date}",
-      "erreurs": {
-        "titre": "The document was not attached",
-        "taille": "The file is larger than 10 MB. Reduce it and try again.",
-        "format": "Format not accepted. Attach a PDF, JPEG or PNG.",
-        "envoi": "The upload failed. Please try again in a moment."
       }
     },
     "liste": {
@@ -3375,7 +3358,7 @@
         "bouton": "Verify the organisation",
         "titre": "Verify {nom}",
         "confirmer": "Confirm verification",
-        "effet": "The investor will be able to file requests in this company’s name. They will be informed."
+        "effet": "The investor will be able to file requests in this company’s name."
       },
       "refuser": {
         "bouton": "Reject",

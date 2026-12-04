@@ -9,7 +9,7 @@ export async function GET(requete: Request, contexte: Contexte) {
   const id = identifiant(p.id);
   const pieceId = identifiant(p.pieceId);
   if (!id || !pieceId) return NextResponse.json({ code: "SYS-002" }, { status: 404 });
-  const inline = new URL(requete.url).searchParams.get("inline") === "true";
+  const inline = new URL(requete.url).searchParams.get("inline") !== null;
   return relayer(
     requete,
     `/api/v1/organisations/${id}/pieces/${pieceId}/contenu${inline ? "?inline=true" : ""}`,

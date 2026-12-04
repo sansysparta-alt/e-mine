@@ -159,12 +159,7 @@ export function FormulaireOrganisation({
           )}
         </Champ>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Champ
-            id={`${base}-nif`}
-            libelle={t("champs.nif")}
-            aide={t("aides.nif")}
-            erreur={message(erreurs["nif"])}
-          >
+          <Champ id={`${base}-nif`} libelle={t("champs.nif")} erreur={message(erreurs["nif"])}>
             {(l) => (
               <input
                 {...l}
@@ -195,7 +190,6 @@ export function FormulaireOrganisation({
         <Champ
           id={`${base}-adresse`}
           libelle={t("champs.adresse")}
-          aide={t("aides.adresse")}
           erreur={message(erreurs["adresse"])}
         >
           {(l) => (
@@ -212,7 +206,6 @@ export function FormulaireOrganisation({
           <Champ
             id={`${base}-tel`}
             libelle={t("champs.telephone")}
-            aide={t("aides.telephone")}
             obligatoire={false}
             erreur={message(erreurs["telephone"])}
           >
@@ -230,7 +223,6 @@ export function FormulaireOrganisation({
           <Champ
             id={`${base}-email`}
             libelle={t("champs.email")}
-            aide={t("aides.email")}
             obligatoire={false}
             erreur={message(erreurs["email"])}
           >
@@ -249,7 +241,6 @@ export function FormulaireOrganisation({
         <Champ
           id={`${base}-capital`}
           libelle={t("champs.capital")}
-          aide={t("aides.capital")}
           erreur={message(erreurs["capital"])}
         >
           {(l) => (
@@ -264,7 +255,6 @@ export function FormulaireOrganisation({
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-lg font-semibold text-navy">{t("dirigeants.titre")}</legend>
-        <p className="text-sm text-texte-doux">{t("dirigeants.aide")}</p>
         {saisie.dirigeants.map((d, i) => (
           <div key={i} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <Champ

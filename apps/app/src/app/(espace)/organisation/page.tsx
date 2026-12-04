@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function MonOrganisation() {
   return (
-    <TraductionsClient espaces={["organisation"]}>
+    <TraductionsClient espaces={["demande", "organisation", "visualiseur"]}>
       <ContenuOrganisation />
     </TraductionsClient>
   );

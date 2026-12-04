@@ -96,3 +96,57 @@ describe("socle : contrôles du code source", () => {
     expect(fautifs).toEqual([]);
   });
 });
+
+/**
+ * L-27 : un écran ne recrée pas un composant qui existe. Toute pièce jointe passe par
+ * `SectionPieces` (consulter, remplacer, retirer, glisser-déposer, erreurs) ; seuls ces écrans ont
+ * un champ fichier propre, pour une autre raison (import d'un relevé, preuve de virement, copie
+ * d'un avis). Un nouveau champ fichier ailleurs : réutiliser `SectionPieces` (le faire évoluer si
+ * besoin), ou justifier l'exception en l'ajoutant ici.
+ */
+describe("socle : un seul composant de pièces jointes (L-27)", () => {
+  const AUTORISES = [
+    "composants/demande/section-pieces.tsx",
+    "composants/instruction/circuit-instances.tsx",
+    "composants/paiement/declaration-virement.tsx",
+    "composants/releve/import-releve.tsx",
+  ];
+  it("aucun champ fichier hors des composants prévus", () => {
+    const hors = SOURCES.filter((s) => /type=["']file["']/.test(s.texte))
+      .map((s) => relatif(s.chemin))
+      .filter((c) => !AUTORISES.includes(c));
+    expect(hors).toEqual([]);
+  });
+});
+
+/**
+ * L-29 : un texte ne promet pas une notification qui n'existe pas (« vous serez prévenu »). Chaque
+ * message de la liste ci-dessous a été vérifié : la notification correspondante existe (module
+ * `notification`). Une nouvelle promesse ne passe qu'une fois sa notification livrée et la clé
+ * ajoutée ici ; sinon, dire où consulter la décision (« revenez sur cette page »).
+ */
+describe("socle : aucune promesse de notification sans notification (L-29)", () => {
+  const PROMESSE =
+    /serez prévenu|vous préviendr|sera informé|serez informé|sera prévenu|serez averti|sera averti|sont informés|en sera informé|vous serez notifié|recevrez une notification/i;
+  const VERIFIEES = new Set([
+    "tableauDeBord.aFaire.videAide",
+    "detail.etape.demandeurAttenteGuichet",
+    "detail.etape.demandeurPaiementVerification",
+    "paiement.retour.issue.payeDroits.texte",
+    "paiement.retour.issue.payeComplementDroits.texte",
+    "paiement.enVerificationTexte",
+    "instruction.recevabilite.dialogue.explication",
+    "instruction.complement.demande.explication",
+    "instruction.complement.sansReponse.dialogue.explication",
+    "detailPaiement.virementDeclare.texte",
+    "remboursements.actions.executer.effet",
+  ]);
+  function promesses(noeud: unknown, chemin = ""): string[] {
+    if (typeof noeud === "string") return PROMESSE.test(noeud) ? [chemin] : [];
+    if (typeof noeud !== "object" || noeud === null) return [];
+    return Object.entries(noeud).flatMap(([k, v]) => promesses(v, chemin ? `${chemin}.${k}` : k));
+  }
+  it("seules les promesses vérifiées subsistent", () => {
+    expect(promesses(fr).filter((c) => !VERIFIEES.has(c))).toEqual([]);
+  });
+});

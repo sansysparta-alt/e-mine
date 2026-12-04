@@ -5,6 +5,7 @@ import static gn.gov.mines.emine.support.Personas.GUICHET;
 import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -188,6 +189,39 @@ class OrganisationTest extends TestIntegration {
             get(URL + "/" + id + "/pieces/" + piece.path("id").asLong() + "/contenu")
                 .with(jeton(GUICHET, "GUICHET")))
         .andExpect(status().isOk());
+  }
+
+  @Test
+  void l_investisseurRetireUnePieceEtLOrganisationRepasseAVerifier() throws Exception {
+    if (idOrganisation() == 0) {
+      declarer(declaration("Mines Fictives SARL", GN_100)).andExpect(status().isOk());
+    }
+    long id = idOrganisation();
+    mvc.perform(
+            multipart(URL + "/mon/pieces")
+                .file(new MockMultipartFile("fichier", "rccm.pdf", "application/pdf", PDF))
+                .param("typePiece", "extrait_rccm")
+                .with(jeton(investisseur, "INVESTISSEUR")))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.typeMime").value("application/pdf"));
+    JsonNode pieces =
+        JSON.readTree(
+                mvc.perform(get(URL + "/" + id).with(jeton(GUICHET, "GUICHET")))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString())
+            .path("pieces");
+    long pieceId = pieces.get(pieces.size() - 1).path("id").asLong();
+    decider(GUICHET, "GUICHET", id, "{\"verifiee\":true}").andExpect(status().isNoContent());
+    // La CPDM ne retire pas la pièce d'un investisseur.
+    mvc.perform(delete(URL + "/mon/pieces/" + pieceId).with(jeton(GUICHET, "GUICHET")))
+        .andExpect(status().isForbidden());
+    mvc.perform(delete(URL + "/mon/pieces/" + pieceId).with(jeton(investisseur, "INVESTISSEUR")))
+        .andExpect(status().isNoContent());
+    assertThat(statut()).isEqualTo("a_verifier");
+    // Une pièce déjà retirée n'existe plus.
+    mvc.perform(delete(URL + "/mon/pieces/" + pieceId).with(jeton(investisseur, "INVESTISSEUR")))
+        .andExpect(status().is4xxClientError());
   }
 
   @Test

@@ -267,6 +267,11 @@
           "texte": "Payez les frais, puis suivez chaque étape ici. Vous êtes prévenu par e‑mail."
         }
       }
+    },
+    "organisationsAVerifier": {
+      "titre": "{nombre, plural, one {# organisation à vérifier} other {# organisations à vérifier}}",
+      "texte": "{nombre, plural, one {Un investisseur attend que vous vérifiiez sa société avant de pouvoir déposer.} other {Des investisseurs attendent que vous vérifiiez leur société avant de pouvoir déposer.}}",
+      "lien": "{nombre, plural, one {Vérifier l’organisation} other {Vérifier les organisations}}"
     }
   },
   "demande": {
@@ -3230,13 +3235,13 @@
   "organisation": {
     "titre": "Mon organisation",
     "description": {
-      "vide": "Déclarez votre société pour déposer des demandes en son nom. La CPDM la vérifie avant son premier usage.",
-      "declaree": "Vérifiez que ces informations sont à jour : toute modification est à nouveau vérifiée par la CPDM."
+      "vide": "Déclarez votre société pour déposer des demandes en son nom.",
+      "declaree": "Toute modification est à nouveau vérifiée par la CPDM."
     },
     "obligatoire": "* champ obligatoire",
     "etat": {
       "titre": "Vérification par la CPDM",
-      "aVerifier": "La CPDM n’a pas encore vérifié votre organisation. Vous serez prévenu dès sa décision.",
+      "aVerifier": "La CPDM n’a pas encore vérifié votre organisation. Revenez sur cette page pour suivre sa décision.",
       "verifiee": "Organisation vérifiée par la CPDM le {date}.",
       "refuseeTitre": "La CPDM a refusé votre organisation",
       "refuseeAction": "Corrigez les informations ou les pièces indiquées, puis enregistrez : la CPDM vérifiera à nouveau."
@@ -3262,16 +3267,10 @@
       "capital": "Capital social"
     },
     "aides": {
-      "nif": "8 à 20 caractères. Exemple : 1234567-A",
-      "rccm": "8 à 20 caractères. Exemple : GN-KAL-2020-B-00123",
-      "adresse": "Exemple : Immeuble Kaloum, Conakry",
-      "telephone": "Exemple : +224 620 00 00 00",
-      "email": "Exemple : contact@societe.test",
-      "capital": "En francs guinéens, sans centimes."
+      "rccm": "Exemple : GN-KAL-2020-B-00123"
     },
     "dirigeants": {
       "titre": "Dirigeants",
-      "aide": "Au moins un dirigeant, avec sa fonction.",
       "nom": "Nom du dirigeant",
       "fonction": "Fonction",
       "ajouter": "Ajouter un dirigeant",
@@ -3279,7 +3278,7 @@
     },
     "actionnaires": {
       "titre": "Actionnaires",
-      "aide": "Répartition du capital. Elle est obligatoire pour un permis d’exploitation semi-industriel, réservé à un capital 100 % guinéen.",
+      "aide": "Obligatoire pour un permis d’exploitation semi-industriel (capital 100 % guinéen).",
       "nom": "Nom de l’actionnaire",
       "nationalite": "Nationalité",
       "part": "Part (%)",
@@ -3315,29 +3314,13 @@
     },
     "pieces": {
       "titre": "Pièces de l’organisation",
-      "consigne": "Joignez vos statuts, l’extrait du RCCM et, pour un permis semi-industriel, la répartition du capital. Formats PDF, JPEG ou PNG, 10 Mo au plus.",
+      "consigne": "Formats PDF, JPEG ou PNG, 10 Mo au plus.",
       "consigneCpdm": "Consultez les pièces avant de décider.",
       "apresDeclaration": "Vous pourrez joindre vos statuts, l’extrait du RCCM et la répartition du capital dès que la société sera déclarée.",
       "types": {
         "statuts": "Statuts",
         "extrait_rccm": "Extrait du RCCM",
         "repartition_capital": "Répartition du capital"
-      },
-      "aides": {
-        "statuts": "Statuts signés de la société.",
-        "extrait_rccm": "Extrait récent du registre du commerce.",
-        "repartition_capital": "Preuve d’un capital 100 % guinéen (permis semi-industriel)."
-      },
-      "ajouter": "Joindre un fichier",
-      "remplacer": "Ajouter un autre fichier",
-      "envoiEnCours": "Envoi…",
-      "aucune": "Aucun fichier joint.",
-      "deposeLe": "déposé le {date}",
-      "erreurs": {
-        "titre": "La pièce n’a pas été jointe",
-        "taille": "Le fichier dépasse 10 Mo. Réduisez-le puis réessayez.",
-        "format": "Format non accepté. Joignez un PDF, un JPEG ou un PNG.",
-        "envoi": "L’envoi a échoué. Réessayez dans un instant."
       }
     },
     "liste": {
@@ -3375,7 +3358,7 @@
         "bouton": "Vérifier l’organisation",
         "titre": "Vérifier {nom}",
         "confirmer": "Confirmer la vérification",
-        "effet": "L’investisseur pourra déposer des demandes au nom de cette société. Il en sera informé."
+        "effet": "L’investisseur pourra déposer des demandes au nom de cette société."
       },
       "refuser": {
         "bouton": "Refuser",

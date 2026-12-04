@@ -1,7 +1,7 @@
 "use client";
 
 import type { PieceDto } from "@emine/api-client";
-import { Alerte, BadgeStatut, cn, formaterTaille } from "@emine/ui";
+import { Alerte, BadgeStatut, cn, type DocumentAffiche, formaterTaille } from "@emine/ui";
 import { Eye, FileText, FileUp, Loader2, RefreshCw, Trash2 } from "@emine/ui/icones";
 import { useTranslations } from "next-intl";
 import { type DragEvent, useEffect, useId, useRef, useState } from "react";
@@ -11,8 +11,33 @@ import { AUTRE_PIECE, controlerFichier, TAILLE_MAX_OCTETS } from "./controle-fic
 
 export { AUTRE_PIECE, controlerFichier, TAILLE_MAX_OCTETS };
 
+/**
+ * Où vivent les pièces : par défaut celles d'une demande (`/api/demandes/<id>/pieces`). Les pièces
+ * de l'organisation de l'investisseur (US-01.9) réutilisent ce même composant avec leur propre
+ * source : liste, ajout (POST) et retrait (DELETE `<url>/<id>`) par le relais BFF.
+ */
+export type SourcePieces = {
+  url: string;
+  /** Adresses d'affichage et de téléchargement d'une pièce, pour le visualiseur. */
+  adresseContenu: (piece: PieceDto) => DocumentAffiche;
+  /** Le serveur remplace lui-même la pièce du même type : rien à retirer après l'ajout. */
+  remplaceParLeServeur?: boolean;
+};
+
 export type SectionPiecesProps = {
-  demandeId: number;
+  /** Demande concernée ; absent quand une `source` est donnée. */
+  demandeId?: number;
+  source?: SourcePieces;
+  /** Pièces déjà connues de la page : la liste n'est alors pas relue auprès de l'API. */
+  piecesInitiales?: PieceDto[];
+  /** Pièces proposées sans être obligatoires (badge « Facultative »), dans l'ordre. */
+  piecesFacultatives?: string[];
+  /** Consultation seulement (la CPDM lit les pièces d'une organisation) : ni ajout, ni retrait. */
+  lectureSeule?: boolean;
+  /** Ligne « Autre pièce » en fin de liste (vrai par défaut, comme pour une demande). */
+  autrePiece?: boolean;
+  /** Consigne affichée au-dessus de la liste ; celle d'une demande par défaut. */
+  consigne?: string;
   piecesRequises: string[];
   /** Libellé affiché de chaque pièce, dans la langue de l'interface (US-02.9) ; défaut : le code. */
   libelles?: Record<string, string>;
@@ -47,16 +72,25 @@ async function lireErreur(r: Response): Promise<Erreur> {
  */
 export function SectionPieces({
   demandeId,
+  source,
+  piecesInitiales,
+  piecesFacultatives = [],
+  autrePiece = true,
+  lectureSeule = false,
+  consigne,
   piecesRequises,
   libelles,
   surChangement,
   depuis,
 }: SectionPiecesProps) {
   const t = useTranslations("demande.pieces");
-  const [pieces, setPieces] = useState<PieceDto[] | null>(null);
+  const [pieces, setPieces] = useState<PieceDto[] | null>(piecesInitiales ?? null);
   const [erreurChargement, setErreurChargement] = useState<Erreur | null>(null);
   const { ouvrir, visualiseur } = useVisualiseurDocument();
-  const url = `/api/demandes/${demandeId}/pieces`;
+  const url = source?.url ?? `/api/demandes/${demandeId}/pieces`;
+  const adresseContenu =
+    source?.adresseContenu ?? ((p: PieceDto) => documentDePiece(demandeId ?? 0, p));
+  const remplaceParLeServeur = source?.remplaceParLeServeur ?? false;
 
   // Rappel gardé dans une référence : le chargement initial ne dépend que de l'adresse.
   const rappel = useRef(surChangement);
@@ -65,6 +99,7 @@ export function SectionPieces({
   }, [surChangement]);
 
   useEffect(() => {
+    if (piecesInitiales) return;
     let actif = true;
     fetch(url)
       .then(async (r) => {
@@ -82,7 +117,7 @@ export function SectionPieces({
     return () => {
       actif = false;
     };
-  }, [url, depuis]);
+  }, [url, depuis, piecesInitiales]);
 
   // Le parent (récapitulatif, dépôt) est prévenu après chaque changement de la liste, dans un
   // effet : jamais pendant le rendu ni dans une fonction de mise à jour d'état (interdit par React).
@@ -94,14 +129,14 @@ export function SectionPieces({
     setPieces((avant) => modifier(avant ?? []));
   }
 
-  const types = [...piecesRequises, AUTRE_PIECE];
+  const types = [...piecesRequises, ...piecesFacultatives, ...(autrePiece ? [AUTRE_PIECE] : [])];
   const fournies = piecesRequises.filter((p) => pieces?.some((x) => x.typePiece === p)).length;
   const total = piecesRequises.length;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <p className="text-texte-doux">{t("consigne")}</p>
+        <p className="text-texte-doux">{consigne ?? t("consigne")}</p>
         {total > 0 ? (
           <div className="flex items-center gap-3">
             <div
@@ -137,12 +172,14 @@ export function SectionPieces({
             <LignePiece
               type={type}
               libelle={libelles?.[type]}
-              obligatoire={type !== AUTRE_PIECE}
+              obligatoire={piecesRequises.includes(type)}
+              remplaceParLeServeur={remplaceParLeServeur}
+              lectureSeule={lectureSeule}
               pieces={pieces === null ? null : pieces.filter((p) => p.typePiece === type)}
               url={url}
               surAjout={(p) => mettreAJour((l) => [...l, p])}
               surRetrait={(p) => mettreAJour((l) => l.filter((x) => x.id !== p.id))}
-              surConsultation={(p) => ouvrir(documentDePiece(demandeId, p))}
+              surConsultation={(p) => ouvrir(adresseContenu(p))}
             />
           </li>
         ))}
@@ -157,6 +194,8 @@ type LignePieceProps = {
   libelle?: string;
   type: string;
   obligatoire: boolean;
+  remplaceParLeServeur: boolean;
+  lectureSeule: boolean;
   /** `null` pendant le chargement. */
   pieces: PieceDto[] | null;
   url: string;
@@ -170,6 +209,8 @@ function LignePiece({
   type,
   libelle,
   obligatoire,
+  remplaceParLeServeur,
+  lectureSeule,
   pieces,
   url,
   surAjout,
@@ -186,7 +227,7 @@ function LignePiece({
   const fichiers = pieces ?? [];
   const fournie = fichiers.length > 0;
   /** Une pièce obligatoire n'a qu'un fichier : en choisir un autre remplace le précédent. */
-  const remplacer = obligatoire && fournie;
+  const remplacer = (obligatoire || remplaceParLeServeur) && fournie;
   const titre = type === AUTRE_PIECE ? t("autre") : (libelle ?? type);
 
   async function envoyer(fichier: File | undefined) {
@@ -210,6 +251,10 @@ function LignePiece({
       if (remplacer) {
         // Le nouveau fichier est enregistré : l'ancien peut être retiré sans risque de perte.
         for (const ancien of fichiers) {
+          if (remplaceParLeServeur) {
+            surRetrait(ancien);
+            continue;
+          }
           const s = await fetch(`${url}/${ancien.id}`, { method: "DELETE" });
           if (s.ok) surRetrait(ancien);
         }
@@ -257,7 +302,7 @@ function LignePiece({
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSurvol(false);
       }}
-      onDrop={deposer}
+      onDrop={lectureSeule ? undefined : deposer}
       className={cn(
         "flex flex-col gap-2 px-4 py-3 transition-colors",
         survol && "bg-ice outline-2 -outline-offset-2 outline-royal outline-dashed",
@@ -280,34 +325,36 @@ function LignePiece({
             <span className="text-sm font-semibold text-royal">{t("deposerIci")}</span>
           ) : null}
         </div>
-        <label
-          htmlFor={`${id}-fichier`}
-          className={cn(
-            "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-lg border-2 px-4 font-semibold sm:self-auto",
-            "focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-azure",
-            remplacer
-              ? "border-bordure bg-white text-royal hover:border-royal"
-              : "border-royal bg-white text-royal hover:bg-ice",
-            envoi && "cursor-wait opacity-80",
-          )}
-        >
-          <IconeAction
-            aria-hidden="true"
-            className={cn("size-5", envoi && "motion-safe:animate-spin")}
-          />
-          <span aria-hidden="true">{action}</span>
-          <input
-            id={`${id}-fichier`}
-            ref={champ}
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-            disabled={envoi}
-            aria-label={t("champ", { piece: titre })}
-            aria-describedby={erreur ? `${id}-erreur` : undefined}
-            onChange={(e) => void envoyer(e.target.files?.[0])}
-            className="sr-only"
-          />
-        </label>
+        {lectureSeule ? null : (
+          <label
+            htmlFor={`${id}-fichier`}
+            className={cn(
+              "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-lg border-2 px-4 font-semibold sm:self-auto",
+              "focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-azure",
+              remplacer
+                ? "border-bordure bg-white text-royal hover:border-royal"
+                : "border-royal bg-white text-royal hover:bg-ice",
+              envoi && "cursor-wait opacity-80",
+            )}
+          >
+            <IconeAction
+              aria-hidden="true"
+              className={cn("size-5", envoi && "motion-safe:animate-spin")}
+            />
+            <span aria-hidden="true">{action}</span>
+            <input
+              id={`${id}-fichier`}
+              ref={champ}
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              disabled={envoi}
+              aria-label={t("champ", { piece: titre })}
+              aria-describedby={erreur ? `${id}-erreur` : undefined}
+              onChange={(e) => void envoyer(e.target.files?.[0])}
+              className="sr-only"
+            />
+          </label>
+        )}
       </div>
 
       {fichiers.length > 0 ? (
@@ -320,7 +367,9 @@ function LignePiece({
               <FileText aria-hidden="true" className="size-5 shrink-0 text-texte-doux" />
               <span
                 className="min-w-0 flex-1 text-sm"
-                title={t("empreinte", { valeur: p.empreinteSha256 })}
+                title={
+                  p.empreinteSha256 ? t("empreinte", { valeur: p.empreinteSha256 }) : undefined
+                }
               >
                 <span className="font-semibold break-all">{p.nomFichier}</span>
                 <span className="text-texte-doux"> · {formaterTaille(p.tailleOctets)}</span>
@@ -335,15 +384,17 @@ function LignePiece({
                   {t("consulter")}
                   <span className="sr-only">{p.nomFichier}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void retirer(p)}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-danger hover:bg-danger-fond"
-                >
-                  <Trash2 aria-hidden="true" className="size-4" />
-                  {t("retirer")}
-                  <span className="sr-only">{p.nomFichier}</span>
-                </button>
+                {lectureSeule ? null : (
+                  <button
+                    type="button"
+                    onClick={() => void retirer(p)}
+                    className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-danger hover:bg-danger-fond"
+                  >
+                    <Trash2 aria-hidden="true" className="size-4" />
+                    {t("retirer")}
+                    <span className="sr-only">{p.nomFichier}</span>
+                  </button>
+                )}
               </span>
             </li>
           ))}

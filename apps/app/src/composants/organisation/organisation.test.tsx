@@ -12,6 +12,7 @@ import {
   totalParts,
   versDeclaration,
 } from "./schema";
+import { PiecesOrganisation } from "./pieces-organisation";
 import { presentationStatutOrganisation } from "./statut";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -148,5 +149,40 @@ describe("DecisionOrganisation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Vérifier l’organisation" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmer la vérification" }));
     await waitFor(() => expect(decider).toHaveBeenCalledWith(7, true, ""));
+  });
+});
+
+describe("PiecesOrganisation (composant de pièces des demandes)", () => {
+  const avecPiece: OrganisationDto = {
+    ...organisation,
+    pieces: [
+      {
+        id: 3,
+        typePiece: "statuts",
+        nomFichier: "statuts.pdf",
+        typeMime: "application/pdf",
+        tailleOctets: 2048,
+        deposeLe: "2026-12-01T10:00:00Z",
+      },
+    ],
+  };
+  const montrer = (modifiable: boolean) =>
+    render(enveloppe(<PiecesOrganisation organisation={avecPiece} modifiable={modifiable} />));
+
+  it("l'investisseur consulte, remplace et retire une pièce ; les autres types restent à joindre", () => {
+    montrer(true);
+    expect(screen.getAllByText("statuts.pdf").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Voir/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Retirer/ })).toBeInTheDocument();
+    expect(screen.getByText("Extrait du RCCM")).toBeInTheDocument();
+    expect(screen.getAllByText("Facultative").length).toBe(3);
+    expect(screen.queryByText("Autre pièce")).not.toBeInTheDocument();
+  });
+
+  it("la CPDM consulte seulement : ni ajout, ni retrait", () => {
+    montrer(false);
+    expect(screen.getByRole("button", { name: /Voir/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Retirer/ })).not.toBeInTheDocument();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
   });
 });

@@ -26,6 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -83,6 +84,16 @@ class OrganisationController {
       throws IOException {
     return PieceOrganisationDto.depuis(
         service.ajouterPiece(typePiece, fichier.getOriginalFilename(), fichier.getBytes()));
+  }
+
+  @DeleteMapping("/mon/pieces/{pieceId}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasAuthority('PERM_DEPOSER')")
+  @Operation(
+      operationId = "retirerPieceOrganisation",
+      summary = "Retire une pièce de mon organisation (remise à vérifier)")
+  void retirerPiece(@PathVariable long pieceId) {
+    service.retirerPiece(pieceId);
   }
 
   @GetMapping(value = "/{id}/pieces/{pieceId}/contenu", produces = MediaType.ALL_VALUE)
@@ -238,11 +249,16 @@ class OrganisationController {
   }
 
   record PieceOrganisationDto(
-      long id, String typePiece, String nomFichier, long tailleOctets, Instant deposeLe) {
+      long id,
+      String typePiece,
+      String nomFichier,
+      String typeMime,
+      long tailleOctets,
+      Instant deposeLe) {
 
     static PieceOrganisationDto depuis(Organisation.PieceOrganisation p) {
       return new PieceOrganisationDto(
-          p.id(), p.typePiece(), p.nomFichier(), p.tailleOctets(), p.deposeLe());
+          p.id(), p.typePiece(), p.nomFichier(), p.typeMime(), p.tailleOctets(), p.deposeLe());
     }
   }
 

@@ -8,6 +8,7 @@ import {
   type IndicateursDto,
   lireEvolutionMensuelle,
   lireIndicateurs,
+  listerOrganisationsAVerifier,
   listerDemandes,
   listerPaiementsDemande,
   lireParametresDelai,
@@ -86,6 +87,8 @@ type Donnees = {
   remboursementsAValider?: number;
   /** Signataire : signalements de la Brigade sur ses documents, à décider (US-06.8). */
   signalementsADecider?: number;
+  /** Guichet unique (CPDM) : organisations déclarées par les investisseurs, à vérifier (US-01.9). */
+  organisationsAVerifier?: number;
   /** Données indisponibles : on le dit, plutôt qu'un état vide trompeur (revue B). */
   indisponible?: boolean;
 };
@@ -135,6 +138,7 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
       catalogue,
       remboursements,
       signalements,
+      organisations,
       evolution,
       service,
     ] = await Promise.all([
@@ -164,6 +168,10 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
       // Même nombre que le compteur du menu « Signalements » (US-06.8).
       moi.interne && moi.permissions.includes("SIGNER")
         ? listerSignalementsADecider({ taille: 10 }, options).then((r) => r.data.total)
+        : undefined,
+      // Même nombre que le compteur du menu et que la liste « Organisations à vérifier » (US-01.9).
+      moi.interne && moi.profil.code === "GUICHET"
+        ? listerOrganisationsAVerifier(options).then((r) => r.data.length)
         : undefined,
       // Graphique d'appoint : s'il ne répond pas, le tableau de bord s'affiche sans lui.
       profil === "decideur"
@@ -229,6 +237,7 @@ async function charger(moi: Profil, periode: ClePeriode): Promise<Donnees> {
       aValider: catalogue,
       remboursementsAValider: remboursements,
       signalementsADecider: signalements,
+      organisationsAVerifier: organisations,
       ...(groupeTravail && file
         ? {
             travail: {
