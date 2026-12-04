@@ -3478,7 +3478,7 @@
     },
     "recherche": {
       "libelle": "Rechercher dans le registre",
-      "exemple": "Exemple : DEM-2026-000123",
+      "exemple": "Exemple : DEM-2026-000123",
       "bouton": "Rechercher"
     },
     "natures": {

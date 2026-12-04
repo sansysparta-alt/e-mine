@@ -94,8 +94,8 @@ describe("proxy : écrans réservés à d'autres profils", () => {
     jetonRafraichissement: "rafraichissement",
     expireA: Math.floor(Date.now() / 1000) + 200,
   };
-  const profil = (permissions: string[], interne = true) =>
-    lireMoi.mockResolvedValue({ data: { permissions, interne } });
+  const profil = (permissions: string[], interne = true, code = "AUTRE") =>
+    lireMoi.mockResolvedValue({ data: { permissions, interne, profil: { code } } });
 
   it("ouvre workflows et paramètres à l'administrateur et au Ministre", async () => {
     for (const droits of [["PARAMETRER"], ["SIGNER", "VALIDER_CATALOGUE"]]) {
@@ -113,6 +113,15 @@ describe("proxy : écrans réservés à d'autres profils", () => {
     const reponse = await proxy(await requeteAvecSession(valide, "/parametres"));
     expect(reponse.status).toBe(404);
     expect(reponse.headers.get("x-middleware-rewrite")).toContain("/introuvable");
+  });
+
+  it("réserve « Registres » à ceux qui les tiennent ou les consultent (US-02.16)", async () => {
+    profil(["INSTRUIRE"], true, "GUICHET");
+    const ouvert = await proxy(await requeteAvecSession(valide, "/registres"));
+    expect(ouvert.headers.get("x-middleware-next")).toBe("1");
+    profil(["VERIFIER", "SIGNALER"], true, "BRIGADE");
+    const ferme = await proxy(await requeteAvecSession(valide, "/registres"));
+    expect(ferme.status).toBe(404);
   });
 
   it("ne consulte pas l'API pour un écran ouvert à tous", async () => {
