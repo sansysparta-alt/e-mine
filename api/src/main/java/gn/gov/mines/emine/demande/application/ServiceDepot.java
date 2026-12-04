@@ -9,6 +9,7 @@ import gn.gov.mines.emine.demande.infrastructure.DemandeRepository;
 import gn.gov.mines.emine.demande.infrastructure.PieceRepository;
 import gn.gov.mines.emine.shared.erreur.CodeErreur;
 import gn.gov.mines.emine.shared.erreur.ErreurMetier;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -22,11 +23,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ServiceDepot {
 
+  /** Code technique du permis d'exploitation semi-industrielle (PESI, V44) : capital guinéen. */
+  static final String CAPITAL_GUINEEN_EXIGE = "PSI";
+
   private final DemandeRepository demandes;
   private final PieceRepository pieces;
   private final Catalogue catalogue;
+  private final ServiceOrganisation organisation;
 
-  public ServiceDepot(DemandeRepository demandes, PieceRepository pieces, Catalogue catalogue) {
+  public ServiceDepot(
+      DemandeRepository demandes,
+      PieceRepository pieces,
+      Catalogue catalogue,
+      ServiceOrganisation organisation) {
+    this.organisation = organisation;
     this.demandes = demandes;
     this.pieces = pieces;
     this.catalogue = catalogue;
@@ -49,7 +59,11 @@ public class ServiceDepot {
     List<String> piecesManquantes =
         RegleDepot.piecesManquantes(
             type.piecesRequises(), pieces.lister(id).stream().map(Piece::typePiece).toList());
-    List<String> manques = RegleDepot.manques(declarationAcceptee, piecesManquantes);
+    List<String> manques =
+        new ArrayList<>(RegleDepot.manques(declarationAcceptee, piecesManquantes));
+    // Organisation vérifiée par la CPDM ; capital 100 % guinéen à prouver pour le PESI (L7-Q11).
+    manques.addAll(
+        organisation.manquesDepot(CAPITAL_GUINEEN_EXIGE.equals(demande.typeDocumentCode())));
     if (!manques.isEmpty()) {
       throw new ErreurMetier(
           CodeErreur.DEM_004, Map.of("manques", manques, "piecesManquantes", piecesManquantes));
@@ -57,6 +71,7 @@ public class ServiceDepot {
     if (demandes.deposer(id) == 0) {
       throw new ErreurMetier(CodeErreur.DEM_003, Map.of("id", id));
     }
+    organisation.figerAuDepot(id);
     return demandes.lire(id).orElseThrow();
   }
 }

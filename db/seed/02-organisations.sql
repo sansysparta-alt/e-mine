@@ -15,3 +15,10 @@ SELECT v.rs, v.nif, v.rccm, v.type_org, v.adr, p.id, v.tel, v.mail
   ) AS v(rs, nif, rccm, type_org, adr, pref, tel, mail)
   JOIN prefecture p ON p.nom = v.pref
 ON CONFLICT (nif) DO NOTHING;
+
+-- Organisations de démonstration (V61) : déclarées par personne, donc vérifiées d'office ; celles
+-- que déclare un investisseur (declaree_par renseigné) attendent la vérification de la CPDM.
+ALTER TABLE organisation DISABLE TRIGGER USER;
+UPDATE organisation SET statut_verification = 'verifiee', verifiee_le = now()
+ WHERE statut_verification = 'a_verifier' AND declaree_par IS NULL;
+ALTER TABLE organisation ENABLE TRIGGER USER;

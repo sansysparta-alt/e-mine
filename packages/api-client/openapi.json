@@ -75,6 +75,52 @@
         }
       }
     },
+    "/api/v1/organisations/mon" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "L'organisation que je déclare (null : aucune déclarée)",
+        "operationId" : "lireMonOrganisation",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MonOrganisationDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Déclare mon organisation, ou met à jour la mienne (remise à vérifier)",
+        "operationId" : "declarerMonOrganisation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeclarationOrganisationDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MonOrganisationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}" : {
       "get" : {
         "tags" : [ "Demandes" ],
@@ -844,6 +890,81 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AccuseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{id}/verification" : {
+      "post" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "La CPDM vérifie l'organisation, ou la refuse avec un motif",
+        "operationId" : "verifierOrganisation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionOrganisationDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/mon/pieces" : {
+      "post" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Joint une pièce : statuts, extrait RCCM ou répartition du capital",
+        "operationId" : "ajouterPieceOrganisation",
+        "parameters" : [ {
+          "name" : "typePiece",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(statuts|extrait_rccm|repartition_capital)$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PieceOrganisationDto"
                 }
               }
             }
@@ -2903,6 +3024,101 @@
         }
       }
     },
+    "/api/v1/organisations" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Organisations à vérifier par la CPDM, les plus anciennes d'abord",
+        "operationId" : "listerOrganisationsAVerifier",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LigneOrganisationDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{id}" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Organisation à vérifier par la CPDM",
+        "operationId" : "lireOrganisation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{id}/pieces/{pieceId}/contenu" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Télécharger une pièce",
+        "operationId" : "telechargerPieceOrganisation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "pieceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
         "tags" : [ "Notifications" ],
@@ -3954,6 +4170,201 @@
         },
         "required" : [ "destinataire", "email", "interne", "libelleEn", "libelleFr", "modele", "sms" ]
       },
+      "ActionnaireDto" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "nationalite" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "partPourcent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0.01
+          }
+        },
+        "required" : [ "nationalite", "nom", "partPourcent" ]
+      },
+      "DeclarationOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "raisonSociale" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 2
+          },
+          "nif" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Za-z0-9-]{8,20}$"
+          },
+          "rccm" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 8
+          },
+          "adresse" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 3
+          },
+          "telephone" : {
+            "type" : [ "string", "null" ],
+            "pattern" : "^\\+224[0-9]{9}$"
+          },
+          "email" : {
+            "type" : [ "string", "null" ],
+            "format" : "email"
+          },
+          "capitalSocial" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "dirigeants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DirigeantDto"
+            },
+            "maxItems" : 20,
+            "minItems" : 1
+          },
+          "actionnaires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActionnaireDto"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "actionnaires", "adresse", "capitalSocial", "dirigeants", "email", "nif", "raisonSociale", "rccm", "telephone" ]
+      },
+      "DirigeantDto" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "fonction" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          }
+        },
+        "required" : [ "fonction", "nom" ]
+      },
+      "MonOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "organisation" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/OrganisationDto"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "organisation" ]
+      },
+      "OrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "raisonSociale" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : [ "string", "null" ]
+          },
+          "rccm" : {
+            "type" : [ "string", "null" ]
+          },
+          "adresse" : {
+            "type" : [ "string", "null" ]
+          },
+          "telephone" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "capitalSocial" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "statutVerification" : {
+            "type" : "string"
+          },
+          "verifieeLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "motifRefus" : {
+            "type" : [ "string", "null" ]
+          },
+          "dirigeants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DirigeantDto"
+            }
+          },
+          "actionnaires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActionnaireDto"
+            }
+          },
+          "totalPartsPourcent" : {
+            "type" : "number"
+          },
+          "partGuineennePourcent" : {
+            "type" : "number"
+          },
+          "pieces" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PieceOrganisationDto"
+            }
+          }
+        },
+        "required" : [ "actionnaires", "adresse", "capitalSocial", "dirigeants", "email", "id", "motifRefus", "nif", "partGuineennePourcent", "pieces", "raisonSociale", "rccm", "statutVerification", "telephone", "totalPartsPourcent", "verifieeLe" ]
+      },
+      "PieceOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "typePiece" : {
+            "type" : "string"
+          },
+          "nomFichier" : {
+            "type" : "string"
+          },
+          "tailleOctets" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "deposeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "deposeLe", "id", "nomFichier", "tailleOctets", "typePiece" ]
+      },
       "BrouillonDto" : {
         "type" : "object",
         "properties" : {
@@ -4632,6 +5043,20 @@
           }
         },
         "required" : [ "issue", "recu" ]
+      },
+      "DecisionOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "verifiee" : {
+            "type" : "boolean"
+          },
+          "motif" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "motif", "verifiee" ]
       },
       "NonLuesDto" : {
         "type" : "object",
@@ -6325,6 +6750,26 @@
           }
         },
         "required" : [ "compteurs", "elements", "page", "taille", "total", "totalPages" ]
+      },
+      "LigneOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "raisonSociale" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "declareeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "declareeLe", "id", "nif", "raisonSociale" ]
       },
       "NotificationDto" : {
         "type" : "object",
