@@ -666,7 +666,8 @@
       "journalEncaissements": "Collections journal",
       "signalements": "Reports",
       "controleDocuments": "Document control",
-      "registres": "Registers"
+      "registres": "Registers",
+      "delaisInternes": "Internal deadlines"
     },
     "compte": {
       "menu": "User menu",
@@ -3511,5 +3512,57 @@
     "element": "entry",
     "elements": "entries",
     "auNomDuSecretariat": "On behalf of the Central Secretariat"
+  },
+  "delaisInternes": {
+    "titre": "Internal deadlines",
+    "description": "A form’s legal deadline is set by the Ministry. Each service sets its internal deadline here; the internal deadlines never add up to more than the legal deadline. A change applies to new files and stays on record.",
+    "aucuneFiche": {
+      "titre": "No form",
+      "description": "The catalogue has no active form."
+    },
+    "fiche": {
+      "legal": "Legal deadline: {n, plural, one {# day} other {# days}}",
+      "reste": "Left to share: {n, plural, one {# day} other {# days}}"
+    },
+    "services": {
+      "DNM": "National Directorate of Mines (DNM)",
+      "CPDM": "One-stop shop (CPDM)"
+    },
+    "valeur": "{n, plural, one {# day} other {# days}}",
+    "nonRegle": "Not set",
+    "regler": "Set",
+    "modifier": "Change",
+    "reglerPour": "Set the {service} deadline for “{fiche}”",
+    "modifierPour": "Change the {service} deadline for “{fiche}”",
+    "formulaire": {
+      "jours": "Internal deadline (days)",
+      "joursAide": "Between 1 and {max} days: together with the other service, it stays within the legal deadline.",
+      "erreurJours": "Enter a number of days between 1 and {max}.",
+      "motif": "Reason for the change",
+      "motifAide": "Why this deadline? It is kept with your name and the date.",
+      "enregistrer": "Save the deadline",
+      "annuler": "Cancel",
+      "enregistre": "Deadline saved. It applies to new files.",
+      "indisponible": "The service is temporarily unavailable. Please try again in a moment.",
+      "erreur": "Could not save"
+    },
+    "droit": {
+      "titre": "Authorisation to set the CPDM deadlines",
+      "description": "No profile holds this authorisation: you give it to a designated agent of the one-stop shop, and you can withdraw it. Every grant and every withdrawal is on record.",
+      "aucunAgent": "No active agent at the one-stop shop.",
+      "attribue": "Authorisation granted on {date}",
+      "aucun": "No authorisation",
+      "attribuer": "Grant the authorisation",
+      "retirer": "Withdraw the authorisation",
+      "attribuerPour": "Grant the authorisation to {nom}",
+      "retirerPour": "Withdraw the authorisation from {nom}",
+      "motif": "Reason",
+      "motifAide": "Why this decision? It is on record.",
+      "confirmerAttribuer": "Grant",
+      "confirmerRetirer": "Withdraw",
+      "annuler": "Cancel",
+      "fait": "Authorisation updated.",
+      "erreur": "Could not save"
+    }
   }
 }

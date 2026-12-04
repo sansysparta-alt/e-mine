@@ -666,7 +666,8 @@
       "journalEncaissements": "Journal des encaissements",
       "signalements": "Signalements",
       "controleDocuments": "Contrôle des documents",
-      "registres": "Registres"
+      "registres": "Registres",
+      "delaisInternes": "Délais internes"
     },
     "compte": {
       "menu": "Menu de l’utilisateur",
@@ -3511,5 +3512,57 @@
     "element": "ligne",
     "elements": "lignes",
     "auNomDuSecretariat": "Au nom du Secrétariat central"
+  },
+  "delaisInternes": {
+    "titre": "Délais internes",
+    "description": "Le délai légal d’une fiche est fixé par le Ministère. Chaque service règle ici son délai interne ; la somme des délais internes ne dépasse jamais le délai légal. Un réglage s’applique aux nouveaux dossiers et reste tracé.",
+    "aucuneFiche": {
+      "titre": "Aucune fiche",
+      "description": "Le catalogue ne contient aucune fiche active."
+    },
+    "fiche": {
+      "legal": "Délai légal : {n, plural, one {# jour} other {# jours}}",
+      "reste": "Reste à répartir : {n, plural, one {# jour} other {# jours}}"
+    },
+    "services": {
+      "DNM": "Direction nationale des Mines (DNM)",
+      "CPDM": "Guichet unique (CPDM)"
+    },
+    "valeur": "{n, plural, one {# jour} other {# jours}}",
+    "nonRegle": "Non réglé",
+    "regler": "Régler",
+    "modifier": "Modifier",
+    "reglerPour": "Régler le délai de {service} pour « {fiche} »",
+    "modifierPour": "Modifier le délai de {service} pour « {fiche} »",
+    "formulaire": {
+      "jours": "Délai interne (jours)",
+      "joursAide": "Entre 1 et {max} jours : la somme avec l’autre service ne dépasse pas le délai légal.",
+      "erreurJours": "Saisissez un nombre de jours entre 1 et {max}.",
+      "motif": "Motif du réglage",
+      "motifAide": "Pourquoi ce délai ? Il est conservé avec votre nom et la date.",
+      "enregistrer": "Enregistrer le délai",
+      "annuler": "Annuler",
+      "enregistre": "Délai enregistré. Il s’applique aux nouveaux dossiers.",
+      "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
+      "erreur": "Enregistrement impossible"
+    },
+    "droit": {
+      "titre": "Habilitation à régler les délais de la CPDM",
+      "description": "Cette habilitation n’appartient à aucun profil : vous la donnez à un agent du guichet unique désigné, et vous pouvez la retirer. Chaque attribution et chaque retrait sont tracés.",
+      "aucunAgent": "Aucun agent actif au guichet unique.",
+      "attribue": "Habilitation donnée le {date}",
+      "aucun": "Aucune habilitation",
+      "attribuer": "Donner l’habilitation",
+      "retirer": "Retirer l’habilitation",
+      "attribuerPour": "Donner l’habilitation à {nom}",
+      "retirerPour": "Retirer l’habilitation à {nom}",
+      "motif": "Motif",
+      "motifAide": "Pourquoi cette décision ? Elle est tracée.",
+      "confirmerAttribuer": "Donner",
+      "confirmerRetirer": "Retirer",
+      "annuler": "Annuler",
+      "fait": "Habilitation mise à jour.",
+      "erreur": "Enregistrement impossible"
+    }
   }
 }

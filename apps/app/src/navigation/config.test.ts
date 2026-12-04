@@ -83,6 +83,7 @@ describe("configuration unique de la navigation", () => {
       "catalogue",
       "workflows",
       "parametres",
+      "delaisInternes",
       "journalAudit",
     ]);
     const agent = navigationPour({ permissions: ["INSTRUIRE"], interne: true });
@@ -160,5 +161,17 @@ describe("rubrique « Registres » (US-02.16)", () => {
       "registres",
     );
     expect(pour("GUICHET", false)).not.toContain("registres");
+  });
+});
+
+describe("rubrique « Délais internes » (V60, L7-Q7)", () => {
+  const avec = (permissions: string[]) =>
+    cles(navigationPour({ permissions, interne: true, code: "GUICHET" }));
+
+  it("est offerte au Directeur, à l'agent désigné et à l'administrateur seulement", () => {
+    for (const droit of ["REGLER_DELAIS_DNM", "REGLER_DELAIS_CPDM", "PARAMETRER"]) {
+      expect(avec([droit])).toContain("delaisInternes");
+    }
+    expect(avec(["INSTRUIRE"])).not.toContain("delaisInternes");
   });
 });

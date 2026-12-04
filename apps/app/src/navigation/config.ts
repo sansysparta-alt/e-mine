@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   FileText,
   Flag,
+  Hourglass,
   Inbox,
   LayoutDashboard,
   type LucideIcon,
@@ -218,6 +219,16 @@ export const NAVIGATION: SectionConfig[] = [
         href: "/parametres",
         icone: SlidersHorizontal,
         auMoinsUnDroit: ["PARAMETRER", "VALIDER_CATALOGUE"],
+        interne: true,
+      },
+      // Délais internes (V60, L7-Q7) : le Directeur règle ceux de la DNM, l'agent désigné ceux de la
+      // CPDM ; l'administrateur désigne cet agent.
+      {
+        cle: "delaisInternes",
+        module: "demande",
+        href: "/delais-internes",
+        icone: Hourglass,
+        auMoinsUnDroit: ["REGLER_DELAIS_DNM", "REGLER_DELAIS_CPDM", "PARAMETRER"],
         interne: true,
       },
       {
