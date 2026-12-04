@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
-import { allerA, attendreHydratation } from "./outils/hydratation";
+import { allerA, attendreChampPret, attendreHydratation } from "./outils/hydratation";
 
 const DOSSIER_CAPTURES = fileURLToPath(
   new URL(`../captures/${process.env.E2E_DOSSIER ?? "parcours"}/`, import.meta.url),
@@ -132,8 +132,9 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   for (const piece of ["Statuts", "Extrait du RCCM"]) {
     const champ = investisseur.getByLabel(`Fichier pour la pièce « ${piece} »`);
     if ((await champ.count()) === 0) continue;
+    await attendreChampPret(champ);
     await champ.setInputFiles(pdf(piece));
-    // Le jeu de démonstration fournit déjà ces pièces : le fichier les remplace (« remplacée »).
+    // Si la pièce existe déjà, le fichier la remplace (« remplacée »).
     await expect(
       investisseur.getByText(
         new RegExp(`Pièce (« ${piece}\\.pdf » ajoutée\\.|remplacée par « ${piece}\\.pdf »\\.)`),
