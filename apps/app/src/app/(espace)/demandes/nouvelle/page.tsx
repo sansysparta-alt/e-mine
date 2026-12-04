@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { FormulaireDemande } from "@/composants/demande/formulaire-demande";
 import { deposer, enregistrerBrouillon } from "@/serveur/actions-demande";
+import { lireManquesOrganisation } from "@/serveur/actions-organisation";
 import { chargerMoi, chargerReferentiels } from "@/serveur/donnees";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,6 +60,7 @@ async function ContenuNouvelleDemande({ searchParams }: Props) {
         typeInitial={type && /^[A-Z]{3}$/.test(type) ? type : undefined}
         enregistrer={enregistrerBrouillon}
         deposer={deposer}
+        lireManquesOrganisation={lireManquesOrganisation}
       />
     </div>
   );

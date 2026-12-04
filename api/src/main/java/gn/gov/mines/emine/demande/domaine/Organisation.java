@@ -41,6 +41,15 @@ public record Organisation(
   public static final String MANQUE_ORGANISATION_NON_VERIFIEE = "organisationNonVerifiee";
   public static final String MANQUE_CAPITAL = "capitalGuineen";
 
+  /** Statuts de l'organisation absents : obligatoires pour tout dépôt d'une personne morale. */
+  public static final String MANQUE_STATUTS = "statutsOrganisation";
+
+  /** Extrait du RCCM absent : obligatoire pour tout dépôt d'une personne morale. */
+  public static final String MANQUE_EXTRAIT_RCCM = "extraitRccmOrganisation";
+
+  /** Type de document dont la fiche exige la preuve d'un capital 100 % guinéen (PESI, L7-Q11). */
+  public static final String TYPE_CAPITAL_GUINEEN_EXIGE = "PSI";
+
   public record Dirigeant(String nom, String fonction) {}
 
   /** Part du capital : {@code nationalite} en code pays, {@code partPourcent} de 0,01 à 100. */
@@ -78,7 +87,8 @@ public record Organisation(
   /**
    * Éléments qui manquent pour déposer au nom de cette organisation.
    *
-   * @param organisation l'organisation du demandeur ({@code null} : aucune déclarée)
+   * @param organisation l'organisation du demandeur ({@code null} : aucune déclarée, le demandeur
+   *     n'agit pas pour une personne morale, sauf si la fiche exige un capital guinéen)
    * @param capitalGuineenExige la fiche exige la preuve d'un capital 100 % guinéen (PESI, L7-Q11) ;
    *     la plateforme ne décide pas du caractère guinéen, la CPDM le confirme
    */
@@ -94,15 +104,18 @@ public record Organisation(
     if (!"verifiee".equals(organisation.statutVerification())) {
       manques.add(MANQUE_ORGANISATION_NON_VERIFIEE);
     }
-    if (capitalGuineenExige) {
-      boolean piecesPresentes =
-          organisation.pieces().stream()
-              .map(PieceOrganisation::typePiece)
-              .toList()
-              .containsAll(TYPES_PIECES);
-      if (!organisation.repartitionComplete() || !piecesPresentes) {
-        manques.add(MANQUE_CAPITAL);
-      }
+    // Décision du porteur (04/12/2026) : statuts et extrait du RCCM, obligatoires pour tout dépôt
+    // d'une personne morale ; la CPDM juge ensuite leur contenu.
+    List<String> types = organisation.pieces().stream().map(PieceOrganisation::typePiece).toList();
+    if (!types.contains("statuts")) {
+      manques.add(MANQUE_STATUTS);
+    }
+    if (!types.contains("extrait_rccm")) {
+      manques.add(MANQUE_EXTRAIT_RCCM);
+    }
+    if (capitalGuineenExige
+        && (!organisation.repartitionComplete() || !types.contains("repartition_capital"))) {
+      manques.add(MANQUE_CAPITAL);
     }
     return manques;
   }

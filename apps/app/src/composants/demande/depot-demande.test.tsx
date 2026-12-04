@@ -31,13 +31,14 @@ const eies: PieceDto = {
   remplaceeParId: null,
 };
 
-function afficher(pieces: PieceDto[], deposer = vi.fn()) {
+function afficher(pieces: PieceDto[], deposer = vi.fn(), manquesOrganisation: string[] = []) {
   render(
     <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
       <DepotDemande
         demande={demande}
         piecesRequises={["Étude de faisabilité", "EIES"]}
         pieces={pieces}
+        manquesOrganisation={manquesOrganisation}
         deposer={deposer}
       />
     </NextIntlClientProvider>,
@@ -130,5 +131,20 @@ describe("dépôt de la demande", () => {
       "href",
       "/organisation",
     );
+  });
+
+  it("signale en permanence la pièce d'organisation manquante, bloque le dépôt et renvoie vers « Mon organisation » (L7-Q12)", () => {
+    const deposer = afficher([etude, eies], vi.fn(), ["statutsOrganisation"]);
+    expect(screen.getByText(/Joignez les statuts de votre organisation/)).toBeInTheDocument();
+    fireEvent.click(declaration());
+    fireEvent.click(screen.getByRole("button", { name: "Déposer ma demande" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Joignez les statuts de votre organisation",
+    );
+    expect(screen.getAllByRole("link", { name: /Ouvrir « Mon organisation »/ })[0]).toHaveAttribute(
+      "href",
+      "/organisation",
+    );
+    expect(deposer).not.toHaveBeenCalled();
   });
 });

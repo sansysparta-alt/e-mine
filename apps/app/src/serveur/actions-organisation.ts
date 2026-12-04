@@ -3,6 +3,7 @@
 import {
   type DeclarationOrganisationDto,
   declarerMonOrganisation,
+  listerManquesDepotOrganisation,
   type OrganisationDto,
   verifierOrganisation,
 } from "@emine/api-client";
@@ -41,5 +42,18 @@ export async function deciderOrganisation(
     return { ok: true, valeur: null };
   } catch (e) {
     return { ok: false, erreur: versErreurFormulaire(e) };
+  }
+}
+
+/** Ce qui manque à l'organisation du demandeur pour déposer ce document (US-01.9). */
+export async function lireManquesOrganisation(typeDocument: string): Promise<string[]> {
+  try {
+    const r = await listerManquesDepotOrganisation(
+      { typeDocument },
+      { headers: await enTetesApi(await lireSession()) },
+    );
+    return r.data;
+  } catch {
+    return [];
   }
 }

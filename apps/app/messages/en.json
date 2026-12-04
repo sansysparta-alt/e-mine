@@ -375,8 +375,11 @@
         "autre": "Submission failed. Please try again.",
         "organisation": "Declare your organisation: this permit is reserved for a company with 100% Guinean capital.",
         "organisationNonVerifiee": "Your organisation has not been checked by the CPDM yet. You will be able to file once it is verified.",
-        "capitalGuineen": "Prove the 100% Guinean capital: shareholder breakdown and organisation documents (articles, RCCM extract, capital breakdown)."
+        "statutsOrganisation": "Attach your organisation’s articles of association: they are required to submit a request.",
+        "extraitRccmOrganisation": "Attach your organisation’s RCCM extract: it is required to submit a request.",
+        "capitalGuineen": "Prove the 100% Guinean capital: shareholder breakdown and capital breakdown attached to the organisation documents."
       },
+      "organisationTitre": "To submit, your organisation must be complete and verified:",
       "deposer": "Submit my request",
       "enCours": "Submitting…",
       "ouvrirOrganisation": "Open “My organisation”"
@@ -3323,8 +3326,6 @@
         "repartition_capital": "Capital breakdown"
       },
       "etiquettes": {
-        "statuts": "Requested by the CPDM",
-        "extrait_rccm": "Requested by the CPDM",
         "repartition_capital": "Required for the PESI"
       }
     },

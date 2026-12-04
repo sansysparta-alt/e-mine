@@ -3119,6 +3119,37 @@
         }
       }
     },
+    "/api/v1/organisations/mon/manques-depot" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Ce qui manque à mon organisation pour déposer ce type de document",
+        "operationId" : "listerManquesDepotOrganisation",
+        "parameters" : [ {
+          "name" : "typeDocument",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{3}$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
         "tags" : [ "Notifications" ],

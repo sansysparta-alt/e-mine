@@ -86,6 +86,15 @@ class OrganisationController {
         service.ajouterPiece(typePiece, fichier.getOriginalFilename(), fichier.getBytes()));
   }
 
+  @GetMapping("/mon/manques-depot")
+  @PreAuthorize("hasAuthority('PERM_DEPOSER')")
+  @Operation(
+      operationId = "listerManquesDepotOrganisation",
+      summary = "Ce qui manque à mon organisation pour déposer ce type de document")
+  List<String> manquesDepot(@RequestParam @Pattern(regexp = "^[A-Z]{3}$") String typeDocument) {
+    return service.manquesPourDocument(typeDocument);
+  }
+
   @DeleteMapping("/mon/pieces/{pieceId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasAuthority('PERM_DEPOSER')")

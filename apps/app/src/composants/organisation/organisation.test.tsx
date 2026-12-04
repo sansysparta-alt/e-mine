@@ -175,7 +175,8 @@ describe("PiecesOrganisation (composant de pièces des demandes)", () => {
     expect(screen.getByRole("button", { name: /Voir/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Retirer/ })).toBeInTheDocument();
     expect(screen.getByText("Extrait du RCCM")).toBeInTheDocument();
-    expect(screen.getAllByText("Demandée par la CPDM").length).toBe(2);
+    expect(screen.getByText("Obligatoire")).toBeInTheDocument(); // extrait RCCM à joindre
+    expect(screen.getByText("Fournie")).toBeInTheDocument(); // statuts joints
     expect(screen.getByText("Obligatoire pour le PESI")).toBeInTheDocument();
     expect(screen.queryByText("Facultative")).not.toBeInTheDocument();
     expect(screen.queryByText("Autre pièce")).not.toBeInTheDocument();

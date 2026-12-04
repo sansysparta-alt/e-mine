@@ -3,6 +3,7 @@ package gn.gov.mines.emine.demande.application;
 import gn.gov.mines.emine.catalogue.Catalogue;
 import gn.gov.mines.emine.catalogue.TypeDocument;
 import gn.gov.mines.emine.demande.domaine.DemandeDetail;
+import gn.gov.mines.emine.demande.domaine.Organisation;
 import gn.gov.mines.emine.demande.domaine.Piece;
 import gn.gov.mines.emine.demande.domaine.RegleDepot;
 import gn.gov.mines.emine.demande.infrastructure.DemandeRepository;
@@ -22,9 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class ServiceDepot {
-
-  /** Code technique du permis d'exploitation semi-industrielle (PESI, V44) : capital guinéen. */
-  static final String CAPITAL_GUINEEN_EXIGE = "PSI";
 
   private final DemandeRepository demandes;
   private final PieceRepository pieces;
@@ -63,7 +61,8 @@ public class ServiceDepot {
         new ArrayList<>(RegleDepot.manques(declarationAcceptee, piecesManquantes));
     // Organisation vérifiée par la CPDM ; capital 100 % guinéen à prouver pour le PESI (L7-Q11).
     manques.addAll(
-        organisation.manquesDepot(CAPITAL_GUINEEN_EXIGE.equals(demande.typeDocumentCode())));
+        organisation.manquesDepot(
+            Organisation.TYPE_CAPITAL_GUINEEN_EXIGE.equals(demande.typeDocumentCode())));
     if (!manques.isEmpty()) {
       throw new ErreurMetier(
           CodeErreur.DEM_004, Map.of("manques", manques, "piecesManquantes", piecesManquantes));

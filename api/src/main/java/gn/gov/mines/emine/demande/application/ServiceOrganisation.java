@@ -198,6 +198,15 @@ public class ServiceOrganisation {
     return Organisation.manquesDepot(o, capitalGuineenExige);
   }
 
+  /**
+   * Ce qui manque, aujourd'hui, pour déposer un document de ce type au nom de l'organisation du
+   * demandeur (même règle que le dépôt) : l'écran de dépôt le dit avant le clic.
+   */
+  @Transactional(readOnly = true)
+  public List<String> manquesPourDocument(String typeDocumentCode) {
+    return manquesDepot(Organisation.TYPE_CAPITAL_GUINEEN_EXIGE.equals(typeDocumentCode));
+  }
+
   /** Fige l'organisation du demandeur dans la demande qui vient d'être déposée. */
   @Transactional
   public void figerAuDepot(long demandeId) {

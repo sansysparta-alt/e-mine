@@ -375,8 +375,11 @@
         "autre": "Le dépôt n’a pas abouti. Réessayez.",
         "organisation": "Déclarez votre organisation : ce permis est réservé à une société au capital 100 % guinéen.",
         "organisationNonVerifiee": "Votre organisation n’a pas encore été vérifiée par la CPDM. Vous pourrez déposer dès sa vérification.",
-        "capitalGuineen": "Prouvez le capital 100 % guinéen : répartition des actionnaires et pièces de l’organisation (statuts, extrait du RCCM, répartition du capital)."
+        "statutsOrganisation": "Joignez les statuts de votre organisation : ils sont obligatoires pour déposer une demande.",
+        "extraitRccmOrganisation": "Joignez l’extrait du RCCM de votre organisation : il est obligatoire pour déposer une demande.",
+        "capitalGuineen": "Prouvez le capital 100 % guinéen : répartition des actionnaires et répartition du capital jointe aux pièces de l’organisation."
       },
+      "organisationTitre": "Pour déposer, votre organisation doit être complète et vérifiée :",
       "deposer": "Déposer ma demande",
       "enCours": "Dépôt en cours…",
       "ouvrirOrganisation": "Ouvrir « Mon organisation »"
@@ -3323,8 +3326,6 @@
         "repartition_capital": "Répartition du capital"
       },
       "etiquettes": {
-        "statuts": "Demandée par la CPDM",
-        "extrait_rccm": "Demandée par la CPDM",
         "repartition_capital": "Obligatoire pour le PESI"
       }
     },

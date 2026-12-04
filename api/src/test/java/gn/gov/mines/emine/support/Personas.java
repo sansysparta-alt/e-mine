@@ -44,6 +44,20 @@ public final class Personas {
       for (Path f : fichiers) {
         st.execute(Files.readString(f));
       }
+      // Statuts et extrait du RCCM, obligatoires au dépôt d'une personne morale (décision du
+      // porteur, 04/12/2026) : les organisations de démonstration en ont, comme un investisseur
+      // qui les a jointes. Le contenu n'est pas lu par les tests de dépôt.
+      st.execute(
+          "INSERT INTO emine.organisation_piece (organisation_id, type_piece, nom_fichier,"
+              + " mime_type, taille_octets, empreinte_sha256, stockage_cle, depose_par)"
+              + " SELECT o.id, t.type, t.type || '.pdf', 'application/pdf', 10, repeat('a', 64),"
+              + " 'tests/organisations/' || o.id || '/' || t.type,"
+              + " (SELECT min(u.id) FROM emine.utilisateur u WHERE u.organisation_id = o.id)"
+              + " FROM emine.organisation o CROSS JOIN (VALUES ('statuts'), ('extrait_rccm'))"
+              + " AS t(type) WHERE o.declaree_par IS NULL AND EXISTS (SELECT 1 FROM"
+              + " emine.utilisateur u WHERE u.organisation_id = o.id) AND NOT EXISTS (SELECT 1"
+              + " FROM emine.organisation_piece p WHERE p.organisation_id = o.id AND p.type_piece"
+              + " = t.type AND p.deleted_at IS NULL)");
     }
   }
 

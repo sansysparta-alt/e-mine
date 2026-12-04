@@ -8,6 +8,9 @@ import { actualiser } from "@/composants/actualisation";
 import { SectionPieces } from "@/composants/demande/section-pieces";
 import { TYPES_PIECES } from "./statut";
 
+/** Obligatoires pour tout dépôt d'une personne morale (décision du porteur, L7-Q12). */
+const PIECES_OBLIGATOIRES: string[] = ["statuts", "extrait_rccm"];
+
 /** Les pièces de l'organisation sont lues comme celles d'une demande (même composant). */
 function enPiece(p: OrganisationDto["pieces"][number]): PieceDto {
   return { ...p, empreinteSha256: "", remplaceeLe: null, remplaceeParId: null };
@@ -47,12 +50,12 @@ export function PiecesOrganisation({
         remplaceParLeServeur: true,
       }}
       piecesInitiales={organisation.pieces.map(enPiece)}
-      piecesRequises={[]}
-      piecesFacultatives={[...TYPES_PIECES]}
+      piecesRequises={PIECES_OBLIGATOIRES}
+      piecesFacultatives={TYPES_PIECES.filter((type) => !PIECES_OBLIGATOIRES.includes(type))}
       autrePiece={false}
       lectureSeule={!modifiable}
       libelles={libelles}
-      etiquettes={Object.fromEntries(TYPES_PIECES.map((type) => [type, t(`etiquettes.${type}`)]))}
+      etiquettes={{ repartition_capital: t("etiquettes.repartition_capital") }}
       consigne={modifiable ? t("consigne") : t("consigneCpdm")}
       surChangement={(pieces) => {
         const ids = pieces.map((p) => p.id).join();

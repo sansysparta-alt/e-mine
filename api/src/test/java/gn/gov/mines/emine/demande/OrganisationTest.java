@@ -21,6 +21,7 @@ import gn.gov.mines.emine.support.TestIntegration;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -224,10 +225,35 @@ class OrganisationTest extends TestIntegration {
         .andExpect(status().is4xxClientError());
   }
 
+  /**
+   * Repart d'une organisation sans pièce : les tests partagent la base, aucun ne dépend d'un autre.
+   */
+  private void retirerToutesLesPieces(long organisationId) throws Exception {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "UPDATE organisation_piece SET deleted_at = now() WHERE organisation_id = ?"
+                    + " AND deleted_at IS NULL")) {
+      ps.setLong(1, organisationId);
+      ps.executeUpdate();
+    }
+  }
+
+  private void joindre(String type) throws Exception {
+    mvc.perform(
+            multipart(URL + "/mon/pieces")
+                .file(new MockMultipartFile("fichier", type + ".pdf", "application/pdf", PDF))
+                .param("typePiece", type)
+                .with(jeton(investisseur, "INVESTISSEUR")))
+        .andExpect(status().isCreated());
+  }
+
   @Test
   void leDepotDuPesiExigeLOrganisationVerifieeEtLaPreuveDuCapital() throws Exception {
     declarer(declaration("Mines Fictives SARL", GN_100)).andExpect(status().isOk());
     long id = idOrganisation();
+    retirerToutesLesPieces(id);
+    joindre("statuts"); // une pièce jointe remet l'organisation à vérifier
     long demande = DemandesDeTest.brouillon(investisseur, "PSI");
     DemandesDeTest.piece(demande, "Programme de travaux");
     // Non vérifiée et sans pièces de l'organisation : le dépôt est refusé (DEM-004).
@@ -239,7 +265,11 @@ class OrganisationTest extends TestIntegration {
                 .content("{\"declarationHonneur\":true}"));
     refus.andExpect(status().isUnprocessableContent());
     String corps = refus.andReturn().getResponse().getContentAsString();
-    assertThat(corps).contains("organisationNonVerifiee").contains("capitalGuineen");
+    assertThat(corps)
+        .contains("organisationNonVerifiee")
+        .contains("extraitRccmOrganisation")
+        .contains("capitalGuineen")
+        .doesNotContain("statutsOrganisation");
     // La CPDM vérifie, mais la preuve du capital (trois pièces) manque encore.
     decider(GUICHET, "GUICHET", id, "{\"verifiee\":true}").andExpect(status().isNoContent());
     mvc.perform(
@@ -248,6 +278,53 @@ class OrganisationTest extends TestIntegration {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"declarationHonneur\":true}"))
         .andExpect(status().isUnprocessableContent());
+  }
+
+  @Test
+  void leDepotExigeLesStatutsEtLExtraitRccmDeLOrganisation() throws Exception {
+    declarer(declaration("Mines Fictives SARL", GN_100)).andExpect(status().isOk());
+    long id = idOrganisation();
+    retirerToutesLesPieces(id);
+    decider(GUICHET, "GUICHET", id, "{\"verifiee\":true}").andExpect(status().isNoContent());
+    // Organisation vérifiée, mais aucune pièce : l'écran de dépôt les nomme avant le clic.
+    mvc.perform(
+            get(URL + "/mon/manques-depot")
+                .param("typeDocument", "PRE")
+                .with(jeton(investisseur, "INVESTISSEUR")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0]").value("statutsOrganisation"))
+        .andExpect(jsonPath("$[1]").value("extraitRccmOrganisation"))
+        .andExpect(jsonPath("$.length()").value(2));
+    long demande = DemandesDeTest.brouillon(investisseur, "PRE");
+    for (String piece : List.of("Programme de travaux", "Capacités financières", "Périmètre")) {
+      DemandesDeTest.piece(demande, piece);
+    }
+    String refus =
+        mvc.perform(
+                post("/api/v1/demandes/" + demande + "/depot")
+                    .with(jeton(investisseur, "INVESTISSEUR"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"declarationHonneur\":true}"))
+            .andExpect(status().isUnprocessableContent())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertThat(refus).contains("statutsOrganisation").contains("extraitRccmOrganisation");
+    // Les deux pièces jointes (l'organisation repasse à vérifier) puis vérifiée : le dépôt passe.
+    joindre("statuts");
+    joindre("extrait_rccm");
+    decider(GUICHET, "GUICHET", id, "{\"verifiee\":true}").andExpect(status().isNoContent());
+    mvc.perform(
+            get(URL + "/mon/manques-depot")
+                .param("typeDocument", "PRE")
+                .with(jeton(investisseur, "INVESTISSEUR")))
+        .andExpect(jsonPath("$.length()").value(0));
+    mvc.perform(
+            post("/api/v1/demandes/" + demande + "/depot")
+                .with(jeton(investisseur, "INVESTISSEUR"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"declarationHonneur\":true}"))
+        .andExpect(status().isOk());
   }
 
   /**
