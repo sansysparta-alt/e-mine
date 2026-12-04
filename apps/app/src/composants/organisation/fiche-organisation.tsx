@@ -31,7 +31,10 @@ export async function FicheOrganisation({ organisation: o }: { organisation: Org
       </dl>
       <section>
         <h3 className="mb-2 text-lg font-semibold text-navy">{t("dirigeants.titre")}</h3>
-        <ul className="flex flex-col divide-y divide-bordure rounded-carte border border-bordure bg-white">
+        {o.dirigeants.length === 0 ? (
+          <p className="text-texte-doux">{t("dirigeants.aucun")}</p>
+        ) : null}
+        <ul className="flex flex-col divide-y divide-bordure rounded-carte border border-bordure bg-white empty:hidden">
           {o.dirigeants.map((d, i) => (
             <li key={i} className="flex flex-col gap-1 p-3 sm:flex-row sm:gap-6">
               <span className="font-semibold sm:w-64">{d.nom}</span>
@@ -53,7 +56,7 @@ export async function FicheOrganisation({ organisation: o }: { organisation: Org
                   <span className="text-texte-doux sm:w-48">
                     {t.has(`pays.${a.nationalite}`) ? t(`pays.${a.nationalite}`) : a.nationalite}
                   </span>
-                  <span className="tabular-nums">{a.partPourcent} %</span>
+                  <span className="tabular-nums">{a.partPourcent}&nbsp;%</span>
                 </li>
               ))}
             </ul>

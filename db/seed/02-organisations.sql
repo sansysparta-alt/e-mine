@@ -22,3 +22,21 @@ ALTER TABLE organisation DISABLE TRIGGER USER;
 UPDATE organisation SET statut_verification = 'verifiee', verifiee_le = now()
  WHERE statut_verification = 'a_verifier' AND declaree_par IS NULL;
 ALTER TABLE organisation ENABLE TRIGGER USER;
+
+-- Déclaration complète des organisations de démonstration (US-01.9) : RCCM, capital, un dirigeant
+-- et un actionnaire guinéen à 100 %, pour que l'écran « Mon organisation » soit réaliste.
+ALTER TABLE organisation DISABLE TRIGGER USER;
+UPDATE organisation SET rccm = COALESCE(rccm, 'RCCM-TEST-' || right(nif, 4)),
+                        capital_social = COALESCE(capital_social, 100000000)
+ WHERE declaree_par IS NULL;
+ALTER TABLE organisation ENABLE TRIGGER USER;
+INSERT INTO organisation_dirigeant (organisation_id, nom, fonction)
+SELECT o.id, 'Directeur fictif ' || o.id, 'Directeur général'
+  FROM organisation o
+ WHERE o.declaree_par IS NULL
+   AND NOT EXISTS (SELECT 1 FROM organisation_dirigeant d WHERE d.organisation_id = o.id);
+INSERT INTO organisation_actionnaire (organisation_id, nom, nationalite, part_pourcent)
+SELECT o.id, 'Actionnaire fictif ' || o.id, 'GN', 100
+  FROM organisation o
+ WHERE o.declaree_par IS NULL
+   AND NOT EXISTS (SELECT 1 FROM organisation_actionnaire a WHERE a.organisation_id = o.id);

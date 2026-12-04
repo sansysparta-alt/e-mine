@@ -54,7 +54,11 @@ async function ContenuDossier({ params }: Props) {
       <EnTetePage
         retour={<FilArianeApp rubrique="organisationsAVerifier" courante={o.raisonSociale} />}
         titre={o.raisonSociale}
-        description={t("dossier.description")}
+        description={
+          o.statutVerification === "verifiee" && o.verifieeLe
+            ? t("etat.verifiee", { date: formaterDate(o.verifieeLe) })
+            : t("dossier.description")
+        }
         actions={<BadgeStatut ton={p.ton}>{t(`statuts.${p.cle}`)}</BadgeStatut>}
       />
 
@@ -69,15 +73,11 @@ async function ContenuDossier({ params }: Props) {
             />
           </div>
         </Carte>
-      ) : o.statutVerification === "verifiee" ? (
-        <Alerte nature="succes" titre={t("dossier.verifieeTitre")}>
-          {o.verifieeLe ? t("etat.verifiee", { date: formaterDate(o.verifieeLe) }) : null}
-        </Alerte>
-      ) : (
+      ) : o.statutVerification === "refusee" ? (
         <Alerte nature="avertissement" titre={t("dossier.refuseeTitre")}>
           {o.motifRefus ? <p className="whitespace-pre-line">{o.motifRefus}</p> : null}
         </Alerte>
-      )}
+      ) : null}
 
       <Carte titre={t("dossier.declaration")}>
         <FicheOrganisation organisation={o} />

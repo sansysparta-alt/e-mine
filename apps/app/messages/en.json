@@ -367,10 +367,14 @@
       "manques": {
         "declarationHonneur": "Tick the solemn declaration.",
         "pieces": "Attach all mandatory documents (Attachments section).",
-        "autre": "Submission failed. Please try again."
+        "autre": "Submission failed. Please try again.",
+        "organisation": "Declare your organisation: this permit is reserved for a company with 100% Guinean capital.",
+        "organisationNonVerifiee": "Your organisation has not been checked by the CPDM yet. You will be able to file once it is verified.",
+        "capitalGuineen": "Prove the 100% Guinean capital: shareholder breakdown and organisation documents (articles, RCCM extract, capital breakdown)."
       },
       "deposer": "Submit my request",
-      "enCours": "Submitting…"
+      "enCours": "Submitting…",
+      "ouvrirOrganisation": "Open “My organisation”"
     },
     "restauration": {
       "titre": "Unsaved entries restored.",
@@ -3270,7 +3274,8 @@
       "aide": "At least one director, with their role.",
       "nom": "Director’s name",
       "fonction": "Role",
-      "ajouter": "Add a director"
+      "ajouter": "Add a director",
+      "aucun": "No director declared."
     },
     "actionnaires": {
       "titre": "Shareholders",
@@ -3286,7 +3291,6 @@
     "declarer": "Declare my organisation",
     "enregistrer": "Save changes",
     "enCours": "Saving…",
-    "remiseAVerifier": "Any change puts the organisation back to be checked by the CPDM.",
     "enregistre": {
       "titre": "Organisation saved",
       "texte": "The CPDM will check it. You can now attach your documents below."
@@ -3360,7 +3364,6 @@
       "description": "Investor’s declaration and attached documents.",
       "decisionTitre": "Your decision",
       "decisionTexte": "Check the declaration and the documents, then verify the organisation or reject it, explaining what is missing.",
-      "verifieeTitre": "Organisation verified",
       "refuseeTitre": "Organisation rejected, awaiting correction",
       "declaration": "Declaration"
     },

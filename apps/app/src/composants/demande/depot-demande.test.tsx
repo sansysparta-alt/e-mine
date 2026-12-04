@@ -107,4 +107,28 @@ describe("dépôt de la demande", () => {
     expect(screen.getByText("Plan de restauration")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("dit quoi faire quand l'organisation n'est pas vérifiée, avec le lien vers « Mon organisation » (US-01.9)", async () => {
+    afficher(
+      [etude, eies],
+      vi.fn(async () => ({
+        ok: false as const,
+        erreur: {
+          code: "DEM-004",
+          message: "",
+          champs: [],
+          manques: ["organisationNonVerifiee"],
+        },
+      })),
+    );
+    fireEvent.click(declaration());
+    fireEvent.click(screen.getByRole("button", { name: "Déposer ma demande" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Votre organisation n’a pas encore été vérifiée par la CPDM",
+    );
+    expect(screen.getByRole("link", { name: /Ouvrir « Mon organisation »/ })).toHaveAttribute(
+      "href",
+      "/organisation",
+    );
+  });
 });

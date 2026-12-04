@@ -2,10 +2,15 @@
 
 import type { DemandeDto, PieceDto } from "@emine/api-client";
 import { Alerte, Bouton, CaseACocher } from "@emine/ui";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
+
+/** Manques du dépôt qui se règlent dans « Mon organisation » (US-01.9, L7-Q11). */
+const MANQUES_ORGANISATION = ["organisation", "organisationNonVerifiee", "capitalGuineen"];
+const MANQUES_CONNUS = ["declarationHonneur", "pieces", ...MANQUES_ORGANISATION];
 
 export type DepotDemandeProps = {
   demande: DemandeDto;
@@ -97,7 +102,18 @@ export function DepotDemande({ demande, piecesRequises, pieces, deposer }: Depot
           <ul className="list-disc pl-6">
             {erreurs.map((e) => (
               <li key={e}>
-                {t(`manques.${["declarationHonneur", "pieces"].includes(e) ? e : "autre"}`)}
+                {t(`manques.${MANQUES_CONNUS.includes(e) ? e : "autre"}`)}
+                {MANQUES_ORGANISATION.includes(e) ? (
+                  <>
+                    {" "}
+                    <Link
+                      href="/organisation"
+                      className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+                    >
+                      {t("ouvrirOrganisation")}
+                    </Link>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>

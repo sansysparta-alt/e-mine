@@ -367,10 +367,14 @@
       "manques": {
         "declarationHonneur": "Cochez la déclaration sur l’honneur.",
         "pieces": "Joignez toutes les pièces obligatoires (section Pièces).",
-        "autre": "Le dépôt n’a pas abouti. Réessayez."
+        "autre": "Le dépôt n’a pas abouti. Réessayez.",
+        "organisation": "Déclarez votre organisation : ce permis est réservé à une société au capital 100 % guinéen.",
+        "organisationNonVerifiee": "Votre organisation n’a pas encore été vérifiée par la CPDM. Vous pourrez déposer dès sa vérification.",
+        "capitalGuineen": "Prouvez le capital 100 % guinéen : répartition des actionnaires et pièces de l’organisation (statuts, extrait du RCCM, répartition du capital)."
       },
       "deposer": "Déposer ma demande",
-      "enCours": "Dépôt en cours…"
+      "enCours": "Dépôt en cours…",
+      "ouvrirOrganisation": "Ouvrir « Mon organisation »"
     },
     "restauration": {
       "titre": "Saisie non enregistrée restaurée.",
@@ -3270,7 +3274,8 @@
       "aide": "Au moins un dirigeant, avec sa fonction.",
       "nom": "Nom du dirigeant",
       "fonction": "Fonction",
-      "ajouter": "Ajouter un dirigeant"
+      "ajouter": "Ajouter un dirigeant",
+      "aucun": "Aucun dirigeant déclaré."
     },
     "actionnaires": {
       "titre": "Actionnaires",
@@ -3280,13 +3285,12 @@
       "part": "Part (%)",
       "ajouter": "Ajouter un actionnaire",
       "aucun": "Aucun actionnaire déclaré.",
-      "resume": "Total des parts : {total} %. Part guinéenne : {guineenne} %."
+      "resume": "Total des parts : {total} %. Part guinéenne : {guineenne} %."
     },
     "retirer": "Retirer",
     "declarer": "Déclarer mon organisation",
     "enregistrer": "Enregistrer les modifications",
     "enCours": "Enregistrement…",
-    "remiseAVerifier": "Une modification remet l’organisation à vérifier par la CPDM.",
     "enregistre": {
       "titre": "Organisation enregistrée",
       "texte": "La CPDM va la vérifier. Vous pouvez maintenant joindre vos pièces ci-dessous."
@@ -3360,7 +3364,6 @@
       "description": "Déclaration de l’investisseur et pièces jointes.",
       "decisionTitre": "Votre décision",
       "decisionTexte": "Vérifiez la déclaration et les pièces, puis vérifiez l’organisation ou refusez-la en expliquant ce qui manque.",
-      "verifieeTitre": "Organisation vérifiée",
       "refuseeTitre": "Organisation refusée, en attente de correction",
       "declaration": "Déclaration"
     },

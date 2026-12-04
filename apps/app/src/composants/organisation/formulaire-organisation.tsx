@@ -471,7 +471,6 @@ export function FormulaireOrganisation({
         <Bouton type="submit" disabled={enCours}>
           {enCours ? t("enCours") : organisation ? t("enregistrer") : t("declarer")}
         </Bouton>
-        {organisation ? <p className="text-sm text-texte-doux">{t("remiseAVerifier")}</p> : null}
       </div>
     </form>
   );
