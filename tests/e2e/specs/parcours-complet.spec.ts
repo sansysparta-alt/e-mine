@@ -133,7 +133,12 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
     const champ = investisseur.getByLabel(`Fichier pour la pièce « ${piece} »`);
     if ((await champ.count()) === 0) continue;
     await champ.setInputFiles(pdf(piece));
-    await expect(investisseur.getByText(`Pièce « ${piece}.pdf » ajoutée.`)).toBeVisible();
+    // Le jeu de démonstration fournit déjà ces pièces : le fichier les remplace (« remplacée »).
+    await expect(
+      investisseur.getByText(
+        new RegExp(`Pièce (« ${piece}\\.pdf » ajoutée\\.|remplacée par « ${piece}\\.pdf »\\.)`),
+      ),
+    ).toBeVisible();
     jointes += 1;
   }
   if (jointes > 0) {
