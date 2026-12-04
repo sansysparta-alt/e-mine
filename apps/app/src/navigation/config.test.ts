@@ -146,3 +146,19 @@ describe("configuration unique de la navigation", () => {
     expect(entreeActive("/demandesxyz", tout)).toBeUndefined();
   });
 });
+
+describe("rubrique « Registres » (US-02.16)", () => {
+  it("n'est offerte qu'aux profils qui tiennent ou consultent un registre", () => {
+    const pour = (code: string, interne = true) =>
+      cles(navigationPour({ permissions: ["INSTRUIRE", "SIGNER", "VISER"], interne, code }));
+    for (const code of ["GUICHET", "DNM", "DIRECTEUR", "MINISTRE", "SECRETAIRE_GENERAL"]) {
+      expect(pour(code)).toContain("registres");
+    }
+    expect(pour("BRIGADE")).not.toContain("registres");
+    // Sans code de profil, la rubrique réservée reste cachée (moindre privilège).
+    expect(cles(navigationPour({ permissions: ["INSTRUIRE"], interne: true }))).not.toContain(
+      "registres",
+    );
+    expect(pour("GUICHET", false)).not.toContain("registres");
+  });
+});
