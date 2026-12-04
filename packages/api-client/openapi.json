@@ -717,6 +717,107 @@
         }
       }
     },
+    "/api/v1/parametres/delais-internes" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Délais légaux et délais internes en vigueur, par fiche",
+        "operationId" : "lireDelaisInternes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DelaisInternesDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Règle le délai interne d'un service pour une fiche (somme ≤ délai légal)",
+        "operationId" : "reglerDelaiInterne",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReglageDelaiInterneDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents/{utilisateurId}/retrait" : {
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Retire ce droit à l'agent",
+        "operationId" : "retirerDroitDelaisCpdm",
+        "parameters" : [ {
+          "name" : "utilisateurId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifDroitDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents/{utilisateurId}/attribution" : {
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Attribue à un agent du guichet le droit de régler les délais internes de la CPDM",
+        "operationId" : "attribuerDroitDelaisCpdm",
+        "parameters" : [ {
+          "name" : "utilisateurId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifDroitDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/paiements/{reference}/virement" : {
       "post" : {
         "tags" : [ "Paiements" ],
@@ -3069,6 +3170,28 @@
         }
       }
     },
+    "/api/v1/parametres/delais-internes/agents" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Agents du guichet CPDM et droit de régler les délais internes de la CPDM",
+        "operationId" : "listerAgentsDelaisInternes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgentDelaisInternesDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/paiements" : {
       "get" : {
         "tags" : [ "Paiements" ],
@@ -4952,6 +5075,44 @@
           }
         },
         "required" : [ "version" ]
+      },
+      "ReglageDelaiInterneDto" : {
+        "type" : "object",
+        "properties" : {
+          "codeFiche" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z]{3}$"
+          },
+          "service" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^(CPDM|DNM)$"
+          },
+          "jours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          },
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "codeFiche", "jours", "motif", "service" ]
+      },
+      "MotifDroitDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "motif" ]
       },
       "CoordonneesVirementDto" : {
         "type" : "object",
@@ -6997,6 +7158,77 @@
           }
         },
         "required" : [ "dateEffet", "decideeLe", "decideePar", "etat", "motif", "motifRefus", "proposeeLe", "proposeePar", "regle", "version" ]
+      },
+      "DelaiInterneFicheDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "delaiLegalJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dnmJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "cpdmJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "cpdmJours", "delaiLegalJours", "dnmJours", "libelleEn", "libelleFr" ]
+      },
+      "DelaisInternesDto" : {
+        "type" : "object",
+        "properties" : {
+          "fiches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DelaiInterneFicheDto"
+            }
+          },
+          "peutReglerDnm" : {
+            "type" : "boolean"
+          },
+          "peutReglerCpdm" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "fiches", "peutReglerCpdm", "peutReglerDnm" ]
+      },
+      "AgentDelaisInternesDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "peutRegler" : {
+            "type" : "boolean"
+          },
+          "attribueLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "attribueLe", "id", "motif", "nom", "peutRegler", "prenom" ]
       },
       "CompteursPaiementsDto" : {
         "type" : "object",
