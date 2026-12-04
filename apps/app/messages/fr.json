@@ -646,7 +646,9 @@
       "remboursements": "Remboursements",
       "journalEncaissements": "Journal des encaissements",
       "signalements": "Signalements",
-      "controleDocuments": "Contrôle des documents"
+      "controleDocuments": "Contrôle des documents",
+      "monOrganisation": "Mon organisation",
+      "organisationsAVerifier": "Organisations à vérifier"
     },
     "compte": {
       "menu": "Menu de l’utilisateur",
@@ -3219,6 +3221,182 @@
       "auteur": "Auteur",
       "action": "Action",
       "objet": "Objet"
+    }
+  },
+  "organisation": {
+    "titre": "Mon organisation",
+    "description": {
+      "vide": "Déclarez votre société pour déposer des demandes en son nom. La CPDM la vérifie avant son premier usage.",
+      "declaree": "Vérifiez que ces informations sont à jour : toute modification est à nouveau vérifiée par la CPDM."
+    },
+    "obligatoire": "* champ obligatoire",
+    "etat": {
+      "titre": "Vérification par la CPDM",
+      "aVerifier": "La CPDM n’a pas encore vérifié votre organisation. Vous serez prévenu dès sa décision.",
+      "verifiee": "Organisation vérifiée par la CPDM le {date}.",
+      "refuseeTitre": "La CPDM a refusé votre organisation",
+      "refuseeAction": "Corrigez les informations ou les pièces indiquées, puis enregistrez : la CPDM vérifiera à nouveau."
+    },
+    "statuts": {
+      "aVerifier": "À vérifier par la CPDM",
+      "verifiee": "Vérifiée",
+      "refusee": "Refusée"
+    },
+    "formulaire": {
+      "titre": "Déclaration de la société"
+    },
+    "identite": {
+      "titre": "Identité de la société"
+    },
+    "champs": {
+      "raisonSociale": "Raison sociale",
+      "nif": "NIF",
+      "rccm": "RCCM",
+      "adresse": "Siège social",
+      "telephone": "Téléphone",
+      "email": "E‑mail",
+      "capital": "Capital social"
+    },
+    "aides": {
+      "nif": "8 à 20 caractères. Exemple : 1234567-A",
+      "rccm": "8 à 20 caractères. Exemple : GN-KAL-2020-B-00123",
+      "adresse": "Exemple : Immeuble Kaloum, Conakry",
+      "telephone": "Exemple : +224 620 00 00 00",
+      "email": "Exemple : contact@societe.test",
+      "capital": "En francs guinéens, sans centimes."
+    },
+    "dirigeants": {
+      "titre": "Dirigeants",
+      "aide": "Au moins un dirigeant, avec sa fonction.",
+      "nom": "Nom du dirigeant",
+      "fonction": "Fonction",
+      "ajouter": "Ajouter un dirigeant"
+    },
+    "actionnaires": {
+      "titre": "Actionnaires",
+      "aide": "Répartition du capital. Elle est obligatoire pour un permis d’exploitation semi-industriel, réservé à un capital 100 % guinéen.",
+      "nom": "Nom de l’actionnaire",
+      "nationalite": "Nationalité",
+      "part": "Part (%)",
+      "ajouter": "Ajouter un actionnaire",
+      "aucun": "Aucun actionnaire déclaré.",
+      "resume": "Total des parts : {total} %. Part guinéenne : {guineenne} %."
+    },
+    "retirer": "Retirer",
+    "declarer": "Déclarer mon organisation",
+    "enregistrer": "Enregistrer les modifications",
+    "enCours": "Enregistrement…",
+    "remiseAVerifier": "Une modification remet l’organisation à vérifier par la CPDM.",
+    "enregistre": {
+      "titre": "Organisation enregistrée",
+      "texte": "La CPDM va la vérifier. Vous pouvez maintenant joindre vos pièces ci-dessous."
+    },
+    "erreurs": {
+      "titre": "L’organisation n’a pas été enregistrée",
+      "corriger": "Corrigez les champs signalés, puis enregistrez à nouveau.",
+      "api": "Une erreur est survenue. Réessayez dans un instant.",
+      "raisonSociale": "Indiquez la raison sociale (2 caractères au moins).",
+      "nif": "Le NIF compte 8 à 20 caractères : lettres, chiffres ou tirets.",
+      "rccm": "Le RCCM compte 8 à 20 caractères.",
+      "adresse": "Indiquez le siège social (3 caractères au moins).",
+      "telephone": "Saisissez un numéro guinéen, par exemple +224 620 00 00 00.",
+      "email": "Saisissez une adresse e‑mail valide, par exemple contact@societe.test.",
+      "capital": "Indiquez le capital social en francs guinéens.",
+      "dirigeantNom": "Indiquez le nom du dirigeant.",
+      "dirigeantFonction": "Indiquez sa fonction.",
+      "dirigeants": "Ajoutez au moins un dirigeant.",
+      "actionnaireNom": "Indiquez le nom de l’actionnaire.",
+      "part": "Indiquez une part entre 0,01 et 100.",
+      "total": "Le total des parts dépasse 100 %. Corrigez la répartition."
+    },
+    "pieces": {
+      "titre": "Pièces de l’organisation",
+      "consigne": "Joignez vos statuts, l’extrait du RCCM et, pour un permis semi-industriel, la répartition du capital. Formats PDF, JPEG ou PNG, 10 Mo au plus.",
+      "consigneCpdm": "Consultez les pièces avant de décider.",
+      "apresDeclaration": "Vous pourrez joindre vos statuts, l’extrait du RCCM et la répartition du capital dès que la société sera déclarée.",
+      "types": {
+        "statuts": "Statuts",
+        "extrait_rccm": "Extrait du RCCM",
+        "repartition_capital": "Répartition du capital"
+      },
+      "aides": {
+        "statuts": "Statuts signés de la société.",
+        "extrait_rccm": "Extrait récent du registre du commerce.",
+        "repartition_capital": "Preuve d’un capital 100 % guinéen (permis semi-industriel)."
+      },
+      "ajouter": "Joindre un fichier",
+      "remplacer": "Ajouter un autre fichier",
+      "envoiEnCours": "Envoi…",
+      "aucune": "Aucun fichier joint.",
+      "deposeLe": "déposé le {date}",
+      "erreurs": {
+        "titre": "La pièce n’a pas été jointe",
+        "taille": "Le fichier dépasse 10 Mo. Réduisez-le puis réessayez.",
+        "format": "Format non accepté. Joignez un PDF, un JPEG ou un PNG.",
+        "envoi": "L’envoi a échoué. Réessayez dans un instant."
+      }
+    },
+    "liste": {
+      "titre": "Organisations à vérifier",
+      "titreDossier": "Organisation à vérifier",
+      "description": "{nombre, plural, =0 {Aucune organisation n’attend votre vérification.} one {# organisation attend votre vérification, la plus ancienne d’abord.} other {# organisations attendent votre vérification, les plus anciennes d’abord.}}",
+      "colonnes": {
+        "raisonSociale": "Société",
+        "nif": "NIF",
+        "declaree": "Déclarée",
+        "statut": "Statut",
+        "actions": "Actions"
+      },
+      "declareeLe": "Déclarée le {date}",
+      "attente": "{jours, plural, =0 {Reçue aujourd’hui} one {En attente depuis # jour} other {En attente depuis # jours}}",
+      "aVerifier": "À vérifier",
+      "verifierLe": "Vérifier le dossier",
+      "vide": {
+        "titre": "Aucune organisation à vérifier",
+        "description": "Les nouvelles déclarations des investisseurs apparaîtront ici."
+      }
+    },
+    "dossier": {
+      "description": "Déclaration de l’investisseur et pièces jointes.",
+      "decisionTitre": "Votre décision",
+      "decisionTexte": "Vérifiez la déclaration et les pièces, puis vérifiez l’organisation ou refusez-la en expliquant ce qui manque.",
+      "verifieeTitre": "Organisation vérifiée",
+      "refuseeTitre": "Organisation refusée, en attente de correction",
+      "declaration": "Déclaration"
+    },
+    "decision": {
+      "annuler": "Annuler",
+      "enCours": "Enregistrement…",
+      "erreur": "La décision n’a pas été enregistrée. Réessayez dans un instant.",
+      "verifier": {
+        "bouton": "Vérifier l’organisation",
+        "titre": "Vérifier {nom}",
+        "confirmer": "Confirmer la vérification",
+        "effet": "L’investisseur pourra déposer des demandes au nom de cette société. Il en sera informé."
+      },
+      "refuser": {
+        "bouton": "Refuser",
+        "titre": "Refuser {nom}",
+        "confirmer": "Confirmer le refus",
+        "effet": "L’investisseur devra corriger sa déclaration ou ses pièces. Il lira votre motif."
+      },
+      "motif": "Motif du refus",
+      "motifAide": "Dites précisément ce qui manque ou ce qui est inexact.",
+      "apercu": "L’investisseur lira ce motif"
+    },
+    "pays": {
+      "GN": "Guinée",
+      "SN": "Sénégal",
+      "ML": "Mali",
+      "CI": "Côte d’Ivoire",
+      "LR": "Libéria",
+      "SL": "Sierra Leone",
+      "FR": "France",
+      "CN": "Chine",
+      "AE": "Émirats arabes unis",
+      "GB": "Royaume-Uni",
+      "US": "États-Unis",
+      "ZA": "Afrique du Sud"
     }
   }
 }

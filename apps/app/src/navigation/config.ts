@@ -1,5 +1,6 @@
 import {
   Bell,
+  Building2,
   BookOpen,
   BookText,
   CircleHelp,
@@ -15,6 +16,7 @@ import {
   ScanSearch,
   ScrollText,
   SearchCheck,
+  ShieldCheck,
   Undo2,
   SlidersHorizontal,
   Users,
@@ -39,6 +41,8 @@ export type EntreeConfig = {
   auMoinsUnDroit?: string[];
   /** Réservé aux profils internes (true) ou externes (false) ; absent = tous. */
   interne?: boolean;
+  /** Réservé à ces profils (codes), en plus des droits : ex. la vérification des organisations (CPDM). */
+  profils?: string[];
   /** Libellé différent pour les profils internes (clé de traduction). */
   cleInterne?: string;
 };
@@ -64,6 +68,15 @@ export const NAVIGATION: SectionConfig[] = [
         // Moindre privilège : seuls les profils qui déposent, traitent, encaissent ou auditent les
         // dossiers voient cette rubrique (pas la communauté, la tutelle, l'apprenant, le webmaster).
         auMoinsUnDroit: ["DEPOSER", "INSTRUIRE", "SIGNER", "ENCAISSER", "PARAMETRER", "CONSULTER"],
+      },
+      // Organisation de l'investisseur (US-01.9) : déclarée par lui, vérifiée par la CPDM.
+      {
+        cle: "monOrganisation",
+        module: "demande",
+        href: "/organisation",
+        icone: Building2,
+        permission: "DEPOSER",
+        interne: false,
       },
       // Espace de l'usager (cahier, diapo 29 : « Paiements & reçus », « Documents délivrés »).
       {
@@ -94,6 +107,16 @@ export const NAVIGATION: SectionConfig[] = [
         icone: Inbox,
         // Secrétaire général : dossiers au parapheur (VISER, US-02.13).
         auMoinsUnDroit: ["INSTRUIRE", "SIGNER", "VISER"],
+        interne: true,
+      },
+      // Organisations déclarées par les investisseurs, à vérifier par la CPDM (US-01.9).
+      {
+        cle: "organisationsAVerifier",
+        module: "demande",
+        href: "/organisations",
+        icone: ShieldCheck,
+        permission: "INSTRUIRE",
+        profils: ["GUICHET"],
         interne: true,
       },
       // Signalements de la Brigade sur les documents dont le profil est le signataire (US-06.8).
@@ -272,7 +295,8 @@ export const PAGES_HORS_MENU: { cle: string; href: string }[] = [
   { cle: "mentionsLegales", href: "/mentions-legales" },
 ];
 
-export type Profil = { permissions: string[]; interne: boolean };
+/** Profil connecté : droits, interne ou externe, et code du profil (filtre `profils`). */
+export type Profil = { permissions: string[]; interne: boolean; code?: string };
 
 /** Entrée visible pour ce profil ? */
 export function visible(e: EntreeConfig, profil: Profil): boolean {
@@ -281,6 +305,7 @@ export function visible(e: EntreeConfig, profil: Profil): boolean {
     return false;
   }
   if (e.interne !== undefined && e.interne !== profil.interne) return false;
+  if (e.profils && (profil.code === undefined || !e.profils.includes(profil.code))) return false;
   return true;
 }
 

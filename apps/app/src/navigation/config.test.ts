@@ -9,6 +9,7 @@ describe("configuration unique de la navigation", () => {
     expect(cles(navigationPour({ permissions: ["DEPOSER", "PAYER"], interne: false }))).toEqual([
       "tableauDeBord",
       "mesDemandes",
+      "monOrganisation",
       "paiements",
       "documents",
     ]);
@@ -144,5 +145,15 @@ describe("configuration unique de la navigation", () => {
     expect(entreeActive("/demandes/nouvelle", tout)?.cle).toBe("mesDemandes");
     expect(entreeActive("/tableau-de-bord", tout)?.cle).toBe("tableauDeBord");
     expect(entreeActive("/demandesxyz", tout)).toBeUndefined();
+  });
+
+  it("réserve la vérification des organisations au guichet unique (CPDM), US-01.9", () => {
+    const guichet = { permissions: ["INSTRUIRE"], interne: true, code: "GUICHET" };
+    const dnm = { permissions: ["INSTRUIRE"], interne: true, code: "DNM" };
+    expect(cles(navigationPour(guichet))).toContain("organisationsAVerifier");
+    expect(cles(navigationPour(dnm))).not.toContain("organisationsAVerifier");
+    expect(cles(navigationPour({ permissions: ["INSTRUIRE"], interne: true }))).not.toContain(
+      "organisationsAVerifier",
+    );
   });
 });
