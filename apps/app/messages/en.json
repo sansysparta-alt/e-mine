@@ -3321,6 +3321,11 @@
         "statuts": "Articles of association",
         "extrait_rccm": "RCCM extract",
         "repartition_capital": "Capital breakdown"
+      },
+      "etiquettes": {
+        "statuts": "Requested by the CPDM",
+        "extrait_rccm": "Requested by the CPDM",
+        "repartition_capital": "Required for the PESI"
       }
     },
     "liste": {

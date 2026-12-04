@@ -175,7 +175,9 @@ describe("PiecesOrganisation (composant de pièces des demandes)", () => {
     expect(screen.getByRole("button", { name: /Voir/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Retirer/ })).toBeInTheDocument();
     expect(screen.getByText("Extrait du RCCM")).toBeInTheDocument();
-    expect(screen.getAllByText("Facultative").length).toBe(3);
+    expect(screen.getAllByText("Demandée par la CPDM").length).toBe(2);
+    expect(screen.getByText("Obligatoire pour le PESI")).toBeInTheDocument();
+    expect(screen.queryByText("Facultative")).not.toBeInTheDocument();
     expect(screen.queryByText("Autre pièce")).not.toBeInTheDocument();
   });
 
@@ -184,5 +186,24 @@ describe("PiecesOrganisation (composant de pièces des demandes)", () => {
     expect(screen.getByRole("button", { name: /Voir/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Retirer/ })).not.toBeInTheDocument();
     expect(document.querySelector('input[type="file"]')).toBeNull();
+  });
+
+  it("retirer une pièce déjà retirée (double envoi) n'affiche aucune erreur et n'envoie qu'une requête à la fois", async () => {
+    const appels: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (adresse: string, options?: RequestInit) => {
+        appels.push(`${options?.method ?? "GET"} ${adresse}`);
+        return new Response(JSON.stringify({ code: "DOC-003" }), { status: 404 });
+      }),
+    );
+    montrer(true);
+    const bouton = screen.getByRole("button", { name: /Retirer/ });
+    fireEvent.click(bouton);
+    fireEvent.click(bouton);
+    expect(await screen.findByText(/retirée/)).toBeInTheDocument();
+    expect(screen.queryByText(/introuvable/)).not.toBeInTheDocument();
+    expect(appels).toEqual(["DELETE /api/organisations/mon/pieces/3"]);
+    vi.unstubAllGlobals();
   });
 });

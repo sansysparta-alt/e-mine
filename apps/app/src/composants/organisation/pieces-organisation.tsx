@@ -52,6 +52,7 @@ export function PiecesOrganisation({
       autrePiece={false}
       lectureSeule={!modifiable}
       libelles={libelles}
+      etiquettes={Object.fromEntries(TYPES_PIECES.map((type) => [type, t(`etiquettes.${type}`)]))}
       consigne={modifiable ? t("consigne") : t("consigneCpdm")}
       surChangement={(pieces) => {
         const ids = pieces.map((p) => p.id).join();

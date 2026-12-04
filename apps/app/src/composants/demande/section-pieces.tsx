@@ -32,6 +32,8 @@ export type SectionPiecesProps = {
   piecesInitiales?: PieceDto[];
   /** Pièces proposées sans être obligatoires (badge « Facultative »), dans l'ordre. */
   piecesFacultatives?: string[];
+  /** Étiquette d'une pièce non obligatoire, par type (« Facultative » par défaut). */
+  etiquettes?: Record<string, string>;
   /** Consultation seulement (la CPDM lit les pièces d'une organisation) : ni ajout, ni retrait. */
   lectureSeule?: boolean;
   /** Ligne « Autre pièce » en fin de liste (vrai par défaut, comme pour une demande). */
@@ -77,6 +79,7 @@ export function SectionPieces({
   piecesFacultatives = [],
   autrePiece = true,
   lectureSeule = false,
+  etiquettes,
   consigne,
   piecesRequises,
   libelles,
@@ -175,6 +178,7 @@ export function SectionPieces({
               obligatoire={piecesRequises.includes(type)}
               remplaceParLeServeur={remplaceParLeServeur}
               lectureSeule={lectureSeule}
+              etiquette={etiquettes?.[type]}
               pieces={pieces === null ? null : pieces.filter((p) => p.typePiece === type)}
               url={url}
               surAjout={(p) => mettreAJour((l) => [...l, p])}
@@ -196,6 +200,7 @@ type LignePieceProps = {
   obligatoire: boolean;
   remplaceParLeServeur: boolean;
   lectureSeule: boolean;
+  etiquette?: string;
   /** `null` pendant le chargement. */
   pieces: PieceDto[] | null;
   url: string;
@@ -211,6 +216,7 @@ function LignePiece({
   obligatoire,
   remplaceParLeServeur,
   lectureSeule,
+  etiquette,
   pieces,
   url,
   surAjout,
@@ -223,6 +229,7 @@ function LignePiece({
   const [erreur, setErreur] = useState<Erreur | null>(null);
   const [message, setMessage] = useState("");
   const [envoi, setEnvoi] = useState(false);
+  const [retrait, setRetrait] = useState(false);
   const [survol, setSurvol] = useState(false);
   const fichiers = pieces ?? [];
   const fournie = fichiers.length > 0;
@@ -271,15 +278,26 @@ function LignePiece({
   }
 
   async function retirer(piece: PieceDto) {
+    if (retrait) return;
+    setRetrait(true);
     setErreur(null);
     setMessage("");
-    const r = await fetch(`${url}/${piece.id}`, { method: "DELETE" });
-    if (!r.ok) {
-      setErreur(await lireErreur(r));
-      return;
+    try {
+      const r = await fetch(`${url}/${piece.id}`, { method: "DELETE" });
+      if (!r.ok) {
+        const e = await lireErreur(r);
+        // Retirer est idempotent : une pièce déjà retirée (double clic, renvoi réseau) n'est pas
+        // une erreur, le résultat attendu est atteint.
+        if (e.code !== "DOC-003") {
+          setErreur(e);
+          return;
+        }
+      }
+      surRetrait(piece);
+      setMessage(t("retiree", { nom: piece.nomFichier }));
+    } finally {
+      setRetrait(false);
     }
-    surRetrait(piece);
-    setMessage(t("retiree", { nom: piece.nomFichier }));
   }
 
   function deposer(e: DragEvent<HTMLElement>) {
@@ -319,7 +337,7 @@ function LignePiece({
               {fournie ? t("fournie") : t("obligatoire")}
             </BadgeStatut>
           ) : (
-            <BadgeStatut ton="neutre">{t("facultative")}</BadgeStatut>
+            <BadgeStatut ton="neutre">{etiquette ?? t("facultative")}</BadgeStatut>
           )}
           {survol ? (
             <span className="text-sm font-semibold text-royal">{t("deposerIci")}</span>
@@ -388,6 +406,7 @@ function LignePiece({
                   <button
                     type="button"
                     onClick={() => void retirer(p)}
+                    disabled={retrait}
                     className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-danger hover:bg-danger-fond"
                   >
                     <Trash2 aria-hidden="true" className="size-4" />

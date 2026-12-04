@@ -3321,6 +3321,11 @@
         "statuts": "Statuts",
         "extrait_rccm": "Extrait du RCCM",
         "repartition_capital": "Répartition du capital"
+      },
+      "etiquettes": {
+        "statuts": "Demandée par la CPDM",
+        "extrait_rccm": "Demandée par la CPDM",
+        "repartition_capital": "Obligatoire pour le PESI"
       }
     },
     "liste": {
