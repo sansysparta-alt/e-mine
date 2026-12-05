@@ -1,6 +1,6 @@
 import { compterDemandes, compterVues, listerDemandes } from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
-import { Alerte, Bouton, EnTetePage, EtatVide, FiltresPastilles } from "@emine/ui";
+import { Bouton, EnTetePage, EtatVide, FiltresPastilles } from "@emine/ui";
 import type { Metadata } from "next";
 import { libelleDocument } from "@/composants/referentiels";
 import Link from "next/link";
@@ -162,14 +162,15 @@ async function ContenuMesDemandes({ searchParams }: Props) {
   const aTraiter = vues.vues.find((v) => v.cle === "a-traiter")?.nombre ?? 0;
   const bandeau =
     aTraiter > 0 && vue !== "a-traiter" && !p.q ? (
-      <Alerte nature="avertissement" titre={t("bandeau.titre", { nombre: aTraiter })}>
+      <p role="status" className="flex flex-wrap items-center gap-x-3 text-sm text-texte-doux">
+        <span>{t("bandeau.titre", { nombre: aTraiter })}</span>
         <Link
           href={adresse({ groupe: "a-traiter", statut: undefined })}
-          className="font-semibold text-royal underline underline-offset-4"
+          className="inline-flex min-h-11 items-center font-semibold text-royal underline underline-offset-4 sm:min-h-0"
         >
           {t("bandeau.lien")}
         </Link>
-      </Alerte>
+      </p>
     ) : null;
   const sansResultat = p.q ? (
     <EtatVide

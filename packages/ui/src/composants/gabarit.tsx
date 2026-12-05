@@ -263,7 +263,7 @@ export function GabaritApplication({
       <span className={cn("flex flex-col leading-tight", replie && "lg:sr-only")}>
         <span className="font-titre text-lg font-bold text-white">{marque}</span>
         {sousTitre ? (
-          <span className="flex items-center gap-2 text-xs text-ice">
+          <span className="flex items-center gap-3 text-xs text-ice">
             {sousTitre}
             <DrapeauGuinee />
           </span>

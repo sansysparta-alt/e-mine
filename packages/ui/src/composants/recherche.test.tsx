@@ -127,3 +127,21 @@ describe("grande recherche d'accueil", () => {
     expect(champ).toHaveFocus();
   });
 });
+
+describe("ChampRecherche : bouton visible pendant la recherche automatique", () => {
+  const base = { libelle: "Rechercher un document", boutonLibelle: "Rechercher" };
+
+  it("masque le bouton quand la recherche part pendant la saisie", () => {
+    render(<ChampRecherche {...base} surRecherche={() => {}} />);
+    expect(screen.getByRole("button", { name: "Rechercher" })).toHaveClass("sr-only");
+  });
+
+  it("garde le bouton affiché avec boutonVisible, et élargit le formulaire", () => {
+    render(
+      <ChampRecherche {...base} surRecherche={() => {}} boutonVisible className="max-w-2xl" />,
+    );
+    expect(screen.getByRole("button", { name: "Rechercher" })).not.toHaveClass("sr-only");
+    expect(screen.getByRole("search")).toHaveClass("max-w-2xl");
+    expect(screen.getByRole("search")).not.toHaveClass("max-w-md");
+  });
+});

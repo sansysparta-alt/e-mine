@@ -2,7 +2,6 @@ import { listerTypesDocuments, type TypeDocumentDto } from "@emine/api-client";
 import {
   Alerte,
   Bouton,
-  ChampRecherche,
   type ComposantLien,
   EtatVide,
   FiltresPastilles,
@@ -17,6 +16,7 @@ import {
   filtrerParCriteres,
   TableauCatalogue,
 } from "@/composants/liste-catalogue";
+import { RechercheCatalogue } from "@/composants/recherche-catalogue";
 import { libelleSignataire } from "@/composants/signataires";
 
 // Rendu serveur à chaque requête : le catalogue vient de l'API (jamais d'appel au moment du build).
@@ -117,7 +117,9 @@ export default async function PageCatalogue({ searchParams }: Props) {
       </div>
       {documents ? (
         <>
-          <ChampRecherche
+          <RechercheCatalogue
+            className="max-w-2xl"
+            conserver={{ categorie, signataire }}
             valeur={q}
             libelle={t("recherche.libelle")}
             placeholder={t("recherche.exemple")}
