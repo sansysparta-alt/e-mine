@@ -30,7 +30,7 @@ Pas de `pnpm install` ; Keycloak réinitialisé seulement à l'étape 5 ; variab
 - **Durées de validité** du PR, du CM et de l'AR « à confirmer » (pages 11 à 56 du décret manquantes) ; délai interne de la CPDM : valeur provisoire.
 - **Format réel du relevé** et **convention TrésorPay** à obtenir de la banque et du Trésor ; `RELEVE_EXEMPLE_ACTIF=false` en recette et production.
 - **Textes juridiques provisoires** (conditions, confidentialité, mentions légales) à valider par le Service juridique ; durée de conservation des données à fixer.
-- **Lot 8** : double authentification (US-01.8), emblème et canal d'assistance réels.
+- Emblème et canal d'assistance réels.
 - Sur le poste chargé : `--maxWorkers=2` pour les tests de l'application ; les E2E y sont instables faute de mémoire, la CI fait foi.
 
 ## Sprint A à E : arrêt en cours de route (05/12/2026)
@@ -46,6 +46,8 @@ Arrêt à la demande du porteur (fenêtre de 5 h). **Rien d'inachevé n'est pous
 | E | Pas commencé (base : D). |
 
 **Reste du lot C, dans l'ordre** : 1) lint, types et Prettier de `tests/e2e` ; 2) docs : `docs/02` §6 (interrupteur par attribut de rôle réglé dans la console Keycloak, tracé par les événements d'administration ; remplacer la restriction du 24/11 par une note datée), `docs/03`, `docs/08`, `docs/09` ; 3) `docs/11` (étape « saisir le code ») : à ajouter après fusion de #168, ce fichier n'est pas sur `main` ; 4) `executant` : infra, `pnpm e2e`, captures de la page du code (`E2E_CAPTURES=1`), `relecteur-ecrans`, `relecteur-conformite` ; 5) commit final `feat(auth): double authentification par e-mail (US-01.8)` (sans `--amend`), push, PR. **Non testé** : le SPI dans un vrai Keycloak, la page, l'e-mail, les captures, les E2E.
+
+**Périmètre demandé par le porteur** (« agents CPDM et signataires d'abord ») : Guichet (agents CPDM), Directeur national, Ministre et Secrétaire général (signataires) ; les autres profils internes (administrateur technique, Responsable fiscal, DNM…) viendront ensuite **sur son accord**, en passant leur attribut à `true`, sans code à modifier.
 
 **Décisions du codeur à valider** : le Secrétaire général est inclus (visa du parapheur) ; ADMIN_TECH sans double authentification (point ouvert) ; nouvel envoi du code limité à 3 fois, toutes les 30 s (provisoire) ; « mot de passe oublié » connecte sans code (le second facteur est déjà l'e-mail).
 
