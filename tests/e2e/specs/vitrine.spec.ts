@@ -38,6 +38,8 @@ export const PAGES_SITE = [
   "/catalogue?categorie=AUTORISATIONS_DNM",
   "/catalogue?categorie=TITRES_CPDM&signataire=Ministre",
   "/catalogue/PRE",
+  // US-10.6 (seconde moitié) : notices des actes publiés.
+  "/actes-publies",
   "/verifier",
   "/aide",
   "/mentions-legales",

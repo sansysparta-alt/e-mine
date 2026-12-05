@@ -4727,6 +4727,50 @@
         }
       }
     },
+    "/api/v1/actes-publies" : {
+      "get" : {
+        "tags" : [ "Actes publiés" ],
+        "summary" : "Notices des actes signés publiés (type, numéro, société titulaire, substance, préfecture, date), sans connexion ni donnée personnelle ; du plus récent au plus ancien",
+        "operationId" : "listerActesPublies",
+        "parameters" : [ {
+          "name" : "type",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Za-z]{2,5}(-[A-Za-z]{1,4})?$"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "taille",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageActesPublicsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/mon/pieces/{pieceId}" : {
       "delete" : {
         "tags" : [ "Organisations" ],
@@ -9583,6 +9627,71 @@
           }
         },
         "required" : [ "comptes", "profils", "services", "verifieLe" ]
+      },
+      "ActePublicDto" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
+            "type" : "string"
+          },
+          "sigle" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "societeTitulaire" : {
+            "type" : "string"
+          },
+          "substanceFr" : {
+            "type" : [ "string", "null" ]
+          },
+          "substanceEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "prefecture" : {
+            "type" : [ "string", "null" ]
+          },
+          "dateActe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "codeQr" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "codeQr", "dateActe", "libelleEn", "libelleFr", "numero", "prefecture", "sigle", "societeTitulaire", "substanceEn", "substanceFr" ]
+      },
+      "PageActesPublicsDto" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActePublicDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "elements", "page", "taille", "total", "totalPages" ]
       }
     }
   }

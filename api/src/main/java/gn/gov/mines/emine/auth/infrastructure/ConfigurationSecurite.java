@@ -65,6 +65,9 @@ class ConfigurationSecurite {
                     .requestMatchers(
                         HttpMethod.GET, "/api/v1/verification/*", "/api/v1/verification/recus/*")
                     .permitAll()
+                    // Notices des actes signés publiés (L7-Q9) : sans donnée personnelle
+                    .requestMatchers(HttpMethod.GET, "/api/v1/actes-publies")
+                    .permitAll()
                     // Notification TrésorPay (US-04.4) : authentifiée par sa signature HMAC
                     .requestMatchers(HttpMethod.POST, "/api/v1/paiements/notifications/tresorpay")
                     .permitAll()
