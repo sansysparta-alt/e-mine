@@ -106,15 +106,14 @@ export default async function PageCatalogue({ searchParams }: Props) {
   ];
   const filtre = Boolean(q || categorie || signataire);
   return (
-    <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 sm:px-6">
-      <h1 className="text-3xl sm:text-4xl">{t("titre")}</h1>
-      <p className="max-w-3xl text-lg text-texte-doux">
+    <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 sm:px-6">
+      <h1 className="text-3xl">{t("titre")}</h1>
+      <p className="-mt-2 max-w-3xl text-texte-doux">
         {documents ? t("presentation", { nombre: documents.length }) : t("presentationSansNombre")}
       </p>
       {documents ? (
         <>
           <ChampRecherche
-            grand
             valeur={q}
             libelle={t("recherche.libelle")}
             placeholder={t("recherche.exemple")}
@@ -124,30 +123,34 @@ export default async function PageCatalogue({ searchParams }: Props) {
               anglais ? (d.libelleEn ?? d.libelleFr) : d.libelleFr,
             )}
           />
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:gap-3">
               <span
                 aria-hidden="true"
-                className="pt-2 text-sm font-semibold text-navy md:w-24 md:shrink-0"
+                className="text-sm font-semibold text-navy md:w-24 md:shrink-0 md:pt-1.5"
               >
                 {t("filtres.categorie")}
               </span>
               <FiltresPastilles
                 libelle={t("filtres.categorie")}
                 options={optionsCategories}
+                griserSiVide
+                compact
                 Lien={LienNext}
               />
             </div>
             <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:gap-3">
               <span
                 aria-hidden="true"
-                className="pt-2 text-sm font-semibold text-navy md:w-24 md:shrink-0"
+                className="text-sm font-semibold text-navy md:w-24 md:shrink-0 md:pt-1.5"
               >
                 {t("filtres.signataire")}
               </span>
               <FiltresPastilles
                 libelle={t("filtres.signataire")}
                 options={optionsSignataires}
+                griserSiVide
+                compact
                 Lien={LienNext}
               />
             </div>

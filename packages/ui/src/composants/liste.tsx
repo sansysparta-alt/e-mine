@@ -284,6 +284,8 @@ export function FiltresPastilles({
   Lien = LienParDefaut,
   fin,
   variante = "pastilles",
+  griserSiVide = false,
+  compact = false,
 }: {
   libelle: string;
   options: OptionFiltre[];
@@ -295,6 +297,10 @@ export function FiltresPastilles({
    * à 375 px (lot 6-ter) ; « pastilles » : filtres d'une liste, qui passent à la ligne.
    */
   variante?: "pastilles" | "onglets";
+  /** Une pastille sans résultat (nombre 0) et non choisie est grisée et ne mène nulle part. */
+  griserSiVide?: boolean;
+  /** Pastilles plus basses à l'ordinateur (44 px conservés au tactile) : listes denses. */
+  compact?: boolean;
 }) {
   if (variante === "onglets") {
     return (
@@ -321,18 +327,9 @@ export function FiltresPastilles({
   return (
     <nav aria-label={libelle}>
       <ul className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <li key={o.valeur}>
-            <Lien
-              href={o.href}
-              aria-current={o.actif ? "true" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold",
-                o.actif
-                  ? "border-navy bg-navy text-white"
-                  : "border-bordure bg-white text-texte hover:border-royal",
-              )}
-            >
+        {options.map((o) => {
+          const contenu = (
+            <>
               {o.libelle}
               {o.nombre !== undefined ? (
                 <span
@@ -344,9 +341,44 @@ export function FiltresPastilles({
                   {o.nombre}
                 </span>
               ) : null}
-            </Lien>
-          </li>
-        ))}
+            </>
+          );
+          const forme = cn(
+            "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold",
+            compact && "md:min-h-8 md:px-3",
+          );
+          if (griserSiVide && o.nombre === 0 && !o.actif) {
+            return (
+              <li key={o.valeur}>
+                <span
+                  aria-disabled="true"
+                  className={cn(
+                    forme,
+                    "cursor-not-allowed border-bordure bg-fond text-texte-doux/70",
+                  )}
+                >
+                  {contenu}
+                </span>
+              </li>
+            );
+          }
+          return (
+            <li key={o.valeur}>
+              <Lien
+                href={o.href}
+                aria-current={o.actif ? "true" : undefined}
+                className={cn(
+                  forme,
+                  o.actif
+                    ? "border-navy bg-navy text-white"
+                    : "border-bordure bg-white text-texte hover:border-royal",
+                )}
+              >
+                {contenu}
+              </Lien>
+            </li>
+          );
+        })}
         {fin ? <li className="relative">{fin}</li> : null}
       </ul>
     </nav>

@@ -84,7 +84,7 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
       </div>
       <div className="flex-1">{children}</div>
       <footer className="mt-10 border-t border-bordure bg-white">
-        <BandeNationale />
+        <BandeNationale className="h-px" />
         {/* Pied en colonnes (lot 7) : Services, Le portail, Professionnels, Contact ; une colonne
             par ligne à 375 px, deux à la tablette, quatre à l'ordinateur. */}
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:gap-8 sm:px-6 lg:grid-cols-4">
