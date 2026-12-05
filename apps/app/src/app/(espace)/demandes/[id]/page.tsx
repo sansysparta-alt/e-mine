@@ -374,19 +374,16 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   let barre = null;
   let serie: ContexteSerie | null = null;
   if (groupeSerie) {
-    // La file est lue page par page (100 au plus par appel) jusqu'à son dernier dossier : aucune
-    // limite fixe, la position et le dossier suivant restent justes au-delà de 100 dossiers.
-    const ids: number[] = [];
-    for (let numeroPage = 1; ; numeroPage += 1) {
+    // Lecture page par page (100 par appel), arrêtée dès que le dossier et son suivant sont connus.
+    const { ids, total } = await lireFileJusquAuCourant(async (numeroPage) => {
       const lot = await appelPage(chemin, async () =>
         listerDemandes(
           { ...parametresListe(groupeSerie), page: numeroPage, taille: 100 },
           await optionsApi(),
         ),
       );
-      ids.push(...lot.data.elements.map((d) => d.id));
-      if (lot.data.elements.length === 0 || ids.length >= lot.data.total) break;
-    }
+      return { ids: lot.data.elements.map((d) => d.id), total: lot.data.total };
+    }, demande.id);
     const position = positionDansFile(ids, demande.id);
     const suivant = position.dansLaFile
       ? position.suivant
@@ -398,7 +395,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         groupe={groupeSerie.cle}
         cleLibelle={cleLibelleFile(groupeSerie.cle, groupesFile)}
         position={position.dansLaFile ? position.position : null}
-        total={ids.length}
+        total={total}
         precedent={position.dansLaFile ? position.precedent : null}
         suivant={suivant}
       />
