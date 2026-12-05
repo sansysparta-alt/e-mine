@@ -74,3 +74,23 @@ describe("TableauDonnees en carte étroite (320 px)", () => {
     expect(valeur).toHaveClass("grow", "basis-36");
   });
 });
+
+describe("FiltresPastilles : pastille sans résultat grisée (catalogue public)", () => {
+  const options = [
+    { valeur: "", libelle: "Tous", href: "/c", actif: true, nombre: 4 },
+    { valeur: "a", libelle: "Ministre", href: "/c?s=a", actif: false, nombre: 4 },
+    { valeur: "b", libelle: "Président", href: "/c?s=b", actif: false, nombre: 0 },
+  ];
+
+  it("grise et désactive une pastille à zéro résultat, sans lien", () => {
+    render(<FiltresPastilles libelle="Signataire" options={options} griserSiVide />);
+    expect(screen.queryByRole("link", { name: /Président/ })).toBeNull();
+    expect(screen.getByText("Président").closest("[aria-disabled='true']")).not.toBeNull();
+    expect(screen.getByRole("link", { name: /Ministre/ })).toBeInTheDocument();
+  });
+
+  it("garde le comportement habituel sans l'option (autres listes)", () => {
+    render(<FiltresPastilles libelle="Signataire" options={options} />);
+    expect(screen.getByRole("link", { name: /Président/ })).toBeInTheDocument();
+  });
+});

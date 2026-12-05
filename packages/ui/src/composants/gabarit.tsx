@@ -12,6 +12,7 @@ import {
 import { cn } from "../cn";
 import { classesLienNavigation, relacherFocusApresClic } from "../navigation";
 import { BandeNationale } from "./bande-nationale";
+import { DrapeauGuinee } from "./drapeau-guinee";
 import { initiales } from "./menu-utilisateur";
 import type { ComposantLien } from "./liste";
 
@@ -262,7 +263,12 @@ export function GabaritApplication({
       </span>
       <span className={cn("flex flex-col leading-tight", replie && "lg:sr-only")}>
         <span className="font-titre text-lg font-bold text-white">{marque}</span>
-        {sousTitre ? <span className="text-xs text-ice">{sousTitre}</span> : null}
+        {sousTitre ? (
+          <span className="flex items-center gap-1.5 text-xs text-ice">
+            <DrapeauGuinee />
+            {sousTitre}
+          </span>
+        ) : null}
       </span>
     </div>
   );
