@@ -39,7 +39,13 @@ export function confirmationValide(reponse, base, oui = false) {
 
 /** Remplace le nom de la base dans l'amorçage db/bootstrap/02-base.sql (lu, jamais modifié). */
 export function amorcagePour(base, sqlBootstrap) {
-  return sqlBootstrap.replace("ALTER DATABASE emine OWNER", `ALTER DATABASE ${base} OWNER`);
+  const cible = "ALTER DATABASE emine OWNER";
+  if (!sqlBootstrap.includes(cible)) {
+    throw new Error(
+      `Refus : « ${cible} » est introuvable dans db/bootstrap/02-base.sql, amorçage annulé.`,
+    );
+  }
+  return sqlBootstrap.replace(cible, `ALTER DATABASE ${base} OWNER`);
 }
 
 function psql(base, sql) {

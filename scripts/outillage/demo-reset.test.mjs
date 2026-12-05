@@ -7,7 +7,19 @@ import { amorcagePour, baseAutorisee, baseVisee, confirmationValide } from "../d
 const script = fileURLToPath(new URL("../demo-reset.mjs", import.meta.url));
 
 test("la base « emine » et toute base hors « _demo » sont refusées", () => {
-  for (const nom of ["emine", "emine_b1", "postgres", "demo", "emine_demo2", "", "x; DROP"]) {
+  for (const nom of [
+    "emine",
+    "emine_b1",
+    "postgres",
+    "demo",
+    "emine_demo2",
+    "",
+    " emine_demo",
+    "emine_demo ",
+    "EMINE_DEMO",
+    "emine_demo\n",
+    "x; DROP",
+  ]) {
     assert.throws(() => baseAutorisee(nom), /Refus/, nom);
   }
   assert.equal(baseAutorisee("emine_demo"), "emine_demo");
@@ -50,4 +62,8 @@ test("le script refuse sans confirmation (entrée vide)", () => {
   });
   assert.equal(r.status, 3);
   assert.match(r.stderr, /rien n'a été fait/);
+});
+
+test("l'amorçage échoue si la ligne attendue a changé (jamais d'ALTER sur emine)", () => {
+  assert.throws(() => amorcagePour("emine_demo", "SELECT 1;"), /Refus/);
 });
