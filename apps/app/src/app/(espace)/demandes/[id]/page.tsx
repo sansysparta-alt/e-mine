@@ -41,6 +41,7 @@ import { FriseSuivi } from "@/composants/demande/frise-suivi";
 import { StatutDemande } from "@/composants/demande/statut-demande";
 import { ListePieces } from "@/composants/documents/liste-pieces";
 import { prochaineEtape } from "@/composants/demande/prochaine-etape";
+import { RecepisseDepot } from "@/composants/delivrance/recepisse-depot";
 import { DocumentDelivre } from "@/composants/delivrance/document-delivre";
 import { ListeSignalements, SignalerDocument } from "@/composants/delivrance/signalements";
 import { RevoquerDocument } from "@/composants/delivrance/revoquer-document";
@@ -68,6 +69,7 @@ import {
 import { cleEtapeSignataire } from "@/composants/instruction/etape-signataire";
 import { ExamenRecevabilite } from "@/composants/instruction/examen-recevabilite";
 import { PriseDecision } from "@/composants/instruction/prise-decision";
+import { RejetPaiementDepasse } from "@/composants/instruction/rejet-paiement-depasse";
 import { profilPaiement } from "@/composants/paiement/statut";
 import { TableauPaiements } from "@/composants/paiement/tableau-paiements";
 import { proposerUnRemboursement } from "@/serveur/actions-remboursements";
@@ -88,6 +90,7 @@ import {
   relancerDemandeur,
   rendreUnAvis,
   rendreDecision,
+  rejeterPaiementDepasse,
   repondreAuComplement,
   revoquer,
   signaler,
@@ -436,6 +439,14 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         </dd>
         <dt className="font-semibold">{t("deposeLe")}</dt>
         <dd>{demande.deposeLe ? formaterDateHeure(demande.deposeLe) : "—"}</dd>
+        {demande.deposeLe ? (
+          <>
+            <dt className="font-semibold">{t("recepisse.libelle")}</dt>
+            <dd className="-my-2">
+              <RecepisseDepot demandeId={demande.id} numero={demande.numero} />
+            </dd>
+          </>
+        ) : null}
         {STATUTS_EN_COURS.has(demande.statut) ? (
           <>
             <dt className="font-semibold">{tDates("etapeDepuis")}</dt>
@@ -490,6 +501,47 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
                 </span>
               ) : !demande.delaiDemarre ? (
                 <span className="text-texte-doux">{t("delaiNonDemarre")}</span>
+              ) : null}
+            </dd>
+          </>
+        ) : null}
+        {demande.delaiDroits ? (
+          // US-02.16 (L7-Q10) : droits à payer sous 15 jours ouvrables, pour l'usager comme pour
+          // l'agent ; le guichet unique prononce le rejet motivé une fois le délai dépassé.
+          <>
+            <dt className="font-semibold">{t("droits")}</dt>
+            <dd className="flex flex-col items-start gap-2">
+              {demande.delaiDroits.depasse ? (
+                <span className="inline-flex items-center gap-1 font-semibold text-danger">
+                  <TriangleAlert aria-hidden="true" className="size-4" />
+                  {t("droitsDepasse", { date: formaterDate(demande.delaiDroits.echeance) })}
+                </span>
+              ) : (
+                <span
+                  className={
+                    demande.delaiDroits.joursOuvrablesRestants <= 5
+                      ? "inline-flex items-center gap-1 font-semibold text-avertissement"
+                      : undefined
+                  }
+                >
+                  {demande.delaiDroits.joursOuvrablesRestants <= 5 ? (
+                    <Hourglass aria-hidden="true" className="size-4" />
+                  ) : null}
+                  {t("droitsAvant", {
+                    date: formaterDate(demande.delaiDroits.echeance),
+                    jours: Math.max(0, demande.delaiDroits.joursOuvrablesRestants),
+                  })}
+                </span>
+              )}
+              {demande.delaiDroits.depasse &&
+              demande.aTraiterParMoi &&
+              moi.permissions.includes("INSTRUIRE") ? (
+                <RejetPaiementDepasse
+                  demandeId={demande.id}
+                  numero={demande.numero ?? ""}
+                  echeance={formaterDate(demande.delaiDroits.echeance)}
+                  rejeter={rejeterPaiementDepasse}
+                />
               ) : null}
             </dd>
           </>

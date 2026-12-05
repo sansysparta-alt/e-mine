@@ -95,7 +95,9 @@ class ATraiterTest extends TestIntegration {
             "sans-reponse",
             "conseil-ministres",
             "decret",
-            "notice");
+            "notice",
+            // US-02.16 : droits non payés dans le délai (rejet motivé par le guichet unique).
+            "paiement-depasse");
     assertThat(groupes.get("a-examiner")).contains(aExaminer).doesNotContain(fraisDus, pexADecider);
   }
 

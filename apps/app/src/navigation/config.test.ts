@@ -83,6 +83,7 @@ describe("configuration unique de la navigation", () => {
       "catalogue",
       "workflows",
       "parametres",
+      "delaisInternes",
       "journalAudit",
     ]);
     const agent = navigationPour({ permissions: ["INSTRUIRE"], interne: true });
@@ -144,5 +145,33 @@ describe("configuration unique de la navigation", () => {
     expect(entreeActive("/demandes/nouvelle", tout)?.cle).toBe("mesDemandes");
     expect(entreeActive("/tableau-de-bord", tout)?.cle).toBe("tableauDeBord");
     expect(entreeActive("/demandesxyz", tout)).toBeUndefined();
+  });
+});
+
+describe("rubrique « Registres » (US-02.16)", () => {
+  it("n'est offerte qu'aux profils qui tiennent ou consultent un registre", () => {
+    const pour = (code: string, interne = true) =>
+      cles(navigationPour({ permissions: ["INSTRUIRE", "SIGNER", "VISER"], interne, code }));
+    for (const code of ["GUICHET", "DNM", "DIRECTEUR", "MINISTRE", "SECRETAIRE_GENERAL"]) {
+      expect(pour(code)).toContain("registres");
+    }
+    expect(pour("BRIGADE")).not.toContain("registres");
+    // Sans code de profil, la rubrique réservée reste cachée (moindre privilège).
+    expect(cles(navigationPour({ permissions: ["INSTRUIRE"], interne: true }))).not.toContain(
+      "registres",
+    );
+    expect(pour("GUICHET", false)).not.toContain("registres");
+  });
+});
+
+describe("rubrique « Délais internes » (V60, L7-Q7)", () => {
+  const avec = (permissions: string[]) =>
+    cles(navigationPour({ permissions, interne: true, code: "GUICHET" }));
+
+  it("est offerte au Directeur, à l'agent désigné et à l'administrateur seulement", () => {
+    for (const droit of ["REGLER_DELAIS_DNM", "REGLER_DELAIS_CPDM", "PARAMETRER"]) {
+      expect(avec([droit])).toContain("delaisInternes");
+    }
+    expect(avec(["INSTRUIRE"])).not.toContain("delaisInternes");
   });
 });

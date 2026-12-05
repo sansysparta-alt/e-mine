@@ -550,7 +550,7 @@ class NotificationsAgentsTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 "$[?(@.modele == 'DECISION_ATTENDUE')].libelleFr", hasItem("Décision à signer")))
-        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(15)))
+        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(16)))
         // Ordre du circuit du Ministère (V54), libellés alignés sur les titres reçus.
         .andExpect(
             jsonPath(
@@ -567,6 +567,8 @@ class NotificationsAgentsTest extends TestIntegration {
                     "CONSEIL_MINISTRES_A_ENREGISTRER",
                     "DECRET_A_ENREGISTRER",
                     "DECISION_ATTENDUE",
+                    // US-02.16 : droits non payés dans le délai (guichet unique).
+                    "DELAI_PAIEMENT_DEPASSE",
                     "DOCUMENT_A_SIGNER",
                     "NOTICE_A_DELIVRER",
                     "REMBOURSEMENT_VALIDE",

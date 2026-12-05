@@ -717,6 +717,107 @@
         }
       }
     },
+    "/api/v1/parametres/delais-internes" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Délais légaux et délais internes en vigueur, par fiche",
+        "operationId" : "lireDelaisInternes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DelaisInternesDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Règle le délai interne d'un service pour une fiche (somme ≤ délai légal)",
+        "operationId" : "reglerDelaiInterne",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReglageDelaiInterneDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents/{utilisateurId}/retrait" : {
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Retire ce droit à l'agent",
+        "operationId" : "retirerDroitDelaisCpdm",
+        "parameters" : [ {
+          "name" : "utilisateurId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifDroitDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents/{utilisateurId}/attribution" : {
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Attribue à un agent du guichet le droit de régler les délais internes de la CPDM",
+        "operationId" : "attribuerDroitDelaisCpdm",
+        "parameters" : [ {
+          "name" : "utilisateurId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifDroitDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/paiements/{reference}/virement" : {
       "post" : {
         "tags" : [ "Paiements" ],
@@ -1544,6 +1645,44 @@
         "responses" : {
           "201" : {
             "description" : "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/rejet-paiement-depasse" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Rejet motivé d'un dossier dont les droits ne sont pas payés dans le délai (guichet unique)",
+        "operationId" : "rejeterPaiementDepasse",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifRejetPaiementDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatRejetPaiementDto"
+                }
+              }
+            }
           }
         }
       }
@@ -2864,6 +3003,91 @@
         }
       }
     },
+    "/api/v1/registres" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Registres que l'utilisateur connecté peut consulter (CPDM, DNM)",
+        "operationId" : "listerRegistres",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registres/{registre}" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Page d'un registre pour une année, du numéro d'ordre le plus récent au plus ancien ; recherche par début de numéro de demande ou de document",
+        "operationId" : "lireRegistre",
+        "parameters" : [ {
+          "name" : "registre",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(CPDM|DNM)$"
+          }
+        }, {
+          "name" : "annee",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2000
+          }
+        }, {
+          "name" : "recherche",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "taille",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageRegistreDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/referentiels/substances" : {
       "get" : {
         "tags" : [ "Catalogue" ],
@@ -2939,6 +3163,28 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DetailRegleDelaiDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Agents du guichet CPDM et droit de régler les délais internes de la CPDM",
+        "operationId" : "listerAgentsDelaisInternes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgentDelaisInternesDto"
+                  }
                 }
               }
             }
@@ -3751,6 +3997,43 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/recepisse" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Récépissé de dépôt PDF (numéro d'ordre au registre), à télécharger ou à afficher dans le visualiseur (inline=true)",
+        "operationId" : "telechargerRecepisse",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/paiements/a-payer" : {
       "get" : {
         "tags" : [ "Paiements" ],
@@ -4313,6 +4596,23 @@
         },
         "required" : [ "etape", "total" ]
       },
+      "DelaiDroitsDemandeDto" : {
+        "type" : "object",
+        "properties" : {
+          "echeance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "joursOuvrablesRestants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "depasse" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "depasse", "echeance", "joursOuvrablesRestants" ]
+      },
       "DemandeDto" : {
         "type" : "object",
         "properties" : {
@@ -4424,6 +4724,13 @@
             "type" : "boolean",
             "description" : "L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3) ; faux quand l'action attendue est d'enregistrer l'avis des instances"
           },
+          "delaiDroits" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DelaiDroitsDemandeDto"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "avancement" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Avancement"
@@ -4432,7 +4739,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiDroits", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",
@@ -4677,6 +4984,31 @@
         },
         "required" : [ "dateEffet" ]
       },
+      "JourFerieSaisiDto" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelleFr" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "date", "libelleEn", "libelleFr", "source" ]
+      },
       "PropositionRegleDelaiDto" : {
         "type" : "object",
         "properties" : {
@@ -4702,6 +5034,26 @@
             "maximum" : 30,
             "minimum" : 0
           },
+          "delaiDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 90,
+            "minimum" : 1
+          },
+          "rappelDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 30,
+            "minimum" : 1
+          },
+          "joursFeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourFerieSaisiDto"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
           "dateEffet" : {
             "type" : "string",
             "format" : "date"
@@ -4712,7 +5064,7 @@
             "minLength" : 10
           }
         },
-        "required" : [ "dateEffet", "depart", "motif", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
+        "required" : [ "dateEffet", "delaiDroitsJours", "depart", "joursFeries", "motif", "pauseComplement", "pauseDroits", "rappelDroitsJours", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "VersionProposeeDto" : {
         "type" : "object",
@@ -4723,6 +5075,44 @@
           }
         },
         "required" : [ "version" ]
+      },
+      "ReglageDelaiInterneDto" : {
+        "type" : "object",
+        "properties" : {
+          "codeFiche" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z]{3}$"
+          },
+          "service" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^(CPDM|DNM)$"
+          },
+          "jours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          },
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "codeFiche", "jours", "motif", "service" ]
+      },
+      "MotifDroitDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "motif" ]
       },
       "CoordonneesVirementDto" : {
         "type" : "object",
@@ -5317,6 +5707,29 @@
         },
         "required" : [ "demandeId", "statut" ]
       },
+      "MotifRejetPaiementDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "motif" ]
+      },
+      "ResultatRejetPaiementDto" : {
+        "type" : "object",
+        "properties" : {
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "demandeId", "statut" ]
+      },
       "DeclarationRecevabiliteDto" : {
         "type" : "object",
         "properties" : {
@@ -5325,9 +5738,12 @@
           },
           "motif" : {
             "type" : [ "string", "null" ]
+          },
+          "francaisAtteste" : {
+            "type" : [ "boolean", "null" ]
           }
         },
-        "required" : [ "motif", "recevable" ]
+        "required" : [ "francaisAtteste", "motif", "recevable" ]
       },
       "ResultatRecevabiliteDto" : {
         "type" : "object",
@@ -6440,6 +6856,86 @@
         },
         "required" : [ "elements", "page", "taille", "total", "totalPages" ]
       },
+      "LigneRegistreDto" : {
+        "type" : "object",
+        "properties" : {
+          "reference" : {
+            "type" : "string"
+          },
+          "numeroOrdre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "demandeNumero" : {
+            "type" : "string"
+          },
+          "documentNumero" : {
+            "type" : "string"
+          },
+          "sigle" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : "string"
+          },
+          "demandeur" : {
+            "type" : "string"
+          },
+          "auNomDe" : {
+            "type" : "string"
+          },
+          "enregistreLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "auNomDe", "demandeId", "demandeNumero", "demandeur", "documentNumero", "enregistreLe", "libelleEn", "libelleFr", "nature", "numeroOrdre", "reference", "sigle" ]
+      },
+      "PageRegistreDto" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRegistreDto"
+            }
+          },
+          "registre" : {
+            "type" : "string"
+          },
+          "annee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "annee", "elements", "page", "registre", "taille", "total", "totalPages" ]
+      },
       "SubstanceDto" : {
         "type" : "object",
         "properties" : {
@@ -6553,6 +7049,34 @@
         },
         "required" : [ "enVigueur", "peutDecider", "peutProposer", "versions" ]
       },
+      "JourFerieDto" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelleFr" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "aConfirmer" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aConfirmer", "date", "libelleEn", "libelleFr", "source" ]
+      },
       "ParametresDelaiDto" : {
         "type" : "object",
         "properties" : {
@@ -6577,9 +7101,23 @@
             "format" : "int32",
             "maximum" : 30,
             "minimum" : 0
+          },
+          "delaiDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "rappelDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "joursFeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourFerieDto"
+            }
           }
         },
-        "required" : [ "depart", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
+        "required" : [ "delaiDroitsJours", "depart", "joursFeries", "pauseComplement", "pauseDroits", "rappelDroitsJours", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "VersionRegleDelaiDto" : {
         "type" : "object",
@@ -6620,6 +7158,77 @@
           }
         },
         "required" : [ "dateEffet", "decideeLe", "decideePar", "etat", "motif", "motifRefus", "proposeeLe", "proposeePar", "regle", "version" ]
+      },
+      "DelaiInterneFicheDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "delaiLegalJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dnmJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "cpdmJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "cpdmJours", "delaiLegalJours", "dnmJours", "libelleEn", "libelleFr" ]
+      },
+      "DelaisInternesDto" : {
+        "type" : "object",
+        "properties" : {
+          "fiches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DelaiInterneFicheDto"
+            }
+          },
+          "peutReglerDnm" : {
+            "type" : "boolean"
+          },
+          "peutReglerCpdm" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "fiches", "peutReglerCpdm", "peutReglerDnm" ]
+      },
+      "AgentDelaisInternesDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "peutRegler" : {
+            "type" : "boolean"
+          },
+          "attribueLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "attribueLe", "id", "motif", "nom", "peutRegler", "prenom" ]
       },
       "CompteursPaiementsDto" : {
         "type" : "object",
@@ -8213,7 +8822,7 @@
             }
           },
           "parametresDelai" : {
-            "$ref" : "#/components/schemas/ParametresDelaiDto"
+            "$ref" : "#/components/schemas/ParametresDelaiIndicateursDto"
           }
         },
         "required" : [ "bloques", "complementsAttendus", "debut", "delaiMoyenJours", "delivrees", "delivreesDansLeDelai", "enRetard", "encaissementsGnf", "fin", "fraisAttendus", "parDocument", "parametresDelai", "periode", "procheDepassement", "rejetees", "tauxDansLeDelai", "traitesAujourdhui" ]
@@ -8262,6 +8871,30 @@
           }
         },
         "required" : [ "code", "delaiJours", "delaiMoyenJours", "delivrees", "delivreesDansLeDelai", "enCours", "enRetard", "encaissementsGnf", "rejetees", "tauxDansLeDelai" ]
+      },
+      "ParametresDelaiIndicateursDto" : {
+        "type" : "object",
+        "properties" : {
+          "depart" : {
+            "type" : "string",
+            "enum" : [ "paiement_frais", "depot" ]
+          },
+          "pauseComplement" : {
+            "type" : "boolean"
+          },
+          "pauseDroits" : {
+            "type" : "boolean"
+          },
+          "seuilProchePourcent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilProcheMinJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "depart", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "ActiviteMensuelleDto" : {
         "type" : "object",

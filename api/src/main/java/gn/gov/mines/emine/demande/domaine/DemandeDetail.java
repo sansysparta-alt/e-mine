@@ -2,6 +2,7 @@ package gn.gov.mines.emine.demande.domaine;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * Demande lue en base (visible selon la RLS), avec son demandeur et ses référentiels.
@@ -38,6 +39,7 @@ import java.time.Instant;
  *     l'action attendue est d'enregistrer l'avis des instances (guichet, US-02.13)
  * @param circuit avis des instances consultées et parapheur du Secrétaire général de la fiche du
  *     dépôt (US-02.13) : étapes de la frise et de l'avancement
+ * @param delaiDroits droits attendus avec un délai de paiement (V57, L7-Q10) ; {@code null} sinon
  */
 public record DemandeDetail(
     long id,
@@ -72,6 +74,7 @@ public record DemandeDetail(
     RegleSuivi.Circuit circuit,
     boolean avisConformeDefavorable,
     boolean avisARendreParMoi,
+    DelaiDroits delaiDroits,
     RegleSuivi.Avancement avancement) {
 
   /** La même demande, avec son avancement dans le circuit (calculé avec le catalogue). */
@@ -109,12 +112,24 @@ public record DemandeDetail(
         circuit,
         avisConformeDefavorable,
         avisARendreParMoi,
+        delaiDroits,
         a);
   }
 
   public boolean estBrouillon() {
     return "brouillon".equals(statut);
   }
+
+  /**
+   * Délai de paiement des droits (V57, décret D/2014/012, L7-Q10) : jours ouvrables, rappel à
+   * l'usager avant l'échéance, puis dossier signalé au guichet unique, qui décide du rejet motivé.
+   *
+   * @param echeance dernier jour pour payer (heure de Conakry)
+   * @param joursOuvrablesRestants jours ouvrables d'ici l'échéance (négatif : dépassée)
+   * @param depasse échéance passée sans paiement des droits en cours ni payé : « Délai de paiement
+   *     dépassé »
+   */
+  public record DelaiDroits(LocalDate echeance, int joursOuvrablesRestants, boolean depasse) {}
 
   /** Auteur de la demande et son organisation éventuelle. */
   public record Demandeur(long id, String prenom, String nom, String email, String organisation) {}

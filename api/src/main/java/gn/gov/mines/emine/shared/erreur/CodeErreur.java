@@ -78,6 +78,11 @@ public enum CodeErreur {
   DEM_018("DEM-018", HttpStatus.CONFLICT),
   /** Acte présidentiel hors de son étape : document non concerné, ou étape pas ouverte (V55). */
   DEM_019("DEM-019", HttpStatus.CONFLICT),
+  /**
+   * Rejet faute de paiement des droits avant l'échéance (jours ouvrables), ou avec un paiement en
+   * cours (V57, US-02.16).
+   */
+  DEM_020("DEM-020", HttpStatus.CONFLICT),
   /** Objet déjà payé pour cette demande (index {@code ux_paiement_paye}). */
   PAY_001("PAY-001", HttpStatus.CONFLICT),
   /** Trois tentatives de paiement en ligne atteintes aujourd'hui pour cet objet (US-04.3). */

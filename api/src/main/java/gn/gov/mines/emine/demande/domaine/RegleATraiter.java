@@ -24,7 +24,9 @@ import java.util.Set;
  *       documents dont son profil est le signataire au catalogue (D4) ;
  *   <li>agent qui instruit et dont le profil porte un signataire présidentiel (CPDM pour le
  *       Président de la République) : enregistrer la délibération du Conseil des ministres, puis le
- *       décret, puis délivrer la notice d'enregistrement du titre (US-02.12).
+ *       décret, puis délivrer la notice d'enregistrement du titre (US-02.12) ;
+ *   <li>agent du guichet unique (CPDM) : décider du rejet motivé des dossiers dont les droits ne
+ *       sont pas payés dans le délai (US-02.16, L7-Q10).
  * </ul>
  *
  * Un profil sans action (responsable fiscal, administrateur…) n'a rien « à traiter ».
@@ -41,7 +43,7 @@ public final class RegleATraiter {
    */
   public static List<GroupeATraiter> groupesPour(
       boolean interne, Set<String> permissions, boolean rendDesAvis, boolean serviceInstructeur) {
-    return groupesPour(interne, permissions, rendDesAvis, serviceInstructeur, false);
+    return groupesPour(interne, permissions, rendDesAvis, serviceInstructeur, false, false);
   }
 
   /**
@@ -56,6 +58,24 @@ public final class RegleATraiter {
       boolean rendDesAvis,
       boolean serviceInstructeur,
       boolean portePresidentiel) {
+    return groupesPour(
+        interne, permissions, rendDesAvis, serviceInstructeur, portePresidentiel, false);
+  }
+
+  /**
+   * Groupes « à traiter » du profil, dans l'ordre d'affichage.
+   *
+   * @param portePresidentiel le profil porte un signataire dont les titres sont attribués par
+   *     décret présidentiel (catalogue, V55)
+   * @param guichetUnique le profil est celui du guichet unique (service instructeur CPDM, V51)
+   */
+  public static List<GroupeATraiter> groupesPour(
+      boolean interne,
+      Set<String> permissions,
+      boolean rendDesAvis,
+      boolean serviceInstructeur,
+      boolean portePresidentiel,
+      boolean guichetUnique) {
     List<GroupeATraiter> groupes = new ArrayList<>();
     if (!interne && permissions.contains("DEPOSER")) {
       groupes.addAll(
@@ -72,6 +92,9 @@ public final class RegleATraiter {
         groupes.addAll(
             List.of(
                 GroupeATraiter.CONSEIL_MINISTRES, GroupeATraiter.DECRET, GroupeATraiter.NOTICE));
+      }
+      if (guichetUnique) {
+        groupes.add(GroupeATraiter.PAIEMENT_DEPASSE);
       }
     }
     if (interne && permissions.contains("VISER")) {

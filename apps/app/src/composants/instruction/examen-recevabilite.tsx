@@ -26,6 +26,7 @@ export type ExamenRecevabiliteProps = {
     id: number,
     recevable: boolean,
     motif: string | null,
+    francaisAtteste?: boolean,
   ) => Promise<ResultatAction<ResultatRecevabiliteDto>>;
   /** Traitement en série : après la déclaration, le dossier suivant de la file s'ouvre. */
   serie?: ContexteSerie | null;
@@ -54,6 +55,9 @@ export function ExamenRecevabilite({
   const router = useRouter();
   const [verifiee, setVerifiee] = useState(false);
   const [erreurCase, setErreurCase] = useState(false);
+  // US-02.16 : le dossier doit être rédigé en français (décret D/2014/012), attesté par l'agent.
+  const [francais, setFrancais] = useState(false);
+  const [erreurFrancais, setErreurFrancais] = useState(false);
   const [dialogue, setDialogue] = useState(false);
   const [motif, setMotif] = useState("");
   const [erreurChampMotif, setErreurChampMotif] = useState<string | undefined>();
@@ -64,7 +68,9 @@ export function ExamenRecevabilite({
   function envoyer(recevable: boolean) {
     setErreurApi(null);
     demarrer(async () => {
-      const resultat = await declarer(demandeId, recevable, recevable ? null : motif.trim());
+      const resultat = recevable
+        ? await declarer(demandeId, true, null, francais)
+        : await declarer(demandeId, false, motif.trim());
       if (resultat.ok) {
         router.push(
           adresseApresAction(serie ?? null, "a-examiner", {
@@ -88,10 +94,9 @@ export function ExamenRecevabilite({
   }
 
   function declarerRecevable() {
-    if (!verifiee) {
-      setErreurCase(true);
-      return;
-    }
+    setErreurCase(!verifiee);
+    setErreurFrancais(!francais);
+    if (!verifiee || !francais) return;
     envoyer(true);
   }
 
@@ -139,6 +144,19 @@ export function ExamenRecevabilite({
           erreur={erreurCase ? t("verificationRequise") : undefined}
         >
           {t("verification")}
+        </CaseACocher>
+      ) : null}
+      {examen.peutEtreRecevable ? (
+        <CaseACocher
+          id={`${id}-francais`}
+          checked={francais}
+          onChange={(e) => {
+            setFrancais(e.target.checked);
+            if (e.target.checked) setErreurFrancais(false);
+          }}
+          erreur={erreurFrancais ? t("francaisRequis") : undefined}
+        >
+          {t("francais")}
         </CaseACocher>
       ) : (
         <Alerte nature="avertissement" titre={t("pasEncoreTitre")}>

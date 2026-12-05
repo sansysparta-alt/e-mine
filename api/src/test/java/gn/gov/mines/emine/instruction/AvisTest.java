@@ -149,7 +149,7 @@ class AvisTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("recevable"));
     mvc.perform(get(decision(id)).with(jeton(Personas.DIRECTEUR, "DIRECTEUR")))
@@ -174,7 +174,9 @@ class AvisTest extends TestIntegration {
                     "sans-reponse",
                     "conseil-ministres",
                     "decret",
-                    "notice")));
+                    "notice",
+                    // US-02.16 : droits non payés dans le délai (rejet motivé).
+                    "paiement-depasse")));
     mvc.perform(
             get("/api/v1/demandes")
                 .param("groupe", "avis-a-rendre")
@@ -226,7 +228,7 @@ class AvisTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("en_instruction"));
     return id;

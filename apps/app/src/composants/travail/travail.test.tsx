@@ -71,6 +71,7 @@ function dossier(id: number, statut: string, fraisPayes = true): DemandeDto {
     avisARendreParMoi: false,
     sigle: "PEX",
     avancement: null,
+    delaiDroits: null,
   };
 }
 

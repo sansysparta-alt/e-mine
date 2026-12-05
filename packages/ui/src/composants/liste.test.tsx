@@ -57,3 +57,20 @@ describe("FiltresPastilles « onglets » (lot 6-ter)", () => {
     );
   });
 });
+
+describe("TableauDonnees en carte étroite (320 px)", () => {
+  it("laisse la valeur passer sous son intitulé au lieu de couper une référence insécable", () => {
+    render(
+      <TableauDonnees
+        legende="Paiements"
+        lignes={lignes}
+        cleLigne={(l) => l.id}
+        colonnes={[{ cle: "numero", entete: "Référence", rendu: (l) => l.numero }]}
+      />,
+    );
+    const cellule = screen.getAllByRole("cell")[0]!;
+    expect(cellule).toHaveClass("flex-wrap");
+    const valeur = screen.getAllByText("RMB-2026-000001")[0]!.closest("span.min-w-0");
+    expect(valeur).toHaveClass("grow", "basis-36");
+  });
+});

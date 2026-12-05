@@ -290,7 +290,12 @@ public class RedacteurNotifications {
     try {
       return OffsetDateTime.parse(horodatage).atZoneSameInstant(CONAKRY).format(JJ_MM_AAAA);
     } catch (DateTimeParseException e) {
-      return horodatage;
+      // Date seule (échéance en jours ouvrables, V57) : déjà le jour de Conakry.
+      try {
+        return java.time.LocalDate.parse(horodatage).format(JJ_MM_AAAA);
+      } catch (DateTimeParseException e2) {
+        return horodatage;
+      }
     }
   }
 

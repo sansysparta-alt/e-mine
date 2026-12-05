@@ -110,7 +110,11 @@ async function accesAutorise(chemin: string, jeton: string | undefined): Promise
   if (!entree || !estReservee(entree)) return true;
   try {
     const moi = (await lireMoi({ headers: { Authorization: `Bearer ${jeton ?? ""}` } })).data;
-    return cheminAutorise(chemin, { permissions: moi.permissions, interne: moi.interne });
+    return cheminAutorise(chemin, {
+      permissions: moi.permissions,
+      interne: moi.interne,
+      code: moi.profil.code,
+    });
   } catch {
     return true;
   }

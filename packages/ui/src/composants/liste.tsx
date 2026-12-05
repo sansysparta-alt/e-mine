@@ -211,7 +211,9 @@ export function TableauDonnees<T>({
                 <td
                   key={c.cle}
                   className={cn(
-                    "flex gap-3 py-1",
+                    // `flex-wrap` : dans une carte étroite (320 px), la valeur passe sous son
+                    // intitulé au lieu de dépasser (référence insécable coupée).
+                    "flex flex-wrap gap-x-3 gap-y-0.5 py-1",
                     a.cellule,
                     c.alignement === "droite" && a.droite,
                     i === 0 && "font-semibold",
@@ -223,7 +225,9 @@ export function TableauDonnees<T>({
                   >
                     {c.entete}
                   </span>
-                  <span className={cn("min-w-0", c.interactive && classesAuDessusDuLien)}>
+                  <span
+                    className={cn("min-w-0 grow basis-36", c.interactive && classesAuDessusDuLien)}
+                  >
                     {celluleTableau(c, ligne, i === 0, lienLigne, Lien)}
                   </span>
                 </td>

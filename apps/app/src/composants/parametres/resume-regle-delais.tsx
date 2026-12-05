@@ -1,4 +1,5 @@
 import type { ParametresDelaiDto } from "@emine/api-client";
+import { formaterDate } from "@emine/ui";
 import { useTranslations } from "next-intl";
 import { ChangementsProposes, type LigneChangement } from "../gouvernance/gouvernance";
 
@@ -11,7 +12,28 @@ function pausesEnClair(regle: ParametresDelaiDto, t: Traduire): string[] {
   ].filter((p): p is string => p !== null);
 }
 
-/** Les trois critères de la règle des délais, en clair (résumé et comparaison). */
+/** Délai de paiement des droits en clair (US-02.16). */
+function droitsEnClair(regle: ParametresDelaiDto, t: Traduire): string {
+  return regle.delaiDroitsJours == null
+    ? t("resume.aucunDelai")
+    : t("resume.droitsValeur", {
+        delai: regle.delaiDroitsJours,
+        rappel: regle.rappelDroitsJours ?? 0,
+      });
+}
+
+/** Calendrier des jours fériés en clair : « 25/12/2026 Noël (à confirmer) ; … ». */
+function feriesEnClair(regle: ParametresDelaiDto, t: Traduire): string {
+  if (regle.joursFeries.length === 0) return t("resume.aucunFerie");
+  return regle.joursFeries
+    .map(
+      (j) =>
+        `${formaterDate(j.date)} ${j.libelleFr}${j.aConfirmer ? ` (${t("resume.aConfirmer")})` : ""}`,
+    )
+    .join(" ; ");
+}
+
+/** Les critères de la règle des délais, en clair (résumé et comparaison). */
 function criteres(regle: ParametresDelaiDto, t: Traduire): LigneChangement[] {
   const pauses = pausesEnClair(regle, t);
   const valeurs = [
@@ -21,6 +43,8 @@ function criteres(regle: ParametresDelaiDto, t: Traduire): LigneChangement[] {
       t("resume.seuil"),
       t("resume.seuilValeur", { pct: regle.seuilProchePourcent, min: regle.seuilProcheMinJours }),
     ],
+    [t("resume.droits"), droitsEnClair(regle, t)],
+    [t("resume.feries"), feriesEnClair(regle, t)],
   ];
   return valeurs.map(([libelle, valeur]) => ({
     libelle: libelle as string,
@@ -55,6 +79,28 @@ export function ResumeRegleDelais({ regle }: { regle: ParametresDelaiDto }) {
           pct: regle.seuilProchePourcent,
           min: regle.seuilProcheMinJours,
         })}
+      </dd>
+      <dt className="font-semibold text-navy">{t("resume.droits")}</dt>
+      <dd>{droitsEnClair(regle, t)}</dd>
+      <dt className="font-semibold text-navy">{t("resume.feries")}</dt>
+      <dd>
+        {regle.joursFeries.length === 0 ? (
+          t("resume.aucunFerie")
+        ) : (
+          <ul className="flex flex-col">
+            {regle.joursFeries.map((j) => (
+              <li key={j.date}>
+                <span className="whitespace-nowrap tabular-nums">{formaterDate(j.date)}</span>{" "}
+                {j.libelleFr}
+                {j.aConfirmer ? (
+                  <span className="text-texte-doux"> ({t("resume.aConfirmer")})</span>
+                ) : j.source ? (
+                  <span className="text-texte-doux"> · {j.source}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </dd>
     </dl>
   );

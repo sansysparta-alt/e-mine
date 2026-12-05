@@ -315,6 +315,16 @@ public class DemandeRepository {
               .and(signataire)
               .and(DECRET_REQUIS)
               .and(DECRET_ENREGISTRE);
+      // Mêmes règles que fn_paiement_droits_depasse (V57), pour le guichet unique (CPDM).
+      case PAIEMENT_DEPASSE ->
+          PAIEMENT_DROITS_DEPASSE.and(
+              DSL.exists(
+                  DSL.selectOne()
+                      .from(SERVICE_INSTRUCTEUR)
+                      .join(PROFIL)
+                      .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+                      .where(SERVICE_INSTRUCTEUR.CODE.eq(SERVICE_GUICHET_UNIQUE))
+                      .and(PROFIL.CODE.eq(profilCode))));
     };
   }
 
@@ -389,15 +399,15 @@ public class DemandeRepository {
   /**
    * Jours restants d'un état du délai ({@code delai_demande}, V43), égaux au délai moins {@code
    * fn_jours_traitement} : jours figés pendant une pause ; sinon échéance moins aujourd'hui, au
-   * plus délai − 1 (un jour de traitement au moins). {@code null} tant que le délai n'a pas
-   * commencé.
+   * plus le délai (jour de départ non compté, V57 : il reste 60 jours le jour du départ). {@code
+   * null} tant que le délai n'a pas commencé.
    */
   private static Field<Integer> restants(DelaiDemande dd, Instant maintenant) {
     Field<Integer> delai = DEMANDE.DELAI_JOURS.cast(Integer.class);
     return DSL.when(dd.JOURS_FIGES.isNotNull(), delai.minus(dd.JOURS_FIGES))
         .when(
             dd.ECHEANCE.isNotNull(),
-            DSL.least(delai.minus(1), DSL.localDateDiff(dd.ECHEANCE, aujourdhui(maintenant))));
+            DSL.least(delai, DSL.localDateDiff(dd.ECHEANCE, aujourdhui(maintenant))));
   }
 
   /**
@@ -409,6 +419,67 @@ public class DemandeRepository {
     return DSL.field(
         DSL.select(restants(dd, maintenant)).from(dd).where(dd.DEMANDE_ID.eq(DEMANDE.ID)));
   }
+
+  /** Service instructeur du guichet unique (V51) : la CPDM. */
+  static final String SERVICE_GUICHET_UNIQUE = "CPDM";
+
+  /** Date du jour à l'heure de Conakry, lue dans la base (même jour que ses fonctions). */
+  private static final Field<LocalDate> AUJOURDHUI_BASE =
+      DSL.function("fn_aujourdhui_conakry", LocalDate.class);
+
+  private static final DelaiDemande DD_DROITS = DELAI_DEMANDE.as("dd_droits");
+
+  /** Dernier jour pour payer les droits (V57), pour une demande qui les attend. */
+  static final Field<LocalDate> DROITS_ECHEANCE =
+      DSL.field(
+              DSL.select(DD_DROITS.DROITS_ECHEANCE)
+                  .from(DD_DROITS)
+                  .where(DD_DROITS.DEMANDE_ID.eq(DEMANDE.ID))
+                  .and(DEMANDE.STATUT.eq(StatutDemande.decision)))
+          .as("droits_echeance");
+
+  /** Jours ouvrables d'ici l'échéance des droits (fonction de la base, calendrier en vigueur). */
+  static final Field<Integer> DROITS_JOURS_OUVRABLES =
+      DSL.field(
+              DSL.select(
+                      DSL.function(
+                          "fn_jours_ouvrables_entre",
+                          Integer.class,
+                          AUJOURDHUI_BASE,
+                          DD_DROITS.DROITS_ECHEANCE))
+                  .from(DD_DROITS)
+                  .where(DD_DROITS.DEMANDE_ID.eq(DEMANDE.ID))
+                  .and(DD_DROITS.DROITS_ECHEANCE.isNotNull())
+                  .and(DEMANDE.STATUT.eq(StatutDemande.decision)))
+          .as("droits_jours_ouvrables");
+
+  /**
+   * Délai de paiement des droits dépassé (V57, même règle que {@code fn_paiement_droits_depasse}) :
+   * droits attendus, échéance passée, aucun paiement des droits en cours ni payé.
+   */
+  static final Condition PAIEMENT_DROITS_DEPASSE =
+      DEMANDE
+          .STATUT
+          .eq(StatutDemande.decision)
+          .and(
+              DSL.exists(
+                  DSL.selectOne()
+                      .from(DD_DROITS)
+                      .where(DD_DROITS.DEMANDE_ID.eq(DEMANDE.ID))
+                      .and(DD_DROITS.DROITS_ECHEANCE.lt(AUJOURDHUI_BASE))))
+          .and(
+              DSL.notExists(
+                  DSL.selectOne()
+                      .from(PAIEMENT)
+                      .where(PAIEMENT.DEMANDE_ID.eq(DEMANDE.ID))
+                      .and(PAIEMENT.OBJET.eq(ObjetPaiement.DROITS))
+                      .and(
+                          PAIEMENT.STATUT.in(
+                              StatutPaiement.en_attente,
+                              StatutPaiement.a_verifier,
+                              StatutPaiement.paye))));
+
+  static final String DROITS_DEPASSE_COL = "paiement_droits_depasse";
 
   private static final DelaiDemande DD_PAUSE = DELAI_DEMANDE.as("dd_pause");
 
@@ -1037,7 +1108,10 @@ public class DemandeRepository {
             VISA_REQUIS,
             DECRET_REQUIS_CHAMP,
             CIRCUIT_EN_COURS,
-            AVIS_CONFORME_DEFAVORABLE)
+            AVIS_CONFORME_DEFAVORABLE,
+            DROITS_ECHEANCE,
+            DROITS_JOURS_OUVRABLES,
+            DSL.field(PAIEMENT_DROITS_DEPASSE).as(DROITS_DEPASSE_COL))
         .from(DEMANDE)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
@@ -1091,7 +1165,18 @@ public class DemandeRepository {
         circuit(r),
         Boolean.TRUE.equals(r.get(AVIS_CONFORME_DEFAVORABLE)),
         Boolean.TRUE.equals(r.get(AVIS_A_RENDRE_PAR_MOI, Boolean.class)),
+        delaiDroits(r),
         null);
+  }
+
+  /** Délai de paiement des droits lu avec la demande (V57), {@code null} sans délai. */
+  static DemandeDetail.DelaiDroits delaiDroits(Record r) {
+    LocalDate echeance = r.get(DROITS_ECHEANCE);
+    Integer jours = r.get(DROITS_JOURS_OUVRABLES);
+    return echeance == null || jours == null
+        ? null
+        : new DemandeDetail.DelaiDroits(
+            echeance, jours, Boolean.TRUE.equals(r.get(DROITS_DEPASSE_COL, Boolean.class)));
   }
 
   /** Circuit du décret lu avec la demande (dates : seulement dans la frise de suivi). */
@@ -1114,6 +1199,21 @@ public class DemandeRepository {
             .join(PROFIL)
             .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
             .where(PROFIL.CODE.eq(profilCode)));
+  }
+
+  /**
+   * Le profil est celui du guichet unique (service instructeur CPDM, V51) : il enregistre les
+   * dépôts au nom du Secrétariat central et décide du rejet des dossiers dont les droits ne sont
+   * pas payés dans le délai (V57, L7-Q10, L7-SC).
+   */
+  public boolean estProfilGuichetUnique(String profilCode) {
+    return dsl.fetchExists(
+        DSL.selectOne()
+            .from(SERVICE_INSTRUCTEUR)
+            .join(PROFIL)
+            .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+            .where(PROFIL.CODE.eq(profilCode))
+            .and(SERVICE_INSTRUCTEUR.CODE.eq(SERVICE_GUICHET_UNIQUE)));
   }
 
   /**

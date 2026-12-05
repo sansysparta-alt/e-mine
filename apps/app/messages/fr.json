@@ -511,7 +511,14 @@
     "delaiNonDemarre": "commence au paiement des frais",
     "delaiPauseDroits": "en pause dans l’attente du paiement des droits",
     "titrePresidentiel": "Titre attribué par décret présidentiel",
-    "noticeDelivree": "Notice d’enregistrement"
+    "noticeDelivree": "Notice d’enregistrement",
+    "droits": "Paiement des droits",
+    "droitsAvant": "avant le {date} · {jours, plural, =0 {dernier jour} one {il reste # jour ouvrable} other {il reste # jours ouvrables}}",
+    "droitsDepasse": "Délai de paiement dépassé : les droits étaient à payer avant le {date}",
+    "recepisse": {
+      "libelle": "Récépissé de dépôt",
+      "voir": "Voir le récépissé"
+    }
   },
   "mesDemandes": {
     "titre": "Mes demandes",
@@ -658,7 +665,9 @@
       "remboursements": "Remboursements",
       "journalEncaissements": "Journal des encaissements",
       "signalements": "Signalements",
-      "controleDocuments": "Contrôle des documents"
+      "controleDocuments": "Contrôle des documents",
+      "registres": "Registres",
+      "delaisInternes": "Délais internes"
     },
     "compte": {
       "menu": "Menu de l’utilisateur",
@@ -900,7 +909,9 @@
         "aide": "Dites précisément ce qui ne va pas (pièce illisible, document non conforme…). 10 caractères au moins.",
         "annuler": "Annuler",
         "confirmer": "Confirmer la non-recevabilité"
-      }
+      },
+      "francais": "Le dossier est rédigé en français, comme l’exige le décret D/2014/012.",
+      "francaisRequis": "Cochez cette case après avoir vérifié la langue du dossier : il doit être rédigé en français."
     },
     "decision": {
       "sens": "Votre décision",
@@ -1211,6 +1222,20 @@
         "decret": "Voir la copie du décret",
         "abrogation": "Voir la copie du décret d’abrogation"
       }
+    },
+    "rejetPaiement": {
+      "action": "Rejeter pour défaut de paiement…",
+      "titre": "Rejeter la demande {numero}",
+      "explication": "Les droits n’ont pas été payés avant le {date}, dernier jour du délai de 15 jours ouvrables. Le rejet est définitif et le demandeur en est informé avec votre motif.",
+      "motif": "Motif du rejet",
+      "aide": "Exemple : droits non payés dans le délai, aucun paiement annoncé. 10 caractères au moins.",
+      "apercu": "Aperçu : ce motif sera communiqué au demandeur",
+      "annuler": "Annuler",
+      "confirmer": "Rejeter la demande",
+      "enCours": "Rejet…",
+      "echec": "La demande n’a pas été rejetée",
+      "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
+      "succes": "Demande {numero} rejetée : le demandeur est informé du motif."
     }
   },
   "audit": {
@@ -1583,7 +1608,8 @@
       "au-parapheur": "Au parapheur",
       "conseil-ministres": "Conseil des ministres",
       "decret": "Décrets attendus",
-      "notice": "Notices à délivrer"
+      "notice": "Notices à délivrer",
+      "paiement-depasse": "Paiement dépassé"
     },
     "commencer": "{nombre, plural, one {Commencer le traitement (#)} other {Commencer le traitement (#)}}",
     "continuer": "{nombre, plural, one {Continuer : # dossier restant} other {Continuer : # dossiers restants}}",
@@ -1606,7 +1632,8 @@
       "au-parapheur": "Dossiers d’un document du Ministre ou du Président de la République, avec tous les avis requis : transmettez au signataire ou renvoyez au service instructeur.",
       "conseil-ministres": "Titres attribués par décret, transmis par le Secrétaire général : enregistrez la délibération du Conseil des ministres, ou le rejet motivé.",
       "decret": "Projets de décret adoptés en Conseil des ministres, et titres décidés avant le circuit du décret : enregistrez le décret, avec son numéro, sa date et sa copie.",
-      "notice": "Droits payés sur un titre attribué par décret : délivrez la notice d’enregistrement, scellée par le cachet de la plateforme."
+      "notice": "Droits payés sur un titre attribué par décret : délivrez la notice d’enregistrement, scellée par le cachet de la plateforme.",
+      "paiement-depasse": "Décisions favorables dont les droits n’ont pas été payés dans le délai de 15 jours ouvrables : prononcez le rejet motivé. Aucun dossier n’est rejeté sans votre décision."
     },
     "colonnes": {
       "numero": "Numéro",
@@ -1629,7 +1656,8 @@
       "au-parapheur": "Aucun dossier au parapheur",
       "conseil-ministres": "Aucun dossier au Conseil des ministres",
       "decret": "Aucun décret attendu",
-      "notice": "Aucune notice à délivrer"
+      "notice": "Aucune notice à délivrer",
+      "paiement-depasse": "Aucun délai de paiement dépassé"
     },
     "fait": {
       "recevable": "Demande {numero} déclarée recevable.",
@@ -1663,7 +1691,8 @@
         "au-parapheur": "Dossiers au parapheur",
         "conseil-ministres": "Dossiers au Conseil des ministres",
         "decret": "Décrets attendus",
-        "notice": "Notices à délivrer"
+        "notice": "Notices à délivrer",
+        "paiement-depasse": "Délais de paiement dépassés"
       },
       "progression": "{titre} : {position} sur {total}",
       "progressionHorsFile": "{titre} : {reste}",
@@ -2291,9 +2320,40 @@
         "pauses": "Le délai est en pause",
         "aucunePause": "Jamais",
         "seuil": "« Proche du dépassement »",
-        "seuilValeur": "il reste au plus {pct} % du délai, et au moins {min, plural, =0 {0 jour} one {# jour} other {# jours}}"
+        "seuilValeur": "il reste au plus {pct} % du délai, et au moins {min, plural, =0 {0 jour} one {# jour} other {# jours}}",
+        "droits": "Droits à payer",
+        "droitsValeur": "sous {delai, plural, one {# jour ouvrable} other {# jours ouvrables}} après la décision, rappel {rappel, plural, one {# jour ouvrable} other {# jours ouvrables}} avant l’échéance",
+        "aucunDelai": "Aucun délai",
+        "feries": "Jours fériés",
+        "aucunFerie": "Aucun",
+        "aConfirmer": "à confirmer"
       },
-      "historique": "Historique de la règle des délais"
+      "historique": "Historique de la règle des délais",
+      "droits": {
+        "titre": "Paiement des droits",
+        "aide": "Après une décision favorable, les droits se paient dans ce délai, en jours ouvrables (du lundi au vendredi, hors jours fériés). Le demandeur est rappelé avant l’échéance ; au-delà, le guichet unique décide du rejet motivé.",
+        "delai": "Délai de paiement",
+        "rappel": "Rappel avant l’échéance",
+        "unite": "jours ouvrables",
+        "erreurDelai": "Saisissez un nombre entier de 1 à 90 jours ouvrables.",
+        "erreurRappel": "Saisissez un nombre entier de 1 à 30, inférieur au délai de paiement."
+      },
+      "feries": {
+        "titre": "Jours fériés",
+        "aide": "Ces dates ne comptent pas dans les délais en jours ouvrables. Une date sans texte source est signalée « à confirmer ».",
+        "date": "Date",
+        "libelleFr": "Nom en français",
+        "libelleEn": "Nom en anglais",
+        "source": "Texte source",
+        "sourceExemple": "Exemple : décret n° D/…",
+        "retirer": "Retirer",
+        "ajouter": "Ajouter un jour férié",
+        "erreurs": {
+          "date": "Saisissez la date du jour férié.",
+          "libelle": "Saisissez le nom en français, de 2 à 80 caractères.",
+          "doublon": "Cette date figure déjà dans le calendrier."
+        }
+      }
     },
     "canaux": {
       "titre": "Canaux des notifications",
@@ -3401,7 +3461,108 @@
       "motif": "Motif",
       "auteur": "Auteur",
       "action": "Action",
-      "objet": "Objet"
+      "objet": "Objet",
+      "reference": "N° d’ordre",
+      "nature": "Nature"
+    }
+  },
+  "registres": {
+    "titre": "Registres",
+    "description": "Dépôts et documents délivrés, numérotés dans l’ordre par la plateforme. Une ligne enregistrée n’est jamais modifiée.",
+    "registres": {
+      "CPDM": "Guichet unique (CPDM)",
+      "DNM": "Direction nationale des Mines (DNM)"
+    },
+    "filtres": {
+      "registre": "Registre",
+      "annee": "Année"
+    },
+    "recherche": {
+      "libelle": "Rechercher dans le registre",
+      "exemple": "Exemple : DEM-2026-000123",
+      "bouton": "Rechercher"
+    },
+    "natures": {
+      "depot": "Dépôt",
+      "acte": "Document délivré",
+      "copie": "Copie reçue"
+    },
+    "colonnes": {
+      "reference": "N° d’ordre",
+      "date": "Enregistré le",
+      "nature": "Nature",
+      "demande": "Demande",
+      "document": "Document",
+      "demandeur": "Demandeur"
+    },
+    "documentDelivre": "Document {numero}",
+    "vide": {
+      "titre": "Aucune ligne pour {annee}",
+      "description": "Les dépôts et les documents délivrés de cette année apparaîtront ici dès leur enregistrement."
+    },
+    "videRecherche": {
+      "titre": "Aucune ligne ne correspond à « {recherche} »",
+      "description": "Vérifiez le numéro de la demande ou du document, ou videz la recherche."
+    },
+    "aucunRegistre": {
+      "titre": "Aucun registre pour votre profil",
+      "description": "Les registres sont tenus par le guichet unique (CPDM) et la Direction nationale des Mines."
+    },
+    "note": "Le numéro d’ordre est attribué par la base de données, par registre et par année. La copie d’une autorisation de reconnaissance délivrée par la DNM est portée au registre de la CPDM.",
+    "element": "ligne",
+    "elements": "lignes",
+    "auNomDuSecretariat": "Au nom du Secrétariat central"
+  },
+  "delaisInternes": {
+    "titre": "Délais internes",
+    "description": "Le délai légal d’une fiche est fixé par le Ministère. Chaque service règle ici son délai interne ; la somme des délais internes ne dépasse jamais le délai légal. Un réglage s’applique aux nouveaux dossiers et reste tracé.",
+    "aucuneFiche": {
+      "titre": "Aucune fiche",
+      "description": "Le catalogue ne contient aucune fiche active."
+    },
+    "fiche": {
+      "legal": "Délai légal : {n, plural, one {# jour} other {# jours}}",
+      "reste": "Reste à répartir : {n, plural, one {# jour} other {# jours}}"
+    },
+    "services": {
+      "DNM": "Direction nationale des Mines (DNM)",
+      "CPDM": "Guichet unique (CPDM)"
+    },
+    "valeur": "{n, plural, one {# jour} other {# jours}}",
+    "nonRegle": "Non réglé",
+    "regler": "Régler",
+    "modifier": "Modifier",
+    "reglerPour": "Régler le délai de {service} pour « {fiche} »",
+    "modifierPour": "Modifier le délai de {service} pour « {fiche} »",
+    "formulaire": {
+      "jours": "Délai interne (jours)",
+      "joursAide": "Entre 1 et {max} jours : la somme avec l’autre service ne dépasse pas le délai légal.",
+      "erreurJours": "Saisissez un nombre de jours entre 1 et {max}.",
+      "motif": "Motif du réglage",
+      "motifAide": "Pourquoi ce délai ? Il est conservé avec votre nom et la date.",
+      "enregistrer": "Enregistrer le délai",
+      "annuler": "Annuler",
+      "enregistre": "Délai enregistré. Il s’applique aux nouveaux dossiers.",
+      "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
+      "erreur": "Enregistrement impossible"
+    },
+    "droit": {
+      "titre": "Habilitation à régler les délais de la CPDM",
+      "description": "Cette habilitation n’appartient à aucun profil : vous la donnez à un agent du guichet unique désigné, et vous pouvez la retirer. Chaque attribution et chaque retrait sont tracés.",
+      "aucunAgent": "Aucun agent actif au guichet unique.",
+      "attribue": "Habilitation donnée le {date}",
+      "aucun": "Aucune habilitation",
+      "attribuer": "Donner l’habilitation",
+      "retirer": "Retirer l’habilitation",
+      "attribuerPour": "Donner l’habilitation à {nom}",
+      "retirerPour": "Retirer l’habilitation à {nom}",
+      "motif": "Motif",
+      "motifAide": "Pourquoi cette décision ? Elle est tracée.",
+      "confirmerAttribuer": "Donner",
+      "confirmerRetirer": "Retirer",
+      "annuler": "Annuler",
+      "fait": "Habilitation mise à jour.",
+      "erreur": "Enregistrement impossible"
     }
   }
 }

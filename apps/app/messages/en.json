@@ -511,7 +511,14 @@
     "delaiNonDemarre": "starts when the fees are paid",
     "delaiPauseDroits": "paused until the duties are paid",
     "titrePresidentiel": "Title granted by presidential decree",
-    "noticeDelivree": "Registration notice"
+    "noticeDelivree": "Registration notice",
+    "droits": "Payment of duties",
+    "droitsAvant": "before {date} · {jours, plural, =0 {last day} one {# working day left} other {# working days left}}",
+    "droitsDepasse": "Payment deadline passed: duties were due before {date}",
+    "recepisse": {
+      "libelle": "Filing receipt",
+      "voir": "View the receipt"
+    }
   },
   "mesDemandes": {
     "titre": "My requests",
@@ -658,7 +665,9 @@
       "remboursements": "Refunds",
       "journalEncaissements": "Collections journal",
       "signalements": "Reports",
-      "controleDocuments": "Document control"
+      "controleDocuments": "Document control",
+      "registres": "Registers",
+      "delaisInternes": "Internal deadlines"
     },
     "compte": {
       "menu": "User menu",
@@ -900,7 +909,9 @@
         "aide": "Say precisely what is wrong (illegible document, non-compliant document…). At least 10 characters.",
         "annuler": "Cancel",
         "confirmer": "Confirm inadmissibility"
-      }
+      },
+      "francais": "The request is written in French, as required by Decree D/2014/012.",
+      "francaisRequis": "Tick this box after checking the language of the request: it must be written in French."
     },
     "decision": {
       "sens": "Your decision",
@@ -1211,6 +1222,20 @@
         "decret": "View the copy of the decree",
         "abrogation": "View the copy of the repeal decree"
       }
+    },
+    "rejetPaiement": {
+      "action": "Reject for non-payment…",
+      "titre": "Reject request {numero}",
+      "explication": "The duties were not paid before {date}, the last day of the 15-working-day period. The rejection is final and the applicant is informed of your reason.",
+      "motif": "Reason for rejection",
+      "aide": "Example: duties not paid within the period, no payment announced. At least 10 characters.",
+      "apercu": "Preview: this reason will be sent to the applicant",
+      "annuler": "Cancel",
+      "confirmer": "Reject the request",
+      "enCours": "Rejecting…",
+      "echec": "The request was not rejected",
+      "indisponible": "The service is temporarily unavailable. Please try again shortly.",
+      "succes": "Request {numero} rejected: the applicant is informed of the reason."
     }
   },
   "audit": {
@@ -1583,7 +1608,8 @@
       "au-parapheur": "For review",
       "conseil-ministres": "Council of Ministers",
       "decret": "Decrees pending",
-      "notice": "Notices to issue"
+      "notice": "Notices to issue",
+      "paiement-depasse": "Payment overdue"
     },
     "commencer": "{nombre, plural, one {Start processing (#)} other {Start processing (#)}}",
     "continuer": "{nombre, plural, one {Continue: # file left} other {Continue: # files left}}",
@@ -1606,7 +1632,8 @@
       "au-parapheur": "Files of a document signed by the Minister or the President of the Republic, with all required opinions: forward to the signatory or send back to the processing department.",
       "conseil-ministres": "Titles granted by decree, forwarded by the Secretary General: record the Council of Ministers’ deliberation, or the reasoned rejection.",
       "decret": "Draft decrees adopted by the Council of Ministers, and titles decided before the decree procedure: record the decree, with its number, date and copy.",
-      "notice": "Duties paid on a title granted by decree: issue the registration notice, sealed by the platform’s seal."
+      "notice": "Duties paid on a title granted by decree: issue the registration notice, sealed by the platform’s seal.",
+      "paiement-depasse": "Favourable decisions whose duties were not paid within 15 working days: issue a reasoned rejection. No request is rejected without your decision."
     },
     "colonnes": {
       "numero": "Number",
@@ -1629,7 +1656,8 @@
       "au-parapheur": "No file for review",
       "conseil-ministres": "No file before the Council of Ministers",
       "decret": "No decree pending",
-      "notice": "No notice to issue"
+      "notice": "No notice to issue",
+      "paiement-depasse": "No overdue payment"
     },
     "fait": {
       "recevable": "Request {numero} declared admissible.",
@@ -1663,7 +1691,8 @@
         "au-parapheur": "Files for review",
         "conseil-ministres": "Files before the Council of Ministers",
         "decret": "Decrees pending",
-        "notice": "Notices to issue"
+        "notice": "Notices to issue",
+        "paiement-depasse": "Overdue payments"
       },
       "progression": "{titre}: {position} of {total}",
       "progressionHorsFile": "{titre}: {reste}",
@@ -2291,9 +2320,40 @@
         "pauses": "The deadline is paused",
         "aucunePause": "Never",
         "seuil": "“Close to the deadline”",
-        "seuilValeur": "at most {pct}% of the deadline remains, and at least {min, plural, =0 {0 days} one {# day} other {# days}}"
+        "seuilValeur": "at most {pct}% of the deadline remains, and at least {min, plural, =0 {0 days} one {# day} other {# days}}",
+        "droits": "Duties to pay",
+        "droitsValeur": "within {delai, plural, one {# working day} other {# working days}} of the decision, reminder {rappel, plural, one {# working day} other {# working days}} before the deadline",
+        "aucunDelai": "No deadline",
+        "feries": "Public holidays",
+        "aucunFerie": "None",
+        "aConfirmer": "to be confirmed"
       },
-      "historique": "History of the deadline rule"
+      "historique": "History of the deadline rule",
+      "droits": {
+        "titre": "Payment of duties",
+        "aide": "After a favourable decision, duties are paid within this period, in working days (Monday to Friday, excluding public holidays). The applicant is reminded before the deadline; after it, the one-stop shop decides on a reasoned rejection.",
+        "delai": "Payment period",
+        "rappel": "Reminder before the deadline",
+        "unite": "working days",
+        "erreurDelai": "Enter a whole number from 1 to 90 working days.",
+        "erreurRappel": "Enter a whole number from 1 to 30, lower than the payment period."
+      },
+      "feries": {
+        "titre": "Public holidays",
+        "aide": "These dates do not count in periods expressed in working days. A date without a source text is flagged “to be confirmed”.",
+        "date": "Date",
+        "libelleFr": "Name in French",
+        "libelleEn": "Name in English",
+        "source": "Source text",
+        "sourceExemple": "Example: decree No. D/…",
+        "retirer": "Remove",
+        "ajouter": "Add a public holiday",
+        "erreurs": {
+          "date": "Enter the date of the public holiday.",
+          "libelle": "Enter the name in French, 2 to 80 characters.",
+          "doublon": "This date is already in the calendar."
+        }
+      }
     },
     "canaux": {
       "titre": "Notification channels",
@@ -3401,7 +3461,108 @@
       "motif": "Reason",
       "auteur": "Author",
       "action": "Action",
-      "objet": "Subject"
+      "objet": "Subject",
+      "reference": "Entry no.",
+      "nature": "Type"
+    }
+  },
+  "registres": {
+    "titre": "Registers",
+    "description": "Filed requests and issued documents, numbered in order by the platform. A recorded entry is never changed.",
+    "registres": {
+      "CPDM": "One-stop shop (CPDM)",
+      "DNM": "National Directorate of Mines (DNM)"
+    },
+    "filtres": {
+      "registre": "Register",
+      "annee": "Year"
+    },
+    "recherche": {
+      "libelle": "Search the register",
+      "exemple": "Example: DEM-2026-000123",
+      "bouton": "Search"
+    },
+    "natures": {
+      "depot": "Filing",
+      "acte": "Issued document",
+      "copie": "Copy received"
+    },
+    "colonnes": {
+      "reference": "Entry no.",
+      "date": "Recorded on",
+      "nature": "Type",
+      "demande": "Request",
+      "document": "Document",
+      "demandeur": "Applicant"
+    },
+    "documentDelivre": "Document {numero}",
+    "vide": {
+      "titre": "No entries for {annee}",
+      "description": "Filed requests and issued documents for this year will appear here as soon as they are recorded."
+    },
+    "videRecherche": {
+      "titre": "No entry matches “{recherche}”",
+      "description": "Check the request or document number, or clear the search."
+    },
+    "aucunRegistre": {
+      "titre": "No register for your profile",
+      "description": "Registers are kept by the one-stop shop (CPDM) and the National Directorate of Mines."
+    },
+    "note": "The entry number is assigned by the database, per register and per year. A copy of an exploration authorisation issued by the DNM is recorded in the CPDM register.",
+    "element": "entry",
+    "elements": "entries",
+    "auNomDuSecretariat": "On behalf of the Central Secretariat"
+  },
+  "delaisInternes": {
+    "titre": "Internal deadlines",
+    "description": "A form’s legal deadline is set by the Ministry. Each service sets its internal deadline here; the internal deadlines never add up to more than the legal deadline. A change applies to new files and stays on record.",
+    "aucuneFiche": {
+      "titre": "No form",
+      "description": "The catalogue has no active form."
+    },
+    "fiche": {
+      "legal": "Legal deadline: {n, plural, one {# day} other {# days}}",
+      "reste": "Left to share: {n, plural, one {# day} other {# days}}"
+    },
+    "services": {
+      "DNM": "National Directorate of Mines (DNM)",
+      "CPDM": "One-stop shop (CPDM)"
+    },
+    "valeur": "{n, plural, one {# day} other {# days}}",
+    "nonRegle": "Not set",
+    "regler": "Set",
+    "modifier": "Change",
+    "reglerPour": "Set the {service} deadline for “{fiche}”",
+    "modifierPour": "Change the {service} deadline for “{fiche}”",
+    "formulaire": {
+      "jours": "Internal deadline (days)",
+      "joursAide": "Between 1 and {max} days: together with the other service, it stays within the legal deadline.",
+      "erreurJours": "Enter a number of days between 1 and {max}.",
+      "motif": "Reason for the change",
+      "motifAide": "Why this deadline? It is kept with your name and the date.",
+      "enregistrer": "Save the deadline",
+      "annuler": "Cancel",
+      "enregistre": "Deadline saved. It applies to new files.",
+      "indisponible": "The service is temporarily unavailable. Please try again in a moment.",
+      "erreur": "Could not save"
+    },
+    "droit": {
+      "titre": "Authorisation to set the CPDM deadlines",
+      "description": "No profile holds this authorisation: you give it to a designated agent of the one-stop shop, and you can withdraw it. Every grant and every withdrawal is on record.",
+      "aucunAgent": "No active agent at the one-stop shop.",
+      "attribue": "Authorisation granted on {date}",
+      "aucun": "No authorisation",
+      "attribuer": "Grant the authorisation",
+      "retirer": "Withdraw the authorisation",
+      "attribuerPour": "Grant the authorisation to {nom}",
+      "retirerPour": "Withdraw the authorisation from {nom}",
+      "motif": "Reason",
+      "motifAide": "Why this decision? It is on record.",
+      "confirmerAttribuer": "Grant",
+      "confirmerRetirer": "Withdraw",
+      "annuler": "Cancel",
+      "fait": "Authorisation updated.",
+      "erreur": "Could not save"
     }
   }
 }

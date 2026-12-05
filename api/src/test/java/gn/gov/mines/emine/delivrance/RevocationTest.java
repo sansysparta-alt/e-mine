@@ -172,7 +172,7 @@ class RevocationTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(brigadier())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isForbidden());
     mvc.perform(get("/api/v1/demandes/a-traiter").with(brigadier()))
         .andExpect(jsonPath("$.total").value(0));

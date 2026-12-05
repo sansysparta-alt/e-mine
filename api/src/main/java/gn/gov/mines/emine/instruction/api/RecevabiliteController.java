@@ -49,7 +49,7 @@ class RecevabiliteController {
       @PathVariable long id, @Valid @RequestBody DeclarationRecevabiliteDto corps) {
     String statut =
         Boolean.TRUE.equals(corps.recevable())
-            ? service.declarerRecevable(id)
+            ? service.declarerRecevable(id, Boolean.TRUE.equals(corps.francaisAtteste()))
             : service.declarerNonRecevable(id, corps.motif());
     return new ResultatRecevabiliteDto(id, statut);
   }
@@ -58,9 +58,13 @@ class RecevabiliteController {
    * Déclaration de l'agent.
    *
    * @param motif obligatoire si la demande n'est pas recevable, ignoré sinon
+   * @param francaisAtteste obligatoire pour déclarer recevable : l'agent atteste que le dossier est
+   *     rédigé en français (décret D/2014/012, US-02.16)
    */
   record DeclarationRecevabiliteDto(
-      @NotNull Boolean recevable, @Schema(nullable = true) String motif) {}
+      @NotNull Boolean recevable,
+      @Schema(nullable = true) String motif,
+      @Schema(nullable = true) Boolean francaisAtteste) {}
 
   /** Nouveau statut de la demande ({@code recevable} ou {@code rejetee}). */
   record ResultatRecevabiliteDto(long demandeId, String statut) {}
