@@ -66,6 +66,18 @@ public enum CodeErreur {
    * encore enregistrée (V51).
    */
   DEM_016("DEM-016", HttpStatus.FORBIDDEN),
+  /**
+   * Titre attribué par décret présidentiel : actes enregistrés par le service qui porte le
+   * signataire du document au catalogue (CPDM), V55.
+   */
+  DEM_017("DEM-017", HttpStatus.FORBIDDEN),
+  /**
+   * Titre attribué par décret présidentiel : la plateforme ne rend pas la décision favorable, elle
+   * enregistre le décret (V55).
+   */
+  DEM_018("DEM-018", HttpStatus.CONFLICT),
+  /** Acte présidentiel hors de son étape : document non concerné, ou étape pas ouverte (V55). */
+  DEM_019("DEM-019", HttpStatus.CONFLICT),
   /** Objet déjà payé pour cette demande (index {@code ux_paiement_paye}). */
   PAY_001("PAY-001", HttpStatus.CONFLICT),
   /** Trois tentatives de paiement en ligne atteintes aujourd'hui pour cet objet (US-04.3). */
@@ -131,6 +143,11 @@ public enum CodeErreur {
   DOC_011("DOC-011", HttpStatus.CONTENT_TOO_LARGE),
   /** Signalement introuvable, US-06.8. */
   DOC_012("DOC-012", HttpStatus.NOT_FOUND),
+  /**
+   * Document attribué par décret présidentiel : jamais annulé par la plateforme, seulement par le
+   * décret d'abrogation enregistré (V1-11, V55).
+   */
+  DOC_013("DOC-013", HttpStatus.CONFLICT),
   /** Erreur interne : un identifiant d'incident est donné dans le message et les détails. */
   SYS_001("SYS-001", HttpStatus.INTERNAL_SERVER_ERROR),
   /** Ressource ou adresse introuvable. */

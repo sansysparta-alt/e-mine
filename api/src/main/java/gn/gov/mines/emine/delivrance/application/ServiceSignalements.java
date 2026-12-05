@@ -46,18 +46,27 @@ public class ServiceSignalements {
   /**
    * Ce que le profil connecté peut faire sur le document d'une demande, et ses signalements.
    *
-   * @param peutAnnuler le profil connecté est le signataire du document, encore valide
+   * @param peutDecider le profil connecté est le signataire du document, encore valide : il décide
+   *     des signalements
+   * @param peutAnnuler il peut aussi l'annuler ; jamais pour un titre attribué par décret, que seul
+   *     le décret d'abrogation rend non valide (US-02.12)
    * @param peutSignaler la Brigade, sur un document valide
    */
-  public record Etat(boolean peutAnnuler, boolean peutSignaler, List<Signalement> signalements) {}
+  public record Etat(
+      boolean peutDecider,
+      boolean peutAnnuler,
+      boolean peutSignaler,
+      List<Signalement> signalements) {}
 
   @Transactional(readOnly = true)
   public Etat etat(long demandeId) {
     DocumentDelivre d = delivrance.lire(demandeId);
     UtilisateurConnecte moi = moi();
     boolean signataire = moi.interne() && signalements.estSignataire(demandeId);
+    boolean parDecret = delivrance.parDecret(demandeId);
     return new Etat(
         d.valide() && signataire,
+        d.valide() && signataire && !parDecret,
         d.valide() && RegleRevocation.peutSignaler(moi.profilCode()),
         moi.interne() ? signalements.duDocument(d.id()) : List.of());
   }
@@ -84,6 +93,10 @@ public class ServiceSignalements {
     String net = RegleRevocation.motifValide(motif);
     if (!"ouvert".equals(s.statut())) {
       throw new ErreurMetier(CodeErreur.DOC_006, Map.of("numero", s.numeroDocument()));
+    }
+    if (decision == Decision.ANNULER && s.parDecret()) {
+      // Titre attribué par décret : seul le décret d'abrogation l'annule (US-02.12).
+      throw new ErreurMetier(CodeErreur.DOC_013, Map.of("id", s.demandeId()));
     }
     if (decision == Decision.ANNULER) {
       delivrance.revoquer(s.demandeId(), net);

@@ -44,7 +44,7 @@ class SignalementController {
     return new EtatSignalementsDto(
         e.peutAnnuler(),
         e.peutSignaler(),
-        e.signalements().stream().map(s -> SignalementDto.depuis(s, e.peutAnnuler())).toList());
+        e.signalements().stream().map(s -> SignalementDto.depuis(s, e.peutDecider())).toList());
   }
 
   @PostMapping("/api/v1/demandes/{id}/document/signalements")
@@ -120,7 +120,8 @@ class SignalementController {
   /**
    * Droits du profil connecté sur le document, et ses signalements.
    *
-   * @param peutAnnuler le profil connecté en est le signataire (document valide)
+   * @param peutAnnuler le profil connecté en est le signataire (document valide), hors titre
+   *     attribué par décret
    * @param peutSignaler la Brigade anti-fraude (document valide)
    */
   record EtatSignalementsDto(
@@ -131,6 +132,8 @@ class SignalementController {
    *
    * @param statut {@code ouvert}, {@code annule} (document annulé) ou {@code classe}
    * @param aTraiterParMoi signalement ouvert dont le profil connecté est le signataire
+   * @param annulable il peut annuler le document ; jamais pour un titre attribué par décret, que
+   *     seul le décret d'abrogation rend non valide (il classe alors le signalement, US-02.12)
    */
   record SignalementDto(
       long id,
@@ -144,7 +147,8 @@ class SignalementController {
       @Schema(nullable = true) String decidePar,
       @Schema(nullable = true) Instant decideLe,
       @Schema(nullable = true) String motifDecision,
-      boolean aTraiterParMoi) {
+      boolean aTraiterParMoi,
+      boolean annulable) {
 
     static SignalementDto depuis(Signalement s, boolean signataire) {
       return new SignalementDto(
@@ -159,7 +163,9 @@ class SignalementController {
           s.decidePar(),
           s.decideLe(),
           s.motifDecision(),
-          signataire && "ouvert".equals(s.statut()));
+          signataire && "ouvert".equals(s.statut()),
+          // Titre attribué par décret : jamais annulé par la plateforme (décret d'abrogation).
+          signataire && "ouvert".equals(s.statut()) && !s.parDecret());
     }
   }
 

@@ -17,7 +17,9 @@ import {
   lireParametresTravail,
   type ParametresTravail,
   parametresListe,
+  repartirFiltres,
 } from "@/composants/travail/file-travail";
+import { PlusDeFiltres } from "@/composants/liste/plus-de-filtres";
 import { TableauTravail } from "@/composants/travail/tableau-travail";
 import { appelPage, chargerMoi, chargerReferentiels, optionsApi } from "@/serveur/donnees";
 import { BoutonsExport } from "@/composants/liste/boutons-export";
@@ -72,6 +74,15 @@ async function ContenuATraiter({ searchParams }: Props) {
     totaux[g.cle] = autres[i]?.data.total ?? 0;
   });
   if (p.groupe.nombre === undefined && !p.q) totaux[p.groupe.cle] = resultat.total;
+  // Skill ecran : 4 ou 5 filtres ; au-delà, les files vides passent dans « Plus de filtres ».
+  const filtres = repartirFiltres(groupes, p.groupe.cle, totaux);
+  const option = (g: Groupe) => ({
+    valeur: g.cle,
+    libelle: t(`groupes.${g.cle}`),
+    href: adresse(g.cle),
+    actif: g.cle === p.groupe.cle,
+    nombre: totaux[g.cle] ?? 0,
+  });
   const langue = await getLocale();
   const libelles = Object.fromEntries(documents.map((d) => [d.code, libelleDocument(d, langue)]));
   const premier = resultat.elements[0];
@@ -141,30 +152,32 @@ async function ContenuATraiter({ searchParams }: Props) {
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
         <FiltresPastilles
           libelle={t("filtre")}
-          options={groupes
-            .filter((g) => g.actionnable)
-            .map((g) => ({
-              valeur: g.cle,
-              libelle: t(`groupes.${g.cle}`),
-              href: adresse(g.cle),
-              actif: g.cle === p.groupe.cle,
-              nombre: totaux[g.cle] ?? 0,
-            }))}
+          options={filtres.visibles.map(option)}
+          fin={
+            filtres.plus.length > 0 ? (
+              <PlusDeFiltres
+                libelle={t("plusDeFiltres")}
+                titre={t("plusDeFiltresTitre")}
+                options={filtres.plus.map(option)}
+                actif={
+                  filtres.plus.some((g) => g.cle === p.groupe.cle)
+                    ? {
+                        libelle: t(`groupes.${p.groupe.cle}`),
+                        effacer: "/a-traiter",
+                        libelleEffacer: t("effacerFiltre"),
+                      }
+                    : undefined
+                }
+              />
+            ) : undefined
+          }
         />
-        {groupes.some((g) => !g.actionnable) ? (
+        {filtres.information.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-texte-doux">{t("pourInformation")}</span>
             <FiltresPastilles
               libelle={t("pourInformation")}
-              options={groupes
-                .filter((g) => !g.actionnable)
-                .map((g) => ({
-                  valeur: g.cle,
-                  libelle: t(`groupes.${g.cle}`),
-                  href: adresse(g.cle),
-                  actif: g.cle === p.groupe.cle,
-                  nombre: totaux[g.cle] ?? 0,
-                }))}
+              options={filtres.information.map(option)}
             />
           </div>
         ) : null}

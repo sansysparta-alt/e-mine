@@ -123,7 +123,10 @@ class CircuitDecretTest extends TestIntegration {
         .andExpect(jsonPath("$.etapeCircuit").value("avis-instances"))
         // Sigle officiel de la fiche du dépôt, affiché à la place du code (L7-Q4).
         .andExpect(jsonPath("$.sigle").value("PR"))
-        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true))
+        // Le guichet enregistre l'avis des instances : ce n'est pas un avis technique à rendre.
+        .andExpect(jsonPath("$.avisARendreParMoi").value(false))
+        .andExpect(jsonPath("$.parDecret").value(false));
     // L'avis du Service juridique pour le PR est enregistré par la CPDM, pas par la DNM.
     enregistrer(id, "SERVICE_JURIDIQUE", true, jeton(DNM, "DNM"))
         .andExpect(status().isForbidden())
@@ -290,6 +293,8 @@ class CircuitDecretTest extends TestIntegration {
     long id = aLInstruction("PRE");
     // Fiche du dépôt sans avis d'instance ni parapheur (version précédente de la fiche) : la fiche
     // d'une demande déposée est figée par trigger, levé ici en propriétaire pour ce seul test.
+    // Les deux critères comptent : une autre classe de test (NotificationsAgentsTest) pose sur la
+    // même base une copie de fiche PRE sans instance mais avec parapheur, de numéro plus élevé.
     try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
       c.setAutoCommit(false);
       try (var st = c.createStatement();
@@ -297,7 +302,8 @@ class CircuitDecretTest extends TestIntegration {
               c.prepareStatement(
                   "UPDATE demande SET version_document_id = (SELECT v.id FROM version_document v"
                       + " WHERE v.type_document_id = demande.type_document_id"
-                      + " AND cardinality(v.avis_instances) = 0 ORDER BY v.numero DESC LIMIT 1)"
+                      + " AND cardinality(v.avis_instances) = 0"
+                      + " AND NOT v.visa_secretaire_general ORDER BY v.numero DESC LIMIT 1)"
                       + " WHERE id = ?")) {
         st.execute("ALTER TABLE demande DISABLE TRIGGER trg_demande_avant");
         ps.setLong(1, id);

@@ -221,7 +221,8 @@ public class ServiceDemandes {
         moi.interne(),
         moi.permissions().stream().map(Enum::name).collect(java.util.stream.Collectors.toSet()),
         rendDesAvis,
-        moi.interne() && demandes.estProfilServiceInstructeur(moi.profilCode()));
+        moi.interne() && demandes.estProfilServiceInstructeur(moi.profilCode()),
+        moi.interne() && demandes.portePresidentiel(moi.profilCode()));
   }
 
   /** Nombre de demandes visibles par statut (tableau de bord). */

@@ -47,12 +47,12 @@ public class RedacteurNotifications {
   public Message rediger(NotificationAEnvoyer n) {
     ResourceBundle modeles = modeles(n.langue());
     Map<String, String> valeurs = valeurs(n);
-    String sujet = remplir(texte(modeles, n.modele() + ".sujet"), valeurs);
+    String sujet = remplir(presentation(modeles, n, ".sujet"), valeurs);
     String corps =
         remplir(texte(modeles, "commun.salutation"), valeurs)
             + PARAGRAPHE
             + corps(modeles, n, valeurs, null);
-    String sms = remplir(texte(modeles, n.modele() + ".sms"), valeurs);
+    String sms = remplir(presentation(modeles, n, ".sms"), valeurs);
     if (sms.length() > RegleEssais.LONGUEUR_SMS_MAX) {
       throw new IllegalStateException(
           "SMS trop long (" + sms.length() + " caractères) pour le modèle " + n.modele());
@@ -92,7 +92,7 @@ public class RedacteurNotifications {
     try {
       Map<String, String> valeurs = valeurs(n);
       return new Message(
-          remplir(texte(modeles, n.modele() + ".sujet"), valeurs),
+          remplir(presentation(modeles, n, ".sujet"), valeurs),
           corps(modeles, n, valeurs, restantes),
           null,
           null,
@@ -158,7 +158,7 @@ public class RedacteurNotifications {
       NotificationAEnvoyer n,
       Map<String, String> valeurs,
       List<String> restantes) {
-    String contexte = remplir(texte(modeles, n.modele() + ".texte"), valeurs);
+    String contexte = remplir(presentation(modeles, n, ".texte"), valeurs);
     if (!modeles.containsKey(n.modele() + ".action")) {
       return contexte;
     }
@@ -185,6 +185,23 @@ public class RedacteurNotifications {
             Map.of("actions", String.join(texte(modeles, "commun.separateurActions"), actions)));
     return aFaire + precisions + PARAGRAPHE + contexte;
   }
+
+  /**
+   * Objet, texte ou SMS d'un modèle : la version « décret » ({@code .texte.decret}) pour un titre
+   * attribué par décret présidentiel (contenu {@code titre_decret}, V56) quand le modèle en a une :
+   * aucun vocabulaire de signature, le décret fait la décision et la notice est scellée (US-02.12).
+   */
+  static String presentation(ResourceBundle modeles, NotificationAEnvoyer n, String partie) {
+    String cle = n.modele() + partie;
+    if (Boolean.TRUE.equals(n.contenu().get("titre_decret"))
+        && modeles.containsKey(cle + "." + VARIANTE_DECRET)) {
+      return modeles.getString(cle + "." + VARIANTE_DECRET);
+    }
+    return texte(modeles, cle);
+  }
+
+  /** Variante des textes d'un titre attribué par décret présidentiel. */
+  static final String VARIANTE_DECRET = "decret";
 
   private static String selonVariante(ResourceBundle modeles, String cle, Object variante) {
     String t = selonVarianteFacultatif(modeles, cle, variante);

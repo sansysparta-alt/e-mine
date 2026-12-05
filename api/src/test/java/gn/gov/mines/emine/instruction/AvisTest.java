@@ -165,7 +165,16 @@ class AvisTest extends TestIntegration {
                 "$.groupes[*].cle", contains("avis-a-rendre", "avis-instances", "sans-reponse")));
     mvc.perform(get("/api/v1/demandes/a-traiter").with(jeton(GUICHET, "GUICHET")))
         .andExpect(
-            jsonPath("$.groupes[*].cle", contains("a-examiner", "avis-instances", "sans-reponse")));
+            jsonPath(
+                "$.groupes[*].cle",
+                // US-02.12 : actes des titres attribués par décret, puis notice.
+                contains(
+                    "a-examiner",
+                    "avis-instances",
+                    "sans-reponse",
+                    "conseil-ministres",
+                    "decret",
+                    "notice")));
     mvc.perform(
             get("/api/v1/demandes")
                 .param("groupe", "avis-a-rendre")
@@ -182,7 +191,8 @@ class AvisTest extends TestIntegration {
     mvc.perform(get("/api/v1/demandes/" + id).with(dnm()))
         .andExpect(jsonPath("$.aTraiterParMoi").value(false));
     mvc.perform(get("/api/v1/demandes/" + id).with(geologue()))
-        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true))
+        .andExpect(jsonPath("$.avisARendreParMoi").value(true));
   }
 
   @Test

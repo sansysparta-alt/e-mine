@@ -11,6 +11,7 @@ import {
   lireSuivi,
   compterATraiter,
   lireEtatDelivrance,
+  lireTitrePresidentiel,
   listerDemandes,
   listerPaiementsDemande,
   listerPassages,
@@ -59,6 +60,11 @@ import {
   PresenterAuSecretaireGeneral,
 } from "@/composants/instruction/circuit-instances";
 import { DecisionRendue } from "@/composants/instruction/decision-rendue";
+import {
+  ActesPresidentiels,
+  EnregistrerActe,
+  RejeterTitrePresidentiel,
+} from "@/composants/instruction/titre-presidentiel";
 import { cleEtapeSignataire } from "@/composants/instruction/etape-signataire";
 import { ExamenRecevabilite } from "@/composants/instruction/examen-recevabilite";
 import { PriseDecision } from "@/composants/instruction/prise-decision";
@@ -235,9 +241,22 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       : null;
   const avecCircuit =
     circuit !== null && (circuit.instances.length > 0 || circuit.visas.length > 0);
-  // US-06.3 : le signataire du catalogue signe et délivre quand les droits sont payés.
+  // US-02.12 : titre attribué par décret présidentiel. Le guichet unique (CPDM) enregistre le
+  // Conseil des ministres, le décret, le rejet motivé ou l'abrogation, puis délivre la notice.
+  const parDecret =
+    demande.parDecret ||
+    (etatDecision?.parDecret ?? suivi.data.etapes.some((e) => e.cle === "conseil-ministres"));
+  const etatTitre =
+    moi.interne && etatDecision?.parDecret
+      ? (await appelPage(chemin, async () => lireTitrePresidentiel(Number(id), await optionsApi())))
+          .data
+      : null;
+  // US-06.3 : le signataire du catalogue signe et délivre quand les droits sont payés ; pour un
+  // titre attribué par décret, le guichet unique délivre la notice (cachet de la plateforme).
   const etatDelivrance =
-    demande.statut === "droits_payes" && moi.interne && moi.permissions.includes("SIGNER")
+    demande.statut === "droits_payes" &&
+    moi.interne &&
+    (moi.permissions.includes("SIGNER") || (parDecret && moi.permissions.includes("INSTRUIRE")))
       ? (await appelPage(chemin, async () => lireEtatDelivrance(Number(id), await optionsApi())))
           .data
       : null;
@@ -278,7 +297,11 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
               ? "agentAttenteAvisInstances"
               : demande.etapeCircuit === "renvoi"
                 ? "agentAttenteRenvoi"
-                : "agentAttenteVisa",
+                : demande.etapeCircuit === "conseil-ministres"
+                  ? "agentAttenteConseil"
+                  : demande.etapeCircuit === "decret"
+                    ? "agentAttenteDecret"
+                    : "agentAttenteVisa",
           pour: "agent" as const,
         }
       : {
@@ -288,30 +311,48 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
               ? "demandeurAvisInstances"
               : demande.etapeCircuit === "renvoi"
                 ? "demandeurReprise"
-                : "demandeurVisa",
+                : demande.etapeCircuit === "conseil-ministres"
+                  ? "demandeurConseil"
+                  : demande.etapeCircuit === "decret"
+                    ? "demandeurDecret"
+                    : "demandeurVisa",
           pour: "demandeur" as const,
         };
-  const etape = etatDecision?.peutDecider
-    ? {
-        cle: cleEtapeSignataire({
-          pieces: pieces.data.length,
-          favorablePossible: etatDecision.favorablePossible,
-        }),
-        pour: "agent" as const,
-      }
-    : etatDelivrance?.peutDelivrer
-      ? { cle: "signataireDelivrer", pour: "agent" as const }
-      : circuit?.peutViser
-        ? { cle: "sgViser", pour: "agent" as const }
-        : circuit?.peutPresenter
-          ? { cle: "agentPresenter", pour: "agent" as const }
-          : etatAvis?.peutRendre
-            ? { cle: "agentRendreAvis", pour: "agent" as const }
-            : circuit?.peutEnregistrer
-              ? { cle: "agentAvisInstances", pour: "agent" as const }
-              : sansReponse
-                ? { cle: "agentSansReponse", pour: "agent" as const }
-                : (etapeAttenteCircuit ?? etapeCalculee);
+  // US-02.12 : l'acte à enregistrer par le guichet unique passe avant tout le reste.
+  const etapeTitre = etatTitre?.peutRejeter
+    ? "cpdmRejet"
+    : etatTitre?.peutConseil
+      ? "cpdmConseil"
+      : etatTitre?.peutDecret
+        ? etatTitre.aRegulariser
+          ? "cpdmRegulariser"
+          : "cpdmDecret"
+        : etatDelivrance?.peutDelivrer && etatDelivrance.notice
+          ? "cpdmNotice"
+          : null;
+  const etape = etapeTitre
+    ? { cle: etapeTitre, pour: "agent" as const }
+    : etatDecision?.peutDecider
+      ? {
+          cle: cleEtapeSignataire({
+            pieces: pieces.data.length,
+            favorablePossible: etatDecision.favorablePossible,
+          }),
+          pour: "agent" as const,
+        }
+      : etatDelivrance?.peutDelivrer
+        ? { cle: "signataireDelivrer", pour: "agent" as const }
+        : circuit?.peutViser
+          ? { cle: parDecret ? "sgViserDecret" : "sgViser", pour: "agent" as const }
+          : circuit?.peutPresenter
+            ? { cle: "agentPresenter", pour: "agent" as const }
+            : etatAvis?.peutRendre
+              ? { cle: "agentRendreAvis", pour: "agent" as const }
+              : circuit?.peutEnregistrer
+                ? { cle: "agentAvisInstances", pour: "agent" as const }
+                : sansReponse
+                  ? { cle: "agentSansReponse", pour: "agent" as const }
+                  : (etapeAttenteCircuit ?? etapeCalculee);
   const numero = demande.numero ?? "";
   const attenteEtape = joursCalendairesDepuis(demande.etapeDepuis);
   // Traitement en série (correctifs J5) : position dans la file, dossier suivant après l'action.
@@ -372,7 +413,8 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     etatDelivrance?.peutDelivrer === true ||
     circuit?.peutEnregistrer === true ||
     circuit?.peutViser === true ||
-    circuit?.peutPresenter === true;
+    circuit?.peutPresenter === true ||
+    etapeTitre !== null;
   const actionPayer =
     etape?.cle === "demandeurPayerFrais"
       ? "FRAIS"
@@ -482,10 +524,16 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     demande.statut === "en_instruction" && etatAvis
       ? etatAvis.requis.filter((a) => !a.rendu).map((a) => a.libelle)
       : [];
-  const signataire = libelleSignataire(
-    etatDecision?.signataire ?? document?.signataire ?? "",
-    tReferentiels,
-  );
+  const tTitre = await getTranslations("instruction.titre");
+  // Titre attribué par décret : le dossier va au Président de la République par le Conseil des
+  // ministres (le Secrétaire général le transmet au guichet unique qui en enregistre les actes).
+  // Signataire du catalogue (D4) ; repli pour un titre par décret si la fiche n'est pas lue.
+  const signataireCatalogue = etatDecision?.signataire ?? (parDecret ? null : document?.signataire);
+  const signataire = signataireCatalogue
+    ? libelleSignataire(signataireCatalogue, tReferentiels)
+    : parDecret
+      ? tTitre("signataire")
+      : "";
   // Chaque précision va à son étape de la frise : avis techniques à l'instruction, signataire
   // attendu à la décision (US-07.6).
   const precisions: Record<string, string> = {};
@@ -503,9 +551,15 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       : (document?.avisInstances.length ?? 0);
     precisions["avis-instances"] = tSuivi("precisions.avisInstances", { nombre: attendues });
   } else if (demande.etapeCircuit === "visa") {
-    precisions.visa = tSuivi("precisions.visa", { signataire });
+    precisions.visa = parDecret
+      ? tSuivi("precisions.visaDecret")
+      : tSuivi("precisions.visa", { signataire });
   } else if (demande.etapeCircuit === "renvoi") {
     precisions.visa = tSuivi("precisions.renvoi");
+  } else if (demande.etapeCircuit === "conseil-ministres") {
+    precisions["conseil-ministres"] = tSuivi("precisions.conseilMinistres");
+  } else if (demande.etapeCircuit === "decret") {
+    precisions.decision = tSuivi("precisions.decret", { signataire });
   } else if (demande.statut === "recevable" || demande.statut === "avis_rendu") {
     precisions.decision = tSuivi("precisions.decision", { signataire });
   }
@@ -532,14 +586,19 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       </Carte>
     ) : null;
   const blocDocument = documentDelivre ? (
-    <Carte titre={t("documentDelivre")}>
+    <Carte
+      titre={documentDelivre.scelleParLaPlateforme ? t("noticeDelivree") : t("documentDelivre")}
+    >
       <DocumentDelivre
         demandeId={demande.id}
         document={documentDelivre}
         actions={
           // Un signalement ouvert se décide dans sa carte (révoquer ou classer) : un seul bouton
           // « Révoquer » sur l'écran (lot 6-bis, R6).
-          signalements?.peutAnnuler && !signalements.signalements.some((s) => s.aTraiterParMoi) ? (
+          // Titre attribué par décret : seul un décret d'abrogation l'annule (bloc du titre).
+          !parDecret &&
+          signalements?.peutAnnuler &&
+          !signalements.signalements.some((s) => s.aTraiterParMoi) ? (
             <RevoquerDocument
               demandeId={demande.id}
               numero={documentDelivre.numero}
@@ -564,8 +623,10 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       ) : null}
     </Carte>
   ) : null;
+  // Titre par décret : pour les agents, la carte des actes dit déjà le décret ; la carte
+  // « Décision » reste pour l'investisseur, qui ne voit pas celle des actes.
   const blocDecision =
-    etatDecision && decisionRendue ? (
+    etatDecision && decisionRendue && !(moi.interne && etatTitre?.decretNumero != null) ? (
       <Carte titre={t("decision")}>
         <DecisionRendue etat={etatDecision} />
       </Carte>
@@ -583,12 +644,49 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   const blocCircuit =
     circuit && avecCircuit ? (
       <Carte
-        titre={tCircuit("titre", {
-          enregistres: circuit.instances.filter((l) => l.enregistre).length,
-          requis: circuit.instances.length,
-        })}
+        titre={
+          circuit.instances.length > 0
+            ? tCircuit("titre", {
+                enregistres: circuit.instances.filter((l) => l.enregistre).length,
+                requis: circuit.instances.length,
+              })
+            : tCircuit("parapheur.titre")
+        }
       >
-        <ListeAvisInstances demandeId={demande.id} circuit={circuit} langue={langue} />
+        <ListeAvisInstances
+          demandeId={demande.id}
+          circuit={circuit}
+          langue={langue}
+          parDecret={parDecret}
+        />
+      </Carte>
+    ) : null;
+  // Actes présidentiels (US-02.12) ; le décret d'abrogation s'enregistre ici, après la délivrance.
+  const blocTitre =
+    etatTitre &&
+    (etatTitre.conseilDate != null || etatTitre.decretNumero != null || etatTitre.peutAbroger) ? (
+      <Carte titre={t("titrePresidentiel")}>
+        <ActesPresidentiels
+          demandeId={demande.id}
+          etat={etatTitre}
+          copieDecretAvecLaNotice={documentDelivre?.copieDecretNom != null}
+        />
+        {etatTitre.peutAbroger && documentDelivre ? (
+          <details className="mt-4 border-t border-bordure pt-4">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-royal">
+              {tTitre("boutons.abrogation")}
+            </summary>
+            <div className="mt-3">
+              <EnregistrerActe
+                demandeId={demande.id}
+                numero={numero}
+                nature="abrogation"
+                dateMin={etatTitre.decretDate}
+                numeroDocument={documentDelivre.numero}
+              />
+            </div>
+          </details>
+        ) : null}
       </Carte>
     ) : null;
   const dernierRenvoi = circuit?.visas.findLast((v) => v.action === "renvoyee") ?? null;
@@ -667,10 +765,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         {t(`etape.${etape.cle}`, {
           montant: aPayer != null ? formaterGnf(aPayer) : "—",
           droits: document?.tarifs.droitsGnf != null ? formaterGnf(document.tarifs.droitsGnf) : "—",
-          signataire: libelleSignataire(
-            etatDecision?.signataire ?? document?.signataire ?? "—",
-            tReferentiels,
-          ),
+          signataire: signataire || "—",
           limite: complementOuvert ? formaterDate(complementOuvert.dateLimite) : "—",
         })}
       </p>
@@ -701,6 +796,40 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           />
         </div>
       ) : null}
+      {etatTitre?.peutConseil ? (
+        <div className="mt-4 border-t border-bordure pt-4">
+          <h3 className="mb-3 text-lg font-semibold">{tTitre("titres.conseil")}</h3>
+          <EnregistrerActe
+            demandeId={demande.id}
+            numero={numero}
+            nature="conseil-ministres"
+            serie={serie}
+          />
+        </div>
+      ) : null}
+      {etatTitre?.peutDecret ? (
+        <div className="mt-4 border-t border-bordure pt-4">
+          <h3 className="mb-3 text-lg font-semibold">{tTitre("titres.decret")}</h3>
+          <EnregistrerActe
+            demandeId={demande.id}
+            numero={numero}
+            nature="decret"
+            dateMin={etatTitre.conseilDate}
+            serie={serie}
+          />
+        </div>
+      ) : null}
+      {etatTitre?.peutRejeter ? (
+        <div className="mt-4 border-t border-bordure pt-4">
+          <h3 className="mb-3 text-lg font-semibold">{tTitre("titres.rejet")}</h3>
+          <RejeterTitrePresidentiel
+            demandeId={demande.id}
+            numero={numero}
+            groupe={etatTitre.conseilDate ? "decret" : "conseil-ministres"}
+            serie={serie}
+          />
+        </div>
+      ) : null}
       {circuit?.peutEnregistrer ? (
         <div className="mt-4 border-t border-bordure pt-4">
           <h3 className="mb-3 text-lg font-semibold">{tCircuit("enregistrer.titre")}</h3>
@@ -717,6 +846,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             demandeId={demande.id}
             numero={numero}
             signataire={signataire}
+            parDecret={parDecret}
             transmettre={transmettreLeDossier}
             renvoyer={renvoyerLeDossier}
             serie={serie}
@@ -783,6 +913,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             signataire={libelleSignataire(etatDelivrance.signataire, tReferentiels)}
             signerEtDelivrer={signerEtDelivrer}
             serie={serie}
+            notice={etatDelivrance.notice}
           />
         </div>
       ) : null}
@@ -850,6 +981,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-2">
             {blocAvis}
             {blocCircuit}
+            {blocTitre}
             {blocPassages}
             {blocDocument}
             {blocPieces}
@@ -867,6 +999,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           {blocEtape}
           {blocAvis}
           {blocCircuit}
+          {blocTitre}
           {blocDecision}
           {blocComplements}
           {blocPaiements}

@@ -141,7 +141,11 @@ class DelivranceTest extends TestIntegration {
     mvc.perform(post(adresse(id, "delivrance")).with(directeur()))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("DEM-008"));
+    // Le guichet délivre les notices des titres présidentiels (US-02.12), pas les documents signés.
     mvc.perform(post(adresse(id, "delivrance")).with(jeton(GUICHET, "GUICHET")))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("DEM-008"));
+    mvc.perform(post(adresse(id, "delivrance")).with(jeton(INVESTISSEUR, "INVESTISSEUR")))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("PERM-001"));
     assertThat(DemandesDeTest.statutEtMotif(id)[0]).isEqualTo("droits_payes");

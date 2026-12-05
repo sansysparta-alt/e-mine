@@ -1336,6 +1336,218 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/titre-presidentiel/rejet" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Rejet motivé d'un titre présidentiel : projet non adopté par le Conseil des ministres, ou avis conforme défavorable",
+        "operationId" : "rejeterTitrePresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifTitrePresidentielDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatTitrePresidentielDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/decret" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Enregistrer le décret présidentiel signé hors plateforme : numéro, date et copie ; il fait la décision favorable",
+        "operationId" : "enregistrerDecretPresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "numero",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "dateActe",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatTitrePresidentielDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/conseil-ministres" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Enregistrer la délibération du Conseil des ministres : projet adopté ou non, date, motif (10 à 2000 caractères) et copie (PDF, JPG ou PNG, 10 Mo au plus)",
+        "operationId" : "enregistrerConseilMinistres",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "adopte",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "dateActe",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "motif",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/abrogation" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Enregistrer le décret d'abrogation : numéro, date, motif et copie ; la notice devient non valide à la vérification publique",
+        "operationId" : "enregistrerAbrogation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "numero",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "dateActe",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "motif",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/recevabilite" : {
       "get" : {
         "tags" : [ "Instruction" ],
@@ -1766,7 +1978,7 @@
       },
       "post" : {
         "tags" : [ "Délivrance" ],
-        "summary" : "Signer et délivrer : PDF/A avec QR, signature PAdES, archivage, registre, demande délivrée",
+        "summary" : "Signer et délivrer : PDF/A avec QR, signature PAdES, archivage, registre, demande délivrée ; pour un titre attribué par décret, notice d'enregistrement scellée par le cachet de la plateforme (CPDM)",
         "operationId" : "delivrer",
         "parameters" : [ {
           "name" : "id",
@@ -3438,6 +3650,79 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/titre-presidentiel" : {
+      "get" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Circuit d'un titre attribué par décret : Conseil des ministres, décret, abrogation",
+        "operationId" : "lireTitrePresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatTitrePresidentielDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/{nature}/copie" : {
+      "get" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Copie d'un acte enregistré (ou affichage dans le visualiseur : inline=true)",
+        "operationId" : "telechargerCopieActePresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "nature",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(conseil-ministres|decret|abrogation)$"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/suivi" : {
       "get" : {
         "tags" : [ "Demandes" ],
@@ -3515,6 +3800,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DocumentDelivreDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/document/copie-decret" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Copie du décret présidentiel remise avec la notice d'enregistrement (titulaire et agents ; à afficher dans le visualiseur : inline=true)",
+        "operationId" : "telechargerCopieDecret",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
                 }
               }
             }
@@ -4087,12 +4409,20 @@
           },
           "etapeCircuit" : {
             "type" : [ "string", "null" ],
-            "description" : "Demande qui attend la décision (US-02.13) : avis des instances consultées à enregistrer, dossier renvoyé par le Secrétaire général au service instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon",
-            "enum" : [ "avis-instances", "renvoi", "visa" ]
+            "description" : "Demande qui attend la décision (US-02.13) : avis des instances consultées à enregistrer, dossier renvoyé par le Secrétaire général au service instructeur, ou dossier au parapheur du Secrétaire général ; titre attribué par décret (US-02.12) : délibération du Conseil des ministres, puis décret à enregistrer ; absent sinon",
+            "enum" : [ "avis-instances", "renvoi", "visa", "conseil-ministres", "decret" ]
           },
           "avisConformeDefavorable" : {
             "type" : "boolean",
             "description" : "Un avis conforme (Comité technique des titres) est défavorable : seul le rejet motivé reste possible (profils internes)"
+          },
+          "parDecret" : {
+            "type" : "boolean",
+            "description" : "Titre attribué par décret présidentiel (PEI, PESI, CM ; US-02.12) : la décision est le décret, la notice d'enregistrement est scellée par la plateforme ; aucun vocabulaire de signature à l'écran"
+          },
+          "avisARendreParMoi" : {
+            "type" : "boolean",
+            "description" : "L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3) ; faux quand l'action attendue est d'enregistrer l'avis des instances"
           },
           "avancement" : {
             "oneOf" : [ {
@@ -4102,7 +4432,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",
@@ -4965,6 +5295,28 @@
         },
         "required" : [ "decision", "motif", "reference" ]
       },
+      "MotifTitrePresidentielDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "motif" ]
+      },
+      "ResultatTitrePresidentielDto" : {
+        "type" : "object",
+        "properties" : {
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "demandeId", "statut" ]
+      },
       "DeclarationRecevabiliteDto" : {
         "type" : "object",
         "properties" : {
@@ -5125,9 +5477,15 @@
           },
           "signataire" : {
             "type" : "string"
+          },
+          "scelleParLaPlateforme" : {
+            "type" : "boolean"
+          },
+          "copieDecretNom" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "codeType", "delivreLe", "empreinteSha256", "motifInvalidation", "numero", "revoqueAutorite", "revoqueAutoriteEn", "revoqueLe", "signataire", "urlVerification", "valide" ]
+        "required" : [ "codeType", "copieDecretNom", "delivreLe", "empreinteSha256", "motifInvalidation", "numero", "revoqueAutorite", "revoqueAutoriteEn", "revoqueLe", "scelleParLaPlateforme", "signataire", "urlVerification", "valide" ]
       },
       "DepotDto" : {
         "type" : "object",
@@ -5523,9 +5881,23 @@
           "valableJusquAu" : {
             "type" : [ "string", "null" ],
             "format" : "date"
+          },
+          "decretNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "abrogationNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
           }
         },
-        "required" : [ "codeType", "delivreLe", "document", "empreinteSha256", "numero", "sigle", "signataire", "statut", "valableJusquAu" ]
+        "required" : [ "abrogationDate", "abrogationNumero", "codeType", "decretDate", "decretNumero", "delivreLe", "document", "empreinteSha256", "numero", "sigle", "signataire", "statut", "valableJusquAu" ]
       },
       "VerificationRecuDto" : {
         "type" : "object",
@@ -5784,9 +6156,12 @@
           },
           "aTraiterParMoi" : {
             "type" : "boolean"
+          },
+          "annulable" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aTraiterParMoi", "auteur", "decideLe", "decidePar", "demandeId", "id", "motif", "motifDecision", "numeroDemande", "numeroDocument", "signaleLe", "statut" ]
+        "required" : [ "aTraiterParMoi", "annulable", "auteur", "decideLe", "decidePar", "demandeId", "id", "motif", "motifDecision", "numeroDemande", "numeroDocument", "signaleLe", "statut" ]
       },
       "PageSignalementsDto" : {
         "type" : "object",
@@ -7267,6 +7642,96 @@
         },
         "required" : [ "elements", "page", "taille", "total", "totalPages" ]
       },
+      "EtatTitrePresidentielDto" : {
+        "type" : "object",
+        "properties" : {
+          "decretRequis" : {
+            "type" : "boolean"
+          },
+          "signataire" : {
+            "type" : "string"
+          },
+          "pretPourConseil" : {
+            "type" : "boolean"
+          },
+          "avisConformeDefavorable" : {
+            "type" : "boolean"
+          },
+          "conseilAdopte" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "conseilDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "conseilMotif" : {
+            "type" : [ "string", "null" ]
+          },
+          "conseilCopieNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "conseilEnregistrePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "conseilEnregistreLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "decretNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "decretCopieNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretEnregistrePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretEnregistreLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "abrogationNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "abrogationMotif" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationCopieNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationEnregistrePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationEnregistreLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "peutConseil" : {
+            "type" : "boolean"
+          },
+          "peutDecret" : {
+            "type" : "boolean"
+          },
+          "peutRejeter" : {
+            "type" : "boolean"
+          },
+          "peutAbroger" : {
+            "type" : "boolean"
+          },
+          "aRegulariser" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aRegulariser", "abrogationCopieNom", "abrogationDate", "abrogationEnregistreLe", "abrogationEnregistrePar", "abrogationMotif", "abrogationNumero", "avisConformeDefavorable", "conseilAdopte", "conseilCopieNom", "conseilDate", "conseilEnregistreLe", "conseilEnregistrePar", "conseilMotif", "decretCopieNom", "decretDate", "decretEnregistreLe", "decretEnregistrePar", "decretNumero", "decretRequis", "peutAbroger", "peutConseil", "peutDecret", "peutRejeter", "pretPourConseil", "signataire" ]
+      },
       "EtapeSuiviDto" : {
         "type" : "object",
         "properties" : {
@@ -7430,9 +7895,12 @@
           },
           "signataire" : {
             "type" : "string"
+          },
+          "notice" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aDelivrer", "peutDelivrer", "signataire" ]
+        "required" : [ "aDelivrer", "notice", "peutDelivrer", "signataire" ]
       },
       "EtatDecisionDto" : {
         "type" : "object",
@@ -7471,9 +7939,12 @@
           },
           "favorablePossible" : {
             "type" : "boolean"
+          },
+          "parDecret" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aDecider", "decisionAuteur", "decisionAuteurProfil", "decisionFavorable", "decisionMotif", "decisionRenduLe", "droitsGnf", "favorablePossible", "peutDecider", "signataire", "signataireProfil" ]
+        "required" : [ "aDecider", "decisionAuteur", "decisionAuteurProfil", "decisionFavorable", "decisionMotif", "decisionRenduLe", "droitsGnf", "favorablePossible", "parDecret", "peutDecider", "signataire", "signataireProfil" ]
       },
       "EtatComplementsDto" : {
         "type" : "object",

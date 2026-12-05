@@ -21,6 +21,10 @@ import java.util.List;
  * étapes s'ajoutent avant la décision, « Avis des instances consultées » (Comité technique,
  * Commission nationale, Service juridique) et « Visa du Secrétaire général » (documents du Ministre
  * ou du Président) ; elles n'apparaissent pas pour les autres documents.
+ *
+ * <p>Titre attribué par décret présidentiel (US-02.12) : l'étape « Conseil des ministres » s'ajoute
+ * après le visa ; l'étape de la décision est celle du décret, et le document délivré est la notice
+ * d'enregistrement du titre (libellés des écrans).
  */
 public final class RegleSuivi {
 
@@ -34,6 +38,7 @@ public final class RegleSuivi {
     INSTRUCTION("instruction"),
     AVIS_INSTANCES("avis-instances"),
     VISA("visa"),
+    CONSEIL_MINISTRES("conseil-ministres"),
     DECISION("decision"),
     PAIEMENT_DROITS("paiement-droits"),
     SIGNE("signe");
@@ -96,16 +101,31 @@ public final class RegleSuivi {
    *     ensuite
    * @param instancesLe dernier avis d'instance enregistré, {@code null} s'il n'y en a pas
    * @param visaLe transmission au signataire, {@code null} s'il n'y en a pas
+   * @param decretRequis titre attribué par décret présidentiel (V55) ; {@code etapeEnCours} vaut
+   *     alors {@code conseil-ministres} puis {@code decret} après la transmission
+   * @param conseilLe délibération du Conseil des ministres enregistrée, {@code null} sinon
    */
   public record Circuit(
       boolean instancesRequises,
       boolean visaRequis,
       String etapeEnCours,
       Instant instancesLe,
-      Instant visaLe) {
+      Instant visaLe,
+      boolean decretRequis,
+      Instant conseilLe) {
 
     /** Document sans avis d'instance ni parapheur. */
     public static final Circuit AUCUN = new Circuit(false, false, null, null, null);
+
+    /** Circuit d'un document qui n'est pas attribué par décret présidentiel. */
+    public Circuit(
+        boolean instancesRequises,
+        boolean visaRequis,
+        String etapeEnCours,
+        Instant instancesLe,
+        Instant visaLe) {
+      this(instancesRequises, visaRequis, etapeEnCours, instancesLe, visaLe, false, null);
+    }
   }
 
   /**
@@ -180,7 +200,8 @@ public final class RegleSuivi {
       Etape e = etapes[i];
       // Étapes du décret : seulement si la fiche du dépôt les demande (US-02.13).
       if ((e == Etape.AVIS_INSTANCES && !s.circuit().instancesRequises())
-          || (e == Etape.VISA && !s.circuit().visaRequis())) {
+          || (e == Etape.VISA && !s.circuit().visaRequis())
+          || (e == Etape.CONSEIL_MINISTRES && !s.circuit().decretRequis())) {
         continue;
       }
       boolean sansObjet =
@@ -266,6 +287,9 @@ public final class RegleSuivi {
     if (c.visaRequis() && ("visa".equals(c.etapeEnCours()) || "renvoi".equals(c.etapeEnCours()))) {
       return Etape.VISA.ordinal();
     }
+    if (c.decretRequis() && "conseil-ministres".equals(c.etapeEnCours())) {
+      return Etape.CONSEIL_MINISTRES.ordinal();
+    }
     return Etape.DECISION.ordinal();
   }
 
@@ -296,6 +320,7 @@ public final class RegleSuivi {
       case INSTRUCTION -> d.avisRendus();
       case AVIS_INSTANCES -> s.circuit().instancesLe();
       case VISA -> s.circuit().visaLe();
+      case CONSEIL_MINISTRES -> s.circuit().conseilLe();
       case DECISION -> d.decision();
       case PAIEMENT_DROITS -> d.droitsPayes();
       case SIGNE -> d.delivre();

@@ -21,7 +21,10 @@ import java.util.Set;
  *   <li>Secrétaire général (droit « viser ») : transmettre au signataire ou renvoyer les dossiers
  *       au parapheur (US-02.13) ;
  *   <li>signataire (droit « signer », profil interne) : décider puis signer, seulement pour les
- *       documents dont son profil est le signataire au catalogue (D4).
+ *       documents dont son profil est le signataire au catalogue (D4) ;
+ *   <li>agent qui instruit et dont le profil porte un signataire présidentiel (CPDM pour le
+ *       Président de la République) : enregistrer la délibération du Conseil des ministres, puis le
+ *       décret, puis délivrer la notice d'enregistrement du titre (US-02.12).
  * </ul>
  *
  * Un profil sans action (responsable fiscal, administrateur…) n'a rien « à traiter ».
@@ -38,6 +41,21 @@ public final class RegleATraiter {
    */
   public static List<GroupeATraiter> groupesPour(
       boolean interne, Set<String> permissions, boolean rendDesAvis, boolean serviceInstructeur) {
+    return groupesPour(interne, permissions, rendDesAvis, serviceInstructeur, false);
+  }
+
+  /**
+   * Groupes « à traiter » du profil, dans l'ordre d'affichage.
+   *
+   * @param portePresidentiel le profil porte un signataire dont les titres sont attribués par
+   *     décret présidentiel (catalogue, V55)
+   */
+  public static List<GroupeATraiter> groupesPour(
+      boolean interne,
+      Set<String> permissions,
+      boolean rendDesAvis,
+      boolean serviceInstructeur,
+      boolean portePresidentiel) {
     List<GroupeATraiter> groupes = new ArrayList<>();
     if (!interne && permissions.contains("DEPOSER")) {
       groupes.addAll(
@@ -50,6 +68,11 @@ public final class RegleATraiter {
         groupes.add(GroupeATraiter.AVIS_INSTANCES);
       }
       groupes.add(GroupeATraiter.SANS_REPONSE);
+      if (portePresidentiel) {
+        groupes.addAll(
+            List.of(
+                GroupeATraiter.CONSEIL_MINISTRES, GroupeATraiter.DECRET, GroupeATraiter.NOTICE));
+      }
     }
     if (interne && permissions.contains("VISER")) {
       groupes.add(GroupeATraiter.AU_PARAPHEUR);

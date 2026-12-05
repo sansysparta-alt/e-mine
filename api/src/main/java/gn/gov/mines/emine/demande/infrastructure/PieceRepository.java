@@ -107,6 +107,22 @@ public class PieceRepository {
         .fetchOptional(PieceRepository::piece);
   }
 
+  /**
+   * Copie du décret présidentiel d'une demande dont la notice est délivrée (US-02.12, V56) :
+   * visible des agents et du titulaire seulement (RLS).
+   */
+  public Optional<Piece> lireCopieDecret(long demandeId) {
+    return dsl.selectFrom(PIECE_JOINTE)
+        .where(
+            PIECE_JOINTE.ID.eq(
+                gn.gov.mines.emine.shared.jooq.Routines.fnCopieDecretRemise(
+                    org.jooq.impl.DSL.val(demandeId))))
+        .and(PIECE_JOINTE.DEMANDE_ID.eq(demandeId))
+        .and(PIECE_JOINTE.INTERNE.isTrue())
+        .and(PIECE_JOINTE.DELETED_AT.isNull())
+        .fetchOptional(PieceRepository::piece);
+  }
+
   /** Justificatif d'un virement de la demande (US-04.7), visible selon la RLS. */
   public Optional<Piece> lireJustificatif(long demandeId, long pieceId) {
     return dsl.selectFrom(PIECE_JOINTE)

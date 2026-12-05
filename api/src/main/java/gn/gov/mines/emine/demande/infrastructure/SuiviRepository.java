@@ -81,6 +81,11 @@ public class SuiviRepository {
         DSL.field(
             "(SELECT c.transmise_le FROM fn_circuit_instances({0}) c)",
             SQLDataType.INSTANT, DEMANDE.ID);
+    // Titre attribué par décret (US-02.12) : délibération du Conseil des ministres enregistrée.
+    Field<Instant> conseilLe =
+        DSL.field(
+            "(SELECT c.conseil_le FROM fn_actes_presidentiels_suivi({0}) c)",
+            SQLDataType.INSTANT, DEMANDE.ID);
     Field<StatutDemande> origine =
         DSL.field(
             DSL.select(COMPLEMENT.STATUT_ORIGINE)
@@ -105,6 +110,8 @@ public class SuiviRepository {
             origine,
             DemandeRepository.INSTANCES_REQUISES,
             DemandeRepository.VISA_REQUIS,
+            DemandeRepository.DECRET_REQUIS_CHAMP,
+            conseilLe,
             DemandeRepository.CIRCUIT_EN_COURS,
             instancesLe,
             visaLe)
@@ -140,7 +147,9 @@ public class SuiviRepository {
                           Boolean.TRUE.equals(r.get(DemandeRepository.VISA_REQUIS)),
                           r.get(DemandeRepository.CIRCUIT_EN_COURS),
                           r.get(instancesLe),
-                          r.get(visaLe))));
+                          r.get(visaLe),
+                          Boolean.TRUE.equals(r.get(DemandeRepository.DECRET_REQUIS_CHAMP)),
+                          r.get(conseilLe))));
             });
   }
 

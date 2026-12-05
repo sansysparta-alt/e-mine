@@ -72,6 +72,13 @@ public class GenerateurDocumentPdf {
                 .valideJusquAu()
                 .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
     contexte.setVariable(
+        "decretDate",
+        document.decretDate() == null
+            ? null
+            : document
+                .decretDate()
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+    contexte.setVariable(
         "qr",
         "data:image/png;base64,"
             + Base64.getEncoder()
