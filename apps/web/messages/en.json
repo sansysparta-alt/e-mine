@@ -260,7 +260,8 @@
     "menu": {
       "accueil": "Home",
       "catalogue": "Catalogue",
-      "verifier": "Verify a document"
+      "verifier": "Verify a document",
+      "actes": "Published acts"
     },
     "pied": {
       "mentions": "Legal notice",
@@ -478,6 +479,41 @@
         "titre": "Planned improvements",
         "texte": "A full audit will be carried out before the service goes live; this statement will then be updated with the audit date."
       }
+    }
+  },
+  "actesPublies": {
+    "titre": "Published acts",
+    "presentation": "Notices of the titles and authorisations signed by the Ministry. The signed document is not published: its authenticity is checked with its code.",
+    "legende": "Published acts",
+    "colonnes": {
+      "acte": "Act",
+      "societe": "Holder company",
+      "substance": "Substance",
+      "prefecture": "Prefecture",
+      "date": "Date"
+    },
+    "verifier": "Verify",
+    "actions": "Actions",
+    "nonPrecise": "Not specified",
+    "vide": {
+      "titre": "No act is published yet.",
+      "conseil": "Notices appear here once a title or an authorisation is issued."
+    },
+    "indisponible": {
+      "titre": "Published acts are temporarily unavailable.",
+      "conseil": "Please try again in a few minutes."
+    },
+    "element": "act",
+    "elements": "acts",
+    "pagination": {
+      "zone": "Pagination",
+      "afficher": "Show",
+      "parPage": "per page",
+      "resume": "{debut}–{fin} of {total} {elements}",
+      "precedente": "Prev.",
+      "suivante": "Next",
+      "page": "Page {numero}",
+      "pageSur": "Page {numero} of {total}"
     }
   }
 }

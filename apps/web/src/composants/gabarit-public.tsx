@@ -65,6 +65,7 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
               liens={[
                 { href: "/", libelle: t("menu.accueil") },
                 { href: "/catalogue", libelle: t("menu.catalogue") },
+                { href: "/actes-publies", libelle: t("menu.actes") },
                 { href: "/verifier", libelle: t("menu.verifier") },
               ]}
             />
@@ -91,6 +92,9 @@ export async function GabaritPublic({ children }: { children: ReactNode }) {
           <ColonnePied id="pied-services" titre={t("pied.services")}>
             <li>
               <LienPied href="/catalogue">{t("pied.catalogue")}</LienPied>
+            </li>
+            <li>
+              <LienPied href="/actes-publies">{t("menu.actes")}</LienPied>
             </li>
             <li>
               <LienPied href="/verifier">{t("menu.verifier")}</LienPied>

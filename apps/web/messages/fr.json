@@ -260,7 +260,8 @@
     "menu": {
       "accueil": "Accueil",
       "catalogue": "Catalogue",
-      "verifier": "Vérifier un document"
+      "verifier": "Vérifier un document",
+      "actes": "Actes publiés"
     },
     "pied": {
       "mentions": "Mentions légales",
@@ -478,6 +479,41 @@
         "titre": "Améliorations prévues",
         "texte": "Un audit complet sera mené avant la mise en service ; cette déclaration sera alors mise à jour, avec la date de l’audit."
       }
+    }
+  },
+  "actesPublies": {
+    "titre": "Actes publiés",
+    "presentation": "Notices des titres et autorisations signés par le Ministère. Le document signé n’est pas publié : son authenticité se vérifie avec son code.",
+    "legende": "Actes publiés",
+    "colonnes": {
+      "acte": "Acte",
+      "societe": "Société titulaire",
+      "substance": "Substance",
+      "prefecture": "Préfecture",
+      "date": "Date"
+    },
+    "verifier": "Vérifier",
+    "actions": "Actions",
+    "nonPrecise": "Non précisée",
+    "vide": {
+      "titre": "Aucun acte n’est publié pour le moment.",
+      "conseil": "Les notices apparaissent ici dès la délivrance d’un titre ou d’une autorisation."
+    },
+    "indisponible": {
+      "titre": "Les actes publiés sont momentanément indisponibles.",
+      "conseil": "Réessayez dans quelques minutes."
+    },
+    "element": "acte",
+    "elements": "actes",
+    "pagination": {
+      "zone": "Pagination",
+      "afficher": "Afficher",
+      "parPage": "par page",
+      "resume": "{debut}–{fin} sur {total} {elements}",
+      "precedente": "Préc.",
+      "suivante": "Suiv.",
+      "page": "Page {numero}",
+      "pageSur": "Page {numero} sur {total}"
     }
   }
 }
