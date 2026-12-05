@@ -13,7 +13,7 @@ import { FilePen } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { sigleFiche } from "@/composants/catalogue/sigle-fiche";
 import { DecisionVersion } from "@/composants/catalogue/decision-version";
@@ -56,6 +56,7 @@ export default async function FicheDocument(props: Props) {
 }
 
 async function ContenuFicheDocument({ params, searchParams }: Props) {
+  const langue = await getLocale();
   const { code } = await params;
   const { resultat, proposee } = await searchParams;
   if (!/^[A-Z]{3}$/.test(code)) notFound();
@@ -126,7 +127,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
               })()}
               <span>
                 {t("fiche.proposition.proposee", {
-                  date: formaterDate(proposition.proposeeLe),
+                  date: formaterDate(proposition.proposeeLe, langue),
                   nom: proposition.proposeePar ?? "",
                 })}
               </span>
@@ -154,7 +155,9 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
               legende={t("fiche.proposition.legende")}
             />
             <p className="font-semibold">
-              {t("fiche.proposition.dateEffet", { date: formaterDate(proposition.dateEffet) })}
+              {t("fiche.proposition.dateEffet", {
+                date: formaterDate(proposition.dateEffet, langue),
+              })}
             </p>
             {action !== "AUCUNE" ? (
               <DecisionVersion
@@ -184,7 +187,9 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <BadgeStatut ton="info">{t("statuts.programmee")}</BadgeStatut>
               <span className="font-semibold">
-                {t("fiche.programmee.dateEffet", { date: formaterDate(programmee.dateEffet) })}
+                {t("fiche.programmee.dateEffet", {
+                  date: formaterDate(programmee.dateEffet, langue),
+                })}
               </span>
             </div>
             <p className="text-sm text-texte-doux">
@@ -226,7 +231,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
                 <p className="text-sm text-texte-doux">
                   {h.proposeePar
                     ? t("fiche.proposition.proposee", {
-                        date: formaterDate(h.proposeeLe),
+                        date: formaterDate(h.proposeeLe, langue),
                         nom: h.proposeePar,
                       })
                     : null}

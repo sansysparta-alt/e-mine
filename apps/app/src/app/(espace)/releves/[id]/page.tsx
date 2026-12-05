@@ -14,7 +14,7 @@ import {
 import { CircleAlert, CircleCheck, ListChecks } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { TableauLignesReleve } from "@/composants/releve/tableaux-releve";
@@ -46,6 +46,7 @@ export default async function DetailReleve(props: Props) {
 }
 
 async function ContenuDetailReleve({ params, searchParams }: Props) {
+  const langue = await getLocale();
   const [{ id }, p] = await Promise.all([params, searchParams]);
   if (!/^\d{1,18}$/.test(id)) notFound();
   const moi = await chargerMoi();
@@ -73,9 +74,11 @@ async function ContenuDetailReleve({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage
-        titre={t("titre", { date: formaterDate(releve.dateReleve) })}
+        titre={t("titre", { date: formaterDate(releve.dateReleve, langue) })}
         description={t("description", { banque: releve.banque, fichier: releve.nomFichier })}
-        retour={<FilArianeApp rubrique="releves" courante={formaterDate(releve.dateReleve)} />}
+        retour={
+          <FilArianeApp rubrique="releves" courante={formaterDate(releve.dateReleve, langue)} />
+        }
       />
       {p.importe === "1" ? (
         <Alerte
@@ -90,7 +93,7 @@ async function ContenuDetailReleve({ params, searchParams }: Props) {
           libelle={t("lignes")}
           periode={t("periode")}
           valeur={releve.lignes}
-          precision={t("credits", { montant: formaterGnf(releve.totalCreditsGnf) })}
+          precision={t("credits", { montant: formaterGnf(releve.totalCreditsGnf, langue) })}
           icone={ListChecks}
           href={adresse()}
         />

@@ -189,6 +189,7 @@ export function VueTableauDeBord({
   signataire = true,
   indisponible = false,
 }: VueTableauDeBordProps) {
+  const langue = useLocale();
   const t = useTranslations("tableauDeBord");
   const aCeJour = t("periodes.aCeJour");
   const nombreGroupe = (cle: string) => groupes.find((g) => g.cle === cle)?.nombre ?? 0;
@@ -545,7 +546,7 @@ export function VueTableauDeBord({
                   indicateurs.delaiMoyenJours == null
                     ? t("pilotage.delaiAucun")
                     : t("pilotage.delaiValeur", {
-                        jours: formaterNombre(indicateurs.delaiMoyenJours, "fr", 1),
+                        jours: formaterNombre(indicateurs.delaiMoyenJours, langue, 1),
                       })
                 }
                 precision={t("pilotage.delaiPrecision")}
@@ -555,7 +556,7 @@ export function VueTableauDeBord({
               <CarteChiffre
                 libelle={t("pilotage.encaissements")}
                 periode={t(`periodes.${periode}`)}
-                valeur={formaterGnf(indicateurs.encaissementsGnf)}
+                valeur={formaterGnf(indicateurs.encaissementsGnf, langue)}
                 precision={t("pilotage.encaissementsPrecision")}
                 icone={Banknote}
                 href="#repartition"
@@ -688,10 +689,10 @@ function CeQueJeDoisFaire({
                 {complementDe && montantGnf != null
                   ? t("explicationComplement", {
                       reference: complementDe,
-                      montant: formaterGnf(montantGnf),
+                      montant: formaterGnf(montantGnf, langue),
                     })
                   : montantGnf != null
-                    ? t(`explication.${action}`, { montant: formaterGnf(montantGnf) })
+                    ? t(`explication.${action}`, { montant: formaterGnf(montantGnf, langue) })
                     : t(`explicationSansMontant.${action}`)}
               </span>
               {paiementRejete ? (

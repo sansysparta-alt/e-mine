@@ -1,4 +1,4 @@
-import { Alerte } from "@emine/ui";
+import { ADRESSE_ASSISTANCE, Alerte } from "@emine/ui";
 import { getTranslations } from "next-intl/server";
 
 /**
@@ -26,7 +26,9 @@ export async function PageTexte({
           <h2 id={`rubrique-${r}`} className="text-xl">
             {t(`rubriques.${r}.titre`)}
           </h2>
-          <p className="text-texte-doux">{avecCourriels(t(`rubriques.${r}.texte`))}</p>
+          <p className="text-texte-doux">
+            {avecCourriels(t(`rubriques.${r}.texte`, { adresse: ADRESSE_ASSISTANCE }))}
+          </p>
         </section>
       ))}
     </main>

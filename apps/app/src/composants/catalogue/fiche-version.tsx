@@ -13,6 +13,7 @@ import { Fragment } from "react";
  * (un code n'est jamais affiché seul, charte T6).
  */
 function useValeur() {
+  const langue = useLocale();
   const t = useTranslations("catalogue.fiche");
   const tCategories = useTranslations("catalogue.categories");
   const tRegistres = useTranslations("catalogue.registres");
@@ -26,7 +27,7 @@ function useValeur() {
     if (champ === "serviceRegistre") return tRegistres.has(valeur) ? tRegistres(valeur) : valeur;
     if (champ === "delaiJours") return t("jours", { n: Number(valeur) });
     if (champ === "dureeValiditeMois") return t("mois", { n: Number(valeur) });
-    if (CHAMPS_MONTANT.includes(champ)) return formaterGnf(Number(valeur));
+    if (CHAMPS_MONTANT.includes(champ)) return formaterGnf(Number(valeur), langue);
     return valeur;
   };
 }
@@ -202,7 +203,7 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
             t("sections.tarifs"),
             <>
               {montants.map(({ m, montant }) => (
-                <Fragment key={m}>{ligne(m, formaterGnf(montant))}</Fragment>
+                <Fragment key={m}>{ligne(m, formaterGnf(montant, langue))}</Fragment>
               ))}
             </>,
           )
@@ -213,6 +214,7 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
 
 /** Tarifs approuvés dont la date d'effet n'est pas encore arrivée (US-02.3). */
 export function TarifsAVenir({ tarifs }: { tarifs: TarifAVenirDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("catalogue.fiche");
   if (!tarifs.length) return null;
   return (
@@ -221,8 +223,8 @@ export function TarifsAVenir({ tarifs }: { tarifs: TarifAVenirDto[] }) {
         <li key={`${x.objet}-${x.dateEffet}`}>
           {t("tarifsAVenir.ligne", {
             objet: t(`objets.${x.objet}`),
-            montant: formaterGnf(x.montantGnf),
-            date: formaterDate(x.dateEffet),
+            montant: formaterGnf(x.montantGnf, langue),
+            date: formaterDate(x.dateEffet, langue),
           })}
         </li>
       ))}
@@ -238,20 +240,26 @@ export function LigneDecision({
   version: VersionDto;
   court?: boolean;
 }) {
+  const langue = useLocale();
   const t = useTranslations("catalogue.fiche");
   if (court && version.decideeLe) {
-    return <>{t("publieeLe", { date: formaterDate(version.decideeLe) })}</>;
+    return <>{t("publieeLe", { date: formaterDate(version.decideeLe, langue) })}</>;
   }
   if (!version.proposeePar || !version.decideeLe) {
     // Version publiée par une reprise du catalogue (V26, V44 : décret D/2014/012) : sa date et son
     // motif ; seule la version de l'installation (V18) est la « version initiale ».
     if (version.decideeLe && version.motif && !version.motif.startsWith("Catalogue initial")) {
       return (
-        <>{t("versionReprise", { date: formaterDate(version.decideeLe), motif: version.motif })}</>
+        <>
+          {t("versionReprise", {
+            date: formaterDate(version.decideeLe, langue),
+            motif: version.motif,
+          })}
+        </>
       );
     }
     return version.decideeLe ? (
-      <>{t("versionInitialeDatee", { date: formaterDate(version.decideeLe) })}</>
+      <>{t("versionInitialeDatee", { date: formaterDate(version.decideeLe, langue) })}</>
     ) : (
       <>{t("versionInitiale")}</>
     );
@@ -259,7 +267,7 @@ export function LigneDecision({
   return (
     <>
       {t(`decision.${version.statut}`, {
-        date: formaterDate(version.decideeLe),
+        date: formaterDate(version.decideeLe, langue),
         nom: version.decideePar ?? "",
       })}
     </>

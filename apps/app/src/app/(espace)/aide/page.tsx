@@ -1,4 +1,4 @@
-import { Carte, EnTetePage } from "@emine/ui";
+import { ADRESSE_ASSISTANCE, Carte, EnTetePage } from "@emine/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -49,10 +49,10 @@ export default async function Aide() {
             <dt className="font-semibold text-navy">{t("contact.email")}</dt>
             <dd>
               <a
-                href="mailto:assistance@e-mine.test"
+                href={`mailto:${ADRESSE_ASSISTANCE}`}
                 className="text-royal underline-offset-4 hover:underline"
               >
-                assistance@e-mine.test
+                {ADRESSE_ASSISTANCE}
               </a>
             </dd>
           </div>

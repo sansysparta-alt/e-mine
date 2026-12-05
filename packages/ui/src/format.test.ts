@@ -14,6 +14,18 @@ import {
 const ESPACES = new RegExp(`[${String.fromCharCode(0xa0)}${String.fromCharCode(0x202f)}]`, "g");
 const n = (s: string) => s.replace(ESPACES, " ");
 
+describe("formats selon la langue (L-36)", () => {
+  it("anglais : séparateur de milliers virgule, « at » entre date et heure", () => {
+    expect(n(formaterGnf(5_000_000, "en"))).toBe("5,000,000 GNF");
+    expect(formaterDateHeure("2026-11-20T10:30:00Z", "en")).toBe("20/11/2026 at 10:30");
+  });
+
+  it("français : espaces entre milliers, « à » entre date et heure", () => {
+    expect(n(formaterGnf(5_000_000, "fr"))).toBe("5 000 000 GNF");
+    expect(formaterDateHeure("2026-11-20T10:30:00Z", "fr")).toBe("20/11/2026 à 10:30");
+  });
+});
+
 describe("formats français du socle", () => {
   it("nombres avec virgule décimale", () => {
     expect(formaterNombre(125.5)).toBe("125,5");

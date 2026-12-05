@@ -10,7 +10,7 @@ import {
   TableauDonnees,
 } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { deciderRemboursement } from "@/serveur/actions-remboursements";
 import { ActionsRemboursement, actionsRemboursement } from "./actions-remboursement";
 import { type ProfilRemboursement, presentationStatutRemboursement } from "./statut";
@@ -32,6 +32,7 @@ export function TableauRemboursements({
   remboursements: RemboursementDto[];
   profil: ProfilRemboursement;
 }) {
+  const langue = useLocale();
   const t = useTranslations("remboursements");
   const tCommun = useTranslations("commun");
   return (
@@ -53,8 +54,11 @@ export function TableauRemboursements({
               <span className="text-sm text-texte-doux">
                 {/* Lot 6-bis : qui a proposé, et quand. */}
                 {r.demandePar
-                  ? t("proposeLePar", { date: formaterDate(r.demandeLe), auteur: r.demandePar })
-                  : t("demandeLe", { date: formaterDate(r.demandeLe) })}
+                  ? t("proposeLePar", {
+                      date: formaterDate(r.demandeLe, langue),
+                      auteur: r.demandePar,
+                    })
+                  : t("demandeLe", { date: formaterDate(r.demandeLe, langue) })}
               </span>
             </span>
           ),
@@ -92,7 +96,7 @@ export function TableauRemboursements({
           alignement: "droite",
           rendu: (r) => (
             <span className="font-semibold whitespace-nowrap tabular-nums">
-              {formaterGnf(r.montantGnf)}
+              {formaterGnf(r.montantGnf, langue)}
             </span>
           ),
         },

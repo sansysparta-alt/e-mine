@@ -26,6 +26,7 @@ type Props = { params: Promise<{ id: string }> };
  * avant / après (toutes les valeurs pour une création), en clair ; secrets masqués par l'API.
  */
 export default async function EntreeJournal({ params }: Props) {
+  const langue = await getLocale();
   const { id } = await params;
   if (!/^\d{1,18}$/.test(id)) notFound();
   const moi = await chargerMoi();
@@ -51,6 +52,7 @@ export default async function EntreeJournal({ params }: Props) {
     statutsPaiement: tStatutPaiement,
     oui: t("oui"),
     non: t("non"),
+    langue,
     valeurs: tValeurs,
     jours: (n: number) => tValeurs("jours", { n }),
   };
@@ -62,7 +64,7 @@ export default async function EntreeJournal({ params }: Props) {
     <div className="flex flex-col gap-6">
       <EnTetePage
         titre={t("entree.titre", { operation: t(`operations.${entree.operation}`), table })}
-        description={formaterDateHeure(entree.date)}
+        description={formaterDateHeure(entree.date, langue)}
         retour={
           <FilArianeApp
             rubrique="journalAudit"

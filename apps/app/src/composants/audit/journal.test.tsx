@@ -15,6 +15,7 @@ const traductions = {
   statutsPaiement: traduire(fr.statutsPaiement),
   oui: "Oui",
   non: "Non",
+  langue: "fr",
 };
 
 describe("journal d'audit : valeurs lisibles (US-11.7)", () => {

@@ -446,7 +446,7 @@
   },
   "introuvable": {
     "titreOnglet": "Page introuvable",
-    "titre": "Cette page n’existe pas",
+    "titre": "Cette page est introuvable",
     "description": "L’adresse est peut-être incomplète, ou la page a été déplacée. Vérifiez l’adresse, ou repartez de l’accueil.",
     "accueil": "Revenir à l’accueil",
     "catalogue": "Consulter le catalogue",
@@ -473,7 +473,7 @@
       },
       "signaler": {
         "titre": "Signaler une difficulté",
-        "texte": "Si vous ne parvenez pas à utiliser une page ou un service, écrivez à assistance@e‑mine.test : nous vous répondrons et vous proposerons une autre façon d’accéder au service."
+        "texte": "Si vous ne parvenez pas à utiliser une page ou un service, écrivez à {adresse} : nous vous répondrons et vous proposerons une autre façon d’accéder au service."
       },
       "amelioration": {
         "titre": "Améliorations prévues",
@@ -510,8 +510,8 @@
       "afficher": "Afficher",
       "parPage": "par page",
       "resume": "{debut}–{fin} sur {total} {elements}",
-      "precedente": "Préc.",
-      "suivante": "Suiv.",
+      "precedente": "Précédent",
+      "suivante": "Suivant",
       "page": "Page {numero}",
       "pageSur": "Page {numero} sur {total}"
     }

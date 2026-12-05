@@ -14,7 +14,7 @@ import {
   avecReferences,
 } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { chargerAssociables, deciderEcart } from "@/serveur/actions-encaissements";
 import { DecisionsEcart } from "./decision-ecart";
 
@@ -36,6 +36,7 @@ export function lienElement(e: ElementAVerifierDto): string {
  * : la décision lui revient), la demande concernée et les décisions possibles données par l'API.
  */
 export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("aVerifier");
   const tNature = useTranslations("aVerifier.natures");
   const tDates = useTranslations("dates");
@@ -57,7 +58,7 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
                 {e.type === "ligne" ? avecReferences(e.libelle) : t("paiementEnLigne")}
               </span>
               <span className="text-sm text-texte-doux">
-                {t("operationDu", { date: formaterDate(e.dateOperation) })}
+                {t("operationDu", { date: formaterDate(e.dateOperation, langue) })}
                 {" · "}
                 {tDates("attente", { jours: joursCalendairesDepuis(e.signaleLe) })}
               </span>
@@ -71,11 +72,11 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
           rendu: (e) => (
             <span className="flex flex-col items-end">
               <span className="font-semibold whitespace-nowrap tabular-nums">
-                {formaterGnfSigne(e.montantGnf, e.sens === "D")}
+                {formaterGnfSigne(e.montantGnf, e.sens === "D", langue)}
               </span>
               {e.montantAttenduGnf != null && e.nature !== "doublon" && e.nature !== "tardif" ? (
                 <span className="text-sm text-texte-doux">
-                  {t("attendu", { montant: formaterGnf(e.montantAttenduGnf) })}
+                  {t("attendu", { montant: formaterGnf(e.montantAttenduGnf, langue) })}
                 </span>
               ) : null}
             </span>
@@ -88,7 +89,7 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
             <span className="flex flex-col items-start gap-1">
               <BadgeStatut ton="avertissement">{t("badge")}</BadgeStatut>
               <span className="text-sm text-texte-doux">
-                {tNature(e.nature, { ecart: formaterGnf(Math.abs(e.ecartGnf ?? 0)) })}
+                {tNature(e.nature, { ecart: formaterGnf(Math.abs(e.ecartGnf ?? 0), langue) })}
               </span>
             </span>
           ),

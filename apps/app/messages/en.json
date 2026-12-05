@@ -26,14 +26,14 @@
       "vide": "You have no requests yet.",
       "aide": "Your first request takes a few minutes: choose the document, attach your supporting documents, then pay the filing fee.",
       "nouvelle": "New request",
-      "toutes": "See all my requests ({nombre})",
+      "toutes": "View all my requests ({nombre})",
       "premiere": "Submit my first request"
     },
     "dossiers": {
       "titre": "Latest requests",
       "vide": "No files to process at the moment.",
       "aide": "Requests submitted by applicants will appear here.",
-      "toutes": "See all requests ({nombre})"
+      "toutes": "View all requests ({nombre})"
     },
     "erreurs": {
       "compteNonActive": {
@@ -54,7 +54,7 @@
       "delivrees": "Documents issued",
       "rejetees": "Rejected requests",
       "vues": {
-        "a-traiter": "To process",
+        "a-traiter": "To do",
         "attente-demandeur": "Awaiting the applicant",
         "en-cours": "In progress",
         "terminees": "Completed",
@@ -108,14 +108,14 @@
     "guichet": {
       "complements": "Awaited supplements",
       "complementsPrecision": "Documents requested from the applicant",
-      "frais": "Awaited fees",
+      "frais": "Fee pending",
       "fraisPrecision": "Submitted requests, fees not paid",
       "traites": "Processed today",
       "traitesPrecision": "Files whose status you changed",
       "retard": "Overdue",
       "retardPrecision": "Catalogue time limit exceeded, pauses deducted",
       "aExaminer": "To examine",
-      "aExaminerPrecision": "Fees paid, admissibility to decide",
+      "aExaminerPrecision": "Fee paid, admissibility to decide",
       "proches": "Close to the deadline",
       "prochesPrecision": "{pourcent}% of the catalogue time limit or less remaining ({min, plural, one {at least # day} other {at least # days}})",
       "retardPrecisionService": "Files of your department past the catalogue time limit",
@@ -126,7 +126,7 @@
       "retard": {
         "titre": "{nombre, plural, one {# file overdue} other {# files overdue}}",
         "texte": "Files in progress past the catalogue time limit, pauses deducted.",
-        "lien": "See overdue files",
+        "lien": "View overdue files",
         "aucun": "No overdue file as of today",
         "aucunTexte": "All files in progress are within the catalogue time limits."
       },
@@ -142,18 +142,18 @@
       "bloques": {
         "titre": "{nombre, plural, one {# blocked file} other {# blocked files}}",
         "texte": "Skipped at least 3 times at the same step by agents, as of today.",
-        "lien": "See blocked files"
+        "lien": "View blocked files"
       },
       "proches": {
         "titre": "{nombre, plural, one {# file close to its deadline} other {# files close to their deadline}}",
         "texte": "{pourcent}% of the catalogue time limit or less remains: handle them first.",
-        "lien": "See files close to the deadline"
+        "lien": "View files close to the deadline"
       },
       "dansLeDelai": "Issued on time",
       "dansLeDelaiValeur": "{taux}%",
       "dansLeDelaiPrecision": "{dans} of {total, plural, one {# document issued} other {# documents issued}}. Delays count files in progress.",
       "rejetees": "Rejected requests",
-      "rejeteesPrecision": "Refused in the period, with no effect on the on-time issue rate",
+      "rejeteesPrecision": "Rejected in the period, with no effect on the on-time issue rate",
       "dansLeDelaiAucun": "No document issued in the period",
       "enCours": "Requests in progress",
       "enCoursPrecision": "Files being processed at the Ministry"
@@ -214,12 +214,12 @@
     "remboursementsAValider": {
       "titre": "{nombre, plural, one {# refund to approve} other {# refunds to approve}}",
       "texte": "{nombre, plural, one {Proposed by the Tax officer: the order can only be requested from the Treasury after your approval.} other {Proposed by the Tax officer: the orders can only be requested from the Treasury after your approval.}}",
-      "lien": "{nombre, plural, one {See the refund to approve} other {See the refunds to approve}}"
+      "lien": "{nombre, plural, one {View the refund to approve} other {View the refunds to approve}}"
     },
     "signalementsADecider": {
       "titre": "{nombre, plural, one {# report to decide} other {# reports to decide}}",
       "texte": "{nombre, plural, one {The anti-fraud brigade has reported a document you signed. It remains valid until you decide to revoke it or close the report.} other {The anti-fraud brigade has reported documents you signed. They remain valid until you decide to revoke them or close the reports.}}",
-      "lien": "{nombre, plural, one {See the report} other {See the reports}}"
+      "lien": "{nombre, plural, one {View the report} other {View the reports}}"
     },
     "evolution": {
       "titre": "Last 12 months",
@@ -229,7 +229,7 @@
       "deposees": "Requests filed",
       "delivrees": "Documents issued",
       "mois": "Month",
-      "voirChiffres": "See the figures month by month",
+      "voirChiffres": "View the figures month by month",
       "vide": "No request, issue or payment in the last 12 months."
     },
     "delais": {
@@ -507,7 +507,7 @@
     "motifRejet": "Reason",
     "decision": "Decision",
     "panneauAction": "Action to take",
-    "documentDelivre": "Issued document",
+    "documentDelivre": "Document issued",
     "retourTravail": "Back to “To do”",
     "delai": "Catalogue time limit",
     "delaiValeur": "{jours, plural, one {# day} other {# days}}",
@@ -561,14 +561,14 @@
     "elements": "requests",
     "recherche": {
       "libelle": "Search a request",
-      "exemple": "No. or document (e.g. permit)",
+      "exemple": "Example: DEM-2026-000123",
       "bouton": "Search"
     },
     "plusDeFiltres": "More filters",
     "filtreDetail": "Filter by detailed status",
     "filtres": {
       "a-faire": "To do",
-      "a-traiter": "To process",
+      "a-traiter": "To do",
       "attente-demandeur": "Awaiting the applicant",
       "en-cours": "In progress",
       "brouillons": "Drafts",
@@ -601,8 +601,8 @@
       "enRetard": "Overdue (as of today)",
       "traiteParMoi": "Processed by you today",
       "periode": "Entered this status: {periode}",
-      "fraisNonPayes": "Fees not paid",
-      "fraisPayes": "Fees paid",
+      "fraisNonPayes": "Fee not paid",
+      "fraisPayes": "Fee paid",
       "document": "Document: {libelle}",
       "bloque": "Blocked (skipped 3 times at their step)",
       "procheDepassement": "Close to the deadline",
@@ -650,7 +650,7 @@
     "sections": {
       "principal": "Main",
       "demarches": "Procedures",
-      "instruction": "Processing",
+      "instruction": "Review",
       "administration": "Administration",
       "encaissements": "Collections",
       "controle": "Control"
@@ -701,7 +701,7 @@
     },
     "introuvable": {
       "titre": "This page cannot be found",
-      "description": "The address does not exist, or this page is reserved for another profile. Go back to your dashboard: the menu lists the pages open to your profile.",
+      "description": "The address may be incomplete, or the page has moved. Go back to your dashboard: the menu lists the pages of your space.",
       "retour": "Back to the dashboard"
     }
   },
@@ -710,7 +710,7 @@
     "afficher": "Show",
     "parPage": "per page",
     "resume": "{debut}–{fin} of {total} {elements}",
-    "precedente": "Prev.",
+    "precedente": "Previous",
     "suivante": "Next",
     "page": "Page {numero}",
     "pageSur": "Page {numero} of {total}"
@@ -1257,7 +1257,7 @@
     "description": "Every change recorded by the database, most recent first. The log can be neither changed nor erased.",
     "recherche": {
       "libelle": "Search the log",
-      "exemple": "Number, reference or email",
+      "exemple": "Example: DEM-2026-000123",
       "bouton": "Search"
     },
     "periode": {
@@ -1300,7 +1300,7 @@
       "type_document": "Catalogue document",
       "tarif": "Fee",
       "titre": "Mining title",
-      "document_delivre": "Issued document",
+      "document_delivre": "Document issued",
       "remboursement": "Refund",
       "version_document": "Catalogue version",
       "type_document_avis": "Required opinion",
@@ -1373,7 +1373,7 @@
       "attestation_gnf": "Single payment",
       "tarifs_date_effet": "Fees take effect on",
       "date_effet": "Effective date",
-      "valide_par": "Validated by",
+      "valide_par": "Approved by",
       "proposee_par": "Proposed by (no.)",
       "proposee_le": "Proposed on",
       "decidee_par": "Decided by (no.)",
@@ -1412,7 +1412,7 @@
     "systeme": "System",
     "systemeDetail": "System (TrésorPay notification, automatic task or migration)",
     "ouvrirDemande": "Open the request",
-    "voirDetail": "See details",
+    "voirDetail": "View details",
     "devient": "becomes",
     "autres": "{nombre, plural, one {Show 1 other change} other {Show the # other changes}}",
     "oui": "Yes",
@@ -1422,7 +1422,7 @@
     "vide": {
       "titre": "The log is empty",
       "filtre": "No entry matches these criteria",
-      "toutVoir": "See the whole log"
+      "toutVoir": "View the whole log"
     },
     "entree": {
       "titreOnglet": "Audit log entry",
@@ -1450,7 +1450,7 @@
         "a_valider": "To approve",
         "publiee": "Approved",
         "remplacee": "Superseded",
-        "refusee": "Refused",
+        "refusee": "Rejected",
         "retiree": "Withdrawn"
       }
     },
@@ -1534,7 +1534,7 @@
         "detailAutorite": "Repealed by: {autorite}",
         "alerteAbrogee": {
           "titre": "This notice has been repealed",
-          "texte": "A repeal decree has been recorded: the notice is no longer valid and its QR code check shows \"NOT VALID\".",
+          "texte": "A repeal decree has been recorded: the notice is no longer valid and its QR code check shows “NOT VALID”.",
           "visualiseur": "Notice repealed on {date}: it is no longer valid."
         }
       }
@@ -1603,7 +1603,7 @@
         "succes": "Report closed: the document remains valid.",
         "apercu": "Preview: the anti-fraud brigade will read this reason"
       },
-      "noticeParDecret": "Notice of a title granted by decree: it is not revoked in the platform. If the title must be withdrawn, the one-stop shop records the repeal decree on the file (\"Record the repeal decree\"); the report is then closed with a reason."
+      "noticeParDecret": "Notice of a title granted by decree: it is not revoked in the platform. If the title must be withdrawn, the one-stop shop records the repeal decree on the file (“Record the repeal decree”); the report is then closed with a reason."
     }
   },
   "travail": {
@@ -1631,7 +1631,7 @@
     "suivantOuvert": "Here is the next file: {numero}.",
     "recherche": {
       "libelle": "Search for a file",
-      "exemple": "Number or document",
+      "exemple": "Example: DEM-2026-000123",
       "bouton": "Search"
     },
     "aide": {
@@ -1717,7 +1717,7 @@
       "quitter": "Stop processing",
       "passerDialogue": {
         "titre": "Skip this file?",
-        "texte": "Briefly state why you are skipping it. The reason is visible to other agents; on the 3rd skip at this step, the file is flagged \"Blocked\" to decision-makers.",
+        "texte": "Briefly state why you are skipping it. The reason is visible to other agents; on the 3rd skip at this step, the file is flagged “Blocked” to decision-makers.",
         "motif": "Reason",
         "aide": "For example: illegible document, awaiting an opinion, applicant to call back.",
         "annuler": "Cancel",
@@ -1732,7 +1732,7 @@
       "titre": "{nombre, plural, one {Skip in batch processing (#)} other {Skips in batch processing (#)}}",
       "bloque": "Blocked file: skipped {nombre, plural, one {# time} other {# times}} at this step",
       "bloqueTexte": "Decision-makers see this file in their alerts. Process it or report the difficulty to your manager.",
-      "ligne": "{date} · {auteur} · step \"{etape}\"",
+      "ligne": "{date} · {auteur} · step “{etape}”",
       "passeNFois": "{nombre, plural, one {Skipped # time} other {Skipped # times}}",
       "bloqueCourt": "Blocked · skipped {nombre, plural, one {# time} other {# times}}"
     },
@@ -1765,7 +1765,7 @@
       "fraisAttendus": "Fee pending",
       "aExaminer": "To review",
       "auGuichet": "At the one-stop shop",
-      "complementAttendu": "Documents pending",
+      "complementAttendu": "Documents expected",
       "attenteDecision": "Awaiting decision",
       "instruction": "Under review",
       "droitsAttendus": "Duties pending",
@@ -1864,12 +1864,12 @@
       "toutLu": "You are all caught up",
       "toutLuDescription": "No unread notification. New ones will appear here and on the bell.",
       "descriptionAgent": "When a file awaits your action or a decision concerns you, a notification appears here and on the bell.",
-      "actionAgent": "See the files to process"
+      "actionAgent": "View the files to process"
     },
     "cloche": {
       "sansNonLues": "Notifications",
       "avecNonLues": "Notifications, {nombre, plural, =1 {1 unread} other {# unread}}",
-      "voirToutes": "See all notifications",
+      "voirToutes": "View all notifications",
       "erreur": "Notifications could not be loaded. Please try again in a moment."
     },
     "filtres": {
@@ -1891,15 +1891,15 @@
   "catalogue": {
     "titre": "Catalogue and fees",
     "description": {
-      "admin": "Records of the Ministry’s documents: required documents, target time, signatory and fees. Each change is proposed here, then validated by the Minister before it is published.",
-      "ministre": "Catalogue changes proposed by the administrator: validate or reject them. Nothing is published without your validation."
+      "admin": "Records of the Ministry’s documents: required documents, target time, signatory and fees. Each change is proposed here, then approved by the Minister before it is published.",
+      "ministre": "Catalogue changes proposed by the administrator: approve or reject them. Nothing is published without your approval."
     },
     "chiffres": {
       "periode": "To date",
       "documents": "Documents in the catalogue",
       "propositions": {
-        "admin": "Changes awaiting validation",
-        "ministre": "Changes to validate"
+        "admin": "Changes awaiting approval",
+        "ministre": "Changes to approve"
       },
       "inactifs": "Withdrawn from the catalogue"
     },
@@ -1911,8 +1911,8 @@
     "filtres": {
       "libelle": "Show",
       "TOUS": "All",
-      "A_VALIDER_admin": "Awaiting validation",
-      "A_VALIDER_ministre": "To validate",
+      "A_VALIDER_admin": "Awaiting approval",
+      "A_VALIDER_ministre": "To approve",
       "INACTIFS": "Withdrawn"
     },
     "colonnes": {
@@ -1928,8 +1928,8 @@
     "element": "document",
     "elements": "documents",
     "statuts": {
-      "aApprouver": "To validate",
-      "enAttenteMinistre": "Awaiting validation",
+      "aApprouver": "To approve",
+      "enAttenteMinistre": "Awaiting approval",
       "enVigueur": "Published",
       "refusee": "Rejected",
       "retiree": "Withdrawn",
@@ -1939,10 +1939,10 @@
     },
     "vide": {
       "recherche": "No document matches this search.",
-      "A_VALIDER_admin": "No change awaiting validation.",
-      "A_VALIDER_ministre": "No change to validate.",
+      "A_VALIDER_admin": "No change awaiting approval.",
+      "A_VALIDER_ministre": "No change to approve.",
       "INACTIFS": "No document withdrawn from the catalogue.",
-      "toutVoir": "See the whole catalogue"
+      "toutVoir": "View the whole catalogue"
     },
     "fiche": {
       "retour": "Catalogue and fees",
@@ -1957,8 +1957,8 @@
         "non": "No, withdrawn from the catalogue"
       },
       "decision": {
-        "publiee": "Validated on {date} by {nom}",
-        "remplacee": "Validated on {date} by {nom}",
+        "publiee": "Approved on {date} by {nom}",
+        "remplacee": "Approved on {date} by {nom}",
         "refusee": "Rejected on {date} by {nom}",
         "retiree": "Withdrawn on {date} by {nom}",
         "a_valider": "Pending"
@@ -1997,15 +1997,15 @@
         "attente": "Waiting for {n, plural, =0 {less than a day} one {# day} other {# days}}",
         "legende": "What the proposal changes",
         "aide": {
-          "ministre": "Check each change: after your validation, it applies from its effective date to requests filed afterwards. Pending requests keep the record in force when they were filed.",
-          "admin": "This change is awaiting the Minister’s validation. You can withdraw it until a decision is made."
+          "ministre": "Check each change: after your approval, it applies from its effective date to requests filed afterwards. Pending requests keep the record in force when they were filed.",
+          "admin": "This change is awaiting the Minister’s approval. You can withdraw it until a decision is made."
         },
-        "dateEffet": "Takes effect on {date} (at the earliest on the day of validation), fees included."
+        "dateEffet": "Takes effect on {date} (at the earliest on the day of approval), fees included."
       },
       "programmee": {
         "titre": "Version {numero} scheduled",
         "dateEffet": "Applies on {date}",
-        "aide": "Validated by the Minister: the record in force does not change before this date, then this one replaces it automatically. Requests already filed keep the record in force when they were filed."
+        "aide": "Approved by the Minister: the record in force does not change before this date, then this one replaces it automatically. Requests already filed keep the record in force when they were filed."
       },
       "inactif": {
         "titre": "Document withdrawn from the catalogue",
@@ -2021,10 +2021,10 @@
       },
       "resultat": {
         "titre": "Saved",
-        "approuver": "The change is validated: it applies from its effective date (right away if it is today’s); the action is recorded in the audit log.",
+        "approuver": "The change is approved: it applies from its effective date (right away if it is today’s); the action is recorded in the audit log.",
         "refuser": "The change is rejected; the administrator will see your reason.",
         "retirer": "The proposal is withdrawn. The record in force has not changed.",
-        "proposee": "The change (version {numero}) has been sent to the Minister for validation. Nothing changes before the decision."
+        "proposee": "The change (version {numero}) has been sent to the Minister for approval. Nothing changes before the decision."
       },
       "objets": {
         "FRAIS_DOSSIER": "Filing fee",
@@ -2032,7 +2032,7 @@
         "ATTESTATION": "Single payment"
       },
       "tarifsAVenir": {
-        "titre": "Validated upcoming fees",
+        "titre": "Approved upcoming fees",
         "ligne": "{objet}: {montant} from {date}"
       },
       "aide": {
@@ -2068,8 +2068,8 @@
       }
     },
     "decision": {
-      "approuver": "Validate",
-      "refuser": "Reject",
+      "approuver": "Approve the version",
+      "refuser": "Reject the version",
       "retirer": "Withdraw the proposal",
       "annuler": "Cancel",
       "motif": "Reason for rejection",
@@ -2078,7 +2078,7 @@
       "indisponible": "The service is temporarily unavailable. Please try again shortly.",
       "signataire": {
         "titre": "The signatory changes",
-        "texte": "Documents for requests filed after your validation will be decided and signed by the new signatory. Pending requests keep the signatory in force when they were filed."
+        "texte": "Documents for requests filed after your approval will be decided and signed by the new signatory. Pending requests keep the signatory in force when they were filed."
       },
       "desactivation": {
         "titre": "The document leaves the catalogue",
@@ -2086,10 +2086,10 @@
       },
       "confirmation": {
         "approuver": {
-          "titre": "Validate version {numero}?",
-          "texte": "The record will apply from its effective date, right away if it is today’s. The validation is recorded in your name.",
-          "bouton": "Confirm validation",
-          "titreObjet": "Validate version {numero} of {objet}?"
+          "titre": "Approve version {numero}?",
+          "texte": "The record will apply from its effective date, right away if it is today’s. The approval is recorded in your name.",
+          "bouton": "Confirm approval",
+          "titreObjet": "Approve version {numero} of {objet}?"
         },
         "refuser": {
           "titre": "Reject version {numero}?",
@@ -2101,7 +2101,7 @@
         "retirer": {
           "titre": "Withdraw version {numero}?",
           "texte": "The proposal will not be submitted to the Minister. You can propose another one.",
-          "bouton": "Withdraw",
+          "bouton": "Withdraw the version",
           "titreObjet": "Withdraw version {numero} of {objet}?"
         }
       }
@@ -2113,8 +2113,8 @@
       "obligatoire": "required",
       "facultatif": "optional",
       "circuit": {
-        "titre": "Minister’s validation",
-        "texte": "Your proposal will be submitted to the Minister. Nothing is published before validation; requests already filed keep the record in force when they were filed."
+        "titre": "Minister’s approval",
+        "texte": "Your proposal will be submitted to the Minister. Nothing is published before approval; requests already filed keep the record in force when they were filed."
       },
       "sections": {
         "document": "Document",
@@ -2124,7 +2124,7 @@
       },
       "aide": {
         "pieces": "One document per line, without commas (20 at most).",
-        "delai": "In calendar days (1 to 365), between fee payment and issuance. Applies to requests filed after validation.",
+        "delai": "In calendar days (1 to 365), between fee payment and issuance. Applies to requests filed after approval.",
         "signataire": "The person who decides and signs this document.",
         "avis": "Profiles that give a reasoned technical opinion before the decision, in this order.",
         "motif": "Explain the reason for the change to the Minister (at least 10 characters).",
@@ -2139,11 +2139,11 @@
       "actif": "This document can be requested (in the catalogue)",
       "signataireChange": {
         "titre": "Change of signatory",
-        "texte": "It affects the legal value of issued documents: the Minister will see it highlighted before validating."
+        "texte": "It affects the legal value of issued documents: the Minister will see it highlighted before approving."
       },
       "desactivation": {
         "titre": "Withdrawal from the catalogue",
-        "texte": "After validation, the document can no longer be requested. Requests already filed will be completed. A reason is required."
+        "texte": "After approval, the document can no longer be requested. Requests already filed will be completed. A reason is required."
       },
       "erreurs": {
         "libelleFr": "Enter a name of 3 to 150 characters.",
@@ -2215,7 +2215,7 @@
     "etape": "Step {n} of {total}",
     "modifier": "Propose a change",
     "enVigueur": "Process in force (version {n})",
-    "delaiAide": "Target times of the family’s documents, set on their record and validated by the Minister.",
+    "delaiAide": "Target times of the family’s documents, set on their record and approved by the Minister.",
     "affichage": "This process informs applicants and staff. A file is processed according to its document’s record (required opinions, signatory).",
     "historique": "Version history",
     "actuelle": "in force",
@@ -2506,7 +2506,7 @@
     "chargement": "Searching…",
     "erreur": "The file search failed. Please try again in a moment.",
     "brouillon": "Draft",
-    "voirTous": "{nombre, plural, one {See the file found} other {See the # files found}}",
+    "voirTous": "{nombre, plural, one {View the file found} other {View the # files found}}",
     "aucun": {
       "titre": "No results for “{texte}”",
       "conseil": "Check the spelling, or type part of the number (for example 000009) or the document name."
@@ -2537,7 +2537,7 @@
       },
       "suivre": {
         "question": "How do I know where my request stands?",
-        "reponse": "The request page shows each step completed and what is expected from you. You are informed by notification, e‑mail and SMS at each step; the bell at the top of the screen shows the latest notifications."
+        "reponse": "The request page shows each step completed and what is expected from you. You are notified at each step; the most important notifications also reach you by email or text message. The bell at the top of the screen shows the latest notifications."
       },
       "document": {
         "question": "Where do I find my signed document?",
@@ -2577,8 +2577,8 @@
     "titre": "Legal notice",
     "description": "Service publisher, hosting, personal data and accessibility.",
     "demonstration": {
-      "titre": "Demonstration version",
-      "texte": "This text is provisional: it will be finalised by the Ministry before going live. The data shown is fictitious."
+      "titre": "Provisional text",
+      "texte": "This text is provisional: it must be approved by the Ministry’s Legal Department before going live."
     },
     "editeur": {
       "titre": "Publisher",
@@ -2646,7 +2646,7 @@
     "operations": {
       "titre": "Latest operations",
       "vide": "No operation recorded yet.",
-      "voirTout": "See the audit log",
+      "voirTout": "View the audit log",
       "systeme": "System",
       "nature": {
         "I": "Creation · {objet}",
@@ -2677,7 +2677,7 @@
       },
       "recherche": {
         "libelle": "Search for an account",
-        "exemple": "Name, e‑mail or organisation",
+        "exemple": "Example: a.camara@e-mine.test",
         "bouton": "Search"
       },
       "colonnes": {
@@ -2708,7 +2708,7 @@
         "filtre": "No account matches these criteria.",
         "recherche": "No account matches “{texte}”",
         "conseil": "Check the spelling, or type part of the name, e‑mail or organisation. Accents and capitals do not matter.",
-        "effacer": "See all accounts"
+        "effacer": "View all accounts"
       }
     }
   },
@@ -2723,7 +2723,7 @@
     },
     "recherche": {
       "libelle": "Search for a payment",
-      "exemple": "Reference, receipt or request",
+      "exemple": "Example: PAY-2026-000123",
       "bouton": "Search"
     },
     "filtres": {
@@ -2741,7 +2741,7 @@
     "aucunResultat": {
       "titre": "No payment matches these criteria",
       "conseil": "Change the search, purpose or period, or show all your payments.",
-      "effacer": "See all payments"
+      "effacer": "View all payments"
     },
     "actions": {
       "telechargerRecu": "Download the receipt",
@@ -2772,7 +2772,7 @@
     "motif": "Reason: {motif}",
     "recherche": {
       "libelle": "Search for a document",
-      "exemple": "No. or document (e.g. permit)",
+      "exemple": "Example: PESI-2026-0001",
       "bouton": "Search"
     },
     "filtres": {
@@ -2785,7 +2785,7 @@
       "titre": "No document matches “{texte}”",
       "conseil": "Check the spelling, or type part of the document or request number. Accents and capital letters do not matter.",
       "filtre": "No document in this filter",
-      "effacer": "See all documents"
+      "effacer": "View all documents"
     },
     "telechargement": {
       "libelle": "Download",
@@ -2879,7 +2879,7 @@
       "titre": "Refunds",
       "enCours": "{numero} · requested on {date}: being processed by the finance department.",
       "effectue": "{numero} · refunded on {date} by the Treasury (order {ordre}).",
-      "refuse": "{numero} · refused. Reason: {motif}"
+      "refuse": "{numero} · rejected. Reason: {motif}"
     },
     "complementDe": "Top-up of payment",
     "dejaRecu": "Already received",
@@ -2904,17 +2904,17 @@
       "enVigueur": "In force",
       "programmee": "Scheduled",
       "remplacee": "Superseded",
-      "refusee": "Refused",
+      "refusee": "Rejected",
       "retiree": "Withdrawn"
     },
     "version": "Version {n}",
     "proposee": "Proposed on {date} by {nom}",
     "decision": {
       "validee": "approved on {date} by {nom}",
-      "refusee": "refused on {date} by {nom}",
+      "refusee": "rejected on {date} by {nom}",
       "retiree": "withdrawn on {date} by {nom}",
       "valideeSansNom": "approved on {date}",
-      "refuseeSansNom": "refused on {date}",
+      "refuseeSansNom": "rejected on {date}",
       "retireeSansNom": "withdrawn on {date}",
       "initiale": "Initial version, when the platform was installed"
     },
@@ -2922,7 +2922,7 @@
     "dateEffet": "Will apply to requests submitted from {date}. Requests in progress keep their version.",
     "proposition": {
       "titre": "Proposal {n} to approve",
-      "aideMinistre": "Review the proposal, then approve or refuse it. Nothing changes before your decision.",
+      "aideMinistre": "Review the proposal, then approve or reject it. Nothing changes before your decision.",
       "aideAdmin": "The Minister must approve it. You can withdraw it until the Minister decides.",
       "motif": "Reason for the change",
       "titreObjet": "{objet} · proposal {n} to approve"
@@ -2942,18 +2942,18 @@
     "resultat": {
       "titre": "Saved",
       "approuver": "Version approved: it applies from its effective date to requests submitted afterwards.",
-      "refuser": "Proposal refused: the version in force does not change.",
+      "refuser": "Proposal rejected: the version in force does not change.",
       "retirer": "Proposal withdrawn: the version in force does not change.",
       "proposee": "Proposal {n} sent to the Minister. It will apply after approval, from the chosen effective date."
     },
     "circuit": "Any change is proposed by the administrator, approved by the Minister, then applied from its effective date. Everything is recorded in the audit log.",
     "etiquettes": {
       "motif": "Reason:",
-      "motifRefus": "Reason for refusal:"
+      "motifRefus": "Reason for rejection:"
     },
     "resultatRegle": {
       "approuver": "{regle}: the approved version will apply from its effective date to requests submitted afterwards.",
-      "refuser": "{regle}: proposal refused. The rule in force does not change.",
+      "refuser": "{regle}: proposal rejected. The rule in force does not change.",
       "retirer": "{regle}: proposal withdrawn. The rule in force does not change.",
       "proposee": "{regle}: proposal {n} sent to the Minister. It will apply after approval, from the chosen effective date."
     },
@@ -3003,7 +3003,7 @@
     "import": {
       "titre": "Import a statement",
       "fichier": "Bank statement (CSV)",
-      "aideFichier": "CSV format of the contract: date_operation;libelle;montant_gnf;sens. 2 MB maximum.",
+      "aideFichier": "CSV file, one transaction per line, four columns separated by semicolons: date, bank description (with the payment reference), amount in GNF, direction (C for a credit, D for a debit). Example: 26/11/2026;VIR SARL HORIZON PAY-2026-000123;5 000 000;C. The first line holds the titles: date_operation;libelle;montant_gnf;sens. 2 MB maximum.",
       "banque": "Bank",
       "aideBanque": "Optional: the bank of the transfer account by default.",
       "date": "Statement date",
@@ -3134,13 +3134,13 @@
         "bouton": "Approve the payment",
         "titre": "Approve this payment?",
         "effet": "The payment is confirmed: the receipt is issued and the request continues. Any excess can be refunded.",
-        "confirmer": "Approve the payment"
+        "confirmer": "Confirm approval"
       },
       "REJETER": {
-        "bouton": "Reject",
+        "bouton": "Reject the payment",
         "titre": "Reject this payment?",
         "effet": "The payment is rejected and the applicant is informed with your reason: they will have to pay again.",
-        "confirmer": "Reject the payment"
+        "confirmer": "Confirm rejection"
       },
       "ASSOCIER": {
         "bouton": "Match",
@@ -3190,7 +3190,7 @@
   "remboursements": {
     "titre": "Refunds",
     "description": {
-      "directeur": "Approve or refuse each refund proposed by the tax officer. Once approved, the tax officer records the order issued by the Treasury: the money is returned outside the platform and the applicant is notified.",
+      "directeur": "Approve or reject each refund proposed by the tax officer. Once approved, the tax officer records the order issued by the Treasury: the money is returned outside the platform and the applicant is notified.",
       "fiscal": "The refunds you propose are approved by the Director. Once approved, record the reference of the order issued by the Treasury: the money is returned outside the platform and the applicant is notified."
     },
     "element": "refund",
@@ -3198,7 +3198,7 @@
     "aucun": "No refund for this filter.",
     "demandeLe": "Requested on {date}",
     "ordreDu": "Treasury order: {ordre}",
-    "motifRefus": "Reason for refusal: {motif}",
+    "motifRefus": "Reason for rejection: {motif}",
     "vide": {
       "titre": "No refunds",
       "description": {
@@ -3213,13 +3213,13 @@
         "demande": "To approve",
         "valide": "Treasury order pending",
         "execute": "Refunded",
-        "refuse": "Refused"
+        "refuse": "Rejected"
       },
       "fiscal": {
         "demande": "Awaiting the Director",
         "valide": "Order to record",
         "execute": "Refunded",
-        "refuse": "Refused"
+        "refuse": "Rejected"
       }
     },
     "colonnes": {
@@ -3241,7 +3241,7 @@
       "ordreAEnregistrer": "Order to record",
       "enCours": "Refund in progress",
       "rembourse": "Refunded",
-      "refuse": "Refused",
+      "refuse": "Rejected",
       "attenteDirecteur": "Awaiting the Director",
       "ordreAttendu": "Treasury order pending",
       "proposeParVous": "Proposed by you"
@@ -3250,22 +3250,22 @@
       "annuler": "Cancel",
       "enCours": "Saving…",
       "erreur": "The action could not be saved",
-      "motif": "Reason for refusal",
+      "motif": "Reason for rejection",
       "motifAide": "Kept in the log and visible to the applicant.",
       "ordre": "Refund order reference",
       "ordreAide": "Reference given by the Treasury for this refund.",
       "ordreObligatoire": "Enter the reference of the Treasury refund order.",
       "valider": {
-        "bouton": "Approve",
+        "bouton": "Approve the refund",
         "titre": "Approve refund {numero}?",
         "effet": "The refund of {montant} to {beneficiaire} will be approved: the tax officer can then request the order from the Treasury.",
-        "confirmer": "Approve the refund"
+        "confirmer": "Confirm approval"
       },
       "refuser": {
-        "bouton": "Refuse",
-        "titre": "Refuse refund {numero}?",
+        "bouton": "Reject the refund",
+        "titre": "Reject refund {numero}?",
         "effet": "The refund of {montant} will not take place. The reason is kept in the log.",
-        "confirmer": "Refuse the refund"
+        "confirmer": "Confirm rejection"
       },
       "executer": {
         "bouton": "Record the order",
@@ -3340,7 +3340,7 @@
       "FORMATION": "the training"
     },
     "ligne": "Payment {reference} rejected: {motif}",
-    "refuse": "Refund {numero} was refused: {motif}"
+    "refuse": "Refund {numero} was rejected: {motif}"
   },
   "signalements": {
     "titre": "Reports",
@@ -3391,7 +3391,7 @@
     "titreFiche": "Document check",
     "titreDocument": "Document {numero}",
     "descriptionFiche": "Check the document. If in doubt, report it to its signatory: only they can decide to cancel it.",
-    "document": "Issued document",
+    "document": "Document issued",
     "valide": "Valid",
     "revoque": "Cancelled",
     "controler": "Check",
@@ -3406,7 +3406,7 @@
     },
     "recherche": {
       "libelle": "Document number, request number or QR link",
-      "exemple": "Example: PRE-2026-0003",
+      "exemple": "Example: PESI-2026-0001",
       "bouton": "Search"
     },
     "rechercheCarte": {
@@ -3456,8 +3456,8 @@
   },
   "exports": {
     "libelle": "Export the list",
-    "csv": "Export to CSV",
-    "pdf": "Export to PDF",
+    "csv": "Export as CSV",
+    "pdf": "Export as PDF",
     "enCours": "Preparing…",
     "echec": "The export could not be prepared. Try again in a moment.",
     "colonnes": {
@@ -3501,7 +3501,7 @@
     },
     "natures": {
       "depot": "Filing",
-      "acte": "Issued document",
+      "acte": "Document issued",
       "copie": "Copy received"
     },
     "colonnes": {
@@ -3628,7 +3628,7 @@
     },
     "actionnaires": {
       "titre": "Shareholders",
-      "aide": "Required for a semi-industrial mining permit (100% Guinean capital).",
+      "aide": "Required for a semi-industrial mining licence (100% Guinean capital).",
       "nom": "Shareholder’s name",
       "nationalite": "Nationality",
       "part": "Share (%)",
@@ -3714,7 +3714,7 @@
         "effet": "The investor will be able to file requests in this company’s name."
       },
       "refuser": {
-        "bouton": "Reject",
+        "bouton": "Reject the organisation",
         "titre": "Reject {nom}",
         "confirmer": "Confirm rejection",
         "effet": "The investor will have to correct their declaration or documents. They will read your reason."

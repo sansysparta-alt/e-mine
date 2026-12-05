@@ -10,7 +10,7 @@ import {
   TableauDonnees,
 } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { ATTENTE_LONGUE_JOURS } from "@/composants/demande/date-attente";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
@@ -24,6 +24,7 @@ const LienNext: ComposantLien = ({ href, children, ...props }) => (
  * ouvre le dossier. Un seul badge par ligne (orange : action attendue de la CPDM).
  */
 export function TableauOrganisations({ lignes }: { lignes: LigneOrganisationDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("organisation.liste");
   return (
     <TableauDonnees
@@ -50,7 +51,7 @@ export function TableauOrganisations({ lignes }: { lignes: LigneOrganisationDto[
             const jours = joursCalendairesDepuis(l.declareeLe);
             return (
               <span className="flex flex-col">
-                <span>{t("declareeLe", { date: formaterDate(l.declareeLe) })}</span>
+                <span>{t("declareeLe", { date: formaterDate(l.declareeLe, langue) })}</span>
                 <span
                   className={
                     jours >= ATTENTE_LONGUE_JOURS

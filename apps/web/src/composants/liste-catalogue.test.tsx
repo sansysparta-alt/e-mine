@@ -224,10 +224,10 @@ describe("recherche dans le catalogue (lot 7)", () => {
 });
 
 describe("pages de texte : adresse électronique cliquable (lot 7)", () => {
-  it("l'adresse devient un lien mailto, trait d'union insécable remis en « - »", async () => {
+  it("l'adresse devient un lien mailto", async () => {
     const { avecCourriels } = await import("./page-texte");
-    render(<p>{avecCourriels("Écrivez à assistance@e‑mine.test : réponse rapide.")}</p>);
-    const lien = screen.getByRole("link", { name: "assistance@e‑mine.test" });
+    render(<p>{avecCourriels("Écrivez à assistance@e-mine.test : réponse rapide.")}</p>);
+    const lien = screen.getByRole("link", { name: "assistance@e-mine.test" });
     expect(lien).toHaveAttribute("href", "mailto:assistance@e-mine.test");
     expect(screen.getByText(/réponse rapide/)).toBeInTheDocument();
   });

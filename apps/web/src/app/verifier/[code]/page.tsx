@@ -4,7 +4,7 @@ import { ShieldCheck, ShieldX } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { libelleSignataire } from "@/composants/signataires";
 import { extraireCode } from "@/composants/verification";
 import { VerifierFichier } from "@/composants/verifier-fichier";
@@ -101,6 +101,7 @@ const STATUTS = {
 } as const;
 
 async function Resultat({ verification: v }: { verification: VerificationDto }) {
+  const langue = await getLocale();
   const t = await getTranslations("verification");
   const statut = STATUTS[v.statut as keyof typeof STATUTS] ?? STATUTS.NON_VALIDE;
   const authentique = v.statut === "AUTHENTIQUE";
@@ -122,13 +123,13 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
           </h2>
           <p className="mt-1">
             {v.statut === "EXPIRE" && v.valableJusquAu
-              ? t("expire.texte", { date: formaterDate(v.valableJusquAu) })
+              ? t("expire.texte", { date: formaterDate(v.valableJusquAu, langue) })
               : authentique && v.valableJusquAu
-                ? t("authentique.texteDate", { date: formaterDate(v.valableJusquAu) })
+                ? t("authentique.texteDate", { date: formaterDate(v.valableJusquAu, langue) })
                 : abroge
                   ? t("nonValide.texteAbrogation", {
                       numero: v.abrogationNumero ?? "",
-                      date: formaterDate(v.abrogationDate ?? ""),
+                      date: formaterDate(v.abrogationDate ?? "", langue),
                     })
                   : t(`${statut.cle}.texte`)}
           </p>
@@ -144,10 +145,12 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
           <dt className="font-semibold">{t("details.numero")}</dt>
           <dd className="font-semibold">{v.numero}</dd>
           <dt className="font-semibold">{t("details.delivreLe")}</dt>
-          <dd>{formaterDateHeure(v.delivreLe)}</dd>
+          <dd>{formaterDateHeure(v.delivreLe, langue)}</dd>
           <dt className="font-semibold">{t("details.valableJusquAu")}</dt>
           <dd>
-            {v.valableJusquAu ? formaterDate(v.valableJusquAu) : t("details.dureeAConfirmer")}
+            {v.valableJusquAu
+              ? formaterDate(v.valableJusquAu, langue)
+              : t("details.dureeAConfirmer")}
           </dd>
           {notice ? (
             <>
@@ -155,7 +158,7 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
               <dd>
                 {t("details.decretValeur", {
                   numero: v.decretNumero ?? "",
-                  date: formaterDate(v.decretDate ?? ""),
+                  date: formaterDate(v.decretDate ?? "", langue),
                 })}
               </dd>
             </>
@@ -166,7 +169,7 @@ async function Resultat({ verification: v }: { verification: VerificationDto }) 
               <dd>
                 {t("details.decretValeur", {
                   numero: v.abrogationNumero ?? "",
-                  date: formaterDate(v.abrogationDate ?? ""),
+                  date: formaterDate(v.abrogationDate ?? "", langue),
                 })}
               </dd>
             </>

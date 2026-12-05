@@ -1,7 +1,7 @@
 import type { EtapeSuiviDto } from "@emine/api-client";
 import { cn, formaterDate } from "@emine/ui";
 import { Check, Minus, X } from "@emine/ui/icones";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import type { CSSProperties } from "react";
 
 export type FriseSuiviProps = {
@@ -31,6 +31,7 @@ export function FriseSuivi({
   paiementUnique = false,
   precisions = {},
 }: FriseSuiviProps) {
+  const langue = useLocale();
   const t = useTranslations("suivi");
   if (etapes.length === 0) return null;
   // US-02.12 : titre attribué par décret présidentiel. La décision est le décret, le document
@@ -114,9 +115,9 @@ export function FriseSuivi({
                 )}
               >
                 {e.etat === "faite" && e.date
-                  ? t("etats.faiteLe", { date: formaterDate(e.date) })
+                  ? t("etats.faiteLe", { date: formaterDate(e.date, langue) })
                   : e.etat === "rejetee" && e.date
-                    ? t("etats.rejeteeLe", { date: formaterDate(e.date) })
+                    ? t("etats.rejeteeLe", { date: formaterDate(e.date, langue) })
                     : attendDemandeur
                       ? t(interne ? "etats.attenteDemandeur" : "etats.aVous")
                       : e.etat === "en-cours" && e.enVerification

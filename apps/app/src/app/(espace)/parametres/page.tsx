@@ -11,7 +11,7 @@ import { FilePen } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { DecisionVersion } from "@/composants/catalogue/decision-version";
 import {
   CarteProposition,
@@ -65,6 +65,7 @@ export default async function Parametres(props: Props) {
 }
 
 async function ContenuParametres({ searchParams }: Props) {
+  const langue = await getLocale();
   const moi = await chargerMoi();
   const admin = moi.permissions.includes("PARAMETRER");
   if (!moi.interne || (!admin && !moi.permissions.includes("VALIDER_CATALOGUE"))) notFound();
@@ -149,7 +150,7 @@ async function ContenuParametres({ searchParams }: Props) {
           nature="info"
           titre={tGouvernance("programmee.titre", {
             n: programmee.version,
-            date: formaterDate(programmee.dateEffet),
+            date: formaterDate(programmee.dateEffet, langue),
           })}
         >
           {tGouvernance("programmee.texte", { actuelle: enVigueur?.version ?? "" })}
@@ -219,7 +220,7 @@ async function ContenuParametres({ searchParams }: Props) {
             nature="info"
             titre={tGouvernance("programmee.titre", {
               n: rembProgrammee.version,
-              date: formaterDate(rembProgrammee.dateEffet),
+              date: formaterDate(rembProgrammee.dateEffet, langue),
             })}
           >
             {tGouvernance("programmee.texte", { actuelle: rembEnVigueur?.version ?? "" })}

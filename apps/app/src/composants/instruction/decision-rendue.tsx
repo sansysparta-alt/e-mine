@@ -1,6 +1,6 @@
 import type { EtatDecisionDto } from "@emine/api-client";
 import { BadgeStatut, formaterDateHeure } from "@emine/ui";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 /**
  * Décision rendue (US-05.4), montrée au demandeur et aux agents : sens (badge au code couleur
@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
  * date, signataire du catalogue) dans « Décret » ; jamais « Favorable · Par <agent> ».
  */
 export function DecisionRendue({ etat }: { etat: EtatDecisionDto }) {
+  const langue = useLocale();
   const t = useTranslations("instruction.decision.rendue");
   if (etat.decisionFavorable == null || !etat.decisionRenduLe) return null;
   const favorable = etat.decisionFavorable;
@@ -24,7 +25,7 @@ export function DecisionRendue({ etat }: { etat: EtatDecisionDto }) {
         </BadgeStatut>
       </dd>
       <dt className="font-semibold">{decret ? t("decret.le") : t("le")}</dt>
-      <dd>{formaterDateHeure(etat.decisionRenduLe)}</dd>
+      <dd>{formaterDateHeure(etat.decisionRenduLe, langue)}</dd>
       <dt className="font-semibold">{decret ? t("decret.par") : t("par")}</dt>
       <dd>
         {etat.decisionAuteur}

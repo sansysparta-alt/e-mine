@@ -5,7 +5,7 @@ import { avecReferences, cn, formaterDateHeure } from "@emine/ui";
 import { Bell } from "@emine/ui/icones";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { adresseOuverture } from "./liste-notifications";
 import { useActualisation } from "../actualisation";
@@ -32,6 +32,7 @@ type Panneau =
  * referme le panneau (Échap rend le focus à la cloche).
  */
 export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
+  const langue = useLocale();
   const t = useTranslations("notifications");
   const chemin = usePathname();
   const [nonLues, setNonLues] = useState(initial);
@@ -173,7 +174,7 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
                           {avecReferences(n.titre)}
                         </span>
                         <span className="text-sm text-texte-doux">
-                          {formaterDateHeure(n.creeLe)}
+                          {formaterDateHeure(n.creeLe, langue)}
                         </span>
                       </span>
                     </Link>
