@@ -11,7 +11,7 @@ import { RotateCcw } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { AttenteConfirmation } from "@/composants/paiement/attente-confirmation";
 import { BadgeStatutPaiement } from "@/composants/paiement/badge-statut-paiement";
 import { LienRecu } from "@/composants/paiement/lien-recu";
@@ -50,6 +50,7 @@ export default async function RetourPaiement(props: Props) {
 }
 
 async function ContenuRetourPaiement({ params, searchParams }: Props) {
+  const langue = await getLocale();
   const [{ id }, { reference }] = await Promise.all([params, searchParams]);
   if (!/^\d{1,18}$/.test(id) || !reference || !REFERENCE.test(reference)) notFound();
   const chemin = `/demandes/${id}/paiement/retour?reference=${reference}`;
@@ -115,7 +116,7 @@ async function ContenuRetourPaiement({ params, searchParams }: Props) {
           <dt className="font-semibold">{t("reference")}</dt>
           <dd className="tabular-nums">{paiement.reference}</dd>
           <dt className="font-semibold">{t("montant")}</dt>
-          <dd className="tabular-nums">{formaterGnf(paiement.montantGnf)}</dd>
+          <dd className="tabular-nums">{formaterGnf(paiement.montantGnf, langue)}</dd>
           <dt className="font-semibold">{t("moyen")}</dt>
           <dd>{paiement.moyen === "TRESORPAY" ? "TrésorPay" : t("virement")}</dd>
           {paiement.datePaiement ? (

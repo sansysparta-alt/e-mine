@@ -4,7 +4,7 @@ import type { EtatAvisDto, ResultatAvisDto } from "@emine/api-client";
 import { Alerte, Bouton, cn, formaterDate } from "@emine/ui";
 import { CircleCheck, CircleX, Clock, Save } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { libelleProfil } from "../referentiels";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
@@ -18,6 +18,7 @@ import { actualiser } from "@/composants/actualisation";
  * seul badge par ligne de liste, ici il s'agit d'un détail de fiche).
  */
 export function ListeAvis({ avis }: { avis: EtatAvisDto }) {
+  const langue = useLocale();
   const t = useTranslations("instruction.avis");
   const tReferentiels = useTranslations("referentiels");
   return (
@@ -47,7 +48,7 @@ export function ListeAvis({ avis }: { avis: EtatAvisDto }) {
                 <p className="pl-7 text-sm text-texte-doux">
                   {t("par", {
                     auteur: a.auteur ?? "",
-                    date: a.renduLe ? formaterDate(a.renduLe) : "",
+                    date: a.renduLe ? formaterDate(a.renduLe, langue) : "",
                   })}
                 </p>
                 <p className="pl-7 whitespace-pre-line">{a.motif}</p>

@@ -3,7 +3,7 @@
 import type { PieceDto } from "@emine/api-client";
 import { Alerte, BadgeStatut, cn, type DocumentAffiche, formaterTaille } from "@emine/ui";
 import { Eye, FileText, FileUp, Loader2, RefreshCw, Trash2 } from "@emine/ui/icones";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { type DragEvent, useEffect, useId, useRef, useState } from "react";
 import { documentDePiece, useVisualiseurDocument } from "../documents/visualiseur";
 
@@ -223,6 +223,7 @@ function LignePiece({
   surRetrait,
   surConsultation,
 }: LignePieceProps) {
+  const langue = useLocale();
   const t = useTranslations("demande.pieces");
   const id = useId();
   const champ = useRef<HTMLInputElement>(null);
@@ -390,7 +391,7 @@ function LignePiece({
                 }
               >
                 <span className="font-semibold break-all">{p.nomFichier}</span>
-                <span className="text-texte-doux"> · {formaterTaille(p.tailleOctets)}</span>
+                <span className="text-texte-doux"> · {formaterTaille(p.tailleOctets, langue)}</span>
               </span>
               <span className="flex items-center">
                 <button

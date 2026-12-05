@@ -2,7 +2,7 @@ import { ErreurApi, lireOrganisation } from "@emine/api-client";
 import { Alerte, BadgeStatut, Carte, EnTetePage, formaterDate } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { DecisionOrganisation } from "@/composants/organisation/decision-organisation";
 import { FicheOrganisation } from "@/composants/organisation/fiche-organisation";
@@ -32,6 +32,7 @@ export default async function DossierOrganisation(props: Props) {
 }
 
 async function ContenuDossier({ params }: Props) {
+  const langue = await getLocale();
   const { id: brut } = await params;
   if (!/^\d{1,18}$/.test(brut)) notFound();
   const id = Number(brut);
@@ -56,7 +57,7 @@ async function ContenuDossier({ params }: Props) {
         titre={o.raisonSociale}
         description={
           o.statutVerification === "verifiee" && o.verifieeLe
-            ? t("etat.verifiee", { date: formaterDate(o.verifieeLe) })
+            ? t("etat.verifiee", { date: formaterDate(o.verifieeLe, langue) })
             : t("dossier.description")
         }
         actions={<BadgeStatut ton={p.ton}>{t(`statuts.${p.cle}`)}</BadgeStatut>}

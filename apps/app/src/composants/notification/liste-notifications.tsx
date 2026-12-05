@@ -12,7 +12,7 @@ import {
 } from "@emine/ui";
 import { CreditCard, FilePlus2 } from "@emine/ui/icones";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { cibleNotification } from "./cible";
 
 /**
@@ -48,12 +48,13 @@ export type JourNotification = { cle: string; notifications: NotificationDto[] }
 /** Regroupe des notifications (déjà triées, des plus récentes aux plus anciennes) par jour. */
 export function parJour(
   notifications: NotificationDto[],
+  langue: string,
   maintenant = new Date(),
 ): JourNotification[] {
   const jours: JourNotification[] = [];
   for (const n of notifications) {
     const ecart = joursCalendairesDepuis(n.creeLe, maintenant);
-    const cle = ecart === 0 ? "aujourdhui" : ecart === 1 ? "hier" : formaterDate(n.creeLe);
+    const cle = ecart === 0 ? "aujourdhui" : ecart === 1 ? "hier" : formaterDate(n.creeLe, langue);
     const dernier = jours.at(-1);
     if (dernier?.cle === cle) dernier.notifications.push(n);
     else jours.push({ cle, notifications: [n] });
@@ -79,10 +80,11 @@ export function ListeNotifications({
   /** Date de référence (tests). */
   maintenant?: Date;
 }) {
+  const langue = useLocale();
   const t = useTranslations("notifications");
   return (
     <div className="flex flex-col gap-6">
-      {parJour(notifications, maintenant).map((jour) => (
+      {parJour(notifications, langue, maintenant).map((jour) => (
         <section
           key={jour.cle}
           aria-labelledby={`jour-${jour.cle}`}
@@ -93,6 +95,7 @@ export function ListeNotifications({
             {jour.cle === "aujourdhui" || jour.cle === "hier"
               ? `${jour.cle === "hier" ? t("jours.hier") : t("jours.aujourdhui")} · ${formaterDate(
                   jour.notifications[0]?.creeLe ?? "",
+                  langue,
                 )}`
               : jour.cle}
           </h2>
@@ -138,7 +141,7 @@ export function ListeNotifications({
                       <div className="flex flex-wrap items-center gap-3">
                         {n.action === "payer-droits" && n.montantGnf != null ? (
                           <span className="font-semibold text-navy tabular-nums">
-                            {t("montantDroits", { montant: formaterGnf(n.montantGnf) })}
+                            {t("montantDroits", { montant: formaterGnf(n.montantGnf, langue) })}
                           </span>
                         ) : null}
                         <Link
@@ -167,7 +170,7 @@ export function ListeNotifications({
                     ) : null}
                   </div>
                   <p className="shrink-0 text-sm whitespace-nowrap text-texte-doux">
-                    {formaterHeure(n.creeLe)}
+                    {formaterHeure(n.creeLe, langue)}
                   </p>
                 </div>
               </li>

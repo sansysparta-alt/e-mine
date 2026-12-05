@@ -64,6 +64,7 @@ export function DocumentDelivre({
   document: DocumentDelivreDto;
   actions?: ReactNode;
 }) {
+  const langue = useLocale();
   const t = useTranslations("delivrance.document");
   const tReferentiels = useTranslations("referentiels");
   const { ouvrir, visualiseur } = useVisualiseurDocument();
@@ -96,7 +97,7 @@ export function DocumentDelivre({
         {revoqueLe ? (
           <>
             <dt className="font-semibold">{notice ? t("notice.abrogeeLe") : t("revoqueLe")}</dt>
-            <dd>{formaterDateHeure(revoqueLe)}</dd>
+            <dd>{formaterDateHeure(revoqueLe, langue)}</dd>
           </>
         ) : null}
         {autorite ? (
@@ -112,7 +113,7 @@ export function DocumentDelivre({
           </>
         ) : null}
         <dt className="font-semibold">{t("delivreLe")}</dt>
-        <dd>{formaterDateHeure(document.delivreLe)}</dd>
+        <dd>{formaterDateHeure(document.delivreLe, langue)}</dd>
         <dt className="font-semibold">{notice ? t("notice.scellePar") : t("signePar")}</dt>
         <dd>
           {notice ? t("notice.cachet") : libelleSignataire(document.signataire, tReferentiels)}
@@ -140,7 +141,7 @@ export function DocumentDelivre({
                   ? undefined
                   : revoqueLe
                     ? t(notice ? "notice.alerteAbrogee.visualiseur" : "alerteRevoque.visualiseur", {
-                        date: formaterDate(revoqueLe),
+                        date: formaterDate(revoqueLe, langue),
                       })
                     : notice
                       ? t("notice.alerteAbrogee.titre")

@@ -16,7 +16,7 @@ import {
 import { Flag, Search } from "@emine/ui/icones";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { presentationSignalement } from "../delivrance/presentation-signalement";
 import { PaginationListe } from "../liste/pagination-liste";
 import { optionsApi } from "@/serveur/donnees";
@@ -45,6 +45,7 @@ export async function VueBrigade({
   page: number;
   taille?: string;
 }) {
+  const langue = await getLocale();
   const t = await getTranslations("controleDocuments");
   const tStatuts = await getTranslations("delivrance.signalements.statuts");
   const resultat = await listerMesSignalements(
@@ -79,7 +80,7 @@ export async function VueBrigade({
     {
       cle: "signale",
       entete: t("signalements.colonnes.signaleLe"),
-      rendu: (s) => formaterDate(s.signaleLe),
+      rendu: (s) => formaterDate(s.signaleLe, langue),
     },
     {
       cle: "motif",

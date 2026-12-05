@@ -2,7 +2,7 @@ import type { IndicateursEncaissementsDto } from "@emine/api-client";
 import { Bouton, CarteChiffre, formaterDate, formaterGnf, GrilleChiffres } from "@emine/ui";
 import { Banknote, FileSpreadsheet, ReceiptText, SearchCheck, Undo2 } from "@emine/ui/icones";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 /**
  * Tableau de bord du Responsable fiscal (US-04.11) : ce qu'il doit faire à ce jour (à vérifier,
@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
  * liste qui donne le même nombre ; chiffres calculés par l'API.
  */
 export function VueFiscal({ indicateurs: i }: { indicateurs: IndicateursEncaissementsDto }) {
+  const langue = useLocale();
   const t = useTranslations("tableauDeBord.fiscal");
   const tPeriodes = useTranslations("tableauDeBord.periodes");
   const aCeJour = tPeriodes("aCeJour");
@@ -46,8 +47,11 @@ export function VueFiscal({ indicateurs: i }: { indicateurs: IndicateursEncaisse
           />
           <CarteChiffre
             libelle={t("recettesMois")}
-            periode={t("ceMois", { du: formaterDate(i.debutMois), au: formaterDate(i.finMois) })}
-            valeur={formaterGnf(i.mois.soldeGnf)}
+            periode={t("ceMois", {
+              du: formaterDate(i.debutMois, langue),
+              au: formaterDate(i.finMois, langue),
+            })}
+            valeur={formaterGnf(i.mois.soldeGnf, langue)}
             precision={t("recettesMoisPrecision", { nombre: i.mois.nombre })}
             icone={Banknote}
             href={`/journal-encaissements?du=${i.debutMois}&au=${i.finMois}`}

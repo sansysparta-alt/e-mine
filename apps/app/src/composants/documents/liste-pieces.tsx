@@ -9,7 +9,7 @@ import {
   formaterTaille,
 } from "@emine/ui";
 import { Eye } from "@emine/ui/icones";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { documentDePiece, useVisualiseurDocument } from "./visualiseur";
 
 /**
@@ -18,6 +18,7 @@ import { documentDePiece, useVisualiseurDocument } from "./visualiseur";
  * apparaît sous sa remplaçante, « Version remplacée le JJ/MM/AAAA », toujours consultable.
  */
 export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: PieceDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("visualiseur");
   const tPieces = useTranslations("detail.piecesVersions");
   const { ouvrir, visualiseur } = useVisualiseurDocument();
@@ -57,9 +58,9 @@ export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: 
                 <span className="min-w-0">
                   <span className="block font-semibold">{p.typePiece}</span>
                   <span className="block text-sm break-all text-texte-doux">
-                    {p.nomFichier} · {formaterTaille(p.tailleOctets)}
+                    {p.nomFichier} · {formaterTaille(p.tailleOctets, langue)}
                     {versions.length > 0
-                      ? ` · ${tPieces("nouvelleVersion", { date: formaterDate(p.deposeLe) })}`
+                      ? ` · ${tPieces("nouvelleVersion", { date: formaterDate(p.deposeLe, langue) })}`
                       : ""}
                   </span>
                 </span>
@@ -78,11 +79,11 @@ export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: 
                       <span className="min-w-0 text-sm text-texte-doux">
                         <span className="block">
                           {tPieces("remplacee", {
-                            date: v.remplaceeLe ? formaterDate(v.remplaceeLe) : "",
+                            date: v.remplaceeLe ? formaterDate(v.remplaceeLe, langue) : "",
                           })}
                         </span>
                         <span className="block break-all">
-                          {v.nomFichier} · {formaterTaille(v.tailleOctets)}
+                          {v.nomFichier} · {formaterTaille(v.tailleOctets, langue)}
                         </span>
                       </span>
                       {boutonConsulter(v)}

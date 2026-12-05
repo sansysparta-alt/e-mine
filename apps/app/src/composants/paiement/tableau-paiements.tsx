@@ -11,7 +11,7 @@ import {
 } from "@emine/ui";
 import { Download, Eye } from "@emine/ui/icones";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { formaterDatePaiement } from "./date-paiement";
 import { LienRecu } from "./lien-recu";
 import { adresseRecu } from "./recu";
@@ -66,6 +66,7 @@ export function TableauPaiements({
   /** Texte recherché, surligné dans les lignes. */
   recherche?: string;
 }) {
+  const langue = useLocale();
   const t = useTranslations("detail.paiements");
   const tActions = useTranslations("mesPaiements.actions");
   const historique = demande !== undefined;
@@ -128,14 +129,18 @@ export function TableauPaiements({
               // Lot 6-bis : ce que ce paiement a reçu, puis le complément qui l'a soldé.
               <span className="flex flex-col items-end">
                 <span className="whitespace-nowrap tabular-nums">
-                  {t("recuMontant", { montant: formaterGnf(p.solde.recuAvantComplementGnf) })}
+                  {t("recuMontant", {
+                    montant: formaterGnf(p.solde.recuAvantComplementGnf, langue),
+                  })}
                 </span>
                 <span className="text-sm whitespace-nowrap text-texte-doux">
                   {t("soldePar", { reference: p.solde.complementReference })}
                 </span>
               </span>
             ) : (
-              <span className="whitespace-nowrap tabular-nums">{formaterGnf(p.montantGnf)}</span>
+              <span className="whitespace-nowrap tabular-nums">
+                {formaterGnf(p.montantGnf, langue)}
+              </span>
             ),
         },
         {
@@ -146,7 +151,8 @@ export function TableauPaiements({
         {
           cle: "date",
           entete: t("colonnes.date"),
-          rendu: (p) => (p.datePaiement ? formaterDatePaiement(p) : formaterDateHeure(p.creeLe)),
+          rendu: (p) =>
+            p.datePaiement ? formaterDatePaiement(p) : formaterDateHeure(p.creeLe, langue),
         },
         historique
           ? {

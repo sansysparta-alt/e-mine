@@ -22,7 +22,7 @@ import { Users } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { type FiltreActif, FiltresActifs } from "@/composants/liste/filtres-actifs";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { PlusDeFiltres } from "@/composants/liste/plus-de-filtres";
@@ -62,6 +62,7 @@ export default async function Utilisateurs(props: { searchParams: Promise<Parame
 }
 
 async function ContenuUtilisateurs({ searchParams }: { searchParams: Promise<Parametres> }) {
+  const langue = await getLocale();
   const brut = await searchParams;
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("PARAMETRER")) notFound();
@@ -159,7 +160,7 @@ async function ContenuUtilisateurs({ searchParams }: { searchParams: Promise<Par
       entete: t("colonnes.connexion"),
       rendu: (u) =>
         u.derniereConnexion ? (
-          formaterDateHeure(u.derniereConnexion)
+          formaterDateHeure(u.derniereConnexion, langue)
         ) : (
           <span className="text-texte-doux">{t("jamais")}</span>
         ),

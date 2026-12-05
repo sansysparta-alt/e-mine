@@ -9,7 +9,7 @@ import {
   TableauDonnees,
 } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { presentationSignalement } from "./presentation-signalement";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
@@ -23,6 +23,7 @@ const LienNext: ComposantLien = ({ href, children, ...props }) => (
  * la fiche de la demande, à la section des signalements, où il révoque ou classe.
  */
 export function TableauSignalements({ signalements }: { signalements: SignalementDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("signalements");
   const tStatut = useTranslations("delivrance.signalements.statuts");
   return (
@@ -56,7 +57,7 @@ export function TableauSignalements({ signalements }: { signalements: Signalemen
             <span className="flex flex-col">
               <span>{s.auteur ?? "—"}</span>
               <span className="text-sm text-texte-doux">
-                {t("signaleLe", { date: formaterDate(s.signaleLe) })}
+                {t("signaleLe", { date: formaterDate(s.signaleLe, langue) })}
               </span>
             </span>
           ),

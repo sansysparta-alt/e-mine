@@ -116,7 +116,7 @@ async function ContenuPaiementDemande({ params }: Props) {
     );
   }
 
-  const montant = formaterGnf(attendu.montantGnf);
+  const montant = formaterGnf(attendu.montantGnf, langue);
   const virementOuvert = attendu.referenceOuverte != null && attendu.moyenOuvert === "VIREMENT";
   // US-04.12 : complément d'un paiement insuffisant ; seul le reste est à payer.
   const complement = attendu.complement;
@@ -135,14 +135,14 @@ async function ContenuPaiementDemande({ params }: Props) {
           <div className="flex flex-col gap-2">
             <p>
               {t("complement.alerteTexte", {
-                recu: formaterGnf(complement.montantRecuGnf),
-                du: formaterGnf(complement.montantGnf),
-                reste: formaterGnf(complement.resteGnf),
+                recu: formaterGnf(complement.montantRecuGnf, langue),
+                du: formaterGnf(complement.montantGnf, langue),
+                reste: formaterGnf(complement.resteGnf, langue),
               })}
             </p>
             {complement.motif ? <p>{t("complement.motif", { motif: complement.motif })}</p> : null}
             {complement.echeance ? (
-              <p>{t("complement.echeance", { date: formaterDate(complement.echeance) })}</p>
+              <p>{t("complement.echeance", { date: formaterDate(complement.echeance, langue) })}</p>
             ) : null}
           </div>
         </Alerte>

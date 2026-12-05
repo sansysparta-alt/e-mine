@@ -1,6 +1,6 @@
 import type { ParametresDelaiDto } from "@emine/api-client";
 import { formaterDate } from "@emine/ui";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { ChangementsProposes, type LigneChangement } from "../gouvernance/gouvernance";
 
 type Traduire = ReturnType<typeof useTranslations<"parametres.delais">>;
@@ -23,18 +23,18 @@ function droitsEnClair(regle: ParametresDelaiDto, t: Traduire): string {
 }
 
 /** Calendrier des jours fériés en clair : « 25/12/2026 Noël (à confirmer) ; … ». */
-function feriesEnClair(regle: ParametresDelaiDto, t: Traduire): string {
+function feriesEnClair(regle: ParametresDelaiDto, t: Traduire, langue: string): string {
   if (regle.joursFeries.length === 0) return t("resume.aucunFerie");
   return regle.joursFeries
     .map(
       (j) =>
-        `${formaterDate(j.date)} ${j.libelleFr}${j.aConfirmer ? ` (${t("resume.aConfirmer")})` : ""}`,
+        `${formaterDate(j.date, langue)} ${j.libelleFr}${j.aConfirmer ? ` (${t("resume.aConfirmer")})` : ""}`,
     )
     .join(" ; ");
 }
 
 /** Les critères de la règle des délais, en clair (résumé et comparaison). */
-function criteres(regle: ParametresDelaiDto, t: Traduire): LigneChangement[] {
+function criteres(regle: ParametresDelaiDto, t: Traduire, langue: string): LigneChangement[] {
   const pauses = pausesEnClair(regle, t);
   const valeurs = [
     [t("resume.depart"), t(`depart.${regle.depart}`)],
@@ -44,7 +44,7 @@ function criteres(regle: ParametresDelaiDto, t: Traduire): LigneChangement[] {
       t("resume.seuilValeur", { pct: regle.seuilProchePourcent, min: regle.seuilProcheMinJours }),
     ],
     [t("resume.droits"), droitsEnClair(regle, t)],
-    [t("resume.feries"), feriesEnClair(regle, t)],
+    [t("resume.feries"), feriesEnClair(regle, t, langue)],
   ];
   return valeurs.map(([libelle, valeur]) => ({
     libelle: libelle as string,
@@ -55,6 +55,7 @@ function criteres(regle: ParametresDelaiDto, t: Traduire): LigneChangement[] {
 
 /** Règle des délais en clair (consultation, proposition à valider, historique). */
 export function ResumeRegleDelais({ regle }: { regle: ParametresDelaiDto }) {
+  const langue = useLocale();
   const t = useTranslations("parametres.delais");
   const pauses = pausesEnClair(regle, t);
   return (
@@ -90,7 +91,9 @@ export function ResumeRegleDelais({ regle }: { regle: ParametresDelaiDto }) {
           <ul className="flex flex-col">
             {regle.joursFeries.map((j) => (
               <li key={j.date}>
-                <span className="whitespace-nowrap tabular-nums">{formaterDate(j.date)}</span>{" "}
+                <span className="whitespace-nowrap tabular-nums">
+                  {formaterDate(j.date, langue)}
+                </span>{" "}
                 {j.libelleFr}
                 {j.aConfirmer ? (
                   <span className="text-texte-doux"> ({t("resume.aConfirmer")})</span>
@@ -120,9 +123,10 @@ export function ChangementsRegleDelais({
   apres: ParametresDelaiDto;
   formulaire?: boolean;
 }) {
+  const langue = useLocale();
   const t = useTranslations("parametres.delais");
-  const a = criteres(avant, t);
-  const b = criteres(apres, t);
+  const a = criteres(avant, t, langue);
+  const b = criteres(apres, t, langue);
   return (
     <ChangementsProposes
       formulaire={formulaire}

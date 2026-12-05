@@ -13,7 +13,7 @@ import {
   type TonBadge,
 } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
@@ -34,6 +34,7 @@ export function tonLigneReleve(statut: string, decision?: string | null): TonBad
 
 /** Relevés importés (US-04.8) : la ligne entière ouvre le relevé et ses résultats. */
 export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("releves");
   const tCommun = useTranslations("commun");
   return (
@@ -50,7 +51,7 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
           entete: t("colonnes.date"),
           rendu: (r) => (
             <span className="flex flex-col">
-              <span className="font-semibold text-navy">{formaterDate(r.dateReleve)}</span>
+              <span className="font-semibold text-navy">{formaterDate(r.dateReleve, langue)}</span>
               <span className="text-sm text-texte-doux">{r.banque}</span>
             </span>
           ),
@@ -90,8 +91,8 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
           entete: t("colonnes.importe"),
           rendu: (r) =>
             r.importePar
-              ? t("importePar", { date: formaterDate(r.importeLe), nom: r.importePar })
-              : t("importeLe", { date: formaterDate(r.importeLe) }),
+              ? t("importePar", { date: formaterDate(r.importeLe, langue), nom: r.importePar })
+              : t("importeLe", { date: formaterDate(r.importeLe, langue) }),
         },
       ]}
     />
@@ -103,6 +104,7 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
  * et le résultat en clair ; le paiement rapproché ouvre la demande concernée.
  */
 export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("releves.ligne");
   const tTitre = useTranslations("releves.detail");
   const tCommun = useTranslations("commun");
@@ -124,7 +126,7 @@ export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
         {
           cle: "date",
           entete: t("date"),
-          rendu: (l) => formaterDate(l.dateOperation),
+          rendu: (l) => formaterDate(l.dateOperation, langue),
         },
         {
           cle: "libelle",
@@ -138,7 +140,7 @@ export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
           rendu: (l) => (
             <span className="flex flex-col items-end">
               <span className="font-semibold whitespace-nowrap tabular-nums">
-                {formaterGnfSigne(l.montantGnf, l.sens === "D")}
+                {formaterGnfSigne(l.montantGnf, l.sens === "D", langue)}
               </span>
             </span>
           ),
@@ -154,7 +156,7 @@ export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
               {l.nature ? (
                 <span className="text-sm text-texte-doux">
                   {t(`natures.${l.nature}`, {
-                    ecart: formaterGnf(Math.abs(l.ecartGnf ?? 0)),
+                    ecart: formaterGnf(Math.abs(l.ecartGnf ?? 0), langue),
                   })}
                 </span>
               ) : null}

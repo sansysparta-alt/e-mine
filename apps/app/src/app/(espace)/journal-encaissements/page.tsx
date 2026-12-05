@@ -104,7 +104,9 @@ async function ContenuJournalEncaissements({ searchParams }: Props) {
     return `/journal-encaissements?${q.toString()}`;
   };
   const periode =
-    du && au ? t("periode", { du: formaterDate(du), au: formaterDate(au) }) : t("toutePeriode");
+    du && au
+      ? t("periode", { du: formaterDate(du, langue), au: formaterDate(au, langue) })
+      : t("toutePeriode");
   const totaux = resultat?.totaux;
 
   return (

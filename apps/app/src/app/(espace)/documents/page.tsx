@@ -120,7 +120,7 @@ async function ContenuMesDocuments({ searchParams }: Props) {
             <BadgeStatut ton="danger">{t("revoque")}</BadgeStatut>
             {d.revoqueLe ? (
               <span className="text-sm text-texte-doux">
-                {t("revoqueLe", { date: formaterDate(d.revoqueLe) })}
+                {t("revoqueLe", { date: formaterDate(d.revoqueLe, langue) })}
               </span>
             ) : null}
             {autorite(d) ? (
@@ -143,7 +143,7 @@ async function ContenuMesDocuments({ searchParams }: Props) {
         </span>
       ),
     },
-    { cle: "date", entete: t("colonnes.date"), rendu: (d) => formaterDate(d.delivreLe) },
+    { cle: "date", entete: t("colonnes.date"), rendu: (d) => formaterDate(d.delivreLe, langue) },
     {
       cle: "actions",
       entete: t("colonnes.actions"),

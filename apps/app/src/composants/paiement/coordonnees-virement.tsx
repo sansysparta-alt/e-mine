@@ -1,5 +1,5 @@
 import { BoutonCopier, Carte, formaterGnf } from "@emine/ui";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 /**
  * Coordonnées du virement (US-04.7) : compte à créditer, montant exact et référence à indiquer
@@ -14,9 +14,10 @@ export function CoordonneesVirement({
   montantGnf: number;
   reference: string;
 }) {
+  const langue = useLocale();
   const t = useTranslations("detailPaiement.coordonnees");
   const tCopier = useTranslations("commun.copier");
-  const montant = formaterGnf(montantGnf);
+  const montant = formaterGnf(montantGnf, langue);
   const lignes: { cle: string; valeur: string; copiable: boolean; fort?: boolean }[] = [
     { cle: "beneficiaire", valeur: coordonnees.beneficiaire, copiable: false },
     { cle: "banque", valeur: coordonnees.banque, copiable: false },

@@ -89,6 +89,7 @@ export function TableauWorkflows({
   /** Le profil connecté valide les propositions (Ministre) : « À valider » en orange. */
   decideur?: boolean;
 }) {
+  const langue = useLocale();
   const t = useTranslations("workflows");
   const tReferentiels = useTranslations("referentiels");
   const tCommun = useTranslations("commun");
@@ -143,7 +144,7 @@ export function TableauWorkflows({
             <span className="flex flex-col whitespace-nowrap">
               <span>{t("version", { n: w.enVigueur.version })}</span>
               <span className="text-sm text-texte-doux">
-                {t("modifieeLe", { date: formaterDate(w.enVigueur.dateEffet) })}
+                {t("modifieeLe", { date: formaterDate(w.enVigueur.dateEffet, langue) })}
               </span>
               {/* Un seul badge : la proposition en attente ; sinon la version programmée. */}
               {w.aValider ? (
@@ -154,7 +155,7 @@ export function TableauWorkflows({
                 <span className="text-sm text-royal">
                   {t("programmeeLe", {
                     n: w.programmee.version,
-                    date: formaterDate(w.programmee.dateEffet),
+                    date: formaterDate(w.programmee.dateEffet, langue),
                   })}
                 </span>
               ) : null}
