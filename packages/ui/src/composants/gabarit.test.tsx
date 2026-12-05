@@ -203,6 +203,21 @@ describe("gabarit de l'application", () => {
 });
 
 describe("composants de liste et de page", () => {
+  it("tableau : une colonne alignée à droite porte des chiffres tabulaires (D1)", () => {
+    render(
+      <TableauDonnees
+        legende="Montants"
+        lignes={[{ id: 1, montant: "1 250 000 GNF" }]}
+        cleLigne={(l) => l.id}
+        colonnes={[
+          { cle: "montant", entete: "Montant", alignement: "droite", rendu: (l) => l.montant },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("columnheader")).toHaveClass("text-right");
+    expect(screen.getByRole("cell")).toHaveClass("tabular-nums");
+  });
+
   it("tableau : en-têtes triables annoncés (aria-sort) et intitulés de cellule pour le mobile", () => {
     render(
       <TableauDonnees
@@ -211,6 +226,11 @@ describe("composants de liste et de page", () => {
         cleLigne={(l) => l.id}
         tri={{ colonne: "numero", sens: "desc" }}
         lienTri={(c) => `/demandes?tri=${c}`}
+        libellesTri={{
+          trier: "Trier par",
+          croissant: "tri croissant",
+          decroissant: "tri décroissant",
+        }}
         colonnes={[{ cle: "numero", entete: "Numéro", triable: true, rendu: (l) => l.numero }]}
       />,
     );

@@ -30,7 +30,7 @@ export type ChampRechercheProps = {
    */
   suggestions?: string[];
   /** Libellé de la croix qui vide le champ (affichée dès qu'un texte est saisi). */
-  libelleVider?: string;
+  libelleVider: string;
   /** Page de destination de la recherche (par défaut la page courante), ex. `/catalogue`. */
   action?: string;
   /**
@@ -63,7 +63,7 @@ export function ChampRecherche({
   enCours = false,
   delaiMs = DELAI_RECHERCHE_MS,
   suggestions = [],
-  libelleVider = "Effacer la recherche",
+  libelleVider,
   action,
   grand = false,
   boutonVisible = false,
