@@ -125,14 +125,14 @@ test("page de connexion : la double authentification des agents est annoncée, F
   await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
   await expect(page.locator(".emine-securite")).toContainText("Chaque connexion est enregistrée");
   const annonce = page.getByText(
-    "Les agents du Ministère confirment leur connexion par un code envoyé par e‑mail.",
+    "Agents du Ministère : vous confirmez chaque connexion par un code reçu par e‑mail.",
   );
   await expect(annonce).toHaveCount(annoncee ? 1 : 0);
   await capturer(page, "kc-connexion-fr");
   await page.goto("/api/auth/login?langue=en");
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
   await expect(
-    page.getByText("Ministry staff confirm their sign-in with a code sent by email."),
+    page.getByText("Ministry staff: you confirm each sign-in with a code received by email."),
   ).toHaveCount(annoncee ? 1 : 0);
   await capturer(page, "kc-connexion-en");
 });
@@ -168,6 +168,13 @@ test("page d’erreur de Keycloak : phrase claire et retour à la connexion", as
   await expect(page.locator(".emine-securite")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Retour à la connexion" })).toBeVisible();
   await capturer(page, "kc-erreur");
+  // Même page en anglais (lien de langue de la page d’erreur).
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Sign-in could not be started" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to sign-in" })).toBeVisible();
+  await capturer(page, "kc-erreur-en");
 });
 
 test("usager du site : jamais de code à saisir", async ({ page }) => {
