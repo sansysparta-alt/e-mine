@@ -231,6 +231,8 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   const instructeur = await connecter(browser, COMPTES.guichet);
   await allerA(instructeur, `/demandes/${id}`);
   for (const instance of ["Comité technique des titres", "Service juridique"]) {
+    // Page diffusée en flux : sans cette attente, le choix peut être perdu à l'hydratation.
+    await attendreChampPret(instructeur.getByRole("radio", { name: instance }));
     await instructeur.getByRole("radio", { name: instance }).check();
     await instructeur.getByRole("radio", { name: "Favorable", exact: true }).check();
     await instructeur.getByLabel("Date de l’avis").fill(new Date().toISOString().slice(0, 10));

@@ -106,11 +106,15 @@ export default async function PageCatalogue({ searchParams }: Props) {
   ];
   const filtre = Boolean(q || categorie || signataire);
   return (
-    <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 sm:px-6">
-      <h1 className="text-3xl">{t("titre")}</h1>
-      <p className="-mt-2 max-w-3xl text-texte-doux">
-        {documents ? t("presentation", { nombre: documents.length }) : t("presentationSansNombre")}
-      </p>
+    <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-3xl">{t("titre")}</h1>
+        <p className="max-w-3xl text-texte-doux">
+          {documents
+            ? t("presentation", { nombre: documents.length })
+            : t("presentationSansNombre")}
+        </p>
+      </div>
       {documents ? (
         <>
           <ChampRecherche
