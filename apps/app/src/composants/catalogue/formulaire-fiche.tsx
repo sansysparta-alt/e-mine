@@ -20,10 +20,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { actualiser } from "@/composants/actualisation";
+import { ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
 
 /** Bornes communes avec l'API (FicheDocumentController, V18). */
 export const BORNES_FICHE = {
@@ -152,7 +153,7 @@ export const schemaFiche = z
     fraisDossierGnf: montant,
     droitsGnf: montant,
     attestationGnf: montant,
-    tarifsDateEffet: z.string(),
+    dateEffet: z.string(),
   })
   .superRefine((v, ctx) => {
     const en = lignesPiecesEn(v.piecesEn);
@@ -208,6 +209,7 @@ export function FormulaireFiche({
   const t = useTranslations("catalogue.formulaire");
   const tChamps = useTranslations("catalogue.fiche.champs");
   const tFiche = useTranslations("catalogue.fiche");
+  const tGouvernance = useTranslations("gouvernance");
   const tCategories = useTranslations("catalogue.categories");
   const tRegistres = useTranslations("catalogue.registres");
   const router = useRouter();
@@ -243,23 +245,16 @@ export function FormulaireFiche({
       fraisDossierGnf: texteMontant(bareme.fraisDossierGnf),
       droitsGnf: texteMontant(bareme.droitsGnf),
       attestationGnf: texteMontant(bareme.attestationGnf),
-      tarifsDateEffet: "",
+      dateEffet: aujourdhui,
       motif: "",
     },
   });
   const actif = useWatch({ control, name: "actif" });
-  const saisieBareme = useWatch({
-    control,
-    name: ["fraisDossierGnf", "droitsGnf", "attestationGnf"],
-  });
-  const baremeChange = OBJETS_BAREME.some(
-    (o, i) => texteMontant(bareme[o.champ]) !== (saisieBareme[i] ?? "").trim(),
-  );
   const signataire = useWatch({ control, name: "signataire" });
 
   function envoyer(v: Valeurs) {
-    if (baremeChange && (!v.tarifsDateEffet || v.tarifsDateEffet < aujourdhui)) {
-      setError("tarifsDateEffet", { type: "validation" });
+    if (!dateEffetValide(v.dateEffet, aujourdhui)) {
+      setError("dateEffet", { type: "validation" });
       return;
     }
     setErreurApi(null);
@@ -284,7 +279,7 @@ export function FormulaireFiche({
         fraisDossierGnf: v.fraisDossierGnf ? Number(v.fraisDossierGnf) : null,
         droitsGnf: v.droitsGnf ? Number(v.droitsGnf) : null,
         attestationGnf: v.attestationGnf ? Number(v.attestationGnf) : null,
-        tarifsDateEffet: baremeChange ? v.tarifsDateEffet : null,
+        dateEffet: v.dateEffet,
         motif: v.motif,
       } as PropositionDto);
       if (r.ok) {
@@ -605,24 +600,6 @@ export function FormulaireFiche({
               {erreur(o.champ)}
             </div>
           ))}
-          {baremeChange ? (
-            <div className="flex flex-col gap-1">
-              {libelle("tarifsDateEffet")}
-              <p id="tarifsDateEffet-aide" className="text-sm text-texte-doux">
-                {t("aide.tarifsDateEffet")}
-              </p>
-              <input
-                id="tarifsDateEffet"
-                type="date"
-                min={aujourdhui}
-                {...register("tarifsDateEffet")}
-                aria-invalid={errors.tarifsDateEffet ? true : undefined}
-                aria-describedby={decrit("tarifsDateEffet", true)}
-                className={`${classesChamp} sm:max-w-56`}
-              />
-              {erreur("tarifsDateEffet")}
-            </div>
-          ) : null}
         </div>
       </Carte>
 
@@ -649,6 +626,24 @@ export function FormulaireFiche({
             />
             {erreur("motif")}
           </div>
+          <Controller
+            control={control}
+            name="dateEffet"
+            render={({ field }) => (
+              <ChampDateEffet
+                id="dateEffet"
+                valeur={field.value}
+                surChangement={field.onChange}
+                erreur={
+                  errors.dateEffet
+                    ? errors.dateEffet.type === "api"
+                      ? errors.dateEffet.message
+                      : tGouvernance("champDate.erreur")
+                    : undefined
+                }
+              />
+            )}
+          />
         </div>
       </Carte>
 

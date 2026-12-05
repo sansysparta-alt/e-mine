@@ -42,6 +42,8 @@ describe("présentation des versions (US-02.2)", () => {
       cle: "enAttenteMinistre",
     });
     expect(presentationVersion("publiee", "AUCUNE").ton).toBe("succes");
+    // Approuvée, date d'effet à venir (US-02.15) : bleu, jamais « en vigueur ».
+    expect(presentationVersion("programmee", "AUCUNE")).toEqual({ ton: "info", cle: "programmee" });
     expect(presentationVersion("refusee", "AUCUNE").ton).toBe("danger");
     expect(presentationVersion("retiree", "AUCUNE").ton).toBe("neutre");
     expect(presentationVersion("remplacee", "AUCUNE").ton).toBe("neutre");
@@ -221,7 +223,7 @@ const enVigueur: VersionDto = {
   fraisDossierGnf: 5_000_000,
   droitsGnf: 15_000_000,
   attestationGnf: null,
-  tarifsDateEffet: null,
+  dateEffet: "2026-01-01",
   motif: "Version initiale",
   proposeePar: null,
   proposeeLe: "2026-01-01T00:00:00Z",
@@ -255,7 +257,7 @@ describe("proposition d'une modification (US-02.2)", () => {
       fraisDossierGnf: "5000000",
       droitsGnf: "",
       attestationGnf: "",
-      tarifsDateEffet: "",
+      dateEffet: "2026-11-23",
       piecesEn: "",
       instruitParEn: "",
     };
@@ -340,7 +342,7 @@ describe("proposition d'une modification (US-02.2)", () => {
           fraisDossierGnf: 5_000_000,
           droitsGnf: 15_000_000,
           attestationGnf: null,
-          tarifsDateEffet: null,
+          dateEffet: "2026-11-23",
         }),
       ),
     );
@@ -401,23 +403,23 @@ describe("tarifs versionnés (US-02.3)", () => {
     // Montant affiché avec des espaces (lot 6-bis, R4).
     expect(screen.getByLabelText(/^Droits/)).toHaveValue("16 000 000");
     expect(screen.queryByLabelText(/Paiement unique/)).toBeNull();
-    expect(screen.queryByLabelText(/Entrée en vigueur des tarifs/)).toBeNull();
+    // La date d'effet concerne toute la fiche : proposée aujourd'hui par défaut (US-02.15).
+    expect(screen.getByLabelText(/Date d’effet/)).toHaveValue("2026-11-23");
   });
 
-  it("un montant changé exige une date d'entrée en vigueur, envoyée avec la proposition", async () => {
+  it("la date d'effet est refusée si elle est passée, et envoyée avec la proposition", async () => {
     const proposer = formulaire();
     fireEvent.change(screen.getByLabelText(/^Frais de dossier/), { target: { value: "6000000" } });
     fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté de test : frais revus" },
     });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "2026-11-01" } });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
     expect(
-      await screen.findByText("Choisissez une date d’entrée en vigueur à partir d’aujourd’hui."),
+      await screen.findByText("Choisissez aujourd’hui ou une date à venir."),
     ).toBeInTheDocument();
     expect(proposer).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText(/Entrée en vigueur des tarifs/), {
-      target: { value: "2026-12-15" },
-    });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "2026-12-15" } });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
     await waitFor(() =>
       expect(proposer).toHaveBeenCalledWith(
@@ -425,7 +427,7 @@ describe("tarifs versionnés (US-02.3)", () => {
         expect.objectContaining({
           fraisDossierGnf: 6_000_000,
           droitsGnf: 16_000_000,
-          tarifsDateEffet: "2026-12-15",
+          dateEffet: "2026-12-15",
         }),
       ),
     );

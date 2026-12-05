@@ -72,15 +72,13 @@ class TarifsTest extends TestIntegration {
 
   @Test
   @Order(1)
-  void unMontantChangeExigeUneDateDEffetAPartirDAujourdhui() throws Exception {
-    proposer(bareme(400_000L, 900_000L, null, null, "Droits portés à 900 000 GNF"))
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.code").value("VAL-001"))
-        .andExpect(jsonPath("$.details.champs[0].champ").value("tarifsDateEffet"));
+  void laDateDEffetEstAujourdhuiOuPlusTard() throws Exception {
     proposer(
             bareme(
                 400_000L, 900_000L, null, AUJOURDHUI.minusDays(1), "Droits portés à 900 000 GNF"))
-        .andExpect(jsonPath("$.details.champs[0].champ").value("tarifsDateEffet"));
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"))
+        .andExpect(jsonPath("$.details.champs[0].champ").value("dateEffet"));
   }
 
   @Test
@@ -100,7 +98,7 @@ class TarifsTest extends TestIntegration {
     mvc.perform(get(AEX).with(jeton(MINISTRE, "MINISTRE")))
         .andExpect(
             jsonPath("$.proposition.changements[?(@.champ == 'droitsGnf')].apres").value("900000"))
-        .andExpect(jsonPath("$.proposition.tarifsDateEffet").value(AUJOURDHUI.toString()));
+        .andExpect(jsonPath("$.proposition.dateEffet").value(AUJOURDHUI.toString()));
     mvc.perform(get("/api/v1/types-documents/AEX"))
         .andExpect(jsonPath("$.tarifs.droitsGnf").value(800_000));
 
@@ -116,32 +114,65 @@ class TarifsTest extends TestIntegration {
 
   @Test
   @Order(4)
-  void unTarifAVenirNeSAppliquePasAvantSaDate() throws Exception {
+  void uneFicheApprouveeADateFutureEstProgrammeeEtNeChangeRienAvantSaDate() throws Exception {
     LocalDate plusTard = AUJOURDHUI.plusDays(10);
-    approuver(numero(proposer(bareme(450_000L, 900_000L, null, plusTard, "Frais au 1er du mois"))));
+    int n = numero(proposer(bareme(450_000L, 900_000L, null, plusTard, "Frais au 1er du mois")));
+    approuver(n);
+    // Le tarif et la fiche en vigueur restent ceux d'aujourd'hui (US-02.15).
     mvc.perform(get("/api/v1/types-documents/AEX"))
         .andExpect(jsonPath("$.tarifs.fraisDossierGnf").value(400_000));
     mvc.perform(get(AEX).with(jeton(ADMIN_TECH, "ADMIN_TECH")))
-        .andExpect(jsonPath("$.tarifsAVenir[0].objet").value("FRAIS_DOSSIER"))
-        .andExpect(jsonPath("$.tarifsAVenir[0].montantGnf").value(450_000))
-        .andExpect(jsonPath("$.tarifsAVenir[0].dateEffet").value(plusTard.toString()))
-        // La fiche en vigueur montre le montant appliqué aujourd'hui.
-        .andExpect(jsonPath("$.enVigueur.fraisDossierGnf").value(400_000));
+        .andExpect(jsonPath("$.enVigueur.fraisDossierGnf").value(400_000))
+        .andExpect(jsonPath("$.programmee.numero").value(n))
+        .andExpect(jsonPath("$.programmee.statut").value("programmee"))
+        .andExpect(jsonPath("$.programmee.dateEffet").value(plusTard.toString()))
+        .andExpect(jsonPath("$.programmee.fraisDossierGnf").value(450_000))
+        .andExpect(jsonPath("$.tarifsAVenir").isEmpty());
+    // La fonction du jour ne fait rien tant que la date n'est pas arrivée.
+    assertThat(appliquerLesFichesProgrammees()).isZero();
   }
 
   @Test
   @Order(5)
-  void uneVersionPlusRecenteRemplaceUnTarifAVenir() throws Exception {
-    approuver(
-        numero(proposer(bareme(420_000L, 900_000L, null, AUJOURDHUI, "Frais revus à la baisse"))));
-    mvc.perform(get("/api/v1/types-documents/AEX"))
-        .andExpect(jsonPath("$.tarifs.fraisDossierGnf").value(420_000));
+  void uneVersionPlusRecenteSeProgrammeApresLaPrecedente() throws Exception {
+    LocalDate plusTard = AUJOURDHUI.plusDays(10);
+    // Proposée « pour aujourd'hui » : retenue au plus tôt après la version déjà programmée.
+    int n =
+        numero(proposer(bareme(420_000L, 900_000L, null, AUJOURDHUI, "Frais revus à la baisse")));
+    approuver(n);
     mvc.perform(get(AEX).with(jeton(ADMIN_TECH, "ADMIN_TECH")))
-        .andExpect(jsonPath("$.tarifsAVenir").isEmpty());
+        .andExpect(jsonPath("$.programmee.numero").value(n))
+        .andExpect(jsonPath("$.programmee.dateEffet").value(plusTard.toString()))
+        .andExpect(jsonPath("$.enVigueur.fraisDossierGnf").value(400_000));
   }
 
   @Test
   @Order(6)
+  void lesVersionsProgrammeesSAppliquentDansLOrdreLeJourDeLeurDate() throws Exception {
+    // Le jour d'effet arrive : on ramène la date des deux versions à aujourd'hui (reprise de test).
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement()) {
+      st.execute("ALTER TABLE version_document DISABLE TRIGGER USER");
+      st.execute(
+          "UPDATE version_document SET date_effet = fn_aujourdhui_conakry()"
+              + " WHERE statut = 'programmee'"
+              + " AND type_document_id = (SELECT id FROM type_document WHERE code = 'AEX')");
+      st.execute("ALTER TABLE version_document ENABLE TRIGGER USER");
+    }
+    assertThat(appliquerLesFichesProgrammees()).isEqualTo(2);
+    // Appliquer deux fois ne change rien (idempotent).
+    assertThat(appliquerLesFichesProgrammees()).isZero();
+    mvc.perform(get("/api/v1/types-documents/AEX"))
+        .andExpect(jsonPath("$.tarifs.fraisDossierGnf").value(420_000));
+    mvc.perform(get(AEX).with(jeton(ADMIN_TECH, "ADMIN_TECH")))
+        .andExpect(jsonPath("$.programmee").doesNotExist())
+        .andExpect(jsonPath("$.enVigueur.fraisDossierGnf").value(420_000))
+        .andExpect(jsonPath("$.enVigueur.statut").value("publiee"));
+    assertThat(versionsTarif("FRAIS_DOSSIER")).hasSize(3);
+  }
+
+  @Test
+  @Order(7)
   void lApplicationNEcritPlusLesTarifsDirectement() {
     assertThatThrownBy(
             () ->
@@ -189,9 +220,18 @@ class TarifsTest extends TestIntegration {
     p.put("fraisDossierGnf", frais);
     p.put("droitsGnf", droits);
     p.put("attestationGnf", attestation);
-    p.put("tarifsDateEffet", effet == null ? null : effet.toString());
+    p.put("dateEffet", effet == null ? null : effet.toString());
     p.put("motif", motif);
     return p;
+  }
+
+  private static int appliquerLesFichesProgrammees() throws Exception {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement();
+        ResultSet rs = st.executeQuery("SELECT fn_appliquer_fiches_programmees()")) {
+      rs.next();
+      return rs.getInt(1);
+    }
   }
 
   private static List<String> versionsTarif(String objet) throws Exception {

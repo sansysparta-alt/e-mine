@@ -9,13 +9,13 @@ import java.util.List;
  * l'administrateur, approuvée ou refusée par le Ministre.
  *
  * @param numero numéro de version (v1, v2…), attribué par la base
- * @param statut {@code a_valider}, {@code publiee}, {@code remplacee}, {@code refusee} ou {@code
- *     retiree}
+ * @param statut {@code a_valider}, {@code programmee}, {@code publiee}, {@code remplacee}, {@code
+ *     refusee} ou {@code retiree}
  * @param motif objet de la modification (motif de la désactivation le cas échéant)
  * @param proposeePar nom de l'administrateur, {@code null} pour la version initiale
  * @param decideePar nom de la personne qui a approuvé, refusé ou retiré
- * @param tarifsDateEffet entrée en vigueur des montants proposés (US-02.3), {@code null} si la
- *     version ne change pas le barème
+ * @param dateEffet jour d'entrée en vigueur de la fiche et de son barème (US-02.15, heure de
+ *     Conakry)
  */
 public record VersionFiche(
     int numero,
@@ -27,9 +27,10 @@ public record VersionFiche(
     String decideePar,
     Instant decideeLe,
     String motifRefus,
-    LocalDate tarifsDateEffet) {
+    LocalDate dateEffet) {
 
   public static final String A_VALIDER = "a_valider";
+  public static final String PROGRAMMEE = "programmee";
   public static final String PUBLIEE = "publiee";
   public static final String REMPLACEE = "remplacee";
   public static final String REFUSEE = "refusee";
@@ -38,6 +39,11 @@ public record VersionFiche(
   /** Versions publiées une fois (en vigueur ou remplacées) : l'historique de la fiche. */
   public boolean aEteEnVigueur() {
     return PUBLIEE.equals(statut) || REMPLACEE.equals(statut);
+  }
+
+  /** Versions approuvées par le Ministre (programmées comprises) : référence des changements. */
+  public boolean aEteApprouvee() {
+    return aEteEnVigueur() || PROGRAMMEE.equals(statut);
   }
 
   /**

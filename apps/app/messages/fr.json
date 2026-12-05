@@ -1934,6 +1934,7 @@
       "refusee": "Refusée",
       "retiree": "Retirée",
       "remplacee": "Remplacée",
+      "programmee": "Programmée",
       "inactif": "Retiré du catalogue"
     },
     "vide": {
@@ -1975,7 +1976,6 @@
         "fraisDossierGnf": "Frais de dossier",
         "droitsGnf": "Droits",
         "attestationGnf": "Paiement unique (attestation)",
-        "tarifsDateEffet": "Entrée en vigueur des tarifs",
         "piecesEn": "Pièces requises en anglais",
         "instruitParEn": "Instruit par, en anglais",
         "sigle": "Sigle officiel",
@@ -1997,10 +1997,15 @@
         "attente": "En attente depuis {n, plural, =0 {moins d’un jour} one {# jour} other {# jours}}",
         "legende": "Ce que change la proposition",
         "aide": {
-          "ministre": "Vérifiez chaque changement : il sera publié dès votre validation et s’appliquera aux demandes déposées ensuite. Les demandes en cours gardent la fiche de leur dépôt.",
+          "ministre": "Vérifiez chaque changement : après votre validation, il s’appliquera à sa date d’effet aux demandes déposées ensuite. Les demandes en cours gardent la fiche de leur dépôt.",
           "admin": "Cette modification attend la validation du Ministre. Vous pouvez la retirer tant qu’il n’a pas décidé."
         },
-        "tarifsDateEffet": "Nouveaux tarifs applicables à partir du {date} (au plus tôt le jour de la validation)."
+        "dateEffet": "Prendra effet le {date} (au plus tôt le jour de la validation), tarifs compris."
+      },
+      "programmee": {
+        "titre": "Version {numero} programmée",
+        "dateEffet": "S’appliquera le {date}",
+        "aide": "Validée par le Ministre : la fiche en vigueur ne change pas avant cette date, puis celle-ci la remplace d’elle-même. Les demandes déjà déposées gardent la fiche de leur dépôt."
       },
       "inactif": {
         "titre": "Document retiré du catalogue",
@@ -2016,7 +2021,7 @@
       },
       "resultat": {
         "titre": "C’est enregistré",
-        "approuver": "La modification est validée et publiée ; l’action est tracée au journal d’audit.",
+        "approuver": "La modification est validée : elle s’applique à sa date d’effet (tout de suite si elle est du jour) ; l’action est tracée au journal d’audit.",
         "refuser": "La modification est refusée ; l’administrateur voit votre motif.",
         "retirer": "La proposition est retirée. La fiche en vigueur n’a pas changé.",
         "proposee": "La modification (version {numero}) est envoyée au Ministre pour validation. Rien ne change avant sa décision."
@@ -2082,7 +2087,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Valider la version {numero} ?",
-          "texte": "La fiche sera publiée dès maintenant. La validation est tracée à votre nom.",
+          "texte": "La fiche s’appliquera à sa date d’effet, tout de suite si elle est du jour. La validation est tracée à votre nom.",
           "bouton": "Confirmer la validation",
           "titreObjet": "Valider la version {numero} de {objet} ?"
         },
@@ -2125,7 +2130,6 @@
         "motif": "Expliquez au Ministre la raison de la modification (10 caractères au moins).",
         "motifDesactivation": "Expliquez pourquoi le document quitte le catalogue (10 caractères au moins).",
         "tarifs": "Montants en francs guinéens entiers. Un paiement garde le montant en vigueur à sa création.",
-        "tarifsDateEffet": "Aujourd’hui ou plus tard. Les tarifs s’appliquent à cette date, jamais avant la validation du Ministre.",
         "instruitPar": "Service qui examine le dossier, tel qu’affiché aux usagers.",
         "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français.",
         "sigle": "Affiché partout à la place du code technique, qui ne change jamais. Exemple : PESI",
@@ -2154,7 +2158,6 @@
         "fraisDossierGnf": "Saisissez un montant entier positif en GNF.",
         "droitsGnf": "Saisissez un montant entier positif en GNF.",
         "attestationGnf": "Saisissez un montant entier positif en GNF.",
-        "tarifsDateEffet": "Choisissez une date d’entrée en vigueur à partir d’aujourd’hui.",
         "piecesEn": "Traduisez chaque pièce, une par ligne et dans le même ordre (sans virgule), ou laissez vide.",
         "instruitParEn": "Laissez vide ou saisissez 2 à 150 caractères.",
         "sigle": "Saisissez le sigle du décret : 2 à 5 majuscules, éventuellement suivies d’un tiret et de 1 à 4 majuscules ; DEM, PAY, REC et RMB sont réservés aux demandes et aux paiements.",

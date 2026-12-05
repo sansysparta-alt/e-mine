@@ -48,7 +48,7 @@ Aucune variable nouvelle dans `.env`.
 
 ## Points ouverts
 
-- **Date d'effet propre des fiches du catalogue** : US-02.15 du lot 7.
+- **Date d’effet propre des fiches du catalogue** : fait (US-02.15, V64, C3a).
 - **Séparation des tâches** sur les remboursements (le Responsable fiscal propose, le Directeur valide) : à confirmer en recette.
 - **Format réel du relevé** et **convention TrésorPay** à obtenir de la banque et du Trésor ; `RELEVE_EXEMPLE_ACTIF=false` en recette et production.
 - **Textes juridiques provisoires** (conditions d'utilisation, confidentialité, mentions légales) : à valider par le Service juridique du Ministère ; durée de conservation des données à fixer.

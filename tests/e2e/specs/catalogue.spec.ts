@@ -48,7 +48,7 @@ async function approuver(ministre: Page) {
   await expect(ministre.getByText("À valider").first()).toBeVisible();
   await ministre.getByRole("button", { name: "Valider" }).click();
   await ministre.getByRole("button", { name: "Confirmer la validation" }).click();
-  await expect(ministre.getByText(/La modification est validée et publiée/)).toBeVisible();
+  await expect(ministre.getByText(/La modification est validée/)).toBeVisible();
 }
 
 async function delaiPublic(request: APIRequestContext) {

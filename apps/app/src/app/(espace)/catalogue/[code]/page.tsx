@@ -80,6 +80,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
   }
   const v = fiche.enVigueur;
   const proposition = fiche.proposition ?? null;
+  const programmee = fiche.programmee ?? null;
   const action = fiche.action as ActionFiche;
   const attente = proposition ? joursCalendairesDepuis(proposition.proposeeLe) : 0;
   const message =
@@ -152,13 +153,9 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
               changements={proposition.changements}
               legende={t("fiche.proposition.legende")}
             />
-            {proposition.tarifsDateEffet ? (
-              <p className="font-semibold">
-                {t("fiche.proposition.tarifsDateEffet", {
-                  date: formaterDate(proposition.tarifsDateEffet),
-                })}
-              </p>
-            ) : null}
+            <p className="font-semibold">
+              {t("fiche.proposition.dateEffet", { date: formaterDate(proposition.dateEffet) })}
+            </p>
             {action !== "AUCUNE" ? (
               <DecisionVersion
                 code={fiche.code}
@@ -179,6 +176,24 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
         <Alerte nature="info" titre={t("fiche.inactif.titre")}>
           {t("fiche.inactif.texte")}
         </Alerte>
+      ) : null}
+
+      {programmee ? (
+        <Carte titre={t("fiche.programmee.titre", { numero: programmee.numero })}>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <BadgeStatut ton="info">{t("statuts.programmee")}</BadgeStatut>
+              <span className="font-semibold">
+                {t("fiche.programmee.dateEffet", { date: formaterDate(programmee.dateEffet) })}
+              </span>
+            </div>
+            <p className="text-sm text-texte-doux">
+              <LigneDecision version={programmee} court />
+            </p>
+            <p className="text-sm text-texte-doux">{t("fiche.programmee.aide")}</p>
+            <ContenuFiche version={programmee} />
+          </div>
+        </Carte>
       ) : null}
 
       <Carte titre={t("fiche.enVigueur.titre", { numero: v.numero })}>

@@ -5955,7 +5955,7 @@
             "exclusiveMinimum" : 0,
             "maximum" : 1000000000000
           },
-          "tarifsDateEffet" : {
+          "dateEffet" : {
             "type" : [ "string", "null" ],
             "format" : "date"
           },
@@ -6009,7 +6009,7 @@
             "minItems" : 0
           }
         },
-        "required" : [ "actif", "attestationGnf", "avis", "categorie", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instances", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "pieces", "piecesEn", "serviceRegistre", "sigle", "signataire", "tarifsDateEffet", "valeursProvisoires" ]
+        "required" : [ "actif", "attestationGnf", "avis", "categorie", "dateEffet", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instances", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "pieces", "piecesEn", "serviceRegistre", "sigle", "signataire", "valeursProvisoires" ]
       },
       "PropositionCreeeDto" : {
         "type" : "object",
@@ -8212,6 +8212,13 @@
           "enVigueur" : {
             "$ref" : "#/components/schemas/VersionDto"
           },
+          "programmee" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VersionDto"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "proposition" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/VersionDto"
@@ -8238,7 +8245,7 @@
             }
           }
         },
-        "required" : [ "actif", "action", "categorie", "code", "enVigueur", "famille", "historique", "peutProposer", "proposition", "sigle", "tarifsAVenir" ]
+        "required" : [ "actif", "action", "categorie", "code", "enVigueur", "famille", "historique", "peutProposer", "programmee", "proposition", "sigle", "tarifsAVenir" ]
       },
       "InstanceConsultee" : {
         "type" : "object",
@@ -8328,8 +8335,8 @@
             "type" : [ "integer", "null" ],
             "format" : "int64"
           },
-          "tarifsDateEffet" : {
-            "type" : [ "string", "null" ],
+          "dateEffet" : {
+            "type" : "string",
             "format" : "date"
           },
           "motif" : {
@@ -8393,7 +8400,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "actif", "attestationGnf", "avis", "categorie", "changements", "decideeLe", "decideePar", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instances", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "motifRefus", "numero", "pieces", "piecesEn", "proposeeLe", "proposeePar", "serviceRegistre", "sigle", "signataire", "statut", "tarifsDateEffet", "valeursProvisoires", "visaSecretaireGeneral" ]
+        "required" : [ "actif", "attestationGnf", "avis", "categorie", "changements", "dateEffet", "decideeLe", "decideePar", "delaiJours", "droitsGnf", "dureeValiditeMois", "fraisDossierGnf", "instances", "instruitPar", "instruitParEn", "libelleEn", "libelleFr", "motif", "motifRefus", "numero", "pieces", "piecesEn", "proposeeLe", "proposeePar", "serviceRegistre", "sigle", "signataire", "statut", "valeursProvisoires", "visaSecretaireGeneral" ]
       },
       "ReferencesDto" : {
         "type" : "object",
