@@ -101,13 +101,14 @@ describe("socle : contrôles du code source", () => {
  * L-28 : un écran ne recrée pas un composant qui existe. Toute pièce jointe passe par
  * `SectionPieces` (consulter, remplacer, retirer, glisser-déposer, erreurs) ; seuls ces écrans ont
  * un champ fichier propre, pour une autre raison (import d'un relevé, preuve de virement, copie
- * d'un avis). Un nouveau champ fichier ailleurs : réutiliser `SectionPieces` (le faire évoluer si
+ * d'un avis ou du décret d'un acteur sans compte, L7-Q8). Un nouveau champ fichier ailleurs : réutiliser `SectionPieces` (le faire évoluer si
  * besoin), ou justifier l'exception en l'ajoutant ici.
  */
 describe("socle : un seul composant de pièces jointes (L-28)", () => {
   const AUTORISES = [
     "composants/demande/section-pieces.tsx",
     "composants/instruction/circuit-instances.tsx",
+    "composants/instruction/titre-presidentiel.tsx",
     "composants/paiement/declaration-virement.tsx",
     "composants/releve/import-releve.tsx",
   ];
