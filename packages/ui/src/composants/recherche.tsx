@@ -38,6 +38,10 @@ export type ChampRechercheProps = {
    * bouton principal toujours affiché, toute la largeur disponible.
    */
   grand?: boolean;
+  /** Garde le bouton de recherche visible même quand la recherche part pendant la saisie. */
+  boutonVisible?: boolean;
+  /** Classes de largeur du formulaire (par défaut `max-w-md`). */
+  className?: string;
 };
 
 /** Nombre maximal de suggestions proposées. */
@@ -62,6 +66,8 @@ export function ChampRecherche({
   libelleVider = "Effacer la recherche",
   action,
   grand = false,
+  boutonVisible = false,
+  className,
 }: ChampRechercheProps) {
   const idChamp = useId();
   const minuterie = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -186,7 +192,7 @@ export function ChampRecherche({
       method="get"
       action={action}
       role="search"
-      className="flex w-full max-w-md gap-2"
+      className={cn("flex w-full max-w-md gap-2", className)}
       onSubmit={(e) => {
         if (!surRecherche) return;
         e.preventDefault();
@@ -214,7 +220,7 @@ export function ChampRecherche({
         type="submit"
         className={cn(
           "min-h-11 rounded-lg border-2 border-royal bg-white px-4 font-semibold text-royal hover:bg-ice",
-          surRecherche && "sr-only",
+          surRecherche && !boutonVisible && "sr-only",
         )}
       >
         {boutonLibelle}
