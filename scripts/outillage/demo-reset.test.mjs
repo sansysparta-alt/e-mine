@@ -34,7 +34,8 @@ test("l'amorçage vise la base de démo, pas emine", () => {
 
 test("le script refuse DEMO_DB=emine, même avec --oui, sans rien exécuter", () => {
   const r = spawnSync(process.execPath, [script, "--oui"], {
-    env: { ...process.env, DEMO_DB: "emine" },
+    // PATH vidé : même si le garde-fou régressait, docker serait introuvable (aucun DROP possible).
+    env: { ...process.env, DEMO_DB: "emine", PATH: "", Path: "" },
     encoding: "utf8",
   });
   assert.equal(r.status, 2);
@@ -43,7 +44,7 @@ test("le script refuse DEMO_DB=emine, même avec --oui, sans rien exécuter", ()
 
 test("le script refuse sans confirmation (entrée vide)", () => {
   const r = spawnSync(process.execPath, [script], {
-    env: { ...process.env, DEMO_DB: "emine_demo" },
+    env: { ...process.env, DEMO_DB: "emine_demo", PATH: "", Path: "" },
     input: "\n",
     encoding: "utf8",
   });
