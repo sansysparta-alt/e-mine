@@ -23,7 +23,7 @@
         "lien": "Create my account"
       },
       "payer": {
-        "titre": "Pay the fees",
+        "titre": "Pay the fee",
         "texte": "Pay with TrésorPay or by bank transfer. Each confirmed payment gives a verifiable receipt."
       },
       "recevoir": {
@@ -116,7 +116,7 @@
       "traitement": "How the document is processed",
       "categorie": "Category",
       "instruitPar": "Processed by",
-      "validite": "Validity",
+      "validite": "Validity period",
       "validiteAConfirmer": "To be confirmed by the Ministry",
       "mois": "{nombre, plural, one {# month} other {# months}}",
       "frais": "Fees and duties",
@@ -238,7 +238,7 @@
       "demande": "Request"
     },
     "objets": {
-      "FRAIS_DOSSIER": "Filing fees",
+      "FRAIS_DOSSIER": "Filing fee",
       "DROITS": "Duties",
       "ATTESTATION": "Certificate (single payment)",
       "FORMATION": "Training"
@@ -446,7 +446,7 @@
   },
   "introuvable": {
     "titreOnglet": "Page not found",
-    "titre": "This page does not exist",
+    "titre": "This page cannot be found",
     "description": "The address may be incomplete, or the page has moved. Check the address, or start again from the home page.",
     "accueil": "Back to the home page",
     "catalogue": "Browse the catalogue",
@@ -473,7 +473,7 @@
       },
       "signaler": {
         "titre": "Report a difficulty",
-        "texte": "If you cannot use a page or a service, write to assistance@e-mine.test: we will reply and offer you another way to access the service."
+        "texte": "If you cannot use a page or a service, write to {adresse}: we will reply and offer you another way to access the service."
       },
       "amelioration": {
         "titre": "Planned improvements",
@@ -510,7 +510,7 @@
       "afficher": "Show",
       "parPage": "per page",
       "resume": "{debut}–{fin} of {total} {elements}",
-      "precedente": "Prev.",
+      "precedente": "Previous",
       "suivante": "Next",
       "page": "Page {numero}",
       "pageSur": "Page {numero} of {total}"

@@ -126,7 +126,7 @@ describe("décision sur une proposition (US-02.4)", () => {
         decider={decider}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refuser la version" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmer le refus" }));
     expect(decider).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText(/Motif du refus/), {
@@ -154,7 +154,7 @@ describe("décision sur une proposition (US-02.4)", () => {
         texteRefus={fr.catalogue.decision.confirmation.refuser.texteRegle}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refuser la version" }));
     const dialogue = screen.getByRole("dialog", {
       name: "Refuser la version 2 de la règle des délais ?",
     });
@@ -180,7 +180,7 @@ describe("décision sur une proposition (US-02.4)", () => {
         decider={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+    fireEvent.click(screen.getByRole("button", { name: "Valider la version" }));
     expect(screen.getByText("Le signataire change")).toBeInTheDocument();
   });
 
@@ -195,7 +195,7 @@ describe("décision sur une proposition (US-02.4)", () => {
         decider={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "Valider" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Valider la version" })).toBeNull();
     expect(screen.getByRole("button", { name: "Retirer la proposition" })).toBeInTheDocument();
   });
 });

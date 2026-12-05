@@ -92,7 +92,7 @@ function Champ({
 /**
  * Déclaration de l'organisation par l'investisseur (US-01.9) : identité, capital, dirigeants et
  * actionnaires. Enregistrer la remet à vérifier par la CPDM ; l'indication de la part guinéenne
- * est un repère, la CPDM confirme (preuve du capital guinéen pour le permis semi-industriel).
+ * est un repère, la CPDM confirme (preuve du capital guinéen pour le permis d’exploitation semi-industrielle).
  */
 export function FormulaireOrganisation({
   organisation,

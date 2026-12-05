@@ -50,7 +50,7 @@ async function approuver(ministre: Page) {
   await ministre.getByRole("link", { name: "1 fiche du catalogue" }).click();
   await ministre.getByRole("link", { name: /CCC · Copie certifiée conforme/ }).click();
   await expect(ministre.getByText("À valider").first()).toBeVisible();
-  await ministre.getByRole("button", { name: "Valider" }).click();
+  await ministre.getByRole("button", { name: "Valider la version" }).click();
   await ministre.getByRole("button", { name: "Confirmer la validation" }).click();
   await expect(ministre.getByText(/La modification est validée/)).toBeVisible();
 }

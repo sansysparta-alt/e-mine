@@ -123,12 +123,12 @@ describe("remboursements (US-04.10, US-04.18)", () => {
     afficher(<ActionsRemboursement remboursement={remboursement({})} decider={decider} />);
     fireEvent.click(screen.getByRole("button", { name: /^Refuser/ }));
     const boite = screen.getByRole("dialog");
-    fireEvent.click(within(boite).getByRole("button", { name: "Refuser le remboursement" }));
+    fireEvent.click(within(boite).getByRole("button", { name: "Confirmer le refus" }));
     expect(decider).not.toHaveBeenCalled();
     fireEvent.change(within(boite).getByLabelText(/Motif du refus/), {
       target: { value: "Versement déjà rendu par la banque." },
     });
-    fireEvent.click(within(boite).getByRole("button", { name: "Refuser le remboursement" }));
+    fireEvent.click(within(boite).getByRole("button", { name: "Confirmer le refus" }));
     await waitFor(() =>
       expect(decider).toHaveBeenCalledWith(5, "refuser", "Versement déjà rendu par la banque."),
     );
