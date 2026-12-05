@@ -7,7 +7,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 ## État du projet
 
 - **Où on en est** : `docs/08-reprise.md` (PR à fusionner, étapes sur le poste, points ouverts), tenu à jour par la skill `fin-de-sprint`.
-- Dernier sprint : **lot 6-ter terminé** (charte et finitions : #129 → #131 puis #132 → #134 à fusionner dans cet ordre, bilan `docs/03` §10) ; ensuite le lot 7 sur accord du porteur (consignes du décret D/2014/012). Périmètre V1 : `docs/07` §9 ; décisions V1 du porteur : `docs/01` §3. Pour une story de la V1, sa version allégée dans `docs/07` fait foi.
+- Dernier sprint : **lot 7 codé** (catalogue réel du Ministère, décret D/2014/012 : PR jusqu'à #165, migrations V1 à V64) ; reste la recette du porteur (A2 #154, A3 #155) puis le lot 8 sur accord. Bilan `docs/03` §10 (« Lot 7 — Bilan de clôture »), règles du décret ↔ écran ↔ test `docs/10`. Périmètre V1 : `docs/07` §9 ; décisions V1 du porteur : `docs/01` §3. Pour une story de la V1, sa version allégée dans `docs/07` fait foi.
 - Dépôt public `https://github.com/sansysparta-alt/e-mine`. Sprint lancé par **`/sprint <id>`** (skill `sprint`). Permissions : `.claude/settings.json` (commit, push de branche et PR autorisés ; fusion et suppressions sur accord ; push sur `main` et réécriture d'historique interdits).
 - Là où `docs/07` (§4, §5) parle de `/clear` par story, de worktrees créés par le porteur ou de fusion en fin de journée, **la méthode de ce fichier prévaut**.
 
