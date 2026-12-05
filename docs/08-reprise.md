@@ -24,7 +24,6 @@ Ni `pnpm install`, ni réinitialisation de Keycloak, ni variable nouvelle dans `
 ## Points ouverts
 
 - **Recette A2 et A3** par le porteur ; décisions de `docs/03` §10 (hors V1).
-- **Dette technique** : `@Validated` sur la classe de sept contrôleurs (administration, registres, instances du circuit, titre présidentiel, écarts, paiement, reçu) : un paramètre invalide y donne 500 au lieu de 400 ; à retirer comme dans `ActesPublicsController`.
 - **Référence du texte** d'un délai légal : obligatoire dans la décision L7-Q7, non contrôlée (seule la source des jours fériés l'est).
 - **Durées de validité** du PR, du CM et de l'AR « à confirmer » (pages 11 à 56 du décret manquantes) ; délai interne de la CPDM : valeur provisoire.
 - **Format réel du relevé** et **convention TrésorPay** à obtenir de la banque et du Trésor ; `RELEVE_EXEMPLE_ACTIF=false` en recette et production.
