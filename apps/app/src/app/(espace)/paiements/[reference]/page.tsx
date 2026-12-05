@@ -85,7 +85,10 @@ async function ContenuDetailPaiement({ params }: Props) {
   ]);
   const tRemb = await getTranslations("remboursements");
   const document = libelleDocument(
-    documents.find((d) => d.code === demande.typeDocumentCode),
+    documents.find((d) => d.code === demande.typeDocumentCode) ?? {
+      libelleFr: demande.libelleDocument,
+      libelleEn: demande.libelleDocumentEn,
+    },
     langue,
     demande.typeDocumentCode,
   );

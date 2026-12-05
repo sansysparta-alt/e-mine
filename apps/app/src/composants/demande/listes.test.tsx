@@ -61,6 +61,8 @@ function demande(id: number, statut: string, numero: string | null): DemandeDto 
     parDecret: false,
     avisARendreParMoi: false,
     sigle: "PEX",
+    libelleDocument: "Permis d'exploitation",
+    libelleDocumentEn: null,
     avancement: null,
     delaiDroits: null,
   };
@@ -75,6 +77,12 @@ beforeEach(() => {
 });
 
 describe("liste des demandes selon le profil (correctifs ergonomie)", () => {
+  it("une fiche retirée du catalogue garde son libellé (jamais le seul sigle)", () => {
+    afficher(<TableauDemandes demandes={lignes} libelles={{}} legende="Mes demandes" />);
+    expect(screen.getAllByText("Permis d'exploitation").length).toBeGreaterThan(0);
+    expect(screen.queryByText("PEX")).toBeNull();
+  });
+
   it("donne au demandeur des actions directes : continuer, supprimer, télécharger", () => {
     afficher(<TableauDemandes demandes={lignes} libelles={libelles} legende="Mes demandes" />);
     expect(screen.queryByRole("columnheader", { name: "Demandeur" })).toBeNull();

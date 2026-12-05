@@ -33,6 +33,9 @@ import java.time.LocalDate;
  *     comptent l'étape « Instruction » (US-07.6)
  * @param sigle sigle officiel du document (L7-Q4), celui de la fiche du dépôt, à défaut celui de la
  *     fiche en vigueur ; affiché à la place du code technique
+ * @param libelleDocument libellé du document dans la fiche du dépôt, à défaut dans la fiche en
+ *     vigueur : sert quand la fiche a été retirée du catalogue
+ * @param libelleDocumentEn le même en anglais, {@code null} s'il n'est pas traduit
  * @param avisConformeDefavorable un avis conforme (Comité technique des titres) est défavorable :
  *     seul le rejet motivé reste possible (US-02.13)
  * @param avisARendreParMoi l'avis technique du profil connecté est attendu (US-05.3) ; faux quand
@@ -47,6 +50,8 @@ public record DemandeDetail(
     String statut,
     String typeDocumentCode,
     String sigle,
+    String libelleDocument,
+    String libelleDocumentEn,
     Demandeur demandeur,
     Short prefectureId,
     String prefectureNom,
@@ -85,6 +90,8 @@ public record DemandeDetail(
         statut,
         typeDocumentCode,
         sigle,
+        libelleDocument,
+        libelleDocumentEn,
         demandeur,
         prefectureId,
         prefectureNom,

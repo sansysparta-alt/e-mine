@@ -201,6 +201,11 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     ? (await appelPage(chemin, async () => listerPassages(Number(id), await optionsApi()))).data
     : null;
   const document = documents.find((d) => d.code === demande.typeDocumentCode);
+  // Fiche retirée du catalogue : le libellé gardé par la demande, jamais le seul sigle.
+  const libelleDuDocument = libelleDocument(
+    document ?? { libelleFr: demande.libelleDocument, libelleEn: demande.libelleDocumentEn },
+    langue,
+  );
   // US-05.2 : compléments demandés (en cours et traités), lus par qui voit la demande.
   const etatComplements = (
     await appelPage(chemin, async () => lireComplements(Number(id), await optionsApi()))
@@ -435,7 +440,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         </dd>
         <dt className="font-semibold">{t("document")}</dt>
         <dd>
-          {document ? `${libelleDocument(document, langue)} (${demande.sigle})` : demande.sigle}
+          {`${libelleDuDocument} (${demande.sigle})`}
         </dd>
         <dt className="font-semibold">{t("deposeLe")}</dt>
         <dd>{demande.deposeLe ? formaterDateHeure(demande.deposeLe) : "—"}</dd>
@@ -961,7 +966,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           <SignerDelivrer
             demandeId={demande.id}
             numero={numero}
-            document={libelleDocument(document, langue, demande.typeDocumentCode)}
+            document={libelleDuDocument}
             signataire={libelleSignataire(etatDelivrance.signataire, tReferentiels)}
             signerEtDelivrer={signerEtDelivrer}
             serie={serie}
@@ -1017,7 +1022,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         compte={moi.id}
         id={demande.id}
         numero={demande.numero}
-        document={document ? libelleDocument(document, langue) : demande.typeDocumentCode}
+        document={libelleDuDocument}
       />
       {blocSuivi}
       {actionAgent ? (

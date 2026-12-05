@@ -9,7 +9,8 @@ import {
 } from "@emine/ui";
 import Link from "next/link";
 import { ArrowRight } from "@emine/ui/icones";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { libelleDocumentDeLaDemande } from "../referentiels";
 import { MentionPassages } from "../travail/mention-passages";
 import { ActionsDemande } from "./actions-demande";
 import { DateAttente } from "./date-attente";
@@ -72,6 +73,7 @@ export function TableauDemandes({
   interne = false,
   recherche = "",
 }: TableauDemandesProps) {
+  const langue = useLocale();
   const t = useTranslations("mesDemandes");
   const tCommun = useTranslations("commun");
   const surligne = (texte: string) => <TexteSurligne texte={texte} recherche={recherche} />;
@@ -92,7 +94,7 @@ export function TableauDemandes({
     {
       cle: "document",
       entete: t("colonnes.document"),
-      rendu: (d) => surligne(libelles[d.typeDocumentCode] ?? d.sigle),
+      rendu: (d) => surligne(libelleDocumentDeLaDemande(d, libelles, langue)),
     },
   ];
   // Le statut suit le numéro : c'est ce qu'on cherche d'abord en parcourant la liste. Sous le

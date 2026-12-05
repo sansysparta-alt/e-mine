@@ -22,6 +22,21 @@ export function libelleDocument(
   return langue === "en" && d.libelleEn ? d.libelleEn : d.libelleFr;
 }
 
+/**
+ * Libellé du document d'une demande : celui du catalogue s'il y est encore (`libelles`), sinon celui
+ * de la fiche gardée par la demande (fiche retirée du catalogue : jamais le seul sigle).
+ */
+export function libelleDocumentDeLaDemande(
+  d: { typeDocumentCode: string; libelleDocument: string; libelleDocumentEn?: string | null },
+  libelles: Record<string, string>,
+  langue: string,
+): string {
+  return (
+    libelles[d.typeDocumentCode] ??
+    libelleDocument({ libelleFr: d.libelleDocument, libelleEn: d.libelleDocumentEn }, langue)
+  );
+}
+
 /** Profil, par son code (17 profils : D2 et R10) ; repli : le libellé de la base. */
 export function libelleProfil(
   code: string | null | undefined,
