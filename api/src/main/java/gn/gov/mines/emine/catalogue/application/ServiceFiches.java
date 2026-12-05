@@ -122,10 +122,13 @@ public class ServiceFiches {
    * @param action action attendue du profil connecté sur la proposition
    * @param peutProposer le profil connecté peut proposer une modification maintenant
    * @param tarifsAVenir tarifs approuvés pas encore en vigueur (US-02.3)
+   * @param programmee dernière version approuvée dont la date d'effet n'est pas arrivée (US-02.15),
+   *     {@code null} s'il n'y en a pas ; une nouvelle proposition se compare à elle
    */
   public record Fiche(
       TypeDocument document,
       VersionFiche enVigueur,
+      VersionFiche programmee,
       VersionFiche proposition,
       List<Changement> changements,
       List<VersionAvecChangements> historique,
@@ -155,6 +158,12 @@ public class ServiceFiches {
             .filter(v -> VersionFiche.A_VALIDER.equals(v.statut()))
             .findFirst()
             .orElse(null);
+    VersionFiche programmee =
+        toutes.stream()
+            .filter(v -> VersionFiche.PROGRAMMEE.equals(v.statut()))
+            .findFirst()
+            .orElse(null);
+    VersionFiche reference = programmee == null ? enVigueur : programmee;
     List<VersionAvecChangements> historique =
         toutes.stream()
             .map(v -> new VersionAvecChangements(v, changementsDepuisPrecedente(v, toutes)))
@@ -162,10 +171,11 @@ public class ServiceFiches {
     return new Fiche(
         document,
         enVigueur,
+        programmee,
         proposition,
         proposition == null
             ? List.of()
-            : RegleFiche.changements(enVigueur.contenu(), proposition.contenu()),
+            : RegleFiche.changements(reference.contenu(), proposition.contenu()),
         historique,
         proposition == null ? Action.AUCUNE : action(moi),
         moi.peut(Permission.PARAMETRER) && proposition == null,
@@ -176,7 +186,8 @@ public class ServiceFiches {
    * Saisie d'une proposition (avis en codes de profil).
    *
    * @param pieces pièces requises, une par ligne
-   * @param tarifsDateEffet entrée en vigueur des montants, requise s'ils changent (US-02.3)
+   * @param dateEffet jour d'entrée en vigueur de la fiche et de ses montants, aujourd'hui si absent
+   *     (US-02.15)
    */
   public record Proposition(
       String libelleFr,
@@ -190,7 +201,7 @@ public class ServiceFiches {
       Long fraisDossierGnf,
       Long droitsGnf,
       Long attestationGnf,
-      LocalDate tarifsDateEffet,
+      LocalDate dateEffet,
       String motif,
       List<String> piecesEn,
       String instruitParEn,
@@ -244,7 +255,9 @@ public class ServiceFiches {
       throw champInvalide(
           "avis", "Seuls les profils qui instruisent rendent un avis, une fois chacun.");
     }
-    ContenuFiche actuel = fiche.enVigueur().contenu();
+    // Référence : la dernière version approuvée, même programmée (la base compare au même barème).
+    ContenuFiche actuel =
+        (fiche.programmee() == null ? fiche.enVigueur() : fiche.programmee()).contenu();
     // Instances consultées (V50) : absentes de la proposition, elles gardent la valeur en vigueur.
     List<VersionFiche.InstanceConsultee> referentielInstances = versions.instancesAvis();
     Map<String, VersionFiche.InstanceConsultee> instancesPossibles =
@@ -313,21 +326,15 @@ public class ServiceFiches {
           "tarifs",
           "Les objets payés pour ce document (frais, droits, attestation) ne changent pas.");
     }
-    boolean tarifsChangent = RegleFiche.changeTarifs(actuel, contenu);
-    if (tarifsChangent
-        && (p.tarifsDateEffet() == null || p.tarifsDateEffet().isBefore(aujourdhui()))) {
-      throw champInvalide(
-          "tarifsDateEffet", "Date d'entrée en vigueur : aujourd'hui ou plus tard.");
+    LocalDate dateEffet = p.dateEffet() == null ? aujourdhui() : p.dateEffet();
+    if (dateEffet.isBefore(aujourdhui())) {
+      throw champInvalide("dateEffet", "Date d'entrée en vigueur : aujourd'hui ou plus tard.");
     }
     if (RegleFiche.changements(actuel, contenu).isEmpty()) {
       throw new ErreurMetier(CodeErreur.DOC_010, Map.of("code", code));
     }
     return versions.proposer(
-        fiche.document().id(),
-        contenu,
-        tarifsChangent ? p.tarifsDateEffet() : null,
-        p.motif().strip(),
-        moi.id());
+        fiche.document().id(), contenu, dateEffet, p.motif().strip(), moi.id());
   }
 
   /** Le Ministre approuve la proposition : la base l'applique à la fiche. */
@@ -389,7 +396,7 @@ public class ServiceFiches {
       VersionFiche v, List<VersionFiche> toutes) {
     // Référence : la dernière version publiée avant celle-ci (la v1 n'a pas de référence).
     return toutes.stream()
-        .filter(a -> a.numero() < v.numero() && a.aEteEnVigueur())
+        .filter(a -> a.numero() < v.numero() && a.aEteApprouvee())
         .filter(a -> a.decideeLe() != null && !a.decideeLe().isAfter(v.proposeeLe()))
         .findFirst()
         .map(a -> RegleFiche.changements(a.contenu(), v.contenu()))

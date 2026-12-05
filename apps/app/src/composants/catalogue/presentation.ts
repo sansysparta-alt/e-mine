@@ -1,7 +1,8 @@
 import type { TonBadge } from "@emine/ui";
 
 /** Statut technique d'une version de fiche (V18). */
-export type StatutVersion = "a_valider" | "publiee" | "remplacee" | "refusee" | "retiree";
+export type StatutVersion =
+  "a_valider" | "programmee" | "publiee" | "remplacee" | "refusee" | "retiree";
 
 /** Action attendue du profil connecté sur une proposition (calculée par l'API). */
 export type ActionFiche = "DECIDER" | "ATTENDRE" | "AUCUNE";
@@ -13,6 +14,7 @@ export type PresentationVersion = { ton: TonBadge; cle: string };
  * Présentation unique des versions de fiche (US-02.2), selon le profil :
  * - proposition en attente : orange « À approuver » pour le Ministre (action attendue de lui),
  *   gris « En attente du Ministre » pour l'administrateur (attente de l'autre partie) ;
+ * - programmée (approuvée, date d'effet à venir) : bleu ;
  * - en vigueur : vert ; refusée : rouge ; remplacée ou retirée : gris.
  */
 export function presentationVersion(statut: string, action: ActionFiche): PresentationVersion {
@@ -21,6 +23,8 @@ export function presentationVersion(statut: string, action: ActionFiche): Presen
       return action === "DECIDER"
         ? { ton: "avertissement", cle: "aApprouver" }
         : { ton: "neutre", cle: "enAttenteMinistre" };
+    case "programmee":
+      return { ton: "info", cle: "programmee" };
     case "publiee":
       return { ton: "succes", cle: "enVigueur" };
     case "refusee":

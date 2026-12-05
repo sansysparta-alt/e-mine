@@ -99,11 +99,21 @@ public class VersionDocumentRepository {
    */
   public record Etat(int numeroEnVigueur, Integer numeroProposee, Instant proposeeLe) {}
 
+  /**
+   * Applique les versions programmées dont le jour d'effet est arrivé (fonction idempotente de la
+   * base, V64) ; rend le nombre de fiches appliquées.
+   */
+  public int appliquerLesFichesProgrammees() {
+    return dsl.select(DSL.field("fn_appliquer_fiches_programmees()", Integer.class))
+        .fetchOne()
+        .value1();
+  }
+
   /** Nouvelle proposition ; numéro, date et profil signataire posés par la base. */
   public int proposer(
       short typeDocumentId,
       ContenuFiche c,
-      java.time.LocalDate tarifsDateEffet,
+      java.time.LocalDate dateEffet,
       String motif,
       long auteurId) {
     Map<String, Short> idsProfils =
@@ -147,7 +157,7 @@ public class VersionDocumentRepository {
         .set(VERSION_DOCUMENT.FRAIS_DOSSIER_GNF, c.fraisDossierGnf())
         .set(VERSION_DOCUMENT.DROITS_GNF, c.droitsGnf())
         .set(VERSION_DOCUMENT.ATTESTATION_GNF, c.attestationGnf())
-        .set(VERSION_DOCUMENT.TARIFS_DATE_EFFET, tarifsDateEffet)
+        .set(VERSION_DOCUMENT.DATE_EFFET, dateEffet)
         .set(VERSION_DOCUMENT.MOTIF, motif)
         .set(VERSION_DOCUMENT.PROPOSEE_PAR, auteurId)
         .returningResult(VERSION_DOCUMENT.NUMERO)
@@ -300,6 +310,6 @@ public class VersionDocumentRepository {
         decideur == null || decideur.isBlank() ? null : decideur,
         r.get(VERSION_DOCUMENT.DECIDEE_LE),
         r.get(VERSION_DOCUMENT.MOTIF_REFUS),
-        r.get(VERSION_DOCUMENT.TARIFS_DATE_EFFET));
+        r.get(VERSION_DOCUMENT.DATE_EFFET));
   }
 }
