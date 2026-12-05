@@ -81,10 +81,12 @@ test("agent du guichet : code à 8 chiffres reçu par e-mail, essais restants, a
   await expect(
     page.getByRole("heading", { level: 1, name: "Confirmez votre connexion" }),
   ).toBeVisible();
-  // Adresse masquée et validité dans la consigne ; annonce en pied de carte.
+  // Adresse masquée et validité dans la consigne ; aucune mention de sécurité en pied de carte
+  // (l’annonce de la double authentification est réservée à la page de connexion).
   await expect(page.locator("#consigne-code")).toContainText("a.•••@e-mine.test");
   await expect(page.locator("#consigne-code")).toContainText("valable 5 minutes");
-  await expect(page.getByText(/Code par e‑mail pour les agents du Ministère/)).toBeVisible();
+  await expect(page.locator(".emine-securite")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Confirmer le code" })).toBeVisible();
   await expect(champ).toHaveAttribute("autocomplete", "one-time-code");
   await expect(champ).toHaveAttribute("inputmode", "numeric");
   await expect(page.getByRole("button", { name: "Recevoir un nouveau code" })).toBeVisible();
@@ -113,6 +115,59 @@ test("agent du guichet : code à 8 chiffres reçu par e-mail, essais restants, a
   await page.locator("#code").fill(`${code.slice(0, 4)} ${code.slice(4)}`);
   await page.locator("#kc-login").click();
   await expect(page).toHaveURL(/\/tableau-de-bord/);
+});
+
+test("page de connexion : la double authentification des agents est annoncée, FR et EN", async ({
+  page,
+}) => {
+  const annoncee = (process.env.DOUBLE_AUTH_ACTIVE ?? "true").trim().toLowerCase() !== "false";
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
+  await expect(page.locator(".emine-securite")).toContainText("Chaque connexion est enregistrée");
+  const annonce = page.getByText(
+    "Les agents du Ministère confirment leur connexion par un code envoyé par e‑mail.",
+  );
+  await expect(annonce).toHaveCount(annoncee ? 1 : 0);
+  await capturer(page, "kc-connexion-fr");
+  await page.goto("/api/auth/login?langue=en");
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+  await expect(
+    page.getByText("Ministry staff confirm their sign-in with a code sent by email."),
+  ).toHaveCount(annoncee ? 1 : 0);
+  await capturer(page, "kc-connexion-en");
+});
+
+test("page du code en anglais", async ({ page }) => {
+  expect(MOT_DE_PASSE, "DEMO_PASSWORD doit être défini dans .env").not.toBe("");
+  await page.goto("/api/auth/login?langue=en");
+  await page.locator("#username").fill(AGENT);
+  await page.locator("#password").fill(MOT_DE_PASSE);
+  await page.locator("#kc-login").click();
+  const champ = page.locator("#code");
+  await expect
+    .poll(async () => (await champ.count()) > 0 || !page.url().includes("/realms/emine/"), {
+      timeout: 30_000,
+    })
+    .toBe(true);
+  test.skip((await champ.count()) === 0, "Double authentification coupée sur cet environnement.");
+  await expect(page.getByRole("heading", { level: 1, name: "Confirm your sign-in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm the code" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Get a new code" })).toBeVisible();
+  await capturer(page, "kc-code-en");
+});
+
+test("page d’erreur de Keycloak : phrase claire et retour à la connexion", async ({ page }) => {
+  const emetteur = process.env.OIDC_ISSUER ?? "http://localhost:8081/realms/emine";
+  // Lien de connexion incomplet (sans client) : Keycloak affiche sa page d’erreur.
+  await page.goto(`${emetteur}/protocol/openid-connect/auth`);
+  await expect(page).toHaveTitle("Connexion impossible · e-mine");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "La connexion n’a pas pu s’ouvrir" }),
+  ).toBeVisible();
+  await expect(page.getByText("Nous sommes désolés")).toHaveCount(0);
+  await expect(page.locator(".emine-securite")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Retour à la connexion" })).toBeVisible();
+  await capturer(page, "kc-erreur");
 });
 
 test("usager du site : jamais de code à saisir", async ({ page }) => {

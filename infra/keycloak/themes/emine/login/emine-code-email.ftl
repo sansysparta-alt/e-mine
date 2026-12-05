@@ -20,8 +20,9 @@
                            aria-invalid="<#if messagesPerField.existsError('code')>true</#if>"
                            aria-describedby="consigne-code<#if messagesPerField.existsError('code')> erreur-code</#if>"/>
                     <#if messagesPerField.existsError('code')>
-                        <span id="erreur-code" class="${properties.kcInputErrorMessageClass!}" aria-live="polite">
-                            ${kcSanitize(messagesPerField.get('code'))?no_esc}
+                        <span id="erreur-code" class="${properties.kcInputErrorMessageClass!} emine-erreur-champ" aria-live="polite">
+                            <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
+                            <span>${kcSanitize(messagesPerField.get('code'))?no_esc}</span>
                         </span>
                     </#if>
                 </div>

@@ -19,7 +19,7 @@
     <meta name="theme-color" content="#0a1f44" />
     <#-- Titre d'onglet propre à chaque page (charte I4, lot 7). -->
     <#assign idPage = pageId!"">
-    <title><#if idPage == "register">${msg("emineTitreOngletInscription")}<#elseif idPage == "login-update-profile">${msg("emineTitreOngletProfil")}<#elseif idPage == "login-reset-password">${msg("emineTitreOngletMotDePasseOublie")}<#elseif idPage == "login-update-password">${msg("emineTitreOngletMotDePasse")}<#elseif idPage == "login-verify-email">${msg("emineTitreOngletVerification")}<#elseif idPage == "emine-code-email">${msg("emineTitreOngletCode")}<#else>${msg("emineTitreOnglet")}</#if></title>
+    <title><#if idPage == "register">${msg("emineTitreOngletInscription")}<#elseif idPage == "login-update-profile">${msg("emineTitreOngletProfil")}<#elseif idPage == "login-reset-password">${msg("emineTitreOngletMotDePasseOublie")}<#elseif idPage == "login-update-password">${msg("emineTitreOngletMotDePasse")}<#elseif idPage == "login-verify-email">${msg("emineTitreOngletVerification")}<#elseif idPage == "emine-code-email">${msg("emineTitreOngletCode")}<#elseif idPage == "error">${msg("emineTitreOngletErreur")}<#else>${msg("emineTitreOnglet")}</#if></title>
     <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/icone.svg" />
     <#if themeResources?? && themeResources.stylesCommon?has_content>
         <@themeResourceTags.renderStyles themeResources.stylesCommon url.resourcesCommonPath />
@@ -177,11 +177,15 @@
         </div>
 
         <div class="emine-pied-carte">
-            <p class="emine-securite">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                <#-- Double authentification annoncée seulement si elle est en service (repli global, US-01.8). -->
-                <#if (properties.emineDoubleAuth!"true")?trim?lower_case != "false">${msg("emineConnexionSecuriseeCode")}<#else>${msg("emineConnexionSecurisee")}</#if>
-            </p>
+            <#-- Mention de sécurité : absente de la page du code et de la page d'erreur (rien à y
+                 annoncer) ; la double authentification n'est annoncée que sur la page de connexion,
+                 et seulement si elle est en service (repli global, US-01.8). -->
+            <#if idPage != "emine-code-email" && idPage != "error">
+                <p class="emine-securite">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <span>${msg("emineConnexionSecurisee")}<#if idPage == "login" && (properties.emineDoubleAuth!"true")?trim?lower_case != "false"><br>${msg("emineConnexionSecuriseeCode")}</#if></span>
+                </p>
+            </#if>
             <p class="emine-aide">${msg("emineAideQuestion")} <a href="${msg("emineAideLien")}">${msg("emineAideAction")}</a></p>
             <#-- Langues : discret, en bas ; chaque langue dans sa propre langue ; la langue active indiquée. -->
             <#if realm.internationalizationEnabled && locale.supported?size gt 1>
