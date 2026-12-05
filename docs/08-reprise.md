@@ -2,6 +2,7 @@
 
 ## État au 02/12/2026 (lot 7 en cours)
 
+- **Depuis** : #152 (`us-07.8-notifications-agents`) est **fusionnée** (`main` à 17fb7d9) ; la liste ci-dessous date d’avant. En cours : `tech/bande-tricolore-application` (marque tricolore dans l’application, charte I1).
 - **PR à fusionner** : la PR `us-02.11-numerotation-sigle` (V49, numéro des documents par sigle). Tout est fusionné jusqu’à #145 (point d’étape et réglages de Claude).
 - **Point d’étape détaillé** (fait, reste, erreur vue sur #143, décisions, pièges) : `docs/03`, section « Lot 7 — Point d’étape », paragraphe du 02/12/2026.
 - **Prochaine PR** : B2 `us-02.12-circuits-decret`.

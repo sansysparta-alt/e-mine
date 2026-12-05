@@ -69,6 +69,39 @@ describe("gabarit de l'application", () => {
     expect(screen.getByRole("main")).toHaveTextContent("Contenu");
   });
 
+  it("porte le petit drapeau à droite du sous-titre, jamais de bande tricolore (I1)", () => {
+    const { container } = afficher({ sousTitre: "Mines et géologie" });
+    const verifier = (drapeaux: number) => {
+      const trouves = Array.from(container.ownerDocument.querySelectorAll(".bg-guinee-rouge"));
+      expect(trouves).toHaveLength(drapeaux);
+      for (const rouge of trouves) {
+        const drapeau = rouge.parentElement!;
+        expect(drapeau).toHaveAttribute("aria-hidden", "true");
+        expect(drapeau).toHaveClass("w-6", "h-4");
+        expect(Array.from(drapeau.children).map((c) => c.className)).toEqual([
+          expect.stringContaining("bg-guinee-rouge"),
+          expect.stringContaining("bg-guinee-jaune"),
+          expect.stringContaining("bg-guinee-vert"),
+        ]);
+        // À droite du texte : le sous-titre précède le drapeau.
+        expect(drapeau.previousSibling?.textContent).toBe("Mines et géologie");
+      }
+    };
+    verifier(1);
+    // Aucune bande pleine largeur dans la barre du haut.
+    expect(screen.getByRole("banner").querySelector('[class*="bg-guinee-"]')).toBeNull();
+    // Menu mobile ouvert : le même drapeau, au même endroit.
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    verifier(2);
+  });
+
+  it("menu réduit : le drapeau suit le libellé masqué, rien d'autre n'apparaît", () => {
+    const { container } = afficher({ sousTitre: "Mines et géologie" });
+    fireEvent.click(screen.getByRole("button", { name: "Réduire le menu" }));
+    const rouge = container.ownerDocument.querySelector(".bg-guinee-rouge")!;
+    expect(rouge.closest('[class*="sr-only"]')).not.toBeNull();
+  });
+
   it("n'affiche pas le titre de section quand le menu n'a qu'une section", () => {
     afficher();
     expect(screen.queryByText("Principal")).toBeNull();
