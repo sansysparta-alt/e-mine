@@ -56,6 +56,8 @@ export type FormulaireDemandeProps = {
   typeInitial?: string;
   enregistrer: (id: number | null, v: ValeursBrouillon) => Promise<ResultatAction<DemandeDto>>;
   deposer: (id: number, declaration: boolean) => Promise<ResultatAction<DemandeDto>>;
+  /** Ce qui manque à l'organisation du demandeur pour ce type de document (US-01.9). */
+  lireManquesOrganisation?: (typeDocument: string) => Promise<string[]>;
   /** Pièces déjà jointes au brouillon (lues côté serveur). */
   piecesInitiales?: PieceDto[];
 };
@@ -89,6 +91,16 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
   const { control, register, formState, getValues, trigger, reset, setError } = formulaire;
   const codeDocument = useWatch({ control, name: "typeDocumentCode" });
   const document = documents.find((d) => d.code === codeDocument);
+  const { lireManquesOrganisation } = props;
+  const [manquesOrganisation, setManquesOrganisation] = useState<string[]>([]);
+  useEffect(() => {
+    if (!lireManquesOrganisation || !codeDocument) return;
+    let actif = true;
+    void lireManquesOrganisation(codeDocument).then((m) => actif && setManquesOrganisation(m));
+    return () => {
+      actif = false;
+    };
+  }, [lireManquesOrganisation, codeDocument]);
 
   // Saisie en cours gardée dans l'onglet (sessionStorage) : jamais perdue si la session expire ou
   // si la page est rechargée ; restaurée à l'ouverture si elle diffère de la version enregistrée.
@@ -339,6 +351,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
               demande={demande}
               piecesRequises={document.piecesRequises}
               pieces={pieces}
+              manquesOrganisation={manquesOrganisation}
               deposer={props.deposer}
             />
           </div>

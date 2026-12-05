@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * L'application est hydratée (`<html data-hydrate="ok">`, `MarqueHydratation`) : React a branché ses
@@ -17,4 +17,16 @@ export async function attendreHydratation(page: Page): Promise<void> {
 export async function allerA(page: Page, adresse: string): Promise<void> {
   await page.goto(adresse, { waitUntil: "domcontentloaded" });
   await attendreHydratation(page);
+}
+
+/**
+ * Le champ est branché par React (propriétés `__reactProps$…` posées à l'hydratation de son
+ * composant). `html[data-hydrate]` ne suffit pas pour une page servie en flux : le composant d'une
+ * zone en attente (Suspense) s'hydrate après la racine, et un fichier déposé avant est perdu
+ * (pièces de « Mon organisation », CI du 05/12/2026, L-19).
+ */
+export async function attendreChampPret(champ: Locator): Promise<void> {
+  await expect
+    .poll(() => champ.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__reactProps"))))
+    .toBe(true);
 }

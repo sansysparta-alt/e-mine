@@ -267,6 +267,11 @@
           "texte": "Pay the filing fee, then track each step here. You are notified by email."
         }
       }
+    },
+    "organisationsAVerifier": {
+      "titre": "{nombre, plural, one {# organisation to check} other {# organisations to check}}",
+      "texte": "{nombre, plural, one {An investor is waiting for you to check their company before they can file.} other {Investors are waiting for you to check their companies before they can file.}}",
+      "lien": "{nombre, plural, one {Check the organisation} other {Check the organisations}}"
     }
   },
   "demande": {
@@ -367,10 +372,17 @@
       "manques": {
         "declarationHonneur": "Tick the solemn declaration.",
         "pieces": "Attach all mandatory documents (Attachments section).",
-        "autre": "Submission failed. Please try again."
+        "autre": "Submission failed. Please try again.",
+        "organisation": "Declare your organisation: this permit is reserved for a company with 100% Guinean capital.",
+        "organisationNonVerifiee": "Your organisation has not been checked by the CPDM yet. You will be able to file once it is verified.",
+        "statutsOrganisation": "Attach your organisation’s articles of association: they are required to submit a request.",
+        "extraitRccmOrganisation": "Attach your organisation’s RCCM extract: it is required to submit a request.",
+        "capitalGuineen": "Prove the 100% Guinean capital: shareholder breakdown and capital breakdown attached to the organisation documents."
       },
+      "organisationTitre": "To submit, your organisation must be complete and verified:",
       "deposer": "Submit my request",
-      "enCours": "Submitting…"
+      "enCours": "Submitting…",
+      "ouvrirOrganisation": "Open “My organisation”"
     },
     "restauration": {
       "titre": "Unsaved entries restored.",
@@ -666,6 +678,8 @@
       "journalEncaissements": "Collections journal",
       "signalements": "Reports",
       "controleDocuments": "Document control",
+      "monOrganisation": "My organisation",
+      "organisationsAVerifier": "Organisations",
       "registres": "Registers",
       "delaisInternes": "Internal deadlines"
     },
@@ -3563,6 +3577,162 @@
       "annuler": "Cancel",
       "fait": "Authorisation updated.",
       "erreur": "Could not save"
+    }
+  },
+  "organisation": {
+    "titre": "My organisation",
+    "description": {
+      "vide": "Declare your company to file requests in its name.",
+      "declaree": "Any change is checked again by the CPDM."
+    },
+    "obligatoire": "* required field",
+    "etat": {
+      "titre": "CPDM check",
+      "aVerifier": "The CPDM has not checked your organisation yet. Come back to this page to follow its decision.",
+      "verifiee": "Organisation verified by the CPDM on {date}.",
+      "refuseeTitre": "The CPDM rejected your organisation",
+      "refuseeAction": "Correct the information or documents mentioned, then save: the CPDM will check again."
+    },
+    "statuts": {
+      "aVerifier": "To be checked by the CPDM",
+      "verifiee": "Verified",
+      "refusee": "Rejected"
+    },
+    "formulaire": {
+      "titre": "Company declaration"
+    },
+    "identite": {
+      "titre": "Company identity"
+    },
+    "champs": {
+      "raisonSociale": "Company name",
+      "nif": "Tax ID (NIF)",
+      "rccm": "Trade register no. (RCCM)",
+      "adresse": "Registered office",
+      "telephone": "Phone",
+      "email": "Email",
+      "capital": "Share capital"
+    },
+    "aides": {
+      "rccm": "Example: GN-KAL-2020-B-00123"
+    },
+    "dirigeants": {
+      "titre": "Directors",
+      "nom": "Director’s name",
+      "fonction": "Role",
+      "ajouter": "Add a director",
+      "aucun": "No director declared."
+    },
+    "actionnaires": {
+      "titre": "Shareholders",
+      "aide": "Required for a semi-industrial mining permit (100% Guinean capital).",
+      "nom": "Shareholder’s name",
+      "nationalite": "Nationality",
+      "part": "Share (%)",
+      "ajouter": "Add a shareholder",
+      "aucun": "No shareholder declared.",
+      "resume": "Total shares: {total}%. Guinean share: {guineenne}%."
+    },
+    "retirer": "Remove",
+    "declarer": "Declare my organisation",
+    "enregistrer": "Save changes",
+    "enCours": "Saving…",
+    "enregistre": {
+      "titre": "Organisation saved",
+      "texte": "The CPDM will check it. You can now attach your documents below."
+    },
+    "erreurs": {
+      "titre": "The organisation was not saved",
+      "corriger": "Correct the fields shown, then save again.",
+      "api": "Something went wrong. Please try again in a moment.",
+      "raisonSociale": "Enter the company name (at least 2 characters).",
+      "nif": "The NIF has 8 to 20 characters: letters, digits or hyphens.",
+      "rccm": "The RCCM has 8 to 20 characters.",
+      "adresse": "Enter the registered office (at least 3 characters).",
+      "telephone": "Enter a Guinean number, for example +224 620 00 00 00.",
+      "email": "Enter a valid email address, for example contact@company.test.",
+      "capital": "Enter the share capital in Guinean francs.",
+      "dirigeantNom": "Enter the director’s name.",
+      "dirigeantFonction": "Enter their role.",
+      "dirigeants": "Add at least one director.",
+      "actionnaireNom": "Enter the shareholder’s name.",
+      "part": "Enter a share between 0.01 and 100.",
+      "total": "The shares add up to more than 100%. Correct the breakdown."
+    },
+    "pieces": {
+      "titre": "Organisation documents",
+      "consigne": "PDF, JPEG or PNG, up to 10 MB.",
+      "consigneCpdm": "Read the documents before deciding.",
+      "apresDeclaration": "You will be able to attach your articles, the RCCM extract and the capital breakdown once the company is declared.",
+      "types": {
+        "statuts": "Articles of association",
+        "extrait_rccm": "RCCM extract",
+        "repartition_capital": "Capital breakdown"
+      },
+      "etiquettes": {
+        "repartition_capital": "Required for the PESI"
+      }
+    },
+    "liste": {
+      "titre": "Organisations to check",
+      "titreDossier": "Organisation to check",
+      "description": "{nombre, plural, =0 {No organisation is waiting for your check.} one {# organisation is waiting for your check, oldest first.} other {# organisations are waiting for your check, oldest first.}}",
+      "colonnes": {
+        "raisonSociale": "Company",
+        "nif": "NIF",
+        "declaree": "Declared",
+        "statut": "Status",
+        "actions": "Actions"
+      },
+      "declareeLe": "Declared on {date}",
+      "attente": "{jours, plural, =0 {Received today} one {Waiting for # day} other {Waiting for # days}}",
+      "aVerifier": "To check",
+      "verifierLe": "Check the file",
+      "vide": {
+        "titre": "No organisation to check",
+        "description": "New declarations from investors will appear here."
+      }
+    },
+    "dossier": {
+      "description": "Investor’s declaration and attached documents.",
+      "decisionTitre": "Your decision",
+      "decisionTexte": "Check the declaration and the documents, then verify the organisation or reject it, explaining what is missing.",
+      "refuseeTitre": "Organisation rejected, awaiting correction",
+      "declaration": "Declaration"
+    },
+    "decision": {
+      "annuler": "Cancel",
+      "enCours": "Saving…",
+      "erreur": "The decision was not saved. Please try again in a moment.",
+      "verifier": {
+        "bouton": "Verify the organisation",
+        "titre": "Verify {nom}",
+        "confirmer": "Confirm verification",
+        "effet": "The investor will be able to file requests in this company’s name."
+      },
+      "refuser": {
+        "bouton": "Reject",
+        "titre": "Reject {nom}",
+        "confirmer": "Confirm rejection",
+        "effet": "The investor will have to correct their declaration or documents. They will read your reason."
+      },
+      "motif": "Reason for rejection",
+      "motifAide": "State precisely what is missing or inaccurate.",
+      "apercu": "The investor will read this reason"
+    },
+    "pays": {
+      "GN": "Guinea",
+      "SN": "Senegal",
+      "ML": "Mali",
+      "CI": "Ivory Coast",
+      "LR": "Liberia",
+      "SL": "Sierra Leone",
+      "FR": "France",
+      "CN": "China",
+      "AE": "United Arab Emirates",
+      "GB": "United Kingdom",
+      "US": "United States",
+      "ZA": "South Africa"
     }
   }
 }

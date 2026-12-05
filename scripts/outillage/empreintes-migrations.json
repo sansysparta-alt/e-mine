@@ -58,5 +58,6 @@
   "V57__delais_jours_ouvrables_droits.sql": 1721556364,
   "V58__registres_recepisse.sql": 2081601270,
   "V59__rappel_droits_montant_depot.sql": -189472554,
-  "V60__delais_internes.sql": -1604935544
+  "V60__delais_internes.sql": -1604935544,
+  "V61__organisation_declaree.sql": -1269548067
 }

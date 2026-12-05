@@ -30,7 +30,8 @@ for (const fichier of fichiers) {
       "-U",
       "postgres",
       "-d",
-      "emine",
+      // SEED_DB : charger une autre base (ex. « emine_b1 », base séparée pour tester une branche).
+      process.env.SEED_DB ?? "emine",
     ],
     {
       cwd: racine,

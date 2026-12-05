@@ -1,6 +1,7 @@
 import {
   Bell,
   BookMarked,
+  Building2,
   BookOpen,
   BookText,
   CircleHelp,
@@ -17,6 +18,7 @@ import {
   ScanSearch,
   ScrollText,
   SearchCheck,
+  ShieldCheck,
   Undo2,
   SlidersHorizontal,
   Users,
@@ -41,7 +43,8 @@ export type EntreeConfig = {
   auMoinsUnDroit?: string[];
   /**
    * Réservé à ces profils (codes de la base) quand un droit ne suffit pas à les distinguer : un
-   * registre est tenu par un service, pas par tous ceux qui instruisent (US-02.16).
+   * registre est tenu par un service, la vérification des organisations par la CPDM seule, pas par
+   * tous ceux qui instruisent (US-02.16, US-01.9).
    */
   profils?: string[];
   /** Réservé aux profils internes (true) ou externes (false) ; absent = tous. */
@@ -72,6 +75,15 @@ export const NAVIGATION: SectionConfig[] = [
         // dossiers voient cette rubrique (pas la communauté, la tutelle, l'apprenant, le webmaster).
         auMoinsUnDroit: ["DEPOSER", "INSTRUIRE", "SIGNER", "ENCAISSER", "PARAMETRER", "CONSULTER"],
       },
+      // Organisation de l'investisseur (US-01.9) : déclarée par lui, vérifiée par la CPDM.
+      {
+        cle: "monOrganisation",
+        module: "demande",
+        href: "/organisation",
+        icone: Building2,
+        permission: "DEPOSER",
+        interne: false,
+      },
       // Espace de l'usager (cahier, diapo 29 : « Paiements & reçus », « Documents délivrés »).
       {
         cle: "paiements",
@@ -101,6 +113,16 @@ export const NAVIGATION: SectionConfig[] = [
         icone: Inbox,
         // Secrétaire général : dossiers au parapheur (VISER, US-02.13).
         auMoinsUnDroit: ["INSTRUIRE", "SIGNER", "VISER"],
+        interne: true,
+      },
+      // Organisations déclarées par les investisseurs, à vérifier par la CPDM (US-01.9).
+      {
+        cle: "organisationsAVerifier",
+        module: "demande",
+        href: "/organisations",
+        icone: ShieldCheck,
+        permission: "INSTRUIRE",
+        profils: ["GUICHET"],
         interne: true,
       },
       // Registres de la CPDM et de la DNM (US-02.16) : tenus par le guichet unique et la DNM,
@@ -299,6 +321,7 @@ export const PAGES_HORS_MENU: { cle: string; href: string }[] = [
   { cle: "mentionsLegales", href: "/mentions-legales" },
 ];
 
+/** Profil connecté : droits, interne ou externe, et code du profil (filtre `profils`). */
 export type Profil = { permissions: string[]; interne: boolean; code?: string };
 
 /** Entrée visible pour ce profil ? */

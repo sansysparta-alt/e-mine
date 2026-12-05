@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
-import { allerA, attendreHydratation } from "./outils/hydratation";
+import { allerA, attendreChampPret, attendreHydratation } from "./outils/hydratation";
 
 const DOSSIER_CAPTURES = fileURLToPath(
   new URL(`../captures/${process.env.E2E_DOSSIER ?? "parcours"}/`, import.meta.url),
@@ -124,6 +124,39 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 }) => {
   // 1. L'investisseur dépose un permis d'exploitation avec ses pièces obligatoires.
   const investisseur = await connecter(browser, COMPTES.investisseur);
+
+  // 0. Statuts et extrait du RCCM de l'organisation : obligatoires pour tout dépôt d'une personne
+  //    morale (L7-Q12). Une pièce jointe remet l'organisation à vérifier : la CPDM la vérifie.
+  await allerA(investisseur, "/organisation");
+  let jointes = 0;
+  for (const piece of ["Statuts", "Extrait du RCCM"]) {
+    const champ = investisseur.getByLabel(`Fichier pour la pièce « ${piece} »`);
+    if ((await champ.count()) === 0) continue;
+    await attendreChampPret(champ);
+    await champ.setInputFiles(pdf(piece));
+    // Si la pièce existe déjà, le fichier la remplace (« remplacée »).
+    await expect(
+      investisseur.getByText(
+        new RegExp(`Pièce (« ${piece}\\.pdf » ajoutée\\.|remplacée par « ${piece}\\.pdf »\\.)`),
+      ),
+    ).toBeVisible();
+    jointes += 1;
+  }
+  if (jointes > 0) {
+    const guichetOrg = await connecter(browser, COMPTES.guichet);
+    await allerA(guichetOrg, "/organisations");
+    await guichetOrg
+      .getByRole("link", { name: /Horizon/ })
+      .first()
+      .click();
+    await guichetOrg.getByRole("button", { name: "Vérifier l’organisation" }).click();
+    await guichetOrg.getByRole("button", { name: "Confirmer la vérification" }).click();
+    await expect(guichetOrg.getByRole("button", { name: "Vérifier l’organisation" })).toHaveCount(
+      0,
+    );
+    await guichetOrg.context().close();
+  }
+
   await allerA(investisseur, "/demandes/nouvelle");
   await investisseur.locator("#typeDocumentCode").selectOption("PRE");
   await investisseur.getByRole("button", { name: "Enregistrer et continuer" }).click();

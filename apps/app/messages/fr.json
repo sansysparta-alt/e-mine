@@ -267,6 +267,11 @@
           "texte": "Payez les frais, puis suivez chaque étape ici. Vous êtes prévenu par e‑mail."
         }
       }
+    },
+    "organisationsAVerifier": {
+      "titre": "{nombre, plural, one {# organisation à vérifier} other {# organisations à vérifier}}",
+      "texte": "{nombre, plural, one {Un investisseur attend que vous vérifiiez sa société avant de pouvoir déposer.} other {Des investisseurs attendent que vous vérifiiez leur société avant de pouvoir déposer.}}",
+      "lien": "{nombre, plural, one {Vérifier l’organisation} other {Vérifier les organisations}}"
     }
   },
   "demande": {
@@ -367,10 +372,17 @@
       "manques": {
         "declarationHonneur": "Cochez la déclaration sur l’honneur.",
         "pieces": "Joignez toutes les pièces obligatoires (section Pièces).",
-        "autre": "Le dépôt n’a pas abouti. Réessayez."
+        "autre": "Le dépôt n’a pas abouti. Réessayez.",
+        "organisation": "Déclarez votre organisation : ce permis est réservé à une société au capital 100 % guinéen.",
+        "organisationNonVerifiee": "Votre organisation n’a pas encore été vérifiée par la CPDM. Vous pourrez déposer dès sa vérification.",
+        "statutsOrganisation": "Joignez les statuts de votre organisation : ils sont obligatoires pour déposer une demande.",
+        "extraitRccmOrganisation": "Joignez l’extrait du RCCM de votre organisation : il est obligatoire pour déposer une demande.",
+        "capitalGuineen": "Prouvez le capital 100 % guinéen : répartition des actionnaires et répartition du capital jointe aux pièces de l’organisation."
       },
+      "organisationTitre": "Pour déposer, votre organisation doit être complète et vérifiée :",
       "deposer": "Déposer ma demande",
-      "enCours": "Dépôt en cours…"
+      "enCours": "Dépôt en cours…",
+      "ouvrirOrganisation": "Ouvrir « Mon organisation »"
     },
     "restauration": {
       "titre": "Saisie non enregistrée restaurée.",
@@ -666,6 +678,8 @@
       "journalEncaissements": "Journal des encaissements",
       "signalements": "Signalements",
       "controleDocuments": "Contrôle des documents",
+      "monOrganisation": "Mon organisation",
+      "organisationsAVerifier": "Organisations",
       "registres": "Registres",
       "delaisInternes": "Délais internes"
     },
@@ -3563,6 +3577,162 @@
       "annuler": "Annuler",
       "fait": "Habilitation mise à jour.",
       "erreur": "Enregistrement impossible"
+    }
+  },
+  "organisation": {
+    "titre": "Mon organisation",
+    "description": {
+      "vide": "Déclarez votre société pour déposer des demandes en son nom.",
+      "declaree": "Toute modification est à nouveau vérifiée par la CPDM."
+    },
+    "obligatoire": "* champ obligatoire",
+    "etat": {
+      "titre": "Vérification par la CPDM",
+      "aVerifier": "La CPDM n’a pas encore vérifié votre organisation. Revenez sur cette page pour suivre sa décision.",
+      "verifiee": "Organisation vérifiée par la CPDM le {date}.",
+      "refuseeTitre": "La CPDM a refusé votre organisation",
+      "refuseeAction": "Corrigez les informations ou les pièces indiquées, puis enregistrez : la CPDM vérifiera à nouveau."
+    },
+    "statuts": {
+      "aVerifier": "À vérifier par la CPDM",
+      "verifiee": "Vérifiée",
+      "refusee": "Refusée"
+    },
+    "formulaire": {
+      "titre": "Déclaration de la société"
+    },
+    "identite": {
+      "titre": "Identité de la société"
+    },
+    "champs": {
+      "raisonSociale": "Raison sociale",
+      "nif": "NIF",
+      "rccm": "RCCM",
+      "adresse": "Siège social",
+      "telephone": "Téléphone",
+      "email": "E‑mail",
+      "capital": "Capital social"
+    },
+    "aides": {
+      "rccm": "Exemple : GN-KAL-2020-B-00123"
+    },
+    "dirigeants": {
+      "titre": "Dirigeants",
+      "nom": "Nom du dirigeant",
+      "fonction": "Fonction",
+      "ajouter": "Ajouter un dirigeant",
+      "aucun": "Aucun dirigeant déclaré."
+    },
+    "actionnaires": {
+      "titre": "Actionnaires",
+      "aide": "Obligatoire pour un permis d’exploitation semi-industriel (capital 100 % guinéen).",
+      "nom": "Nom de l’actionnaire",
+      "nationalite": "Nationalité",
+      "part": "Part (%)",
+      "ajouter": "Ajouter un actionnaire",
+      "aucun": "Aucun actionnaire déclaré.",
+      "resume": "Total des parts : {total} %. Part guinéenne : {guineenne} %."
+    },
+    "retirer": "Retirer",
+    "declarer": "Déclarer mon organisation",
+    "enregistrer": "Enregistrer les modifications",
+    "enCours": "Enregistrement…",
+    "enregistre": {
+      "titre": "Organisation enregistrée",
+      "texte": "La CPDM va la vérifier. Vous pouvez maintenant joindre vos pièces ci-dessous."
+    },
+    "erreurs": {
+      "titre": "L’organisation n’a pas été enregistrée",
+      "corriger": "Corrigez les champs signalés, puis enregistrez à nouveau.",
+      "api": "Une erreur est survenue. Réessayez dans un instant.",
+      "raisonSociale": "Indiquez la raison sociale (2 caractères au moins).",
+      "nif": "Le NIF compte 8 à 20 caractères : lettres, chiffres ou tirets.",
+      "rccm": "Le RCCM compte 8 à 20 caractères.",
+      "adresse": "Indiquez le siège social (3 caractères au moins).",
+      "telephone": "Saisissez un numéro guinéen, par exemple +224 620 00 00 00.",
+      "email": "Saisissez une adresse e‑mail valide, par exemple contact@societe.test.",
+      "capital": "Indiquez le capital social en francs guinéens.",
+      "dirigeantNom": "Indiquez le nom du dirigeant.",
+      "dirigeantFonction": "Indiquez sa fonction.",
+      "dirigeants": "Ajoutez au moins un dirigeant.",
+      "actionnaireNom": "Indiquez le nom de l’actionnaire.",
+      "part": "Indiquez une part entre 0,01 et 100.",
+      "total": "Le total des parts dépasse 100 %. Corrigez la répartition."
+    },
+    "pieces": {
+      "titre": "Pièces de l’organisation",
+      "consigne": "Formats PDF, JPEG ou PNG, 10 Mo au plus.",
+      "consigneCpdm": "Consultez les pièces avant de décider.",
+      "apresDeclaration": "Vous pourrez joindre vos statuts, l’extrait du RCCM et la répartition du capital dès que la société sera déclarée.",
+      "types": {
+        "statuts": "Statuts",
+        "extrait_rccm": "Extrait du RCCM",
+        "repartition_capital": "Répartition du capital"
+      },
+      "etiquettes": {
+        "repartition_capital": "Obligatoire pour le PESI"
+      }
+    },
+    "liste": {
+      "titre": "Organisations à vérifier",
+      "titreDossier": "Organisation à vérifier",
+      "description": "{nombre, plural, =0 {Aucune organisation n’attend votre vérification.} one {# organisation attend votre vérification, la plus ancienne d’abord.} other {# organisations attendent votre vérification, les plus anciennes d’abord.}}",
+      "colonnes": {
+        "raisonSociale": "Société",
+        "nif": "NIF",
+        "declaree": "Déclarée",
+        "statut": "Statut",
+        "actions": "Actions"
+      },
+      "declareeLe": "Déclarée le {date}",
+      "attente": "{jours, plural, =0 {Reçue aujourd’hui} one {En attente depuis # jour} other {En attente depuis # jours}}",
+      "aVerifier": "À vérifier",
+      "verifierLe": "Vérifier le dossier",
+      "vide": {
+        "titre": "Aucune organisation à vérifier",
+        "description": "Les nouvelles déclarations des investisseurs apparaîtront ici."
+      }
+    },
+    "dossier": {
+      "description": "Déclaration de l’investisseur et pièces jointes.",
+      "decisionTitre": "Votre décision",
+      "decisionTexte": "Vérifiez la déclaration et les pièces, puis vérifiez l’organisation ou refusez-la en expliquant ce qui manque.",
+      "refuseeTitre": "Organisation refusée, en attente de correction",
+      "declaration": "Déclaration"
+    },
+    "decision": {
+      "annuler": "Annuler",
+      "enCours": "Enregistrement…",
+      "erreur": "La décision n’a pas été enregistrée. Réessayez dans un instant.",
+      "verifier": {
+        "bouton": "Vérifier l’organisation",
+        "titre": "Vérifier {nom}",
+        "confirmer": "Confirmer la vérification",
+        "effet": "L’investisseur pourra déposer des demandes au nom de cette société."
+      },
+      "refuser": {
+        "bouton": "Refuser",
+        "titre": "Refuser {nom}",
+        "confirmer": "Confirmer le refus",
+        "effet": "L’investisseur devra corriger sa déclaration ou ses pièces. Il lira votre motif."
+      },
+      "motif": "Motif du refus",
+      "motifAide": "Dites précisément ce qui manque ou ce qui est inexact.",
+      "apercu": "L’investisseur lira ce motif"
+    },
+    "pays": {
+      "GN": "Guinée",
+      "SN": "Sénégal",
+      "ML": "Mali",
+      "CI": "Côte d’Ivoire",
+      "LR": "Libéria",
+      "SL": "Sierra Leone",
+      "FR": "France",
+      "CN": "Chine",
+      "AE": "Émirats arabes unis",
+      "GB": "Royaume-Uni",
+      "US": "États-Unis",
+      "ZA": "Afrique du Sud"
     }
   }
 }

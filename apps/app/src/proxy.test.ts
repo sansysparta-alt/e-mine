@@ -95,7 +95,7 @@ describe("proxy : écrans réservés à d'autres profils", () => {
     expireA: Math.floor(Date.now() / 1000) + 200,
   };
   const profil = (permissions: string[], interne = true, code = "AUTRE") =>
-    lireMoi.mockResolvedValue({ data: { permissions, interne, profil: { code } } });
+    lireMoi.mockResolvedValue({ data: { permissions, interne, profil: { code, libelle: code } } });
 
   it("ouvre workflows et paramètres à l'administrateur et au Ministre", async () => {
     for (const droits of [["PARAMETRER"], ["SIGNER", "VALIDER_CATALOGUE"]]) {
@@ -113,6 +113,15 @@ describe("proxy : écrans réservés à d'autres profils", () => {
     const reponse = await proxy(await requeteAvecSession(valide, "/parametres"));
     expect(reponse.status).toBe(404);
     expect(reponse.headers.get("x-middleware-rewrite")).toContain("/introuvable");
+  });
+
+  it("réserve /organisations au guichet unique, même à un autre agent qui instruit (US-01.9)", async () => {
+    profil(["INSTRUIRE"], true, "DNM");
+    const refuse = await proxy(await requeteAvecSession(valide, "/organisations/7"));
+    expect(refuse.status).toBe(404);
+    profil(["INSTRUIRE"], true, "GUICHET");
+    const ouvert = await proxy(await requeteAvecSession(valide, "/organisations/7"));
+    expect(ouvert.headers.get("x-middleware-next")).toBe("1");
   });
 
   it("réserve « Registres » à ceux qui les tiennent ou les consultent (US-02.16)", async () => {
