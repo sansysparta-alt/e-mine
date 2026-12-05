@@ -31,3 +31,27 @@ Ni `pnpm install`, ni réinitialisation de Keycloak, ni variable nouvelle dans `
 - **Textes juridiques provisoires** (conditions, confidentialité, mentions légales) à valider par le Service juridique ; durée de conservation des données à fixer.
 - **Lot 8** : double authentification (US-01.8), emblème et canal d'assistance réels.
 - Sur le poste chargé : `--maxWorkers=2` pour les tests de l'application ; les E2E y sont instables faute de mémoire, la CI fait foi.
+
+## Sprint A à E : arrêt en cours de route (05/12/2026)
+
+Arrêt à la demande du porteur (fenêtre de 5 h). **Rien d'inachevé n'est poussé.**
+
+| Lot | État |
+|---|---|
+| A | **PR #167** (`fix/validated-controleurs`) ouverte, CI en cours. Terminée. |
+| B | **PR #168** (`us-demo-parcours`) ouverte, `verifier:complet` vert, CI en cours. Terminée : parcours `docs/11`, `RELEVE_EXEMPLE_ACTIF=false`, `pnpm db:demo:reset` (base `emine_demo`). |
+| C | **Inachevée, locale** : branche `us-01.8-double-authentification`, commit `116498f` (WIP, non poussé). SPI Keycloak `infra/keycloak/spi-code-email`, realm, compose, thème, tests du module et `RealmKeycloakTest` verts. |
+| D | Pas commencé (base : C). |
+| E | Pas commencé (base : D). |
+
+**Reste du lot C, dans l'ordre** : 1) lint, types et Prettier de `tests/e2e` ; 2) docs : `docs/02` §6 (interrupteur par attribut de rôle réglé dans la console Keycloak, tracé par les événements d'administration ; remplacer la restriction du 24/11 par une note datée), `docs/03`, `docs/08`, `docs/09` ; 3) `docs/11` (étape « saisir le code ») : à ajouter après fusion de #168, ce fichier n'est pas sur `main` ; 4) `executant` : infra, `pnpm e2e`, captures de la page du code (`E2E_CAPTURES=1`), `relecteur-ecrans`, `relecteur-conformite` ; 5) commit final `feat(auth): double authentification par e-mail (US-01.8)` (sans `--amend`), push, PR. **Non testé** : le SPI dans un vrai Keycloak, la page, l'e-mail, les captures, les E2E.
+
+**Décisions du codeur à valider** : le Secrétaire général est inclus (visa du parapheur) ; ADMIN_TECH sans double authentification (point ouvert) ; nouvel envoi du code limité à 3 fois, toutes les 30 s (provisoire) ; « mot de passe oublié » connecte sans code (le second facteur est déjà l'e-mail).
+
+**Lot D** : passe de cohérence de toute l'application sauf la connexion ; **liste des écarts soumise au porteur avant toute correction**. **Lot E** : captures et relecture de la charte pour le formulaire et la page de fiche du catalogue.
+
+**Constats** : la ligne 2581 de `apps/app/messages/fr.json` (« Ce texte est provisoire… ») est `mentionsLegales.demonstration.texte`, écran `/mentions-legales` (application et site). La recette de la date d'effet est dans `docs/11` (PR #168).
+
+**Ce qu'efface `pnpm infra:keycloak:reset`** : Keycloak tourne en `start-dev`, base embarquée **sans volume**. Recréer le conteneur réimporte le realm et perd tout ce qui a changé depuis l'import : comptes créés par inscription (investisseurs), mots de passe changés, sessions, événements et réglages faits dans la console. Les personas de démo reviennent avec `DEMO_PASSWORD`. La base e-mine n'est pas touchée (mêmes `keycloak_id`). Le simple `pnpm infra:up` recrée aussi Keycloak quand sa configuration change.
+
+**À la reprise** : relancer `/sprint A, B, C, D, E` (reprendre à « Prochaine étape » de `.passation.md`, lot C), après `pnpm infra:up` si besoin ; ne fusionner #167 et #168 qu'après recette et CI verte.
