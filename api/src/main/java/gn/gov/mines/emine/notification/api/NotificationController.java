@@ -122,7 +122,11 @@ class NotificationController {
               description =
                   "Notification d'agent : une action est encore attendue (a-faire) ou plus aucune"
                       + " (traite) ; null sinon")
-          String etatAction) {
+          String etatAction,
+      @Schema(
+              nullable = true,
+              description = "Organisation concernée (notifications de l'organisation, US-01.10)")
+          Long organisationId) {
 
     static NotificationDto depuis(NotificationRedigee r) {
       var n = r.notification();
@@ -140,7 +144,8 @@ class NotificationController {
           r.dossier(),
           n.actionsRestantes() == null
               ? null
-              : n.actionsRestantes().isEmpty() ? "traite" : "a-faire");
+              : n.actionsRestantes().isEmpty() ? "traite" : "a-faire",
+          n.contenu().get("organisation_id") instanceof Number o ? o.longValue() : null);
     }
   }
 

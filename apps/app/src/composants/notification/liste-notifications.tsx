@@ -19,7 +19,10 @@ import { cibleNotification } from "./cible";
  * Adresse d'ouverture : marque la notification comme lue puis ouvre l'écran qui la concerne pour
  * le profil (remboursements du Responsable fiscal, demande, ou centre de notifications).
  */
-export function adresseOuverture(n: Pick<NotificationDto, "id" | "demandeId" | "modele">): string {
+export function adresseOuverture(
+  n: Pick<NotificationDto, "id" | "demandeId" | "modele"> &
+    Partial<Pick<NotificationDto, "organisationId">>,
+): string {
   return `/notifications/${n.id}/ouvrir?vers=${encodeURIComponent(cibleNotification(n))}`;
 }
 

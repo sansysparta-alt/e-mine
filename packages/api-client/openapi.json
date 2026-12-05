@@ -7856,9 +7856,14 @@
             "type" : [ "string", "null" ],
             "description" : "Notification d'agent : une action est encore attendue (a-faire) ou plus aucune (traite) ; null sinon",
             "enum" : [ "a-faire", "traite" ]
+          },
+          "organisationId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64",
+            "description" : "Organisation concernée (notifications de l'organisation, US-01.10)"
           }
         },
-        "required" : [ "action", "creeLe", "demandeId", "dossier", "etatAction", "id", "lue", "modele", "montantGnf", "numeroDemande", "texte", "titre" ]
+        "required" : [ "action", "creeLe", "demandeId", "dossier", "etatAction", "id", "lue", "modele", "montantGnf", "numeroDemande", "organisationId", "texte", "titre" ]
       },
       "PageNotificationsDto" : {
         "type" : "object",

@@ -3588,7 +3588,7 @@
     "obligatoire": "* required field",
     "etat": {
       "titre": "CPDM check",
-      "aVerifier": "The CPDM has not checked your organisation yet. Come back to this page to follow its decision.",
+      "aVerifier": "The CPDM has not checked your organisation yet. You will be notified of its decision in your account and by e‑mail.",
       "verifiee": "Organisation verified by the CPDM on {date}.",
       "refuseeTitre": "The CPDM rejected your organisation",
       "refuseeAction": "Correct the information or documents mentioned, then save: the CPDM will check again."

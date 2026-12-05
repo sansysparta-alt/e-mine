@@ -31,6 +31,26 @@ describe("écran ouvert par une notification (lot 6-bis, P1.2)", () => {
     expect(cheminAutorise("/notifications/7/ouvrir", sg, ECRANS)).toBe(true);
   });
 
+  it("l'investisseur ouvre « Mon organisation », la CPDM la fiche à vérifier (US-01.10)", () => {
+    for (const modele of ["ORGANISATION_VERIFIEE", "ORGANISATION_REFUSEE"]) {
+      expect(cibleNotification({ modele, demandeId: null, organisationId: 7 })).toBe(
+        "/organisation",
+      );
+    }
+    expect(
+      cibleNotification({ modele: "ORGANISATION_A_VERIFIER", demandeId: null, organisationId: 7 }),
+    ).toBe("/organisations/7");
+    // Sans organisation connue, le centre de notifications plutôt qu'une adresse cassée.
+    expect(cibleNotification({ modele: "ORGANISATION_A_VERIFIER", demandeId: null })).toBe(
+      "/notifications",
+    );
+    const guichet = { interne: true, permissions: ["INSTRUIRE"], code: "GUICHET" };
+    expect(cheminAutorise("/organisations/7", guichet, ECRANS)).toBe(true);
+    expect(
+      cheminAutorise("/organisation", { interne: false, permissions: ["DEPOSER"] }, ECRANS),
+    ).toBe(true);
+  });
+
   it("n'accepte qu'un chemin de l'application pour la redirection", () => {
     expect(cheminInterne("/remboursements?statut=valide")).toBe("/remboursements?statut=valide");
     expect(cheminInterne("//pirate.test")).toBeNull();
