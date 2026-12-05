@@ -1,8 +1,9 @@
 import { listerWorkflows } from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
-import { EnTetePage, EtatVide } from "@emine/ui";
+import { Bouton, EnTetePage, EtatVide } from "@emine/ui";
 import { Workflow } from "@emine/ui/icones";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
@@ -48,7 +49,16 @@ async function ContenuWorkflows({ searchParams }: Props) {
         description={t(admin ? "description.admin" : "description.lecture")}
       />
       {data.total === 0 ? (
-        <EtatVide icone={Workflow} titre={t("vide")} />
+        <EtatVide
+          icone={Workflow}
+          titre={t("vide")}
+          description={t("videAide")}
+          action={
+            <Bouton asChild variante="secondaire">
+              <Link href="/catalogue">{t("voirCatalogue")}</Link>
+            </Bouton>
+          }
+        />
       ) : (
         <div className="flex flex-col gap-4">
           <TableauWorkflows
