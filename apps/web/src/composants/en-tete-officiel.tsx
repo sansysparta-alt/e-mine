@@ -10,7 +10,7 @@ export async function EnTeteOfficiel() {
   const t = await getTranslations("enTeteOfficiel");
   return (
     <header className="bg-white">
-      <p className="mx-auto flex max-w-5xl flex-wrap items-baseline justify-center gap-x-2 px-4 py-1 text-center text-xs sm:px-6 sm:text-sm">
+      <p className="mx-auto flex max-w-5xl flex-wrap items-baseline justify-center gap-x-2 px-4 py-0.5 text-center text-xs sm:px-6 sm:text-sm">
         <span className="font-bold tracking-wide text-navy uppercase">{t("republique")}</span>
         <span aria-hidden="true" className="text-texte-doux">
           ·
@@ -21,7 +21,7 @@ export async function EnTeteOfficiel() {
         </span>
         <span className="w-full font-semibold text-navy sm:w-auto">{t("ministere")}</span>
       </p>
-      <BandeNationale />
+      <BandeNationale className="h-0.5" />
     </header>
   );
 }

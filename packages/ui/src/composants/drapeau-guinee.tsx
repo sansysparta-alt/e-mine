@@ -10,7 +10,7 @@ export function DrapeauGuinee({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex h-3 w-[18px] shrink-0 overflow-hidden rounded-xs ring-1 ring-white/25",
+        "inline-flex h-4 w-6 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-white/25",
         className,
       )}
     >

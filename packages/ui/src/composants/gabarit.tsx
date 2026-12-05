@@ -11,7 +11,6 @@ import {
 } from "react";
 import { cn } from "../cn";
 import { classesLienNavigation, relacherFocusApresClic } from "../navigation";
-import { BandeNationale } from "./bande-nationale";
 import { DrapeauGuinee } from "./drapeau-guinee";
 import { initiales } from "./menu-utilisateur";
 import type { ComposantLien } from "./liste";
@@ -264,9 +263,9 @@ export function GabaritApplication({
       <span className={cn("flex flex-col leading-tight", replie && "lg:sr-only")}>
         <span className="font-titre text-lg font-bold text-white">{marque}</span>
         {sousTitre ? (
-          <span className="flex items-center gap-1.5 text-xs text-ice">
-            <DrapeauGuinee />
+          <span className="flex items-center gap-2 text-xs text-ice">
             {sousTitre}
+            <DrapeauGuinee />
           </span>
         ) : null}
       </span>
@@ -393,7 +392,6 @@ export function GabaritApplication({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre du haut */}
         <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-bordure bg-white px-4 sm:px-6">
-          <BandeNationale className="absolute inset-x-0 top-0" />
           <button
             ref={boutonMenu}
             type="button"
