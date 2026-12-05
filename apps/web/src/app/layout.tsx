@@ -9,7 +9,7 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("site");
   return {
-    title: { default: t("titre"), template: `%s · ${t("titre")}` },
+    title: { default: t("titre"), template: `%s · ${t("marque")}` },
     description: t("description"),
   };
 }

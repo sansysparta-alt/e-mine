@@ -1,7 +1,8 @@
 {
   "site": {
     "titre": "e-mine · Mines and geology of Guinea",
-    "description": "Demonstration platform of the Ministry of Mines and Geology: online requests and document verification (fictitious data)."
+    "description": "Demonstration platform of the Ministry of Mines and Geology: online requests and document verification (fictitious data).",
+    "marque": "e-mine"
   },
   "accessibilite": {
     "allerAuContenu": "Skip to main content"
@@ -206,7 +207,9 @@
     "expire": {
       "titre": "Document expired",
       "texte": "This document was issued by the e-mine platform, but it has no longer been valid since {date}."
-    }
+    },
+    "filAriane": "Breadcrumb",
+    "resultat": "Verification result"
   },
   "verificationRecu": {
     "titre": "Verify a receipt",
@@ -246,7 +249,9 @@
     "moyens": {
       "TRESORPAY": "TrésorPay",
       "VIREMENT": "Bank transfer"
-    }
+    },
+    "filAriane": "Breadcrumb",
+    "resultat": "Receipt verification result"
   },
   "enTeteOfficiel": {
     "republique": "Republic of Guinea",
@@ -514,6 +519,15 @@
       "suivante": "Next",
       "page": "Page {numero}",
       "pageSur": "Page {numero} of {total}"
+    }
+  },
+  "etats": {
+    "chargement": "Loading…",
+    "erreur": {
+      "titre": "This page could not be displayed.",
+      "description": "An unexpected error occurred. Your data is not lost.",
+      "reessayer": "Try again",
+      "accueil": "Back to the home page"
     }
   }
 }

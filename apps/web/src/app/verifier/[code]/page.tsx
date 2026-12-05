@@ -1,5 +1,5 @@
 import { ErreurApi, verifierDocument, verifierRecu, type VerificationDto } from "@emine/api-client";
-import { Alerte, Bouton, Carte, formaterDate, formaterDateHeure } from "@emine/ui";
+import { Alerte, Bouton, Carte, FilAriane, formaterDate, formaterDateHeure } from "@emine/ui";
 import { ShieldCheck, ShieldX } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,6 +67,15 @@ export default async function PageVerification({ params }: Props) {
       id="contenu"
       className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 *:max-w-3xl sm:px-6"
     >
+      <FilAriane
+        libelle={t("filAriane")}
+        etapes={[{ libelle: t("titre"), href: "/verifier" }, { libelle: t("resultat") }]}
+        Lien={({ href, children, ...props }) => (
+          <Link href={href} {...props}>
+            {children}
+          </Link>
+        )}
+      />
       <h1 className="text-3xl sm:text-4xl">{t("titre")}</h1>
       {issue.cas === "trouve" ? (
         <Resultat verification={issue.verification} />
