@@ -46,7 +46,8 @@ public class SignalementRepository {
       Instant signaleLe,
       String decidePar,
       Instant decideLe,
-      String motifDecision) {}
+      String motifDecision,
+      boolean parDecret) {}
 
   /** Le profil connecté est-il le signataire du document de cette demande ? (V35) */
   public boolean estSignataire(long demandeId) {
@@ -154,7 +155,8 @@ public class SignalementRepository {
             DEMANDE.NUMERO,
             DOCUMENT_DELIVRE.NUMERO,
             DSL.concat(auteur.PRENOM, DSL.inline(" "), auteur.NOM).as("auteur_nom"),
-            DSL.concat(decideur.PRENOM, DSL.inline(" "), decideur.NOM).as("decideur_nom"))
+            DSL.concat(decideur.PRENOM, DSL.inline(" "), decideur.NOM).as("decideur_nom"),
+            Routines.fnDecretRequis(DEMANDE.ID).as("par_decret"))
         .from(SIGNALEMENT_DOCUMENT)
         .join(DOCUMENT_DELIVRE)
         .on(DOCUMENT_DELIVRE.ID.eq(SIGNALEMENT_DOCUMENT.DOCUMENT_ID))
@@ -178,6 +180,7 @@ public class SignalementRepository {
         r.get(SIGNALEMENT_DOCUMENT.CREATED_AT),
         r.get("decideur_nom", String.class),
         r.get(SIGNALEMENT_DOCUMENT.DECIDE_LE),
-        r.get(SIGNALEMENT_DOCUMENT.MOTIF_DECISION));
+        r.get(SIGNALEMENT_DOCUMENT.MOTIF_DECISION),
+        Boolean.TRUE.equals(r.get("par_decret", Boolean.class)));
   }
 }

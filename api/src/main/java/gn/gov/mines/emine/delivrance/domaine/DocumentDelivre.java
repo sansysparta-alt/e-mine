@@ -32,6 +32,14 @@ public record DocumentDelivre(
     String signataire,
     String signature) {
 
+  /** Marque, dans la signature inscrite au registre, d'une notice scellée par la plateforme. */
+  public static final String MARQUE_CACHET = ";cachet=plateforme";
+
+  /** Notice d'un titre attribué par décret, scellée par le cachet de la plateforme (US-02.12). */
+  public boolean scelleParLaPlateforme() {
+    return signature != null && signature.contains(MARQUE_CACHET);
+  }
+
   /** Clé de l'objet PDF dans le compartiment des documents délivrés. */
   public String cleStockage() {
     return cleStockage(numero);

@@ -65,14 +65,14 @@ class IndicateursTest extends TestIntegration {
     evolutionInvestisseur2Avant = lire(get(EVOLUTION), jeton(INVESTISSEUR_2, "INVESTISSEUR"));
 
     // PEX : délai de 60 jours au catalogue, compté depuis le paiement des frais, jour du paiement
-    // inclus (RegleDelais). Frais payés il y a 60 jours = 61 jours → en retard ; 59 → 60 jours,
-    // dernier jour ; 58 → dans le délai. Déposé il y a 100 jours sans frais : délai non commencé.
+    // non compté (V57). Frais payés il y a 61 jours → en retard ; 60 → dernier jour ; 58 → dans
+    // le délai. Déposé il y a 100 jours sans frais : délai non commencé.
     enRetard = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    DemandesDeTest.fraisPayesIlYA(enRetard, 60);
+    DemandesDeTest.fraisPayesIlYA(enRetard, 61);
     dansLeDelai = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     DemandesDeTest.fraisPayesIlYA(dansLeDelai, 58);
     aLaLimite = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
-    DemandesDeTest.fraisPayesIlYA(aLaLimite, 59);
+    DemandesDeTest.fraisPayesIlYA(aLaLimite, 60);
     sansFrais = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     deposeeIlYA(sansFrais, 100);
 
@@ -93,7 +93,7 @@ class IndicateursTest extends TestIntegration {
     RequestPostProcessor ministre = jeton(MINISTRE, "MINISTRE");
     JsonNode apres = indicateurs(ministre, null);
     assertThat(apres.path("enRetard").asLong() - avantMinistre.path("enRetard").asLong())
-        .as("seul le dossier dont les frais ont été payés il y a 60 jours est en retard")
+        .as("seul le dossier dont les frais ont été payés il y a 61 jours est en retard")
         .isEqualTo(1);
     JsonNode liste =
         lire(get("/api/v1/demandes").param("enRetard", "true").param("taille", "100"), ministre);

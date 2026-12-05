@@ -23,6 +23,9 @@ const delais: ParametresDelaiDto = {
   pauseDroits: true,
   seuilProchePourcent: 20,
   seuilProcheMinJours: 2,
+  delaiDroitsJours: 15,
+  rappelDroitsJours: 5,
+  joursFeries: [],
 };
 
 const canaux: CanauxDto[] = [

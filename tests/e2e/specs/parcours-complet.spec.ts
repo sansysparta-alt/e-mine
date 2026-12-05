@@ -194,6 +194,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await allerA(guichet, `/demandes/${id}?file=a-examiner`);
   await expect(guichet.getByRole("navigation", { name: "Traitement en série" })).toBeVisible();
   await guichet.getByLabel(/J’ai ouvert et vérifié chaque pièce jointe/).check();
+  await guichet.getByLabel(/Le dossier est rédigé en français/).check();
   await guichet.getByRole("button", { name: "Déclarer recevable" }).click();
   await expect(
     guichet.getByText(

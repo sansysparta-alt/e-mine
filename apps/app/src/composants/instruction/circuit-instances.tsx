@@ -38,10 +38,13 @@ export function ListeAvisInstances({
   demandeId,
   circuit,
   langue,
+  parDecret = false,
 }: {
   demandeId: number;
   circuit: EtatCircuitDto;
   langue: string;
+  /** Titre attribué par décret (US-02.12) : transmis pour le Conseil des ministres. */
+  parDecret?: boolean;
 }) {
   const t = useTranslations("instruction.circuit");
   const { ouvrir, visualiseur } = useVisualiseurDocument();
@@ -97,14 +100,25 @@ export function ListeAvisInstances({
           );
         })}
       </ul>
-      {circuit.visas.length > 0 ? <HistoriqueParapheur visas={circuit.visas} /> : null}
+      {circuit.visas.length > 0 ? (
+        <HistoriqueParapheur visas={circuit.visas} parDecret={parDecret} />
+      ) : null}
       {visualiseur}
     </div>
   );
 }
 
-/** Actions du parapheur, de la plus ancienne à la plus récente (transmis, renvoyé, présenté). */
-function HistoriqueParapheur({ visas }: { visas: VisaParapheurDto[] }) {
+/**
+ * Actions du parapheur, de la plus ancienne à la plus récente (transmis, renvoyé, présenté). Titre
+ * attribué par décret : « Transmis pour le Conseil des ministres », jamais « au signataire ».
+ */
+function HistoriqueParapheur({
+  visas,
+  parDecret,
+}: {
+  visas: VisaParapheurDto[];
+  parDecret: boolean;
+}) {
   const t = useTranslations("instruction.circuit.parapheur");
   return (
     <div className="border-t border-bordure pt-4">
@@ -114,7 +128,9 @@ function HistoriqueParapheur({ visas }: { visas: VisaParapheurDto[] }) {
           <li key={`${v.action}-${i}`} className="flex flex-col gap-1">
             <p>
               {t(
-                `actions.${v.action === "transmise" || v.action === "renvoyee" ? v.action : "presentee"}`,
+                v.action === "transmise" && parDecret
+                  ? "decret.transmise"
+                  : `actions.${v.action === "transmise" || v.action === "renvoyee" ? v.action : "presentee"}`,
                 {
                   auteur: v.auteur,
                   date: formaterDate(v.le),
@@ -437,6 +453,12 @@ export type ParapheurProps = {
   numero: string;
   /** Libellé du signataire du catalogue (D4), à qui le dossier est transmis. */
   signataire: string;
+  /**
+   * Titre attribué par décret (US-02.12) : le dossier est transmis pour le Conseil des ministres ;
+   * le Président de la République ne décide pas dans la plateforme, le guichet unique enregistre
+   * la délibération puis le décret.
+   */
+  parDecret?: boolean;
   transmettre: (id: number) => Promise<ResultatAction<null>>;
   renvoyer: (id: number, motif: string) => Promise<ResultatAction<null>>;
   serie?: ContexteSerie | null;
@@ -444,7 +466,8 @@ export type ParapheurProps = {
 
 /**
  * Parapheur du Secrétaire général (US-02.13) : il ne signe rien ; il transmet le dossier au
- * signataire, ou le renvoie au service instructeur avec un motif (aperçu avant confirmation).
+ * signataire, ou le renvoie au service instructeur avec un motif (aperçu avant confirmation). Titre
+ * par décret (US-02.12) : il le transmet pour le Conseil des ministres.
  * Après l'action, le dossier suivant de la file s'ouvre.
  */
 export function ParapheurSecretaireGeneral({
@@ -454,8 +477,11 @@ export function ParapheurSecretaireGeneral({
   transmettre,
   renvoyer,
   serie,
+  parDecret = false,
 }: ParapheurProps) {
   const t = useTranslations("instruction.circuit.parapheur");
+  // Titre par décret : libellés de la transmission pour le Conseil des ministres.
+  const cle = (k: string) => (parDecret && t.has(`decret.${k}`) ? `decret.${k}` : k);
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
   const router = useRouter();
@@ -538,9 +564,9 @@ export function ParapheurSecretaireGeneral({
                 className="mt-1 size-5 shrink-0 accent-royal"
               />
               <span className="flex flex-col gap-1">
-                <span className="font-semibold">{t(`options.${a}`)}</span>
+                <span className="font-semibold">{t(cle(`options.${a}`))}</span>
                 <span className="text-sm text-texte-doux">
-                  {t(`options.${a}Aide`, { signataire })}
+                  {t(cle(`options.${a}Aide`), { signataire })}
                 </span>
               </span>
             </label>
@@ -586,7 +612,7 @@ export function ParapheurSecretaireGeneral({
           {action === "renvoyer"
             ? t("boutonRenvoyer")
             : action === "transmettre"
-              ? t("boutonTransmettre")
+              ? t(cle("boutonTransmettre"))
               : t("boutonChoisir")}
         </Bouton>
       </div>
@@ -596,7 +622,7 @@ export function ParapheurSecretaireGeneral({
         titre={
           action === "renvoyer"
             ? t("confirmation.titreRenvoi", { numero })
-            : t("confirmation.titreTransmission", { numero, signataire })
+            : t(cle("confirmation.titreTransmission"), { numero, signataire })
         }
         surFermeture={enCours ? undefined : () => setConfirmation(false)}
         actions={
@@ -619,7 +645,7 @@ export function ParapheurSecretaireGeneral({
           <p>
             {action === "renvoyer"
               ? t("confirmation.renvoi")
-              : t("confirmation.transmission", { signataire })}
+              : t(cle("confirmation.transmission"), { signataire })}
           </p>
           {action === "renvoyer" && motif.trim() ? (
             <blockquote className="border-l-2 border-bordure pl-3 whitespace-pre-line text-texte-doux">

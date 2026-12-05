@@ -20,7 +20,7 @@ export type FriseSuiviProps = {
 /**
  * Frise de suivi (US-07.3, US-07.6) : étapes calculées par l'API, dans l'ordre réel du circuit (7,
  * plus l'avis des instances consultées et le visa du Secrétaire général quand la fiche du dépôt
- * les demande, US-02.13).
+ * les demande, US-02.13 ; et le Conseil des ministres pour un titre attribué par décret, US-02.12).
  * Même langage visuel que l'indicateur d'étapes du formulaire (pastille, coche, ligne de liaison) ;
  * l'état se lit en texte et en icône, jamais par la couleur seule ; l'étape en cours porte
  * `aria-current="step"`. Horizontale sur grand écran, verticale sur mobile.
@@ -33,6 +33,9 @@ export function FriseSuivi({
 }: FriseSuiviProps) {
   const t = useTranslations("suivi");
   if (etapes.length === 0) return null;
+  // US-02.12 : titre attribué par décret présidentiel. La décision est le décret, le document
+  // délivré est la notice d'enregistrement scellée par la plateforme.
+  const parDecret = etapes.some((e) => e.cle === "conseil-ministres");
   return (
     <ol
       className="flex flex-col gap-0 md:grid md:grid-cols-[repeat(var(--etapes),minmax(0,1fr))] md:gap-2"
@@ -44,7 +47,9 @@ export function FriseSuivi({
         const libelle =
           e.cle === "paiement-frais" && paiementUnique
             ? t("etapes.paiement")
-            : t(`etapes.${e.cle}`);
+            : parDecret && (e.cle === "decision" || e.cle === "signe")
+              ? t(`etapes.decret.${e.cle}`)
+              : t(`etapes.${e.cle}`);
         const attendDemandeur = e.etat === "en-cours" && e.actionDemandeur;
         return (
           <li

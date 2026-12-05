@@ -2,12 +2,16 @@
 
 import {
   approuverRegleDelai,
+  attribuerDroitDelaisCpdm,
   type CanauxDto,
   type ChoixDto,
   modifierCanauxNotification,
   type PropositionRegleDelaiDto,
   proposerRegleDelai,
   refuserRegleDelai,
+  reglerDelaiInterne,
+  type ReglageDelaiInterneDto,
+  retirerDroitDelaisCpdm,
   retirerRegleDelai,
   type VersionProposeeDto,
 } from "@emine/api-client";
@@ -54,6 +58,37 @@ export async function enregistrerCanaux(choix: ChoixDto[]): Promise<ResultatActi
       headers: await enTetesApi(await lireSession()),
     });
     return { ok: true, valeur: r.data };
+  } catch (e) {
+    return { ok: false, erreur: versErreurFormulaire(e) };
+  }
+}
+
+/**
+ * Délai interne d'un service pour une fiche (V60, décision L7-Q7) : la base contrôle le droit du
+ * service et refuse une somme supérieure au délai légal (VAL-001).
+ */
+export async function reglerDelaiInterneAction(
+  r: ReglageDelaiInterneDto,
+): Promise<ResultatAction<null>> {
+  try {
+    await reglerDelaiInterne(r, { headers: await enTetesApi(await lireSession()) });
+    return { ok: true, valeur: null };
+  } catch (e) {
+    return { ok: false, erreur: versErreurFormulaire(e) };
+  }
+}
+
+/** L'administrateur attribue ou retire à un agent du guichet le droit de régler les délais de la CPDM. */
+export async function changerDroitDelaisCpdm(
+  utilisateurId: number,
+  attribuer: boolean,
+  motif: string,
+): Promise<ResultatAction<null>> {
+  try {
+    const options = { headers: await enTetesApi(await lireSession()) };
+    if (attribuer) await attribuerDroitDelaisCpdm(utilisateurId, { motif: motif.trim() }, options);
+    else await retirerDroitDelaisCpdm(utilisateurId, { motif: motif.trim() }, options);
+    return { ok: true, valeur: null };
   } catch (e) {
     return { ok: false, erreur: versErreurFormulaire(e) };
   }

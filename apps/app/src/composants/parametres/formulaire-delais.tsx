@@ -14,6 +14,12 @@ import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { erreurMotif } from "../instruction/champ-motif";
 import { aujourdhuiConakry, ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
 import { ChangementsRegleDelais } from "./resume-regle-delais";
+import {
+  ChampsDroitsFeries,
+  type JourFerieSaisi,
+  problemeDroits,
+  problemesFeries,
+} from "./champs-droits-feries";
 import { actualiser } from "@/composants/actualisation";
 
 export type FormulaireDelaisProps = {
@@ -32,6 +38,14 @@ export function FormulaireDelais({ initial, proposer }: FormulaireDelaisProps) {
   const tGouvernance = useTranslations("gouvernance");
   const router = useRouter();
   const [v, setV] = useState(initial);
+  const [jours, setJours] = useState<JourFerieSaisi[]>(() =>
+    initial.joursFeries.map(({ date, libelleFr, libelleEn, source }) => ({
+      date,
+      libelleFr,
+      libelleEn,
+      source,
+    })),
+  );
   const [motif, setMotif] = useState("");
   const [dateEffet, setDateEffet] = useState(aujourdhuiConakry());
   const [soumis, setSoumis] = useState(false);
@@ -47,14 +61,35 @@ export function FormulaireDelais({ initial, proposer }: FormulaireDelaisProps) {
     v.seuilProcheMinJours <= 30;
   const problemeMotif = erreurMotif(motif);
   const dateValide = dateEffetValide(dateEffet);
+  const droitsValides =
+    problemeDroits(v.delaiDroitsJours ?? null, v.rappelDroitsJours ?? null) === null;
+  const feriesValides = problemesFeries(jours).every((p) => p === null);
 
   function envoyer(e: React.FormEvent) {
     e.preventDefault();
     setSoumis(true);
     setErreur(null);
-    if (!pctValide || !minValide || problemeMotif || !dateValide) return;
+    if (
+      !pctValide ||
+      !minValide ||
+      !droitsValides ||
+      !feriesValides ||
+      problemeMotif ||
+      !dateValide
+    )
+      return;
     demarrer(async () => {
-      const r = await proposer({ ...v, motif: motif.trim(), dateEffet });
+      const r = await proposer({
+        ...v,
+        joursFeries: jours.map((j) => ({
+          date: j.date,
+          libelleFr: j.libelleFr.trim(),
+          libelleEn: j.libelleEn?.trim() || null,
+          source: j.source?.trim() || null,
+        })),
+        motif: motif.trim(),
+        dateEffet,
+      });
       if (r.ok) {
         router.push(`/parametres?proposee=${r.valeur.version}&regle=delais`);
         actualiser(router);
@@ -176,6 +211,17 @@ export function FormulaireDelais({ initial, proposer }: FormulaireDelaisProps) {
         </div>
       </fieldset>
 
+      <ChampsDroitsFeries
+        delai={v.delaiDroitsJours ?? null}
+        rappel={v.rappelDroitsJours ?? null}
+        jours={jours}
+        soumis={soumis}
+        surDroits={(delaiDroitsJours, rappelDroitsJours) =>
+          changer({ delaiDroitsJours, rappelDroitsJours })
+        }
+        surJours={setJours}
+      />
+
       <ChangementsRegleDelais
         formulaire
         avant={initial}
@@ -184,6 +230,11 @@ export function FormulaireDelais({ initial, proposer }: FormulaireDelaisProps) {
           // Saisie en cours non valide : la comparaison garde la valeur validée.
           seuilProchePourcent: pctValide ? v.seuilProchePourcent : initial.seuilProchePourcent,
           seuilProcheMinJours: minValide ? v.seuilProcheMinJours : initial.seuilProcheMinJours,
+          delaiDroitsJours: droitsValides ? v.delaiDroitsJours : initial.delaiDroitsJours,
+          rappelDroitsJours: droitsValides ? v.rappelDroitsJours : initial.rappelDroitsJours,
+          joursFeries: feriesValides
+            ? jours.map((j) => ({ ...j, aConfirmer: !j.source }))
+            : initial.joursFeries,
         }}
       />
 

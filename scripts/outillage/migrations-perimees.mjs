@@ -1,4 +1,4 @@
-// Migrations périmées dans `api/target` (leçon L-31, docs/09) : Maven ne nettoie pas `target`. Après
+// Migrations périmées dans `api/target` (leçon L-32, docs/09) : Maven ne nettoie pas `target`. Après
 // un changement de branche, des migrations d'une autre branche y restent, sont jouées par les tests
 // du back (base Testcontainers) et les font échouer (ou, pire, passer) sans rapport avec le code.
 //

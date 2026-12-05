@@ -78,6 +78,8 @@ class DecisionController {
    * @param decisionAuteur prénom et nom du signataire qui a décidé
    * @param decisionAuteurProfil libellé de son profil
    * @param favorablePossible faux si un avis conforme est défavorable : seul le rejet motivé
+   * @param parDecret titre attribué par décret présidentiel : la décision est le décret enregistré
+   *     par la CPDM (US-02.12)
    */
   record EtatDecisionDto(
       boolean aDecider,
@@ -90,7 +92,8 @@ class DecisionController {
       @Schema(nullable = true) Instant decisionRenduLe,
       @Schema(nullable = true) String decisionAuteur,
       @Schema(nullable = true) String decisionAuteurProfil,
-      boolean favorablePossible) {
+      boolean favorablePossible,
+      boolean parDecret) {
 
     static EtatDecisionDto depuis(EtatDecision e) {
       DecisionRendue d = e.decision().orElse(null);
@@ -105,7 +108,8 @@ class DecisionController {
           d == null ? null : d.renduLe(),
           d == null ? null : d.auteur(),
           d == null ? null : d.auteurProfil(),
-          e.favorablePossible());
+          e.favorablePossible(),
+          e.parDecret());
     }
   }
 }

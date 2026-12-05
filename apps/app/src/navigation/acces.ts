@@ -17,8 +17,8 @@ export function estReservee(entree: EntreeConfig): boolean {
   return (
     entree.permission !== undefined ||
     entree.auMoinsUnDroit !== undefined ||
-    entree.profils !== undefined ||
-    entree.interne !== undefined
+    entree.interne !== undefined ||
+    entree.profils !== undefined
   );
 }
 

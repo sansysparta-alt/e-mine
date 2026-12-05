@@ -17,6 +17,8 @@ import {
   delivrer,
   type DocumentDelivreDto,
   revoquerDocument,
+  rejeterPaiementDepasse as rejeterPaiementDepasseApi,
+  type ResultatRejetPaiementDto,
   deciderSignalement,
   signalerDocument,
   type ResultatDecisionDto,
@@ -33,12 +35,17 @@ export async function declarer(
   id: number,
   recevable: boolean,
   motif: string | null,
+  francaisAtteste?: boolean,
 ): Promise<ResultatAction<ResultatRecevabiliteDto>> {
   try {
     const session = await lireSession();
     const reponse = await declarerRecevabilite(
       id,
-      { recevable, motif: recevable ? null : motif },
+      {
+        recevable,
+        motif: recevable ? null : motif,
+        francaisAtteste: recevable ? francaisAtteste === true : null,
+      },
       { headers: await enTetesApi(session) },
     );
     return { ok: true, valeur: reponse.data };
@@ -94,6 +101,27 @@ export async function revoquer(
   try {
     const session = await lireSession();
     const reponse = await revoquerDocument(
+      id,
+      { motif: motif.trim() },
+      { headers: await enTetesApi(session) },
+    );
+    return { ok: true, valeur: reponse.data };
+  } catch (e) {
+    return { ok: false, erreur: versErreurFormulaire(e) };
+  }
+}
+
+/**
+ * Rejet motivé d'un dossier dont les droits ne sont pas payés dans le délai (US-02.16, L7-Q10) :
+ * l'API et la base le réservent au guichet unique (CPDM), une fois l'échéance passée.
+ */
+export async function rejeterPaiementDepasse(
+  id: number,
+  motif: string,
+): Promise<ResultatAction<ResultatRejetPaiementDto>> {
+  try {
+    const session = await lireSession();
+    const reponse = await rejeterPaiementDepasseApi(
       id,
       { motif: motif.trim() },
       { headers: await enTetesApi(session) },

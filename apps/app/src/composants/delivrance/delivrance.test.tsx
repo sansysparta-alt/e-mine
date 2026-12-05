@@ -30,6 +30,8 @@ const document: DocumentDelivreDto = {
   empreinteSha256: "ab".repeat(32),
   urlVerification: "http://localhost:3000/verifier/0123456789abcdef0123456789abcdef",
   signataire: "Ibrahima Soumah",
+  scelleParLaPlateforme: false,
+  copieDecretNom: null,
 };
 
 beforeEach(() => {

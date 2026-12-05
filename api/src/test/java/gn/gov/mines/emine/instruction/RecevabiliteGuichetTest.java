@@ -13,9 +13,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import gn.gov.mines.emine.support.BaseDeDonneesDeTest;
 import gn.gov.mines.emine.support.DemandesDeTest;
 import gn.gov.mines.emine.support.Personas;
 import gn.gov.mines.emine.support.TestIntegration;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -51,6 +55,16 @@ class RecevabiliteGuichetTest extends TestIntegration {
         .andExpect(jsonPath("$.fraisPayes").value(true))
         .andExpect(jsonPath("$.piecesManquantes.length()").value(0))
         .andExpect(jsonPath("$.peutEtreRecevable").value(true));
+    // US-02.16 : sans l'attestation « rédigé en français », rien n'est déclaré.
+    mvc.perform(
+            post(adresse(id))
+                .with(guichet())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"recevable\":true}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"))
+        .andExpect(jsonPath("$.details.champs[0].champ").value("francaisAtteste"));
+    assertThat(DemandesDeTest.statutEtMotif(id)[0]).isEqualTo("deposee");
     // US-05.3 : le PEX requiert des avis techniques ; il part à l'instruction technique.
     declarer(id, true, null, guichet())
         .andExpect(status().isOk())
@@ -59,6 +73,15 @@ class RecevabiliteGuichetTest extends TestIntegration {
     assertThat(etat[0]).isEqualTo("en_instruction");
     assertThat(etat[2]).as("date de recevabilité").isEqualTo("true");
     assertThat(DemandesDeTest.auteurDernierStatut(id)).isEqualTo(GUICHET);
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT francais_verifie_le = date_recevabilite FROM demande WHERE id = ?")) {
+      ps.setLong(1, id);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      assertThat(rs.getBoolean(1)).as("attestation du français datée").isTrue();
+    }
   }
 
   @Test
@@ -202,7 +225,7 @@ class RecevabiliteGuichetTest extends TestIntegration {
       throws Exception {
     String corps =
         motif == null
-            ? "{\"recevable\":" + recevable + "}"
+            ? "{\"recevable\":" + recevable + ",\"francaisAtteste\":" + recevable + "}"
             : "{\"recevable\":" + recevable + ",\"motif\":\"" + motif.replace("\"", "\\\"") + "\"}";
     return mvc.perform(
         post(adresse(id)).with(qui).contentType(MediaType.APPLICATION_JSON).content(corps));

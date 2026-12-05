@@ -46,7 +46,11 @@ class VerificationController {
                 v.delivreLe(),
                 v.signataire(),
                 v.empreinteSha256(),
-                v.valableJusquAu()));
+                v.valableJusquAu(),
+                v.decret().map(d -> d.decretNumero()).orElse(null),
+                v.decret().map(d -> d.decretDate()).orElse(null),
+                v.decret().map(d -> d.abrogationNumero()).orElse(null),
+                v.decret().map(d -> d.abrogationDate()).orElse(null)));
   }
 
   /**
@@ -56,6 +60,9 @@ class VerificationController {
    *     NON_VALIDE} (révoqué)
    * @param valableJusquAu dernier jour de validité ; vide : durée à confirmer par le Ministère
    * @param signataire fonction du signataire au catalogue (aucun nom de personne)
+   * @param decretNumero titre attribué par décret présidentiel (US-02.12) : le document est la
+   *     notice d'enregistrement du titre, qui renvoie au décret (numéro et date)
+   * @param abrogationNumero décret d'abrogation : le document est alors {@code NON_VALIDE}
    */
   record VerificationDto(
       String statut,
@@ -66,5 +73,9 @@ class VerificationController {
       Instant delivreLe,
       @Schema(nullable = true) String signataire,
       String empreinteSha256,
-      @Schema(nullable = true) java.time.LocalDate valableJusquAu) {}
+      @Schema(nullable = true) java.time.LocalDate valableJusquAu,
+      @Schema(nullable = true) String decretNumero,
+      @Schema(nullable = true) java.time.LocalDate decretDate,
+      @Schema(nullable = true) String abrogationNumero,
+      @Schema(nullable = true) java.time.LocalDate abrogationDate) {}
 }

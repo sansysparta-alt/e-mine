@@ -124,6 +124,15 @@ describe("proxy : écrans réservés à d'autres profils", () => {
     expect(ouvert.headers.get("x-middleware-next")).toBe("1");
   });
 
+  it("réserve « Registres » à ceux qui les tiennent ou les consultent (US-02.16)", async () => {
+    profil(["INSTRUIRE"], true, "GUICHET");
+    const ouvert = await proxy(await requeteAvecSession(valide, "/registres"));
+    expect(ouvert.headers.get("x-middleware-next")).toBe("1");
+    profil(["VERIFIER", "SIGNALER"], true, "BRIGADE");
+    const ferme = await proxy(await requeteAvecSession(valide, "/registres"));
+    expect(ferme.status).toBe(404);
+  });
+
   it("ne consulte pas l'API pour un écran ouvert à tous", async () => {
     await proxy(await requeteAvecSession(valide, "/tableau-de-bord"));
     expect(lireMoi).not.toHaveBeenCalled();

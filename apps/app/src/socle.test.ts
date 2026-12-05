@@ -98,13 +98,13 @@ describe("socle : contrôles du code source", () => {
 });
 
 /**
- * L-27 : un écran ne recrée pas un composant qui existe. Toute pièce jointe passe par
+ * L-28 : un écran ne recrée pas un composant qui existe. Toute pièce jointe passe par
  * `SectionPieces` (consulter, remplacer, retirer, glisser-déposer, erreurs) ; seuls ces écrans ont
  * un champ fichier propre, pour une autre raison (import d'un relevé, preuve de virement, copie
  * d'un avis). Un nouveau champ fichier ailleurs : réutiliser `SectionPieces` (le faire évoluer si
  * besoin), ou justifier l'exception en l'ajoutant ici.
  */
-describe("socle : un seul composant de pièces jointes (L-27)", () => {
+describe("socle : un seul composant de pièces jointes (L-28)", () => {
   const AUTORISES = [
     "composants/demande/section-pieces.tsx",
     "composants/instruction/circuit-instances.tsx",
@@ -120,12 +120,12 @@ describe("socle : un seul composant de pièces jointes (L-27)", () => {
 });
 
 /**
- * L-29 : un texte ne promet pas une notification qui n'existe pas (« vous serez prévenu »). Chaque
+ * L-30 : un texte ne promet pas une notification qui n'existe pas (« vous serez prévenu »). Chaque
  * message de la liste ci-dessous a été vérifié : la notification correspondante existe (module
  * `notification`). Une nouvelle promesse ne passe qu'une fois sa notification livrée et la clé
  * ajoutée ici ; sinon, dire où consulter la décision (« revenez sur cette page »).
  */
-describe("socle : aucune promesse de notification sans notification (L-29)", () => {
+describe("socle : aucune promesse de notification sans notification (L-30)", () => {
   const PROMESSE =
     /serez prévenu|vous préviendr|sera informé|serez informé|sera prévenu|serez averti|sera averti|sont informés|en sera informé|vous serez notifié|recevrez une notification/i;
   const VERIFIEES = new Set([

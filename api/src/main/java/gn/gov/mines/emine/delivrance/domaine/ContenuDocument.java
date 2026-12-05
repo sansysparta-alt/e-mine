@@ -19,6 +19,11 @@ import java.time.Instant;
  * @param delivreLe date de délivrance
  * @param urlVerification adresse publique de vérification (encodée dans le QR)
  * @param codeVerification code de vérification du registre
+ * @param decretNumero titre attribué par décret présidentiel (US-02.12) : numéro du décret ; le
+ *     document est alors la notice d'enregistrement du titre, scellée par le cachet de la
+ *     plateforme
+ * @param decretDate date du décret
+ * @param decretCopieSha256 empreinte de la copie du décret signé jointe au registre
  */
 public record ContenuDocument(
     String numero,
@@ -34,4 +39,49 @@ public record ContenuDocument(
     Instant delivreLe,
     String urlVerification,
     String codeVerification,
-    java.time.LocalDate valideJusquAu) {}
+    java.time.LocalDate valideJusquAu,
+    String decretNumero,
+    java.time.LocalDate decretDate,
+    String decretCopieSha256) {
+
+  /** Document signé par son signataire (pas une notice d'enregistrement). */
+  public ContenuDocument(
+      String numero,
+      String codeType,
+      String libelleDocument,
+      String titulaire,
+      String organisation,
+      String demandeNumero,
+      Instant decisionLe,
+      String observations,
+      String signataireFonction,
+      String signataireNom,
+      Instant delivreLe,
+      String urlVerification,
+      String codeVerification,
+      java.time.LocalDate valideJusquAu) {
+    this(
+        numero,
+        codeType,
+        libelleDocument,
+        titulaire,
+        organisation,
+        demandeNumero,
+        decisionLe,
+        observations,
+        signataireFonction,
+        signataireNom,
+        delivreLe,
+        urlVerification,
+        codeVerification,
+        valideJusquAu,
+        null,
+        null,
+        null);
+  }
+
+  /** Notice d'enregistrement d'un titre attribué par décret présidentiel (US-02.12). */
+  public boolean notice() {
+    return decretNumero != null;
+  }
+}

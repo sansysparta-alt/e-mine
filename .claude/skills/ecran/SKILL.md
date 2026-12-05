@@ -56,7 +56,7 @@ Une seule charte pour **tout écran, existant ou nouveau** : site public, pages 
 
 **Formulaires (F)**
 - **F1 Libellé** au-dessus du champ ; **astérisque collé au libellé** (« Prénom * »), jamais seul sur sa ligne ; « * champ obligatoire » une fois, en haut.
-- **F2 Aide** courte sous le libellé, avec un exemple concret (« Exemple : +224 620 00 00 00 ») ; exemples de recherche de 30 caractères au plus. **Une aide seulement si le format n'est pas évident ou si une règle métier surprend** (L-28) : jamais sous chaque champ, jamais un texte qui répète le libellé, le titre ou le bouton.
+- **F2 Aide** courte sous le libellé, avec un exemple concret (« Exemple : +224 620 00 00 00 ») ; exemples de recherche de 30 caractères au plus. **Une aide seulement si le format n'est pas évident ou si une règle métier surprend** (L-29) : jamais sous chaque champ, jamais un texte qui répète le libellé, le titre ou le bouton.
 - **F3 Erreur** sous le champ concerné, liée au champ (`aria-describedby`, `aria-invalid`), qui dit comment corriger ; jamais un message brut (E3).
 - **F4 Ordre et groupement** : ordre naturel de saisie ; champs liés sur une ligne à l'ordinateur (Prénom et Nom), un par ligne à 375 px.
 - **F5 Saisie assistée** : `type` et `autocomplete` justes (email, tel, given-name, new-password…) ; mot de passe : règles affichées avant la saisie, bouton « Afficher ».
@@ -109,7 +109,7 @@ Une seule charte pour **tout écran, existant ou nouveau** : site public, pages 
 
 ## 5. Avant d'ouvrir la PR d'un écran
 
-0. **Avant d'écrire, chercher l'existant** (L-27) : pour chaque geste (joindre un fichier, confirmer, lister, badge, alerte), recherche textuelle dans `apps/app/src/composants` et `packages/ui`. Un besoin légèrement différent fait **évoluer le composant du socle** (source, lecture seule, option), jamais une copie ; tout écart est dit dans la PR. **Aucun texte ne promet** (« vous serez prévenu ») une notification qui n'existe pas (L-29).
+0. **Avant d'écrire, chercher l'existant** (L-28) : pour chaque geste (joindre un fichier, confirmer, lister, badge, alerte), recherche textuelle dans `apps/app/src/composants` et `packages/ui`. Un besoin légèrement différent fait **évoluer le composant du socle** (source, lecture seule, option), jamais une copie ; tout écart est dit dans la PR. **Aucun texte ne promet** (« vous serez prévenu ») une notification qui n'existe pas (L-30).
 1. Tests du composant et `messages.test.ts` verts (accords, lexique, libellés).
 2. **Captures** : `pnpm recette:captures -- --chemins=/<écran> -g <PROFIL>` pour chaque profil concerné (services démarrés), puis **lancer le sous-agent `relecteur-ecrans`** (Agent, `subagent_type: "relecteur-ecrans"`) en lui donnant les profils, les chemins et ce que l'écran doit permettre. Corriger chaque point **Bloquant**, refaire les captures et relancer le relecteur jusqu'à ce qu'il n'en reste aucun ; les **Détails** retenus sont corrigés, les autres cités dans la PR. Une famille qu'il signale comme récurrente va dans `docs/09-lecons-recette.md`.
 3. `pnpm e2e:fumee -g <PROFIL>` si la navigation, un écran partagé ou un droit a changé.

@@ -62,9 +62,14 @@ describe("examen de recevabilité (US-05.1)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Déclarer recevable/ }));
     expect(declarer).not.toHaveBeenCalled();
     expect(screen.getByText("Cochez cette case après avoir vérifié les pièces.")).toBeVisible();
+    // US-02.16 : le dossier doit être rédigé en français, attesté par l'agent.
+    expect(screen.getByText(/il doit être rédigé en français/)).toBeVisible();
     fireEvent.click(screen.getByLabelText(/J’ai ouvert et vérifié chaque pièce jointe/));
     fireEvent.click(screen.getByRole("button", { name: /Déclarer recevable/ }));
-    await waitFor(() => expect(declarer).toHaveBeenCalledWith(41, true, null));
+    expect(declarer).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText(/Le dossier est rédigé en français/));
+    fireEvent.click(screen.getByRole("button", { name: /Déclarer recevable/ }));
+    await waitFor(() => expect(declarer).toHaveBeenCalledWith(41, true, null, true));
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
         "/a-traiter?groupe=a-examiner&traitee=DEM-2026-000041&resultat=recevable",
@@ -105,6 +110,7 @@ describe("examen de recevabilité (US-05.1)", () => {
       }),
     );
     fireEvent.click(screen.getByLabelText(/J’ai ouvert et vérifié chaque pièce jointe/));
+    fireEvent.click(screen.getByLabelText(/Le dossier est rédigé en français/));
     fireEvent.click(screen.getByRole("button", { name: /Déclarer recevable/ }));
     expect(await screen.findByText("Les frais de dossier ne sont pas payés.")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
