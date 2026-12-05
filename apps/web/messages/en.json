@@ -81,8 +81,10 @@
       "toutAfficher": "Show the whole catalogue",
       "aucun": {
         "titre": "No document matches “{recherche}”",
-        "conseil": "Try another word, or the document acronym (example: PR). The full catalogue is still available."
-      }
+        "conseil": "Try another word, or the document acronym (example: PR). The full catalogue is still available.",
+        "titreFiltre": "No document matches your selection"
+      },
+      "resultatFiltre": "{nombre, plural, one {# document matches} other {# documents match}} your selection."
     },
     "categories": {
       "TITRES_CPDM": "Mining titles (CPDM)",
@@ -90,7 +92,37 @@
       "EXPLOSIFS": "Civil explosives",
       "AUTRES": "Other Ministry services"
     },
-    "provisoire": "Provisional required files, processing time and fees, to be confirmed by the Ministry."
+    "provisoire": "Provisional required files, processing time and fees, to be confirmed by the Ministry.",
+    "liste": {
+      "legende": "Catalogue documents",
+      "actions": "Actions",
+      "voirDetail": "View details",
+      "colonnes": {
+        "document": "Document",
+        "signataire": "Signatory",
+        "delai": "Processing time"
+      },
+      "jours": "{nombre, plural, one {# day} other {# days}}"
+    },
+    "filtres": {
+      "categorie": "Category",
+      "signataire": "Signatory",
+      "tous": "All"
+    },
+    "fiche": {
+      "filAriane": "Breadcrumb",
+      "introduction": "Check the processing time, the documents and the fees before you make your request.",
+      "demander": "Request this document",
+      "traitement": "How the document is processed",
+      "categorie": "Category",
+      "instruitPar": "Processed by",
+      "validite": "Validity",
+      "validiteAConfirmer": "To be confirmed by the Ministry",
+      "mois": "{nombre, plural, one {# month} other {# months}}",
+      "frais": "Fees and duties",
+      "avis": "Opinions sought before the decision",
+      "avisExplication": "The processing department collects them before the signatory decides."
+    }
   },
   "verification": {
     "titre": "Verify a document",

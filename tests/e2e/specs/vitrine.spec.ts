@@ -34,6 +34,10 @@ export const PAGES_SITE = [
   // Lot 7 : recherche du catalogue (résultats, puis aucun résultat).
   "/catalogue?q=permis",
   "/catalogue?q=tracteur",
+  // Lot 7 (C2) : filtres de la liste (catégorie, signataire) et fiche d'un document.
+  "/catalogue?categorie=AUTORISATIONS_DNM",
+  "/catalogue?categorie=TITRES_CPDM&signataire=Ministre",
+  "/catalogue/PRE",
   "/verifier",
   "/aide",
   "/mentions-legales",

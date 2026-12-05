@@ -1,11 +1,10 @@
 import type { TypeDocumentDto } from "@emine/api-client";
-import { Carte, correspond, formaterGnf } from "@emine/ui";
+import { classesReference, correspond, TableauDonnees, type ComposantLien } from "@emine/ui";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { libelleSignataire } from "./signataires";
 
-export type ListeCatalogueProps = {
-  documents: TypeDocumentDto[];
-};
+export type CriteresCatalogue = { categorie?: string; signataire?: string };
 
 /**
  * Documents qui correspondent à la recherche (lot 7, grande recherche de l'accueil) : chaque mot
@@ -17,6 +16,15 @@ export function filtrerCatalogue(documents: TypeDocumentDto[], recherche: string
   if (!q) return documents;
   return documents.filter((d) =>
     correspond([d.code, d.sigle, d.libelleFr, d.libelleEn].join(" "), q),
+  );
+}
+
+/** Documents d'une catégorie du décret et/ou d'un signataire (critère absent : tous). */
+export function filtrerParCriteres(documents: TypeDocumentDto[], criteres: CriteresCatalogue) {
+  return documents.filter(
+    (d) =>
+      (!criteres.categorie || d.categorie === criteres.categorie) &&
+      (!criteres.signataire || d.signataire === criteres.signataire),
   );
 }
 
@@ -32,73 +40,54 @@ export function parCategorie(documents: TypeDocumentDto[]) {
   return [...categories.entries()].map(([code, docs]) => ({ code, documents: docs }));
 }
 
+const LienNext: ComposantLien = ({ href, children, ...props }) => (
+  <Link href={href} {...props}>
+    {children}
+  </Link>
+);
+
 /**
- * Catalogue public des documents (US-02.1) : par catégorie, chaque document avec son délai, ses
- * pièces requises, son signataire et ses tarifs.
+ * Catalogue public (lot 7) : liste compacte, la ligne entière ouvre la fiche du document (vrai
+ * lien, colonne Actions « Voir le détail »). Le détail (pièces, frais, avis) est sur la fiche.
  */
-export function ListeCatalogue({ documents }: ListeCatalogueProps) {
-  // Pièces en anglais quand la fiche en a une traduction complète (US-02.9).
+export function TableauCatalogue({ documents }: { documents: TypeDocumentDto[] }) {
   const anglais = useLocale() === "en";
-  const t = useTranslations("catalogue");
+  const t = useTranslations("catalogue.liste");
   const tr = useTranslations("referentiels");
-  const tCategories = useTranslations("catalogue.categories");
   return (
-    <div className="flex flex-col gap-10">
-      {parCategorie(documents).map((famille) => (
-        <section key={famille.code} aria-labelledby={`famille-${famille.code}`}>
-          <h2 id={`famille-${famille.code}`} className="mb-4 text-2xl">
-            {tCategories.has(famille.code) ? tCategories(famille.code) : famille.code}
-          </h2>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {famille.documents.map((d) => (
-              <li key={d.code}>
-                <Carte className="h-full">
-                  <h3 className="text-lg">
-                    {d.libelleFr} <span className="text-texte-doux">({d.sigle})</span>
-                  </h3>
-                  <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-base">
-                    <dt className="font-semibold">{t("delai")}</dt>
-                    <dd>{t("jours", { nombre: d.delaiJours })}</dd>
-                    <dt className="font-semibold">{t("signataire")}</dt>
-                    <dd>{libelleSignataire(d.signataire, tr)}</dd>
-                    {d.tarifs.fraisDossierGnf != null ? (
-                      <>
-                        <dt className="font-semibold">{t("fraisDossier")}</dt>
-                        <dd>{formaterGnf(d.tarifs.fraisDossierGnf)}</dd>
-                      </>
-                    ) : null}
-                    {d.tarifs.droitsGnf != null ? (
-                      <>
-                        <dt className="font-semibold">{t("droits")}</dt>
-                        <dd>{formaterGnf(d.tarifs.droitsGnf)}</dd>
-                      </>
-                    ) : null}
-                    {d.tarifs.attestationGnf != null ? (
-                      <>
-                        <dt className="font-semibold">{t("paiementUnique")}</dt>
-                        <dd>{formaterGnf(d.tarifs.attestationGnf)}</dd>
-                      </>
-                    ) : null}
-                  </dl>
-                  <p className="mt-3 font-semibold">{t("pieces")}</p>
-                  <ul className="mt-1 list-disc pl-6">
-                    {d.piecesRequises.map((p, i) => (
-                      <li key={p}>
-                        {anglais && d.piecesRequisesEn.length === d.piecesRequises.length
-                          ? d.piecesRequisesEn[i]
-                          : p}
-                      </li>
-                    ))}
-                  </ul>
-                  {d.valeursProvisoires ? (
-                    <p className="mt-3 text-sm text-texte-doux">{t("provisoire")}</p>
-                  ) : null}
-                </Carte>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <TableauDonnees
+      legende={t("legende")}
+      lignes={documents}
+      cleLigne={(d) => d.code}
+      Lien={LienNext}
+      lienLigne={(d) => `/catalogue/${d.code}`}
+      voirDetail={{ entete: t("actions"), libelle: t("voirDetail") }}
+      colonnes={[
+        {
+          cle: "document",
+          entete: t("colonnes.document"),
+          rendu: (d) => (
+            <span className="flex flex-col">
+              <span className="font-semibold text-navy">
+                {anglais ? (d.libelleEn ?? d.libelleFr) : d.libelleFr}
+              </span>
+              <span className={`text-sm text-texte-doux ${classesReference}`}>{d.sigle}</span>
+            </span>
+          ),
+        },
+        {
+          cle: "signataire",
+          entete: t("colonnes.signataire"),
+          rendu: (d) => libelleSignataire(d.signataire, tr),
+        },
+        {
+          cle: "delai",
+          entete: t("colonnes.delai"),
+          rendu: (d) => (
+            <span className="whitespace-nowrap">{t("jours", { nombre: d.delaiJours })}</span>
+          ),
+        },
+      ]}
+    />
   );
 }

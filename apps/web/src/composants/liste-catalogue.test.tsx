@@ -1,9 +1,15 @@
 import type { TypeDocumentDto } from "@emine/api-client";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { filtrerCatalogue, ListeCatalogue, parCategorie } from "./liste-catalogue";
+import { FicheDocument } from "./fiche-document";
+import {
+  filtrerCatalogue,
+  filtrerParCriteres,
+  parCategorie,
+  TableauCatalogue,
+} from "./liste-catalogue";
 
 function document(partiel: Partial<TypeDocumentDto>): TypeDocumentDto {
   return {
@@ -62,66 +68,127 @@ describe("catalogue public", () => {
     expect(categories[0]?.documents.map((d) => d.code)).toEqual(["PEX", "PRE"]);
   });
 
-  it("titre de catégorie traduit, sigle officiel et mention des valeurs provisoires", () => {
+  it("filtre par catégorie et par signataire ; critère absent : tous", () => {
+    const docs = [document({}), exc, document({ code: "PRE", sigle: "PR" })];
+    expect(filtrerParCriteres(docs, {}).map((d) => d.code)).toEqual(["PEX", "EXC", "PRE"]);
+    expect(filtrerParCriteres(docs, { categorie: "AUTRES" }).map((d) => d.code)).toEqual(["EXC"]);
+    expect(filtrerParCriteres(docs, { signataire: "Ministre" }).map((d) => d.code)).toEqual([
+      "PEX",
+      "PRE",
+    ]);
+    expect(filtrerParCriteres(docs, { categorie: "AUTRES", signataire: "Ministre" })).toEqual([]);
+  });
+
+  it("la liste est compacte : une ligne par document, qui ouvre sa fiche", () => {
     render(
       <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
-        <ListeCatalogue
-          documents={[
-            document({
-              code: "PSI",
-              sigle: "PESI",
-              libelleFr: "Permis d’exploitation semi-industrielle",
-              valeursProvisoires: true,
-            }),
-          ]}
+        <TableauCatalogue documents={[document({}), exc]} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("table", { name: "Documents du catalogue" })).toBeInTheDocument();
+    const fiches = screen.getAllByRole("link", { name: /Permis d’exploitation|Voir le détail/ });
+    expect(fiches.some((l) => l.getAttribute("href") === "/catalogue/PEX")).toBe(true);
+    expect(
+      screen.getAllByRole("link").filter((l) => l.getAttribute("href") === "/catalogue/EXC").length,
+    ).toBeGreaterThan(0);
+    // Le détail (pièces, frais) est sur la fiche, pas dans la liste.
+    expect(screen.queryByText("EIES")).toBeNull();
+    expect(screen.getAllByText("Ministre").length).toBeGreaterThan(0);
+    expect(screen.getByText("60 jours")).toBeInTheDocument();
+  });
+});
+
+const ADRESSE_DEMANDE = "http://localhost:3001/api/auth/login?retour=%2Fdemandes%2Fnouvelle";
+
+describe("fiche d'un document du catalogue", () => {
+  it("affiche délai, signataire, tarifs en GNF, pièces, validité et le bouton de demande", () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
+        <FicheDocument document={document({})} adresseDemande={ADRESSE_DEMANDE} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Demander ce document" })).toHaveAttribute(
+      "href",
+      ADRESSE_DEMANDE,
+    );
+    expect(screen.getByText("60 jours")).toBeInTheDocument();
+    expect(screen.getByText("Ministre")).toBeInTheDocument();
+    expect(screen.getByText("Titres miniers (CPDM)")).toBeInTheDocument();
+    expect(screen.getByText("6 mois")).toBeInTheDocument();
+    expect(screen.getByText(/^5\s000\s000\sGNF$/)).toBeInTheDocument();
+    expect(screen.getByText("EIES")).toBeInTheDocument();
+    expect(screen.queryByText("Paiement unique")).toBeNull();
+    expect(screen.queryByText(/à confirmer par le Ministère/)).toBeNull();
+  });
+
+  it("signale les valeurs provisoires et la durée de validité à confirmer", () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
+        <FicheDocument
+          document={document({ valeursProvisoires: true, dureeValiditeMois: null })}
+          adresseDemande={ADRESSE_DEMANDE}
         />
       </NextIntlClientProvider>,
     );
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Titres miniers (CPDM)");
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
-      "Permis d’exploitation semi-industrielle (PESI)",
-    );
-    expect(screen.getByText(/à confirmer par le Ministère/)).toBeInTheDocument();
+    expect(screen.getByText(/Pièces, délai et frais provisoires/)).toBeInTheDocument();
+    expect(screen.getByText("À confirmer par le Ministère")).toBeInTheDocument();
   });
 
-  it("affiche délai, signataire, tarifs en GNF et pièces requises", () => {
+  it("une attestation affiche son paiement unique, sans frais de dossier", () => {
     render(
       <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
-        <ListeCatalogue documents={[document({}), exc]} />
+        <FicheDocument document={exc} adresseDemande={ADRESSE_DEMANDE} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText("Paiement unique")).toBeInTheDocument();
+    expect(screen.queryByText("Frais de dossier")).toBeNull();
+  });
+
+  it("liste les avis consultés avant la décision", () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
+        <FicheDocument
+          document={document({
+            avisRequis: [{ profil: "DNM", libelle: "Direction nationale des Mines" }],
+            avisInstances: [
+              {
+                code: "CTT",
+                libelleFr: "Comité technique des titres",
+                libelleEn: "",
+                conforme: true,
+              },
+            ],
+          })}
+          adresseDemande={ADRESSE_DEMANDE}
+        />
       </NextIntlClientProvider>,
     );
     expect(
-      screen.getByRole("heading", { level: 2, name: "Titres miniers (CPDM)" }),
+      screen.getByRole("heading", { name: "Avis consultés avant la décision" }),
     ).toBeInTheDocument();
-    const pex = screen.getByRole("heading", { level: 3, name: /Permis d’exploitation/ })
-      .parentElement as HTMLElement;
-    expect(within(pex).getByText("60 jours")).toBeInTheDocument();
-    expect(within(pex).getByText("Ministre")).toBeInTheDocument();
-    expect(within(pex).getByText(/^5\s000\s000\sGNF$/)).toBeInTheDocument();
-    expect(within(pex).getByText("EIES")).toBeInTheDocument();
-    expect(within(pex).queryByText("Paiement unique")).not.toBeInTheDocument();
-    const attestation = screen.getByRole("heading", { level: 3, name: /Extrait de cadastre/ })
-      .parentElement as HTMLElement;
-    expect(within(attestation).getByText("Paiement unique")).toBeInTheDocument();
-    expect(within(attestation).queryByText("Frais de dossier")).not.toBeInTheDocument();
+    expect(screen.getByText("Direction nationale des Mines")).toBeInTheDocument();
+    expect(screen.getByText("Comité technique des titres")).toBeInTheDocument();
   });
 });
 
 describe("catalogue en anglais (US-02.9)", () => {
-  it("affiche les pièces traduites par l'administrateur, sinon le français", () => {
+  it("la fiche affiche les pièces traduites par l'administrateur, sinon le français", () => {
     render(
       <NextIntlClientProvider locale="en" messages={en} timeZone="Africa/Conakry">
-        <ListeCatalogue
-          documents={[
-            document({ piecesRequisesEn: ["Feasibility study", "ESIA"] }),
-            document({ code: "CAR", piecesRequises: ["Plan de carrière"] }),
-          ]}
+        <FicheDocument
+          document={document({ piecesRequisesEn: ["Feasibility study", "ESIA"] })}
+          adresseDemande={ADRESSE_DEMANDE}
+        />
+        <FicheDocument
+          document={document({ code: "CAR", piecesRequises: ["Plan de carrière"] })}
+          adresseDemande={ADRESSE_DEMANDE}
         />
       </NextIntlClientProvider>,
     );
     expect(screen.getByText("Feasibility study")).toBeInTheDocument();
     expect(screen.queryByText("Étude de faisabilité")).toBeNull();
     expect(screen.getByText("Plan de carrière")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Request this document" })).toHaveLength(2);
   });
 });
 
