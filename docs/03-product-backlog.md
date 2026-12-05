@@ -544,6 +544,15 @@ Les 16 appels mesurés sont sous leurs seuils (rapport complet : `pnpm api:mesur
 - **Reste, dans l’ordre** : B2 `us-02.12-circuits-decret`, B3 `us-02.16-delais-registres`, C1, C2, C3 (tableau ci-dessus) ; puis recette du porteur.
 - Sur le poste : relancer Docker Desktop, se placer sur `main` à jour, redémarrer l’API (V47 et V48 s’appliquent au démarrage) ; `pnpm api:client` n’est pas nécessaire (client versionné).
 
+### Lot 7 — Bilan de clôture (C3c, 05/12/2026)
+
+Le lot 7 (catalogue réel du Ministère, décret D/2014/012) est **codé de bout en bout** ; il reste la recette du porteur (A2 : circuits du décret, #154 ; A3 : délais internes, registres, récépissé, #155). Le tableau « règle du décret → écran et test » est dans `docs/10-regles-du-decret.md`.
+
+- **Livré en dernier** : actes publiés (C2, V63, #162) ; date d'effet par fiche (C3a, V64, #163) ; libellé de la fiche du dépôt quand la fiche est retirée (C3b, #164).
+- **Hors V1, à proposer au porteur (non faits)** : (1) trois notifications absentes : le Directeur n'est pas prévenu d'un remboursement à décider, le Responsable fiscal d'un écart à vérifier, le signataire d'un signalement de la vérification publique ; (2) séparation des tâches sur les remboursements ; (3) une version programmée ne s'annule pas (on propose une version qui la remplace) ; (4) L7-Q13 : story en attente de la confirmation du responsable du cahier des charges ; (5) durées de validité du PR, du CM et de l'AR « à confirmer » (pages 11 à 56 du décret manquantes) ; (6) délai interne de la CPDM : droit attribué à un agent désigné, valeur provisoire à confirmer ; (7) référence du texte obligatoire pour un délai légal : sans test ni contrôle (seule la source des jours fériés est contrôlée) ; (8) petites améliorations des notifications d'agents (a) à (d), plus haut.
+- **Dette technique** : `@Validated` posé sur la classe de sept contrôleurs (administration, registres, instances du circuit, titre présidentiel, écarts, paiement, reçu) : un paramètre invalide y donne une erreur 500 au lieu de 400 ; retiré seulement d'`ActesPublicsController`.
+- **Données de démonstration** : rien à refaire dans `db/demo/` ; DEM-2026-000013 à 016 n'existent que sur le poste et s'affichent désormais avec le libellé de leur fiche.
+
 ### Lot 7 — Catalogue réel du Ministère
 
 | ID | Story | Pts | Prio |

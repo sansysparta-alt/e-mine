@@ -24,6 +24,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 | **`docs/07-plan-v1-une-semaine.md`** | **Priorité** : périmètre V1, jours 1 à 5, worktrees, DoD allégée |
 | `docs/08-reprise.md` | État réel : PR à fusionner, étapes sur le poste après fusion, points ouverts |
 | `docs/09-lecons-recette.md` | Familles d'erreurs vues en recette et leur protection (test, lint, relecture) : à compléter à chaque recette |
+| `docs/10-regles-du-decret.md` | Règles du décret D/2014/012 et décisions L7 : écran qui les montre, test qui les protège |
 | `docs/adr/` | Décisions d'architecture (à créer, liste dans `docs/05` §6) |
 | `_client/` | Originaux du Ministère (2 `.pptx`, 2 `.sql`) — **exclus de Git, lecture seule** |
 
