@@ -12,8 +12,9 @@
 2. `pnpm api:client` : `openapi.json` modifié (fiches programmées, libellé du document des demandes).
 3. Redémarrer `pnpm dev` : code Java modifié et migrations **V55 à V64** (appliquées au démarrage de l'API).
 4. `pnpm db:seed` : `db/seed/02-organisations.sql` modifié depuis le 02/12.
+5. Après la fusion d'US-01.8 : `pnpm infra:keycloak:reset` (construit l'authentificateur, recrée Keycloak et réimporte le realm : comptes inscrits sur le poste, mots de passe changés et sessions effacés ; personas de démo inchangés). Les agents Guichet, Directeur national, Ministre et Secrétaire général saisissent ensuite un code lu dans Mailpit (http://localhost:8025) ; `DOUBLE_AUTH_ACTIVE=false` dans `.env`, puis une nouvelle réinitialisation, la coupe pour tous.
 
-Ni `pnpm install`, ni réinitialisation de Keycloak, ni variable nouvelle dans `.env`.
+Pas de `pnpm install` ; Keycloak réinitialisé seulement à l'étape 5 ; variable `DOUBLE_AUTH_ACTIVE` facultative dans `.env` (absente = `true`).
 
 ## Non fait, et pourquoi
 
