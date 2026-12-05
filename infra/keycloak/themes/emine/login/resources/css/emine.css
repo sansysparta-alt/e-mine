@@ -410,8 +410,13 @@ body.emine {
 }
 .emine-securite {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.375rem;
+}
+/* Cadenas aligné sur la première ligne quand la mention passe sur deux lignes (US-01.8). */
+.emine-securite svg {
+  flex: none;
+  margin-top: 0.2em;
 }
 .emine-aide {
   margin-top: 0.25rem !important;
@@ -726,4 +731,28 @@ body.emine {
   font-size: 1.375rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.2em;
+}
+/* Erreur sous le champ du code : icône d’alerte, puis le texte (jamais la couleur seule). */
+.emine #erreur-code.emine-erreur-champ {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--emine-danger);
+}
+.emine #erreur-code.emine-erreur-champ .fa {
+  margin-top: 0.15em;
+}
+/* « Recevoir un nouveau code » et « Retour à la connexion » groupés sous le bouton, 44 px chacun. */
+.emine #kc-code-email-form .emine-lien-secondaire {
+  margin: 0.25rem 0 0;
+}
+.emine #kc-code-email-form #kc-form-buttons + .emine-lien-secondaire {
+  margin-top: 0.75rem;
+}
+/* Page du code : carte ancrée en haut, sans saut quand une erreur apparaît. */
+.emine-formulaire:has(#kc-code-email-form) {
+  justify-content: flex-start;
 }

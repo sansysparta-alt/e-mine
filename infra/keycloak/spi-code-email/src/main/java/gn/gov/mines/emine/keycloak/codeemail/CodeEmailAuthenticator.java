@@ -18,6 +18,7 @@ import org.keycloak.email.EmailException;
 import org.keycloak.email.EmailTemplateProvider;
 import org.keycloak.events.Errors;
 import org.keycloak.forms.login.LoginFormsProvider;
+import org.keycloak.locale.LocaleSelectorProvider;
 import org.keycloak.models.AuthenticatorConfigModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
@@ -82,6 +83,7 @@ public final class CodeEmailAuthenticator implements Authenticator {
       ctx.success();
       return;
     }
+    langueDeLApplication(ctx.getAuthenticationSession());
     if (bloqueParForceBrute(ctx)) {
       return;
     }
@@ -106,6 +108,7 @@ public final class CodeEmailAuthenticator implements Authenticator {
       ctx.success();
       return;
     }
+    langueDeLApplication(ctx.getAuthenticationSession());
     if (bloqueParForceBrute(ctx)) {
       return;
     }
@@ -150,6 +153,23 @@ public final class CodeEmailAuthenticator implements Authenticator {
                 .setError(renvoiEpuise(code) ? "emineCodeExpireFin" : "emineCodeExpire")
                 .createForm(FORMULAIRE));
       }
+    }
+  }
+
+  /**
+   * Page et e-mail du code dans la langue demandée par l'application ({@code ui_locales}, docs/02
+   * §6 : l'application est seule maîtresse de la langue). Sans cela, Keycloak préférerait la langue
+   * mémorisée sur le compte, qui peut être celle d'une ancienne connexion.
+   */
+  static void langueDeLApplication(AuthenticationSessionModel session) {
+    if (session == null
+        || session.getAuthNote(LocaleSelectorProvider.USER_REQUEST_LOCALE) != null) {
+      return;
+    }
+    String demandee = session.getClientNote(LocaleSelectorProvider.CLIENT_REQUEST_LOCALE);
+    if (demandee != null && !demandee.isBlank()) {
+      session.setAuthNote(
+          LocaleSelectorProvider.USER_REQUEST_LOCALE, demandee.trim().split(" ")[0]);
     }
   }
 
