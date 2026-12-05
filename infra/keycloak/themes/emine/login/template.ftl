@@ -183,8 +183,11 @@
             <#if idPage != "emine-code-email" && idPage != "error">
                 <p class="emine-securite">
                     <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                    <span>${msg("emineConnexionSecurisee")}<#if idPage == "login" && (properties.emineDoubleAuth!"true")?trim?lower_case != "false"><br>${msg("emineConnexionSecuriseeCode")}</#if></span>
+                    <span>${msg("emineConnexionSecurisee")}</span>
                 </p>
+                <#if idPage == "login" && (properties.emineDoubleAuth!"true")?trim?lower_case != "false">
+                    <p class="emine-annonce-agents">${msg("emineConnexionSecuriseeCode")}</p>
+                </#if>
             </#if>
             <p class="emine-aide">${msg("emineAideQuestion")} <a href="${msg("emineAideLien")}">${msg("emineAideAction")}</a></p>
             <#-- Langues : discret, en bas ; chaque langue dans sa propre langue ; la langue active indiquée. -->
