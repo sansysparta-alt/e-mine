@@ -439,9 +439,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           <StatutDemande demande={demande} interne={moi.interne} />
         </dd>
         <dt className="font-semibold">{t("document")}</dt>
-        <dd>
-          {`${libelleDuDocument} (${demande.sigle})`}
-        </dd>
+        <dd>{`${libelleDuDocument} (${demande.sigle})`}</dd>
         <dt className="font-semibold">{t("deposeLe")}</dt>
         <dd>{demande.deposeLe ? formaterDateHeure(demande.deposeLe) : "—"}</dd>
         {demande.deposeLe ? (
