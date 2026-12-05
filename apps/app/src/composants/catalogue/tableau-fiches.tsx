@@ -71,9 +71,7 @@ export function TableauFiches({
         {
           cle: "version",
           entete: t("colonnes.version"),
-          rendu: (l) => (
-            <span className="whitespace-nowrap">{t("version", { n: l.numeroEnVigueur })}</span>
-          ),
+          rendu: (l) => <span className="whitespace-nowrap tabular-nums">{l.numeroEnVigueur}</span>,
         },
         {
           cle: "statut",

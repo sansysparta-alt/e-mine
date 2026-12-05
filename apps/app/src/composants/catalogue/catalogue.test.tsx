@@ -404,7 +404,7 @@ describe("tarifs versionnés (US-02.3)", () => {
     expect(screen.getByLabelText(/^Droits/)).toHaveValue("16 000 000");
     expect(screen.queryByLabelText(/Paiement unique/)).toBeNull();
     // La date d'effet concerne toute la fiche : proposée aujourd'hui par défaut (US-02.15).
-    expect(screen.getByLabelText(/Date d’effet/)).toHaveValue("2026-11-23");
+    expect(screen.getByLabelText(/Date d’effet/)).toHaveValue("23/11/2026");
   });
 
   it("la date d'effet est refusée si elle est passée, et envoyée avec la proposition", async () => {
@@ -413,13 +413,13 @@ describe("tarifs versionnés (US-02.3)", () => {
     fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté de test : frais revus" },
     });
-    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "2026-11-01" } });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "01/11/2026" } });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
     expect(
       await screen.findByText("Choisissez aujourd’hui ou une date à venir."),
     ).toBeInTheDocument();
     expect(proposer).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "2026-12-15" } });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "15/12/2026" } });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
     await waitFor(() =>
       expect(proposer).toHaveBeenCalledWith(

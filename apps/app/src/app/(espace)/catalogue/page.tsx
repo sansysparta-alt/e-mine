@@ -1,7 +1,7 @@
 import { listerFichesDocuments } from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
-import { CarteChiffre, EnTetePage, EtatVide, FiltresPastilles, GrilleChiffres } from "@emine/ui";
-import { BookOpen, FilePen } from "@emine/ui/icones";
+import { EnTetePage, EtatVide, FiltresPastilles } from "@emine/ui";
+import { BookOpen } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -67,29 +67,6 @@ async function ContenuCatalogue({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage titre={t("titre")} description={t(`description.${profil}`)} />
-
-      <GrilleChiffres colonnes={3} periode={t("chiffres.periode")}>
-        <CarteChiffre
-          libelle={t("chiffres.documents")}
-          periode={t("chiffres.periode")}
-          valeur={(compteurs["TOUS"] ?? 0) - (compteurs["INACTIFS"] ?? 0)}
-          icone={BookOpen}
-          href="/catalogue"
-        />
-        <CarteChiffre
-          libelle={t(`chiffres.propositions.${profil}`)}
-          periode={t("chiffres.periode")}
-          valeur={compteurs["A_VALIDER"] ?? 0}
-          icone={FilePen}
-          href={adresse("A_VALIDER")}
-        />
-        <CarteChiffre
-          libelle={t("chiffres.inactifs")}
-          periode={t("chiffres.periode")}
-          valeur={compteurs["INACTIFS"] ?? 0}
-          href={adresse("INACTIFS")}
-        />
-      </GrilleChiffres>
 
       <RechercheListe
         libelle={t("recherche.libelle")}

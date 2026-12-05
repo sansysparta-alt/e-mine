@@ -8,6 +8,7 @@ import {
   EnTetePage,
   formaterDate,
   joursCalendairesDepuis,
+  tailleAutorisee,
 } from "@emine/ui";
 import { FilePen } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -15,6 +16,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
+import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { sigleFiche } from "@/composants/catalogue/sigle-fiche";
 import { DecisionVersion } from "@/composants/catalogue/decision-version";
 import { LigneMotif } from "@/composants/gouvernance/gouvernance";
@@ -30,7 +32,7 @@ import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
 
 type Props = {
   params: Promise<{ code: string }>;
-  searchParams: Promise<{ resultat?: string; proposee?: string }>;
+  searchParams: Promise<{ resultat?: string; proposee?: string; page?: string; taille?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -49,7 +51,7 @@ const ATTENTE_SIGNALEE = 5;
  */
 export default async function FicheDocument(props: Props) {
   return (
-    <TraductionsClient espaces={["catalogue", "instruction"]}>
+    <TraductionsClient espaces={["catalogue", "instruction", "pagination"]}>
       <ContenuFicheDocument {...props} />
     </TraductionsClient>
   );
@@ -58,7 +60,7 @@ export default async function FicheDocument(props: Props) {
 async function ContenuFicheDocument({ params, searchParams }: Props) {
   const langue = await getLocale();
   const { code } = await params;
-  const { resultat, proposee } = await searchParams;
+  const { resultat, proposee, page: pageDemandee, taille: tailleDemandee } = await searchParams;
   if (!/^[A-Z]{3}$/.test(code)) notFound();
   const moi = await chargerMoi();
   if (
@@ -83,6 +85,10 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
   const proposition = fiche.proposition ?? null;
   const programmee = fiche.programmee ?? null;
   const action = fiche.action as ActionFiche;
+  const taille = tailleAutorisee(Number(tailleDemandee), 10);
+  const pages = Math.max(1, Math.ceil(fiche.historique.length / taille));
+  const page = Math.min(Math.max(1, Number(pageDemandee) || 1), pages);
+  const versions = fiche.historique.slice((page - 1) * taille, page * taille);
   const attente = proposition ? joursCalendairesDepuis(proposition.proposeeLe) : 0;
   const message =
     resultat && ["approuver", "refuser", "retirer"].includes(resultat)
@@ -217,7 +223,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
 
       <Carte titre={t("fiche.historique.titre")}>
         <ol className="flex flex-col">
-          {fiche.historique.map((h) => {
+          {versions.map((h) => {
             const p = presentationVersion(h.statut, h.statut === "a_valider" ? action : "AUCUNE");
             return (
               <li
@@ -256,6 +262,18 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
             );
           })}
         </ol>
+        <div className="mt-4">
+          <PaginationListe
+            chemin={`/catalogue/${fiche.code}`}
+            page={page}
+            taille={taille}
+            total={fiche.historique.length}
+            elements={{
+              un: t("fiche.historique.element"),
+              plusieurs: t("fiche.historique.elements"),
+            }}
+          />
+        </div>
       </Carte>
     </div>
   );

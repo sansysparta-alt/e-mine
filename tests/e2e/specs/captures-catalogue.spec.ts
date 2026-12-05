@@ -49,11 +49,11 @@ async function capturer(page: Page, nom: string) {
 
 function passee(): string {
   const d = new Date(Date.now() - 3 * 86_400_000);
-  return d.toISOString().slice(0, 10);
+  return d.toISOString().slice(0, 10).split("-").reverse().join("/");
 }
 function future(): string {
   const d = new Date(Date.now() + 30 * 86_400_000);
-  return d.toISOString().slice(0, 10);
+  return d.toISOString().slice(0, 10).split("-").reverse().join("/");
 }
 
 test("catalogue : captures de l'administrateur technique (sans soumettre)", async ({ browser }) => {

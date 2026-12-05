@@ -242,9 +242,9 @@ export function FormulaireFiche({
       avis: enVigueur.avis.map((a) => a.code),
       instances: enVigueur.instances.map((i) => i.code),
       actif: enVigueur.actif,
-      fraisDossierGnf: texteMontant(bareme.fraisDossierGnf),
-      droitsGnf: texteMontant(bareme.droitsGnf),
-      attestationGnf: texteMontant(bareme.attestationGnf),
+      fraisDossierGnf: texteMontant(bareme.fraisDossierGnf, langue),
+      droitsGnf: texteMontant(bareme.droitsGnf, langue),
+      attestationGnf: texteMontant(bareme.attestationGnf, langue),
       dateEffet: aujourdhui,
       motif: "",
     },
@@ -505,14 +505,11 @@ export function FormulaireFiche({
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
             {libelle("instruitPar")}
-            <p id="instruitPar-aide" className="text-sm text-texte-doux">
-              {t("aide.instruitPar")}
-            </p>
             <input
               id="instruitPar"
               {...register("instruitPar")}
               aria-invalid={errors.instruitPar ? true : undefined}
-              aria-describedby={decrit("instruitPar", true)}
+              aria-describedby={decrit("instruitPar")}
               className={classesChamp}
             />
             {erreur("instruitPar")}
@@ -531,13 +528,10 @@ export function FormulaireFiche({
           </div>
           <div className="flex flex-col gap-1">
             {libelle("signataire")}
-            <p id="signataire-aide" className="text-sm text-texte-doux">
-              {t("aide.signataire")}
-            </p>
             <select
               id="signataire"
               {...register("signataire")}
-              aria-describedby={decrit("signataire", true)}
+              aria-describedby={decrit("signataire")}
               className={`${classesChamp} sm:max-w-sm`}
             >
               {signataires.map((s) => (
@@ -591,6 +585,7 @@ export function FormulaireFiche({
             <div key={o.champ} className="flex flex-col gap-1">
               {libelle(o.champ)}
               <ChampMontant
+                langue={langue}
                 id={o.champ}
                 {...register(o.champ)}
                 aria-invalid={errors[o.champ] ? true : undefined}
@@ -659,7 +654,7 @@ export function FormulaireFiche({
         </Bouton>
         <Link
           href={`/catalogue/${code}`}
-          className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-semibold text-royal underline"
         >
           {t("annuler")}
         </Link>
@@ -669,6 +664,6 @@ export function FormulaireFiche({
 }
 
 /** Montant affiché dans un champ : chiffres seuls, vide s'il n'existe pas. */
-function texteMontant(m: number | null | undefined): string {
-  return m == null ? "" : formaterSaisieMontant(String(m));
+function texteMontant(m: number | null | undefined, langue: string): string {
+  return m == null ? "" : formaterSaisieMontant(String(m), langue);
 }
