@@ -81,6 +81,7 @@ import {
   groupesDepuis,
   lireActionFaite,
   parametresListe,
+  lireFileJusquAuCourant,
   positionDansFile,
 } from "@/composants/travail/file-travail";
 import {
