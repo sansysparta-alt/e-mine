@@ -43,13 +43,12 @@ export type EntreeConfig = {
   auMoinsUnDroit?: string[];
   /**
    * Réservé à ces profils (codes de la base) quand un droit ne suffit pas à les distinguer : un
-   * registre est tenu par un service, pas par tous ceux qui instruisent (US-02.16).
+   * registre est tenu par un service, la vérification des organisations par la CPDM seule, pas par
+   * tous ceux qui instruisent (US-02.16, US-01.9).
    */
   profils?: string[];
   /** Réservé aux profils internes (true) ou externes (false) ; absent = tous. */
   interne?: boolean;
-  /** Réservé à ces profils (codes), en plus des droits : ex. la vérification des organisations (CPDM). */
-  profils?: string[];
   /** Libellé différent pour les profils internes (clé de traduction). */
   cleInterne?: string;
 };
