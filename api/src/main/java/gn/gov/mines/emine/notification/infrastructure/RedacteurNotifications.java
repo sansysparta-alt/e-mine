@@ -57,8 +57,24 @@ public class RedacteurNotifications {
       throw new IllegalStateException(
           "SMS trop long (" + sms.length() + " caractères) pour le modèle " + n.modele());
     }
-    String lien = n.demandeId() == null ? null : urlApplication + "/demandes/" + n.demandeId();
+    String lien = lien(n);
     return new Message(sujet, corps, sms, lien, libelleLien(modeles, n.modele()));
+  }
+
+  /**
+   * Lien du courriel : le dossier du demandeur ; pour une organisation (US-01.10), l'écran que le
+   * contenu désigne ({@code chemin}), toujours un chemin de l'application.
+   */
+  private String lien(NotificationAEnvoyer n) {
+    if (n.demandeId() != null) {
+      return urlApplication + "/demandes/" + n.demandeId();
+    }
+    if (n.contenu().get("chemin") instanceof String chemin
+        && chemin.startsWith("/")
+        && !chemin.startsWith("//")) {
+      return urlApplication + chemin;
+    }
+    return null;
   }
 
   /**

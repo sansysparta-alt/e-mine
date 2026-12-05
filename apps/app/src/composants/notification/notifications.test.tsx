@@ -36,6 +36,7 @@ const notification = (n: Partial<NotificationDto>): NotificationDto => ({
   action: null,
   dossier: null,
   etatAction: null,
+  organisationId: null,
   ...n,
 });
 

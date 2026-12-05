@@ -550,12 +550,14 @@ class NotificationsAgentsTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 "$[?(@.modele == 'DECISION_ATTENDUE')].libelleFr", hasItem("Décision à signer")))
-        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(16)))
+        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(17)))
         // Ordre du circuit du Ministère (V54), libellés alignés sur les titres reçus.
         .andExpect(
             jsonPath(
                 "$[?(@.destinataire == 'agent')].modele",
                 org.hamcrest.Matchers.contains(
+                    // US-01.10 : l'organisation se vérifie avant tout dossier à son nom.
+                    "ORGANISATION_A_VERIFIER",
                     "DOSSIER_A_EXAMINER",
                     "COMPLEMENT_RECU",
                     "COMPLEMENT_SANS_REPONSE",

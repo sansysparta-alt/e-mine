@@ -330,6 +330,147 @@ class OrganisationTest extends TestIntegration {
   /**
    * La base refuse à un autre profil que la CPDM de vérifier une organisation, même hors de l'API.
    */
+  /** Investisseur sans organisation (compte distinct, pour ne dépendre d'aucun autre test). */
+  private String nouvelInvestisseur() throws Exception {
+    String sub = UUID.randomUUID().toString();
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "INSERT INTO utilisateur (profil_id, nom, prenom, email, telephone, keycloak_id,"
+                    + " double_auth_actif) SELECT id, 'Test', 'Notifie', ?, '+224620008888',"
+                    + " ?::uuid, false FROM profil WHERE code = 'INVESTISSEUR'")) {
+      ps.setString(1, "notifie-" + System.nanoTime() + "@investisseur.test");
+      ps.setString(2, sub);
+      ps.executeUpdate();
+    }
+    return sub;
+  }
+
+  private JsonNode notifications(String sub, String role) throws Exception {
+    return JSON.readTree(
+            mvc.perform(get("/api/v1/notifications").with(jeton(sub, role)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString())
+        .path("elements");
+  }
+
+  /** Notifications d'un modèle pour cette organisation, de la plus récente à la plus ancienne. */
+  private List<JsonNode> de(JsonNode elements, String modele, long organisation) {
+    List<JsonNode> trouvees = new java.util.ArrayList<>();
+    elements.forEach(
+        n -> {
+          if (modele.equals(n.path("modele").asText())
+              && organisation == n.path("organisationId").asLong()) {
+            trouvees.add(n);
+          }
+        });
+    return trouvees;
+  }
+
+  /** Lignes écrites pour ce destinataire, ce modèle et ce canal (toutes langues, tous états). */
+  private long ecrites(String sub, String modele, String canal) throws Exception {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT count(*) FROM notification n JOIN utilisateur u ON u.id ="
+                    + " n.destinataire_id WHERE u.keycloak_id = ?::uuid AND n.modele = ? AND"
+                    + " n.canal = ?::canal_notification")) {
+      ps.setString(1, sub);
+      ps.setString(2, modele);
+      ps.setString(3, canal);
+      try (var r = ps.executeQuery()) {
+        r.next();
+        return r.getLong(1);
+      }
+    }
+  }
+
+  /**
+   * US-01.10 : l'investisseur est prévenu de la décision de la CPDM (application et e-mail, pas de
+   * SMS), avec le motif d'un refus ; les agents de la CPDM sont prévenus à chaque passage à « à
+   * vérifier » (jamais l'auteur, jamais un autre service), et leur notification se lit dans l'état
+   * réel : « Traité » dès que l'organisation est décidée (L-25).
+   */
+  @Test
+  void lInvestisseurEtLaCpdmSontPrevenusDesPassagesDeLOrganisation() throws Exception {
+    String autre = nouvelInvestisseur();
+    long n = System.nanoTime() % 1_000_000;
+    String raison = "Notifiée Fictive " + n + " SARL";
+    String corps =
+        declaration(raison, GN_100)
+            .replace("NIF-ORG-2001", "NIF-NOTIF-" + n)
+            .replace("RCCM-ORG-2001", "RCCM-NOTIF-" + n);
+    mvc.perform(
+            put(URL + "/mon")
+                .with(jeton(autre, "INVESTISSEUR"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corps))
+        .andExpect(status().isOk());
+    long id =
+        JSON.readTree(
+                mvc.perform(get(URL + "/mon").with(jeton(autre, "INVESTISSEUR")))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString())
+            .path("organisation")
+            .path("id")
+            .asLong();
+
+    // Déclaration : la CPDM est prévenue (cloche seulement), pas l'auteur, pas la DNM.
+    List<JsonNode> aVerifier = de(notifications(GUICHET, "GUICHET"), "ORGANISATION_A_VERIFIER", id);
+    assertThat(aVerifier).hasSize(1);
+    assertThat(aVerifier.get(0).path("titre").asText())
+        .isEqualTo("Organisation à vérifier · " + raison);
+    assertThat(aVerifier.get(0).path("etatAction").asText()).isEqualTo("a-faire");
+    assertThat(aVerifier.get(0).path("texte").asText())
+        .startsWith("À faire : vérifier l’organisation");
+    assertThat(de(notifications(DNM, "DNM"), "ORGANISATION_A_VERIFIER", id)).isEmpty();
+    assertThat(notifications(autre, "INVESTISSEUR").size()).isZero();
+
+    // Refus : l'investisseur reçoit le motif ; la notification de la CPDM devient « Traité ».
+    decider(GUICHET, "GUICHET", id, "{\"verifiee\":false,\"motif\":\"Extrait RCCM illisible.\"}")
+        .andExpect(status().isNoContent());
+    List<JsonNode> refus = de(notifications(autre, "INVESTISSEUR"), "ORGANISATION_REFUSEE", id);
+    assertThat(refus).hasSize(1);
+    assertThat(refus.get(0).path("texte").asText()).contains("Motif : Extrait RCCM illisible.");
+    assertThat(refus.get(0).path("etatAction").isNull()).isTrue();
+    assertThat(ecrites(autre, "ORGANISATION_REFUSEE", "email")).isEqualTo(1);
+    assertThat(ecrites(autre, "ORGANISATION_REFUSEE", "sms")).isZero();
+    assertThat(
+            de(notifications(GUICHET, "GUICHET"), "ORGANISATION_A_VERIFIER", id)
+                .get(0)
+                .path("etatAction")
+                .asText())
+        .isEqualTo("traite");
+    assertThat(de(notifications(GUICHET, "GUICHET"), "ORGANISATION_VERIFIEE", id)).isEmpty();
+
+    // Nouvelle déclaration après le refus : la CPDM est prévenue de nouveau.
+    mvc.perform(
+            put(URL + "/mon")
+                .with(jeton(autre, "INVESTISSEUR"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corps.replace(raison, raison + " corrigée")))
+        .andExpect(status().isOk());
+    assertThat(de(notifications(GUICHET, "GUICHET"), "ORGANISATION_A_VERIFIER", id)).hasSize(2);
+
+    // Vérification : l'investisseur est prévenu.
+    decider(GUICHET, "GUICHET", id, "{\"verifiee\":true}").andExpect(status().isNoContent());
+    List<JsonNode> verifiee = de(notifications(autre, "INVESTISSEUR"), "ORGANISATION_VERIFIEE", id);
+    assertThat(verifiee).hasSize(1);
+    assertThat(verifiee.get(0).path("titre").asText())
+        .isEqualTo("Organisation vérifiée · " + raison + " corrigée");
+    assertThat(ecrites(autre, "ORGANISATION_VERIFIEE", "email")).isEqualTo(1);
+    assertThat(ecrites(autre, "ORGANISATION_VERIFIEE", "sms")).isZero();
+    assertThat(
+            de(notifications(GUICHET, "GUICHET"), "ORGANISATION_A_VERIFIER", id).stream()
+                .map(x -> x.path("etatAction").asText())
+                .distinct()
+                .toList())
+        .containsExactly("traite");
+  }
+
   @Test
   void laBaseRefuseLaVerificationParUnAutreQueLaCpdm() throws Exception {
     declarer(declaration("Mines Fictives SARL", GN_100)).andExpect(status().isOk());

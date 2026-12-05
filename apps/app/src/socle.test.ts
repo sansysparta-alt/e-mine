@@ -141,6 +141,7 @@ describe("socle : aucune promesse de notification sans notification (L-30)", () 
     "instruction.complement.sansReponse.dialogue.explication",
     "detailPaiement.virementDeclare.texte",
     "remboursements.actions.executer.effet",
+    "organisation.etat.aVerifier",
   ]);
   function promesses(noeud: unknown, chemin = ""): string[] {
     if (typeof noeud === "string") return PROMESSE.test(noeud) ? [chemin] : [];

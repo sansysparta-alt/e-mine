@@ -3588,7 +3588,7 @@
     "obligatoire": "* champ obligatoire",
     "etat": {
       "titre": "Vérification par la CPDM",
-      "aVerifier": "La CPDM n’a pas encore vérifié votre organisation. Revenez sur cette page pour suivre sa décision.",
+      "aVerifier": "La CPDM n’a pas encore vérifié votre organisation. Vous serez prévenu de sa décision dans votre espace et par e‑mail.",
       "verifiee": "Organisation vérifiée par la CPDM le {date}.",
       "refuseeTitre": "La CPDM a refusé votre organisation",
       "refuseeAction": "Corrigez les informations ou les pièces indiquées, puis enregistrez : la CPDM vérifiera à nouveau."
