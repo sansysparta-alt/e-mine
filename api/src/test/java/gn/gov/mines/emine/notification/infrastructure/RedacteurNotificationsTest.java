@@ -51,7 +51,10 @@ class RedacteurNotificationsTest {
           Map.entry("autorite_fr", "Directeur national"),
           Map.entry("autorite_en", "National Director"),
           Map.entry("objet", "FRAIS_DOSSIER"),
-          Map.entry("sigle", "AECPS-PERM"));
+          Map.entry("sigle", "AECPS-PERM"),
+          Map.entry(
+              "raison_sociale",
+              "Société minière fictive de la Haute-Guinée et des régions voisines SARL"));
 
   static Set<String> modeles() {
     Set<String> modeles = new TreeSet<>();
@@ -352,6 +355,39 @@ class RedacteurNotificationsTest {
         .isEqualTo("PR · Permanent quarry operating authorisation");
     contenu.remove("sigle");
     assertThat(RedacteurNotifications.dossier(contenu, "fr", "Aïssatou Diallo")).isNull();
+  }
+
+  /**
+   * US-01.10 : le courriel d'une organisation ouvre l'écran du contenu, jamais une autre origine.
+   */
+  @Test
+  void leLienDUneNotificationDOrganisationEstLeCheminDuContenu() {
+    assertThat(lienOrganisation("/organisation")).isEqualTo("http://localhost:3001/organisation");
+    assertThat(lienOrganisation("/organisations/7"))
+        .isEqualTo("http://localhost:3001/organisations/7");
+    assertThat(lienOrganisation("//pirate.test")).isNull();
+    assertThat(lienOrganisation("https://pirate.test")).isNull();
+  }
+
+  private String lienOrganisation(String chemin) {
+    Map<String, Object> contenu = new HashMap<>();
+    contenu.put("raison_sociale", "Horizon Invest SARL");
+    contenu.put("chemin", chemin);
+    return redacteur
+        .rediger(
+            new NotificationAEnvoyer(
+                1L,
+                "email",
+                "ORGANISATION_VERIFIEE",
+                contenu,
+                1,
+                "a.diallo@exemple.test",
+                null,
+                "fr",
+                "Aïssatou",
+                null,
+                null))
+        .lienSuivi();
   }
 
   private Message redigerApplication(String modele, String langue, Map<String, Object> contenu) {
