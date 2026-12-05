@@ -75,6 +75,52 @@
         }
       }
     },
+    "/api/v1/organisations/mon" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "L'organisation que je déclare (null : aucune déclarée)",
+        "operationId" : "lireMonOrganisation",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MonOrganisationDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Déclare mon organisation, ou met à jour la mienne (remise à vérifier)",
+        "operationId" : "declarerMonOrganisation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeclarationOrganisationDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MonOrganisationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}" : {
       "get" : {
         "tags" : [ "Demandes" ],
@@ -717,6 +763,107 @@
         }
       }
     },
+    "/api/v1/parametres/delais-internes" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Délais légaux et délais internes en vigueur, par fiche",
+        "operationId" : "lireDelaisInternes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DelaisInternesDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Règle le délai interne d'un service pour une fiche (somme ≤ délai légal)",
+        "operationId" : "reglerDelaiInterne",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReglageDelaiInterneDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents/{utilisateurId}/retrait" : {
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Retire ce droit à l'agent",
+        "operationId" : "retirerDroitDelaisCpdm",
+        "parameters" : [ {
+          "name" : "utilisateurId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifDroitDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents/{utilisateurId}/attribution" : {
+      "post" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Attribue à un agent du guichet le droit de régler les délais internes de la CPDM",
+        "operationId" : "attribuerDroitDelaisCpdm",
+        "parameters" : [ {
+          "name" : "utilisateurId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifDroitDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/paiements/{reference}/virement" : {
       "post" : {
         "tags" : [ "Paiements" ],
@@ -844,6 +991,81 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AccuseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{id}/verification" : {
+      "post" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "La CPDM vérifie l'organisation, ou la refuse avec un motif",
+        "operationId" : "verifierOrganisation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionOrganisationDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/mon/pieces" : {
+      "post" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Joint une pièce : statuts, extrait RCCM ou répartition du capital",
+        "operationId" : "ajouterPieceOrganisation",
+        "parameters" : [ {
+          "name" : "typePiece",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(statuts|extrait_rccm|repartition_capital)$"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PieceOrganisationDto"
                 }
               }
             }
@@ -1336,6 +1558,256 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/titre-presidentiel/rejet" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Rejet motivé d'un titre présidentiel : projet non adopté par le Conseil des ministres, ou avis conforme défavorable",
+        "operationId" : "rejeterTitrePresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifTitrePresidentielDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatTitrePresidentielDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/decret" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Enregistrer le décret présidentiel signé hors plateforme : numéro, date et copie ; il fait la décision favorable",
+        "operationId" : "enregistrerDecretPresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "numero",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "dateActe",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatTitrePresidentielDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/conseil-ministres" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Enregistrer la délibération du Conseil des ministres : projet adopté ou non, date, motif (10 à 2000 caractères) et copie (PDF, JPG ou PNG, 10 Mo au plus)",
+        "operationId" : "enregistrerConseilMinistres",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "adopte",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "dateActe",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "motif",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/abrogation" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Enregistrer le décret d'abrogation : numéro, date, motif et copie ; la notice devient non valide à la vérification publique",
+        "operationId" : "enregistrerAbrogation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "numero",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "dateActe",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "motif",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "fichier" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "fichier" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/rejet-paiement-depasse" : {
+      "post" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Rejet motivé d'un dossier dont les droits ne sont pas payés dans le délai (guichet unique)",
+        "operationId" : "rejeterPaiementDepasse",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MotifRejetPaiementDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatRejetPaiementDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/recevabilite" : {
       "get" : {
         "tags" : [ "Instruction" ],
@@ -1766,7 +2238,7 @@
       },
       "post" : {
         "tags" : [ "Délivrance" ],
-        "summary" : "Signer et délivrer : PDF/A avec QR, signature PAdES, archivage, registre, demande délivrée",
+        "summary" : "Signer et délivrer : PDF/A avec QR, signature PAdES, archivage, registre, demande délivrée ; pour un titre attribué par décret, notice d'enregistrement scellée par le cachet de la plateforme (CPDM)",
         "operationId" : "delivrer",
         "parameters" : [ {
           "name" : "id",
@@ -2652,6 +3124,91 @@
         }
       }
     },
+    "/api/v1/registres" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Registres que l'utilisateur connecté peut consulter (CPDM, DNM)",
+        "operationId" : "listerRegistres",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registres/{registre}" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Page d'un registre pour une année, du numéro d'ordre le plus récent au plus ancien ; recherche par début de numéro de demande ou de document",
+        "operationId" : "lireRegistre",
+        "parameters" : [ {
+          "name" : "registre",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(CPDM|DNM)$"
+          }
+        }, {
+          "name" : "annee",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2000
+          }
+        }, {
+          "name" : "recherche",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "taille",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageRegistreDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/referentiels/substances" : {
       "get" : {
         "tags" : [ "Catalogue" ],
@@ -2727,6 +3284,28 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DetailRegleDelaiDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/parametres/delais-internes/agents" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Agents du guichet CPDM et droit de régler les délais internes de la CPDM",
+        "operationId" : "listerAgentsDelaisInternes",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AgentDelaisInternesDto"
+                  }
                 }
               }
             }
@@ -2896,6 +3475,132 @@
                 "schema" : {
                   "type" : "string",
                   "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Organisations à vérifier par la CPDM, les plus anciennes d'abord",
+        "operationId" : "listerOrganisationsAVerifier",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LigneOrganisationDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{id}" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Organisation à vérifier par la CPDM",
+        "operationId" : "lireOrganisation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{id}/pieces/{pieceId}/contenu" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Télécharger une pièce",
+        "operationId" : "telechargerPieceOrganisation",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "pieceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/mon/manques-depot" : {
+      "get" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Ce qui manque à mon organisation pour déposer ce type de document",
+        "operationId" : "listerManquesDepotOrganisation",
+        "parameters" : [ {
+          "name" : "typeDocument",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[A-Z]{3}$"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
                 }
               }
             }
@@ -3438,6 +4143,79 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/titre-presidentiel" : {
+      "get" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Circuit d'un titre attribué par décret : Conseil des ministres, décret, abrogation",
+        "operationId" : "lireTitrePresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatTitrePresidentielDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/titre-presidentiel/{nature}/copie" : {
+      "get" : {
+        "tags" : [ "Instruction" ],
+        "summary" : "Copie d'un acte enregistré (ou affichage dans le visualiseur : inline=true)",
+        "operationId" : "telechargerCopieActePresidentiel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "nature",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^(conseil-ministres|decret|abrogation)$"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/suivi" : {
       "get" : {
         "tags" : [ "Demandes" ],
@@ -3459,6 +4237,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SuiviDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/recepisse" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Récépissé de dépôt PDF (numéro d'ordre au registre), à télécharger ou à afficher dans le visualiseur (inline=true)",
+        "operationId" : "telechargerRecepisse",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
                 }
               }
             }
@@ -3515,6 +4330,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DocumentDelivreDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demandes/{id}/document/copie-decret" : {
+      "get" : {
+        "tags" : [ "Délivrance" ],
+        "summary" : "Copie du décret présidentiel remise avec la notice d'enregistrement (titulaire et agents ; à afficher dans le visualiseur : inline=true)",
+        "operationId" : "telechargerCopieDecret",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "inline",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
                 }
               }
             }
@@ -3875,6 +4727,27 @@
         }
       }
     },
+    "/api/v1/organisations/mon/pieces/{pieceId}" : {
+      "delete" : {
+        "tags" : [ "Organisations" ],
+        "summary" : "Retire une pièce de mon organisation (remise à vérifier)",
+        "operationId" : "retirerPieceOrganisation",
+        "parameters" : [ {
+          "name" : "pieceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{demandeId}/pieces/{pieceId}" : {
       "delete" : {
         "tags" : [ "Demandes" ],
@@ -3954,6 +4827,204 @@
         },
         "required" : [ "destinataire", "email", "interne", "libelleEn", "libelleFr", "modele", "sms" ]
       },
+      "ActionnaireDto" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "nationalite" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z]{2}$"
+          },
+          "partPourcent" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0.01
+          }
+        },
+        "required" : [ "nationalite", "nom", "partPourcent" ]
+      },
+      "DeclarationOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "raisonSociale" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 2
+          },
+          "nif" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Za-z0-9-]{8,20}$"
+          },
+          "rccm" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 8
+          },
+          "adresse" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 3
+          },
+          "telephone" : {
+            "type" : [ "string", "null" ],
+            "pattern" : "^\\+224[0-9]{9}$"
+          },
+          "email" : {
+            "type" : [ "string", "null" ],
+            "format" : "email"
+          },
+          "capitalSocial" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "dirigeants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DirigeantDto"
+            },
+            "maxItems" : 20,
+            "minItems" : 1
+          },
+          "actionnaires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActionnaireDto"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "actionnaires", "adresse", "capitalSocial", "dirigeants", "email", "nif", "raisonSociale", "rccm", "telephone" ]
+      },
+      "DirigeantDto" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          },
+          "fonction" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 2
+          }
+        },
+        "required" : [ "fonction", "nom" ]
+      },
+      "MonOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "organisation" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/OrganisationDto"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "organisation" ]
+      },
+      "OrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "raisonSociale" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : [ "string", "null" ]
+          },
+          "rccm" : {
+            "type" : [ "string", "null" ]
+          },
+          "adresse" : {
+            "type" : [ "string", "null" ]
+          },
+          "telephone" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "capitalSocial" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "statutVerification" : {
+            "type" : "string"
+          },
+          "verifieeLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "motifRefus" : {
+            "type" : [ "string", "null" ]
+          },
+          "dirigeants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DirigeantDto"
+            }
+          },
+          "actionnaires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ActionnaireDto"
+            }
+          },
+          "totalPartsPourcent" : {
+            "type" : "number"
+          },
+          "partGuineennePourcent" : {
+            "type" : "number"
+          },
+          "pieces" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PieceOrganisationDto"
+            }
+          }
+        },
+        "required" : [ "actionnaires", "adresse", "capitalSocial", "dirigeants", "email", "id", "motifRefus", "nif", "partGuineennePourcent", "pieces", "raisonSociale", "rccm", "statutVerification", "telephone", "totalPartsPourcent", "verifieeLe" ]
+      },
+      "PieceOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "typePiece" : {
+            "type" : "string"
+          },
+          "nomFichier" : {
+            "type" : "string"
+          },
+          "typeMime" : {
+            "type" : "string"
+          },
+          "tailleOctets" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "deposeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "deposeLe", "id", "nomFichier", "tailleOctets", "typeMime", "typePiece" ]
+      },
       "BrouillonDto" : {
         "type" : "object",
         "properties" : {
@@ -3990,6 +5061,23 @@
           }
         },
         "required" : [ "etape", "total" ]
+      },
+      "DelaiDroitsDemandeDto" : {
+        "type" : "object",
+        "properties" : {
+          "echeance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "joursOuvrablesRestants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "depasse" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "depasse", "echeance", "joursOuvrablesRestants" ]
       },
       "DemandeDto" : {
         "type" : "object",
@@ -4087,12 +5175,27 @@
           },
           "etapeCircuit" : {
             "type" : [ "string", "null" ],
-            "description" : "Demande qui attend la décision (US-02.13) : avis des instances consultées à enregistrer, dossier renvoyé par le Secrétaire général au service instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon",
-            "enum" : [ "avis-instances", "renvoi", "visa" ]
+            "description" : "Demande qui attend la décision (US-02.13) : avis des instances consultées à enregistrer, dossier renvoyé par le Secrétaire général au service instructeur, ou dossier au parapheur du Secrétaire général ; titre attribué par décret (US-02.12) : délibération du Conseil des ministres, puis décret à enregistrer ; absent sinon",
+            "enum" : [ "avis-instances", "renvoi", "visa", "conseil-ministres", "decret" ]
           },
           "avisConformeDefavorable" : {
             "type" : "boolean",
             "description" : "Un avis conforme (Comité technique des titres) est défavorable : seul le rejet motivé reste possible (profils internes)"
+          },
+          "parDecret" : {
+            "type" : "boolean",
+            "description" : "Titre attribué par décret présidentiel (PEI, PESI, CM ; US-02.12) : la décision est le décret, la notice d'enregistrement est scellée par la plateforme ; aucun vocabulaire de signature à l'écran"
+          },
+          "avisARendreParMoi" : {
+            "type" : "boolean",
+            "description" : "L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3) ; faux quand l'action attendue est d'enregistrer l'avis des instances"
+          },
+          "delaiDroits" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DelaiDroitsDemandeDto"
+            }, {
+              "type" : "null"
+            } ]
           },
           "avancement" : {
             "oneOf" : [ {
@@ -4102,7 +5205,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiDroits", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",
@@ -4347,6 +5450,31 @@
         },
         "required" : [ "dateEffet" ]
       },
+      "JourFerieSaisiDto" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelleFr" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "date", "libelleEn", "libelleFr", "source" ]
+      },
       "PropositionRegleDelaiDto" : {
         "type" : "object",
         "properties" : {
@@ -4372,6 +5500,26 @@
             "maximum" : 30,
             "minimum" : 0
           },
+          "delaiDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 90,
+            "minimum" : 1
+          },
+          "rappelDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 30,
+            "minimum" : 1
+          },
+          "joursFeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourFerieSaisiDto"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
           "dateEffet" : {
             "type" : "string",
             "format" : "date"
@@ -4382,7 +5530,7 @@
             "minLength" : 10
           }
         },
-        "required" : [ "dateEffet", "depart", "motif", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
+        "required" : [ "dateEffet", "delaiDroitsJours", "depart", "joursFeries", "motif", "pauseComplement", "pauseDroits", "rappelDroitsJours", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "VersionProposeeDto" : {
         "type" : "object",
@@ -4393,6 +5541,44 @@
           }
         },
         "required" : [ "version" ]
+      },
+      "ReglageDelaiInterneDto" : {
+        "type" : "object",
+        "properties" : {
+          "codeFiche" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z]{3}$"
+          },
+          "service" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^(CPDM|DNM)$"
+          },
+          "jours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          },
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "codeFiche", "jours", "motif", "service" ]
+      },
+      "MotifDroitDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "motif" ]
       },
       "CoordonneesVirementDto" : {
         "type" : "object",
@@ -4632,6 +5818,20 @@
           }
         },
         "required" : [ "issue", "recu" ]
+      },
+      "DecisionOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "verifiee" : {
+            "type" : "boolean"
+          },
+          "motif" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "motif", "verifiee" ]
       },
       "NonLuesDto" : {
         "type" : "object",
@@ -4965,6 +6165,51 @@
         },
         "required" : [ "decision", "motif", "reference" ]
       },
+      "MotifTitrePresidentielDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "motif" ]
+      },
+      "ResultatTitrePresidentielDto" : {
+        "type" : "object",
+        "properties" : {
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "demandeId", "statut" ]
+      },
+      "MotifRejetPaiementDto" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "motif" ]
+      },
+      "ResultatRejetPaiementDto" : {
+        "type" : "object",
+        "properties" : {
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "demandeId", "statut" ]
+      },
       "DeclarationRecevabiliteDto" : {
         "type" : "object",
         "properties" : {
@@ -4973,9 +6218,12 @@
           },
           "motif" : {
             "type" : [ "string", "null" ]
+          },
+          "francaisAtteste" : {
+            "type" : [ "boolean", "null" ]
           }
         },
-        "required" : [ "motif", "recevable" ]
+        "required" : [ "francaisAtteste", "motif", "recevable" ]
       },
       "ResultatRecevabiliteDto" : {
         "type" : "object",
@@ -5125,9 +6373,15 @@
           },
           "signataire" : {
             "type" : "string"
+          },
+          "scelleParLaPlateforme" : {
+            "type" : "boolean"
+          },
+          "copieDecretNom" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "codeType", "delivreLe", "empreinteSha256", "motifInvalidation", "numero", "revoqueAutorite", "revoqueAutoriteEn", "revoqueLe", "signataire", "urlVerification", "valide" ]
+        "required" : [ "codeType", "copieDecretNom", "delivreLe", "empreinteSha256", "motifInvalidation", "numero", "revoqueAutorite", "revoqueAutoriteEn", "revoqueLe", "scelleParLaPlateforme", "signataire", "urlVerification", "valide" ]
       },
       "DepotDto" : {
         "type" : "object",
@@ -5523,9 +6777,23 @@
           "valableJusquAu" : {
             "type" : [ "string", "null" ],
             "format" : "date"
+          },
+          "decretNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "abrogationNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
           }
         },
-        "required" : [ "codeType", "delivreLe", "document", "empreinteSha256", "numero", "sigle", "signataire", "statut", "valableJusquAu" ]
+        "required" : [ "abrogationDate", "abrogationNumero", "codeType", "decretDate", "decretNumero", "delivreLe", "document", "empreinteSha256", "numero", "sigle", "signataire", "statut", "valableJusquAu" ]
       },
       "VerificationRecuDto" : {
         "type" : "object",
@@ -5784,9 +7052,12 @@
           },
           "aTraiterParMoi" : {
             "type" : "boolean"
+          },
+          "annulable" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aTraiterParMoi", "auteur", "decideLe", "decidePar", "demandeId", "id", "motif", "motifDecision", "numeroDemande", "numeroDocument", "signaleLe", "statut" ]
+        "required" : [ "aTraiterParMoi", "annulable", "auteur", "decideLe", "decidePar", "demandeId", "id", "motif", "motifDecision", "numeroDemande", "numeroDocument", "signaleLe", "statut" ]
       },
       "PageSignalementsDto" : {
         "type" : "object",
@@ -6065,6 +7336,86 @@
         },
         "required" : [ "elements", "page", "taille", "total", "totalPages" ]
       },
+      "LigneRegistreDto" : {
+        "type" : "object",
+        "properties" : {
+          "reference" : {
+            "type" : "string"
+          },
+          "numeroOrdre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "demandeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "demandeNumero" : {
+            "type" : "string"
+          },
+          "documentNumero" : {
+            "type" : "string"
+          },
+          "sigle" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : "string"
+          },
+          "demandeur" : {
+            "type" : "string"
+          },
+          "auNomDe" : {
+            "type" : "string"
+          },
+          "enregistreLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "auNomDe", "demandeId", "demandeNumero", "demandeur", "documentNumero", "enregistreLe", "libelleEn", "libelleFr", "nature", "numeroOrdre", "reference", "sigle" ]
+      },
+      "PageRegistreDto" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRegistreDto"
+            }
+          },
+          "registre" : {
+            "type" : "string"
+          },
+          "annee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "annee", "elements", "page", "registre", "taille", "total", "totalPages" ]
+      },
       "SubstanceDto" : {
         "type" : "object",
         "properties" : {
@@ -6178,6 +7529,34 @@
         },
         "required" : [ "enVigueur", "peutDecider", "peutProposer", "versions" ]
       },
+      "JourFerieDto" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelleFr" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "source" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "aConfirmer" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aConfirmer", "date", "libelleEn", "libelleFr", "source" ]
+      },
       "ParametresDelaiDto" : {
         "type" : "object",
         "properties" : {
@@ -6202,9 +7581,23 @@
             "format" : "int32",
             "maximum" : 30,
             "minimum" : 0
+          },
+          "delaiDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "rappelDroitsJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "joursFeries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourFerieDto"
+            }
           }
         },
-        "required" : [ "depart", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
+        "required" : [ "delaiDroitsJours", "depart", "joursFeries", "pauseComplement", "pauseDroits", "rappelDroitsJours", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "VersionRegleDelaiDto" : {
         "type" : "object",
@@ -6245,6 +7638,77 @@
           }
         },
         "required" : [ "dateEffet", "decideeLe", "decideePar", "etat", "motif", "motifRefus", "proposeeLe", "proposeePar", "regle", "version" ]
+      },
+      "DelaiInterneFicheDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelleFr" : {
+            "type" : "string"
+          },
+          "libelleEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "delaiLegalJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dnmJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "cpdmJours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "cpdmJours", "delaiLegalJours", "dnmJours", "libelleEn", "libelleFr" ]
+      },
+      "DelaisInternesDto" : {
+        "type" : "object",
+        "properties" : {
+          "fiches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DelaiInterneFicheDto"
+            }
+          },
+          "peutReglerDnm" : {
+            "type" : "boolean"
+          },
+          "peutReglerCpdm" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "fiches", "peutReglerCpdm", "peutReglerDnm" ]
+      },
+      "AgentDelaisInternesDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "peutRegler" : {
+            "type" : "boolean"
+          },
+          "attribueLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "attribueLe", "id", "motif", "nom", "peutRegler", "prenom" ]
       },
       "CompteursPaiementsDto" : {
         "type" : "object",
@@ -6326,6 +7790,26 @@
         },
         "required" : [ "compteurs", "elements", "page", "taille", "total", "totalPages" ]
       },
+      "LigneOrganisationDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "raisonSociale" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "declareeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "declareeLe", "id", "nif", "raisonSociale" ]
+      },
       "NotificationDto" : {
         "type" : "object",
         "properties" : {
@@ -6372,9 +7856,14 @@
             "type" : [ "string", "null" ],
             "description" : "Notification d'agent : une action est encore attendue (a-faire) ou plus aucune (traite) ; null sinon",
             "enum" : [ "a-faire", "traite" ]
+          },
+          "organisationId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64",
+            "description" : "Organisation concernée (notifications de l'organisation, US-01.10)"
           }
         },
-        "required" : [ "action", "creeLe", "demandeId", "dossier", "etatAction", "id", "lue", "modele", "montantGnf", "numeroDemande", "texte", "titre" ]
+        "required" : [ "action", "creeLe", "demandeId", "dossier", "etatAction", "id", "lue", "modele", "montantGnf", "numeroDemande", "organisationId", "texte", "titre" ]
       },
       "PageNotificationsDto" : {
         "type" : "object",
@@ -7267,6 +8756,96 @@
         },
         "required" : [ "elements", "page", "taille", "total", "totalPages" ]
       },
+      "EtatTitrePresidentielDto" : {
+        "type" : "object",
+        "properties" : {
+          "decretRequis" : {
+            "type" : "boolean"
+          },
+          "signataire" : {
+            "type" : "string"
+          },
+          "pretPourConseil" : {
+            "type" : "boolean"
+          },
+          "avisConformeDefavorable" : {
+            "type" : "boolean"
+          },
+          "conseilAdopte" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "conseilDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "conseilMotif" : {
+            "type" : [ "string", "null" ]
+          },
+          "conseilCopieNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "conseilEnregistrePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "conseilEnregistreLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "decretNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "decretCopieNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretEnregistrePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "decretEnregistreLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "abrogationNumero" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "abrogationMotif" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationCopieNom" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationEnregistrePar" : {
+            "type" : [ "string", "null" ]
+          },
+          "abrogationEnregistreLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "peutConseil" : {
+            "type" : "boolean"
+          },
+          "peutDecret" : {
+            "type" : "boolean"
+          },
+          "peutRejeter" : {
+            "type" : "boolean"
+          },
+          "peutAbroger" : {
+            "type" : "boolean"
+          },
+          "aRegulariser" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aRegulariser", "abrogationCopieNom", "abrogationDate", "abrogationEnregistreLe", "abrogationEnregistrePar", "abrogationMotif", "abrogationNumero", "avisConformeDefavorable", "conseilAdopte", "conseilCopieNom", "conseilDate", "conseilEnregistreLe", "conseilEnregistrePar", "conseilMotif", "decretCopieNom", "decretDate", "decretEnregistreLe", "decretEnregistrePar", "decretNumero", "decretRequis", "peutAbroger", "peutConseil", "peutDecret", "peutRejeter", "pretPourConseil", "signataire" ]
+      },
       "EtapeSuiviDto" : {
         "type" : "object",
         "properties" : {
@@ -7430,9 +9009,12 @@
           },
           "signataire" : {
             "type" : "string"
+          },
+          "notice" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aDelivrer", "peutDelivrer", "signataire" ]
+        "required" : [ "aDelivrer", "notice", "peutDelivrer", "signataire" ]
       },
       "EtatDecisionDto" : {
         "type" : "object",
@@ -7471,9 +9053,12 @@
           },
           "favorablePossible" : {
             "type" : "boolean"
+          },
+          "parDecret" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "aDecider", "decisionAuteur", "decisionAuteurProfil", "decisionFavorable", "decisionMotif", "decisionRenduLe", "droitsGnf", "favorablePossible", "peutDecider", "signataire", "signataireProfil" ]
+        "required" : [ "aDecider", "decisionAuteur", "decisionAuteurProfil", "decisionFavorable", "decisionMotif", "decisionRenduLe", "droitsGnf", "favorablePossible", "parDecret", "peutDecider", "signataire", "signataireProfil" ]
       },
       "EtatComplementsDto" : {
         "type" : "object",
@@ -7742,7 +9327,7 @@
             }
           },
           "parametresDelai" : {
-            "$ref" : "#/components/schemas/ParametresDelaiDto"
+            "$ref" : "#/components/schemas/ParametresDelaiIndicateursDto"
           }
         },
         "required" : [ "bloques", "complementsAttendus", "debut", "delaiMoyenJours", "delivrees", "delivreesDansLeDelai", "enRetard", "encaissementsGnf", "fin", "fraisAttendus", "parDocument", "parametresDelai", "periode", "procheDepassement", "rejetees", "tauxDansLeDelai", "traitesAujourdhui" ]
@@ -7791,6 +9376,30 @@
           }
         },
         "required" : [ "code", "delaiJours", "delaiMoyenJours", "delivrees", "delivreesDansLeDelai", "enCours", "enRetard", "encaissementsGnf", "rejetees", "tauxDansLeDelai" ]
+      },
+      "ParametresDelaiIndicateursDto" : {
+        "type" : "object",
+        "properties" : {
+          "depart" : {
+            "type" : "string",
+            "enum" : [ "paiement_frais", "depot" ]
+          },
+          "pauseComplement" : {
+            "type" : "boolean"
+          },
+          "pauseDroits" : {
+            "type" : "boolean"
+          },
+          "seuilProchePourcent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilProcheMinJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "depart", "pauseComplement", "pauseDroits", "seuilProcheMinJours", "seuilProchePourcent" ]
       },
       "ActiviteMensuelleDto" : {
         "type" : "object",

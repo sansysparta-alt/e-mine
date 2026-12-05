@@ -86,7 +86,18 @@ class ATraiterTest extends TestIntegration {
   void leGuichetExamineLesDemandesDontLesFraisSontPayes() throws Exception {
     Map<String, List<Long>> groupes = verifierCoherence(jeton(GUICHET, "GUICHET"));
     // US-02.13 : le guichet (CPDM) enregistre aussi les avis des instances consultées.
-    assertThat(groupes.keySet()).containsExactly("a-examiner", "avis-instances", "sans-reponse");
+    // US-02.12 : la CPDM porte le signataire « Président de la République » (Conseil des
+    // ministres, décret, notice d'enregistrement).
+    assertThat(groupes.keySet())
+        .containsExactly(
+            "a-examiner",
+            "avis-instances",
+            "sans-reponse",
+            "conseil-ministres",
+            "decret",
+            "notice",
+            // US-02.16 : droits non payés dans le délai (rejet motivé par le guichet unique).
+            "paiement-depasse");
     assertThat(groupes.get("a-examiner")).contains(aExaminer).doesNotContain(fraisDus, pexADecider);
   }
 

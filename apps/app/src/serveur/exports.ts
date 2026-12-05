@@ -10,6 +10,7 @@ import {
   listerMesSignalements,
   listerRemboursements,
   listerSignalementsADecider,
+  lireRegistre,
 } from "@emine/api-client";
 import {
   formaterDate,
@@ -196,6 +197,44 @@ export async function exporterAVerifier(): Promise<ResultatAction<DonneesExport>
         e.referencePaiement ?? "",
         e.numeroDemande ?? "",
         formaterDate(e.signaleLe),
+      ]),
+    };
+  });
+}
+
+/** Registre de la CPDM ou de la DNM pour une année (US-02.16), avec la recherche de l'écran. */
+export async function exporterRegistre(parametres: {
+  registre: string;
+  annee: number;
+  recherche?: string;
+}): Promise<ResultatAction<DonneesExport>> {
+  return exporter(async () => {
+    const [t, tR, options, langue] = await Promise.all([
+      getTranslations("exports.colonnes"),
+      getTranslations("registres"),
+      optionsApi(),
+      getLocale(),
+    ]);
+    const { registre, ...filtres } = parametres;
+    const elements = await toutes((page) =>
+      lireRegistre(registre, { ...filtres, page, taille: TAILLE }, options).then((r) => r.data),
+    );
+    return {
+      colonnes: [
+        t("reference"),
+        t("date"),
+        t("nature"),
+        t("demande"),
+        t("document"),
+        t("demandeur"),
+      ],
+      lignes: elements.map((l) => [
+        l.reference,
+        formaterDateHeure(l.enregistreLe),
+        tR.has(`natures.${l.nature}`) ? tR(`natures.${l.nature}`) : l.nature,
+        [l.demandeNumero, l.documentNumero].filter(Boolean).join(" · "),
+        `${(langue === "en" ? l.libelleEn : null) ?? l.libelleFr} (${l.sigle})`,
+        l.demandeur,
       ]),
     };
   });

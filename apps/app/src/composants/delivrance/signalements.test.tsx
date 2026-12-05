@@ -30,6 +30,7 @@ const ouvert: SignalementDto = {
   decideLe: null,
   motifDecision: null,
   aTraiterParMoi: true,
+  annulable: true,
 };
 
 beforeEach(() => refresh.mockReset());

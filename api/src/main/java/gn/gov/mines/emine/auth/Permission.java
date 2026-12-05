@@ -29,7 +29,14 @@ public enum Permission {
    * Viser les dossiers d'un document du Ministre ou du Président avant la décision : transmettre au
    * signataire ou renvoyer au service instructeur (Secrétaire général, V51).
    */
-  VISER;
+  VISER,
+  /** Régler les délais internes de la DNM (Directeur, V60, décision L7-Q7). */
+  REGLER_DELAIS_DNM,
+  /**
+   * Régler les délais internes de la CPDM : droit attribué par l'administrateur à un agent du
+   * guichet désigné, porté par aucun profil (V60, décision L7-Q7).
+   */
+  REGLER_DELAIS_CPDM;
 
   /** Préfixe des autorités Spring Security issues de la matrice. */
   public static final String PREFIXE = "PERM_";

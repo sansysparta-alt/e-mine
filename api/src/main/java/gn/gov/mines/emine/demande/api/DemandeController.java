@@ -244,7 +244,9 @@ class DemandeController {
    * Une étape de la frise.
    *
    * @param cle {@code depot}, {@code paiement-frais}, {@code controle}, {@code instruction}, {@code
-   *     avis-instances}, {@code visa}, {@code decision}, {@code paiement-droits}, {@code signe}
+   *     avis-instances}, {@code visa}, {@code conseil-ministres} (titre attribué par décret
+   *     présidentiel : l'étape {@code decision} est alors le décret, {@code signe} la notice
+   *     d'enregistrement), {@code decision}, {@code paiement-droits}, {@code signe}
    * @param etat {@code faite}, {@code en-cours}, {@code a-venir}, {@code sans-objet}, {@code
    *     rejetee}, {@code non-atteinte}
    * @param date date à laquelle l'étape a été franchie (ou rejetée)

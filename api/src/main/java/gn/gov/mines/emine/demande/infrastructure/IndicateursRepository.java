@@ -58,9 +58,11 @@ public class IndicateursRepository {
     // document, avec les conditions des listes filtrées ; les totaux en sont les sommes (lot 7 :
     // treize parcours de 50 000 dossiers auparavant).
     // Règle unique des délais (RegleDelais) : jours de traitement à la délivrance, jour de départ
-    // inclus, pauses déduites ; « dans le délai » = jours de traitement ≤ délai du catalogue. Figés
-    // à la délivrance dans l'état du délai tenu par la base (delai_demande, V43).
+    // non compté (V57), pauses déduites ; « dans le délai » = jours de traitement ≤ délai du
+    // catalogue. Figés à la délivrance dans l'état du délai tenu par la base (delai_demande, V43).
+    // Délai moyen : un document délivré le jour même a pris une journée (1 jour, jamais 0).
     Field<Integer> joursTraitement = DELAI_DEMANDE.JOURS_FIGES;
+    Field<Integer> joursMoyenne = DSL.greatest(DSL.inline(1), DELAI_DEMANDE.JOURS_FIGES);
     Condition delivreePeriode =
         DEMANDE.STATUT.eq(StatutDemande.delivree).and(DELAI_DEMANDE.DELIVREE_LE.ge(debut));
     Field<Integer> enCours =
@@ -72,7 +74,7 @@ public class IndicateursRepository {
         DSL.count()
             .filterWhere(
                 delivreePeriode.and(joursTraitement.le(DEMANDE.DELAI_JOURS.cast(Integer.class))));
-    Field<BigDecimal> sommeJours = DSL.sum(joursTraitement).filterWhere(delivreePeriode);
+    Field<BigDecimal> sommeJours = DSL.sum(joursMoyenne).filterWhere(delivreePeriode);
     Field<Integer> joursConnus = DSL.count(joursTraitement).filterWhere(delivreePeriode);
     // Rejets de la période : affichés à part, hors du pourcentage « dans le délai ».
     Field<Integer> rejetees =
@@ -278,16 +280,10 @@ public class IndicateursRepository {
 
   /** Règle des délais en vigueur aujourd'hui (V27 : version approuvée dont la date est arrivée). */
   public RegleDelais.Parametres parametresDelai() {
-    var p =
+    return ParametresDelaiRepository.parametres(
         dsl.selectFrom(VERSION_REGLE_DELAI)
             .where(VERSION_REGLE_DELAI.VERSION.eq(ParametresDelaiRepository.EN_VIGUEUR))
-            .fetchSingle();
-    return new RegleDelais.Parametres(
-        p.getDepart(),
-        p.getPauseComplement(),
-        p.getPauseDroits(),
-        p.getSeuilProchePourcent(),
-        p.getSeuilProcheMinJours());
+            .fetchSingle());
   }
 
   /**

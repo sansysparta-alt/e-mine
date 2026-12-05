@@ -58,8 +58,11 @@ function demande(id: number, statut: string, numero: string | null): DemandeDto 
     documentRevoque: false,
     etapeCircuit: null,
     avisConformeDefavorable: false,
+    parDecret: false,
+    avisARendreParMoi: false,
     sigle: "PEX",
     avancement: null,
+    delaiDroits: null,
   };
 }
 

@@ -13,6 +13,7 @@ import gn.gov.mines.emine.shared.stockage.StockageObjets;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -160,6 +161,22 @@ public class ServicePieces {
         pieces
             .lireCopieAvis(demandeId, pieceId)
             .orElseThrow(() -> new ErreurMetier(CodeErreur.DOC_003, Map.of("id", pieceId)));
+    return new Contenu(piece, stockage.lire(compartiment, piece.stockageCle()));
+  }
+
+  /** Copie du décret remise avec la notice (US-02.12), sans son contenu ; vide sinon. */
+  @Transactional(readOnly = true)
+  public Optional<Piece> copieDecret(long demandeId) {
+    return pieces.lireCopieDecret(demandeId);
+  }
+
+  /** Copie du décret remise avec la notice et flux de son contenu ; l'appelant ferme le flux. */
+  @Transactional(readOnly = true)
+  public Contenu contenuCopieDecret(long demandeId) {
+    Piece piece =
+        pieces
+            .lireCopieDecret(demandeId)
+            .orElseThrow(() -> new ErreurMetier(CodeErreur.DOC_003, Map.of("id", demandeId)));
     return new Contenu(piece, stockage.lire(compartiment, piece.stockageCle()));
   }
 

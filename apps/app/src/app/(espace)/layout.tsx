@@ -56,7 +56,7 @@ export default async function DispositionEspace({ children }: { children: ReactN
         compteurs={compteurs}
         piedDePage={<PiedDePage />}
         utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}
-        profil={{ permissions: moi.permissions, interne: moi.interne }}
+        profil={{ permissions: moi.permissions, interne: moi.interne, code: moi.profil.code }}
       >
         <ActualisationPeriodique />
         {children}

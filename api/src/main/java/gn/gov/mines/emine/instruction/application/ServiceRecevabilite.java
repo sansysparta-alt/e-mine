@@ -47,11 +47,24 @@ public class ServiceRecevabilite {
   }
 
   /**
-   * Déclare la demande recevable : DEM-001 si elle n'est plus à examiner, DEM-006 si les frais ne
-   * sont pas payés, DEM-007 si une pièce obligatoire manque.
+   * Déclare la demande recevable : VAL-001 si l'agent n'atteste pas que le dossier est rédigé en
+   * français (décret D/2014/012, US-02.16), DEM-001 si elle n'est plus à examiner, DEM-006 si les
+   * frais ne sont pas payés, DEM-007 si une pièce obligatoire manque. L'attestation est datée.
    */
   @Transactional
-  public String declarerRecevable(long id) {
+  public String declarerRecevable(long id, boolean francaisAtteste) {
+    if (!francaisAtteste) {
+      throw new ErreurMetier(
+          CodeErreur.VAL_001,
+          Map.of(
+              "champs",
+              List.of(
+                  Map.of(
+                      "champ",
+                      "francaisAtteste",
+                      "message",
+                      "Attestez que le dossier est rédigé en français."))));
+    }
     DemandeResume demande = demande(id);
     Examen examen = examen(demande);
     exigerAExaminer(examen, demande);

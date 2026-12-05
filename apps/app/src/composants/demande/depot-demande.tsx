@@ -2,15 +2,28 @@
 
 import type { DemandeDto, PieceDto } from "@emine/api-client";
 import { Alerte, Bouton, CaseACocher } from "@emine/ui";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 
+/** Manques du dépôt qui se règlent dans « Mon organisation » (US-01.9, L7-Q11). */
+const MANQUES_ORGANISATION = [
+  "organisation",
+  "organisationNonVerifiee",
+  "statutsOrganisation",
+  "extraitRccmOrganisation",
+  "capitalGuineen",
+];
+const MANQUES_CONNUS = ["declarationHonneur", "pieces", ...MANQUES_ORGANISATION];
+
 export type DepotDemandeProps = {
   demande: DemandeDto;
   piecesRequises: string[];
   pieces: PieceDto[];
+  /** Ce qui manque à l'organisation pour ce document (lu par l'API, mêmes codes que DEM-004). */
+  manquesOrganisation?: string[];
   deposer: (id: number, declaration: boolean) => Promise<ResultatAction<DemandeDto>>;
 };
 
@@ -19,7 +32,13 @@ export type DepotDemandeProps = {
  * dépôt. Le dépôt est bloqué tant qu'une pièce obligatoire du catalogue manque ; l'agent du
  * guichet juge ensuite la qualité des pièces.
  */
-export function DepotDemande({ demande, piecesRequises, pieces, deposer }: DepotDemandeProps) {
+export function DepotDemande({
+  demande,
+  piecesRequises,
+  pieces,
+  manquesOrganisation = [],
+  deposer,
+}: DepotDemandeProps) {
   const t = useTranslations("demande.depot");
   const id = useId();
   const router = useRouter();
@@ -37,6 +56,7 @@ export function DepotDemande({ demande, piecesRequises, pieces, deposer }: Depot
     const locales = [
       ...(declaration ? [] : ["declarationHonneur"]),
       ...(manquantesLocales.length === 0 ? [] : ["pieces"]),
+      ...manquesOrganisation,
     ];
     setMessageApi("");
     setManquantesApi(null);
@@ -81,6 +101,22 @@ export function DepotDemande({ demande, piecesRequises, pieces, deposer }: Depot
         </Alerte>
       ) : null}
 
+      {manquesOrganisation.length > 0 ? (
+        <Alerte nature="avertissement" titre={t("organisationTitre")}>
+          <ul className="list-disc pl-6">
+            {manquesOrganisation.map((m) => (
+              <li key={m}>{t(`manques.${MANQUES_CONNUS.includes(m) ? m : "autre"}`)}</li>
+            ))}
+          </ul>
+          <Link
+            href="/organisation"
+            className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+          >
+            {t("ouvrirOrganisation")}
+          </Link>
+        </Alerte>
+      ) : null}
+
       <CaseACocher
         id={`${id}-declaration`}
         checked={declaration}
@@ -97,7 +133,18 @@ export function DepotDemande({ demande, piecesRequises, pieces, deposer }: Depot
           <ul className="list-disc pl-6">
             {erreurs.map((e) => (
               <li key={e}>
-                {t(`manques.${["declarationHonneur", "pieces"].includes(e) ? e : "autre"}`)}
+                {t(`manques.${MANQUES_CONNUS.includes(e) ? e : "autre"}`)}
+                {MANQUES_ORGANISATION.includes(e) ? (
+                  <>
+                    {" "}
+                    <Link
+                      href="/organisation"
+                      className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+                    >
+                      {t("ouvrirOrganisation")}
+                    </Link>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>

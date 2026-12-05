@@ -1,5 +1,7 @@
 import {
   Bell,
+  BookMarked,
+  Building2,
   BookOpen,
   BookText,
   CircleHelp,
@@ -8,6 +10,7 @@ import {
   FileSpreadsheet,
   FileText,
   Flag,
+  Hourglass,
   Inbox,
   LayoutDashboard,
   type LucideIcon,
@@ -15,6 +18,7 @@ import {
   ScanSearch,
   ScrollText,
   SearchCheck,
+  ShieldCheck,
   Undo2,
   SlidersHorizontal,
   Users,
@@ -37,6 +41,12 @@ export type EntreeConfig = {
   permission?: string;
   /** Au moins un de ces droits est requis (file de travail commune au guichet et aux signataires). */
   auMoinsUnDroit?: string[];
+  /**
+   * Réservé à ces profils (codes de la base) quand un droit ne suffit pas à les distinguer : un
+   * registre est tenu par un service, la vérification des organisations par la CPDM seule, pas par
+   * tous ceux qui instruisent (US-02.16, US-01.9).
+   */
+  profils?: string[];
   /** Réservé aux profils internes (true) ou externes (false) ; absent = tous. */
   interne?: boolean;
   /** Libellé différent pour les profils internes (clé de traduction). */
@@ -64,6 +74,15 @@ export const NAVIGATION: SectionConfig[] = [
         // Moindre privilège : seuls les profils qui déposent, traitent, encaissent ou auditent les
         // dossiers voient cette rubrique (pas la communauté, la tutelle, l'apprenant, le webmaster).
         auMoinsUnDroit: ["DEPOSER", "INSTRUIRE", "SIGNER", "ENCAISSER", "PARAMETRER", "CONSULTER"],
+      },
+      // Organisation de l'investisseur (US-01.9) : déclarée par lui, vérifiée par la CPDM.
+      {
+        cle: "monOrganisation",
+        module: "demande",
+        href: "/organisation",
+        icone: Building2,
+        permission: "DEPOSER",
+        interne: false,
       },
       // Espace de l'usager (cahier, diapo 29 : « Paiements & reçus », « Documents délivrés »).
       {
@@ -94,6 +113,26 @@ export const NAVIGATION: SectionConfig[] = [
         icone: Inbox,
         // Secrétaire général : dossiers au parapheur (VISER, US-02.13).
         auMoinsUnDroit: ["INSTRUIRE", "SIGNER", "VISER"],
+        interne: true,
+      },
+      // Organisations déclarées par les investisseurs, à vérifier par la CPDM (US-01.9).
+      {
+        cle: "organisationsAVerifier",
+        module: "demande",
+        href: "/organisations",
+        icone: ShieldCheck,
+        permission: "INSTRUIRE",
+        profils: ["GUICHET"],
+        interne: true,
+      },
+      // Registres de la CPDM et de la DNM (US-02.16) : tenus par le guichet unique et la DNM,
+      // consultés par le Ministre et le Secrétaire général ; l'API dit lesquels (V58).
+      {
+        cle: "registres",
+        module: "delivrance",
+        href: "/registres",
+        icone: BookMarked,
+        profils: ["GUICHET", "DNM", "DIRECTEUR", "MINISTRE", "SECRETAIRE_GENERAL"],
         interne: true,
       },
       // Signalements de la Brigade sur les documents dont le profil est le signataire (US-06.8).
@@ -204,6 +243,16 @@ export const NAVIGATION: SectionConfig[] = [
         auMoinsUnDroit: ["PARAMETRER", "VALIDER_CATALOGUE"],
         interne: true,
       },
+      // Délais internes (V60, L7-Q7) : le Directeur règle ceux de la DNM, l'agent désigné ceux de la
+      // CPDM ; l'administrateur désigne cet agent.
+      {
+        cle: "delaisInternes",
+        module: "demande",
+        href: "/delais-internes",
+        icone: Hourglass,
+        auMoinsUnDroit: ["REGLER_DELAIS_DNM", "REGLER_DELAIS_CPDM", "PARAMETRER"],
+        interne: true,
+      },
       {
         cle: "journalAudit",
         module: "audit",
@@ -272,7 +321,8 @@ export const PAGES_HORS_MENU: { cle: string; href: string }[] = [
   { cle: "mentionsLegales", href: "/mentions-legales" },
 ];
 
-export type Profil = { permissions: string[]; interne: boolean };
+/** Profil connecté : droits, interne ou externe, et code du profil (filtre `profils`). */
+export type Profil = { permissions: string[]; interne: boolean; code?: string };
 
 /** Entrée visible pour ce profil ? */
 export function visible(e: EntreeConfig, profil: Profil): boolean {
@@ -281,6 +331,7 @@ export function visible(e: EntreeConfig, profil: Profil): boolean {
     return false;
   }
   if (e.interne !== undefined && e.interne !== profil.interne) return false;
+  if (e.profils && !(profil.code && e.profils.includes(profil.code))) return false;
   return true;
 }
 

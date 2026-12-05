@@ -1,7 +1,11 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <title th:text="${d.libelleDocument} + ' ' + ${d.numero}">Document</title>
+    <title
+      th:text="(${d.notice()} ? 'Notice d’enregistrement du titre' : ${d.libelleDocument}) + ' ' + ${d.numero}"
+    >
+      Document
+    </title>
     <meta name="subject" th:content="'Document officiel délivré par e-mine · ' + ${d.numero}" />
     <meta name="author" content="e-mine · Ministère des Mines et de la Géologie" />
     <style>
@@ -176,15 +180,36 @@
       </tr>
     </table>
 
-    <h1 th:text="${d.libelleDocument}">Permis d'exploitation</h1>
-    <div class="sous-titre" th:text="'DOCUMENT OFFICIEL · ' + ${d.codeType}">DOCUMENT OFFICIEL</div>
+    <h1 th:if="${!d.notice()}" th:text="${d.libelleDocument}">Permis d'exploitation</h1>
+    <div th:if="${!d.notice()}" class="sous-titre" th:text="'DOCUMENT OFFICIEL · ' + ${d.codeType}">
+      DOCUMENT OFFICIEL
+    </div>
+    <h1 th:if="${d.notice()}">Notice d’enregistrement du titre</h1>
+    <div
+      th:if="${d.notice()}"
+      class="sous-titre"
+      th:text="${d.libelleDocument} + ' · ' + ${d.codeType}"
+    >
+      PERMIS D’EXPLOITATION
+    </div>
 
     <div class="demo">
       Plateforme e-mine en démonstration : ce document est établi avec des données fictives et un
       certificat de test. Il n'a aucune valeur légale.
     </div>
 
-    <div class="corps">
+    <div class="corps" th:if="${d.notice()}">
+      <p>
+        Le guichet unique (CPDM) enregistre sur la plateforme e-mine le titre attribué par le
+        <strong th:text="'décret n° ' + ${d.decretNumero} + ' du ' + ${decretDate}">décret</strong>
+        signé par : <span th:text="${d.signataireFonction}">signataire</span>, et pris en Conseil
+        des ministres, à la suite de la demande
+        <strong th:text="${d.demandeNumero}">DEM-2026-000001</strong>. Le décret fait seul foi : la
+        présente notice en atteste l’enregistrement au profit de :
+      </p>
+    </div>
+
+    <div class="corps" th:if="${!d.notice()}">
       <p>
         <span th:text="'Le ' + ${d.signataireFonction}">Le Ministre</span>, vu la demande
         <strong th:text="${d.demandeNumero}">DEM-2026-000001</strong> déposée sur la plateforme
@@ -214,9 +239,21 @@
         <th>Demande d'origine</th>
         <td th:text="${d.demandeNumero}">DEM-2026-000001</td>
       </tr>
+      <tr th:if="${d.notice()}">
+        <th>Décret présidentiel</th>
+        <td th:text="'N° ' + ${d.decretNumero} + ' du ' + ${decretDate}">N° D/2026/001</td>
+      </tr>
+      <tr th:if="${d.notice()}">
+        <th>Copie du décret signé</th>
+        <td>
+          Jointe à la présente notice : elle l’accompagne dans l’espace du titulaire sur la
+          plateforme e-mine. Empreinte SHA-256 de la copie :
+          <span class="code" th:text="${d.decretCopieSha256}">empreinte</span>
+        </td>
+      </tr>
     </table>
 
-    <div class="observations" th:if="${d.observations != null}">
+    <div class="observations" th:if="${d.observations != null and !d.notice()}">
       <strong>Observations du signataire</strong>
       <div th:text="${d.observations}">Observations</div>
     </div>
@@ -229,7 +266,16 @@
           <div>Scannez le QR ou ouvrez l'adresse :</div>
           <div class="code" th:text="${d.urlVerification}">https://…/verifier/…</div>
         </td>
-        <td class="signature">
+        <td class="signature" th:if="${d.notice()}">
+          <div class="fonction">Cachet électronique de la plateforme e-mine</div>
+          <div class="cadre">
+            Notice scellée électroniquement (PAdES) par le cachet de la plateforme. Elle ne porte
+            pas la signature du signataire du décret (<span th:text="${d.signataireFonction}"
+              >signataire</span
+            >), qui le signe hors plateforme.
+          </div>
+        </td>
+        <td class="signature" th:if="${!d.notice()}">
           <div class="fonction" th:text="'Le ' + ${d.signataireFonction}">Le Ministre</div>
           <div th:text="${d.signataireNom}">Prénom Nom</div>
           <div class="cadre">

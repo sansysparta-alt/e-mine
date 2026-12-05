@@ -4,6 +4,7 @@ import gn.gov.mines.emine.demande.domaine.DemandeDetail;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * Demande telle que publiée par l'API. Les champs facultatifs sont à plat (et non des objets
@@ -67,17 +68,36 @@ record DemandeDto(
         boolean documentRevoque,
     @Schema(
             nullable = true,
-            allowableValues = {"avis-instances", "renvoi", "visa"},
+            allowableValues = {"avis-instances", "renvoi", "visa", "conseil-ministres", "decret"},
             description =
                 "Demande qui attend la décision (US-02.13) : avis des instances consultées à"
                     + " enregistrer, dossier renvoyé par le Secrétaire général au service"
-                    + " instructeur, ou dossier au parapheur du Secrétaire général ; absent sinon")
+                    + " instructeur, ou dossier au parapheur du Secrétaire général ; titre"
+                    + " attribué par décret (US-02.12) : délibération du Conseil des ministres,"
+                    + " puis décret à enregistrer ; absent sinon")
         String etapeCircuit,
     @Schema(
             description =
                 "Un avis conforme (Comité technique des titres) est défavorable : seul le rejet"
                     + " motivé reste possible (profils internes)")
         boolean avisConformeDefavorable,
+    @Schema(
+            description =
+                "Titre attribué par décret présidentiel (PEI, PESI, CM ; US-02.12) : la décision"
+                    + " est le décret, la notice d'enregistrement est scellée par la plateforme"
+                    + " ; aucun vocabulaire de signature à l'écran")
+        boolean parDecret,
+    @Schema(
+            description =
+                "L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3) ;"
+                    + " faux quand l'action attendue est d'enregistrer l'avis des instances")
+        boolean avisARendreParMoi,
+    @Schema(
+            nullable = true,
+            description =
+                "Droits attendus avec un délai de paiement en jours ouvrables (décret"
+                    + " D/2014/012, US-02.16) ; absent sinon")
+        DelaiDroitsDemandeDto delaiDroits,
     @Schema(
             nullable = true,
             description =
@@ -128,8 +148,26 @@ record DemandeDto(
         d.documentRevoque(),
         d.circuit() == null ? null : d.circuit().etapeEnCours(),
         d.avisConformeDefavorable(),
+        d.circuit() != null && d.circuit().decretRequis(),
+        d.avisARendreParMoi(),
+        d.delaiDroits() == null
+            ? null
+            : new DelaiDroitsDemandeDto(
+                d.delaiDroits().echeance(),
+                d.delaiDroits().joursOuvrablesRestants(),
+                d.delaiDroits().depasse()),
         d.avancement() == null
             ? null
             : new Avancement(d.avancement().etape(), d.avancement().total()));
   }
+
+  /**
+   * Délai de paiement des droits (US-02.16).
+   *
+   * @param echeance dernier jour pour payer (heure de Conakry)
+   * @param joursOuvrablesRestants jours ouvrables d'ici l'échéance (négatif : dépassée)
+   * @param depasse « Délai de paiement dépassé » : le guichet unique peut prononcer le rejet motivé
+   */
+  public record DelaiDroitsDemandeDto(
+      LocalDate echeance, int joursOuvrablesRestants, boolean depasse) {}
 }

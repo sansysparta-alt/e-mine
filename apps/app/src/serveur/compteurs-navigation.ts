@@ -1,6 +1,7 @@
 import {
   compterATraiter,
   listerAVerifier,
+  listerOrganisationsAVerifier,
   listerRemboursements,
   listerSignalementsADecider,
   lireParametresDelai,
@@ -30,6 +31,12 @@ export async function compteursNavigation(moi: MoiDto): Promise<CompteursNavigat
   }
   if (moi.interne && (droits.has("INSTRUIRE") || droits.has("SIGNER") || droits.has("VISER"))) {
     lectures.push(aTraiter().then((n) => ["aTraiter", n]));
+  }
+  // Guichet unique (US-01.9) : organisations déclarées par les investisseurs, à vérifier.
+  if (moi.interne && moi.profil.code === "GUICHET") {
+    lectures.push(
+      listerOrganisationsAVerifier(options).then((r) => ["organisationsAVerifier", r.data.length]),
+    );
   }
   // Signataire (US-06.8) : signalements de la Brigade sur ses documents, à décider.
   if (moi.interne && droits.has("SIGNER")) {

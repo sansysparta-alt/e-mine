@@ -11,7 +11,7 @@ import {
 } from "react";
 import { cn } from "../cn";
 import { classesLienNavigation, relacherFocusApresClic } from "../navigation";
-import { MarqueNationale } from "./bande-nationale";
+import { DrapeauGuinee } from "./drapeau-guinee";
 import { initiales } from "./menu-utilisateur";
 import type { ComposantLien } from "./liste";
 
@@ -251,7 +251,7 @@ export function GabaritApplication({
     <div
       className={cn(
         "flex min-h-16 items-center gap-3 border-b border-white/10 px-4",
-        replie && "lg:flex-col lg:justify-center lg:gap-1 lg:px-2",
+        replie && "lg:justify-center lg:px-2",
       )}
     >
       <span
@@ -260,13 +260,14 @@ export function GabaritApplication({
       >
         e
       </span>
-      <span className="flex flex-col leading-tight">
-        <span className={cn("flex flex-col", replie && "lg:sr-only")}>
-          <span className="font-titre text-lg font-bold text-white">{marque}</span>
-          {sousTitre ? <span className="text-xs text-ice">{sousTitre}</span> : null}
-        </span>
-        {/* Menu réduit : le libellé n'est plus visible, la marque reste sous le « e » (I1). */}
-        <MarqueNationale className="mt-1" />
+      <span className={cn("flex flex-col leading-tight", replie && "lg:sr-only")}>
+        <span className="font-titre text-lg font-bold text-white">{marque}</span>
+        {sousTitre ? (
+          <span className="flex items-center gap-2 text-xs text-ice">
+            {sousTitre}
+            <DrapeauGuinee />
+          </span>
+        ) : null}
       </span>
     </div>
   );
@@ -367,7 +368,7 @@ export function GabaritApplication({
             aria-label={libelles.navigation}
             className="relative flex h-full w-[min(18rem,85vw)] flex-col bg-navy text-white shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pr-2 *:first:flex-1 *:first:border-b-0">
+            <div className="flex items-center justify-between pr-2">
               {enTeteNavigation}
               <button
                 type="button"

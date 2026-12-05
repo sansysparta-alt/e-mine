@@ -267,6 +267,11 @@
           "texte": "Payez les frais, puis suivez chaque étape ici. Vous êtes prévenu par e‑mail."
         }
       }
+    },
+    "organisationsAVerifier": {
+      "titre": "{nombre, plural, one {# organisation à vérifier} other {# organisations à vérifier}}",
+      "texte": "{nombre, plural, one {Un investisseur attend que vous vérifiiez sa société avant de pouvoir déposer.} other {Des investisseurs attendent que vous vérifiiez leur société avant de pouvoir déposer.}}",
+      "lien": "{nombre, plural, one {Vérifier l’organisation} other {Vérifier les organisations}}"
     }
   },
   "demande": {
@@ -367,10 +372,17 @@
       "manques": {
         "declarationHonneur": "Cochez la déclaration sur l’honneur.",
         "pieces": "Joignez toutes les pièces obligatoires (section Pièces).",
-        "autre": "Le dépôt n’a pas abouti. Réessayez."
+        "autre": "Le dépôt n’a pas abouti. Réessayez.",
+        "organisation": "Déclarez votre organisation : ce permis est réservé à une société au capital 100 % guinéen.",
+        "organisationNonVerifiee": "Votre organisation n’a pas encore été vérifiée par la CPDM. Vous pourrez déposer dès sa vérification.",
+        "statutsOrganisation": "Joignez les statuts de votre organisation : ils sont obligatoires pour déposer une demande.",
+        "extraitRccmOrganisation": "Joignez l’extrait du RCCM de votre organisation : il est obligatoire pour déposer une demande.",
+        "capitalGuineen": "Prouvez le capital 100 % guinéen : répartition des actionnaires et répartition du capital jointe aux pièces de l’organisation."
       },
+      "organisationTitre": "Pour déposer, votre organisation doit être complète et vérifiée :",
       "deposer": "Déposer ma demande",
-      "enCours": "Dépôt en cours…"
+      "enCours": "Dépôt en cours…",
+      "ouvrirOrganisation": "Ouvrir « Mon organisation »"
     },
     "restauration": {
       "titre": "Saisie non enregistrée restaurée.",
@@ -463,7 +475,17 @@
       "demandeurReprise": "Vous n’avez rien à faire pour le moment. Le Ministère reprend la vérification de votre dossier avant la décision du signataire ({signataire}).",
       "signataireDeciderPieces": "Cette demande est recevable et vous en êtes le signataire. Consultez le dossier et les pièces jointes ci-dessous, puis enregistrez votre décision, favorable ou de rejet.",
       "signataireRejetSeul": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier ci-dessous, puis enregistrez un rejet motivé.",
-      "signataireRejetSeulPieces": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier et les pièces jointes ci-dessous, puis enregistrez un rejet motivé."
+      "signataireRejetSeulPieces": "Vous êtes le signataire de cette demande. Le Comité technique des titres a rendu un avis défavorable : consultez le dossier et les pièces jointes ci-dessous, puis enregistrez un rejet motivé.",
+      "cpdmConseil": "Le Secrétaire général a transmis le dossier : le projet de décret est soumis au Conseil des ministres. Enregistrez sa délibération, avec sa date, le résumé de la délibération et la copie du relevé de décisions.",
+      "cpdmDecret": "Le Conseil des ministres a adopté le projet. Enregistrez le décret présidentiel : son numéro, sa date et sa copie. Il vaut décision favorable.",
+      "cpdmRejet": "Le titre ne peut pas être attribué (projet non adopté, ou avis conforme défavorable). Enregistrez le rejet motivé de la demande.",
+      "cpdmNotice": "Les droits sont payés : délivrez la notice d’enregistrement du titre.",
+      "agentAttenteConseil": "Le projet de décret est soumis au Conseil des ministres ; le guichet unique (CPDM) enregistrera sa délibération.",
+      "agentAttenteDecret": "Le Conseil des ministres a adopté le projet ; le guichet unique (CPDM) enregistrera le décret ({signataire}).",
+      "demandeurConseil": "Vous n’avez rien à faire pour le moment. Le projet de décret qui attribue votre titre est soumis au Conseil des ministres ; le décret ({signataire}) suivra s’il est adopté.",
+      "demandeurDecret": "Vous n’avez rien à faire pour le moment. Le Conseil des ministres a adopté le projet de décret ; le décret ({signataire}) est attendu.",
+      "sgViserDecret": "Vérifiez le dossier, puis transmettez-le pour le Conseil des ministres ou renvoyez-le au service instructeur.",
+      "cpdmRegulariser": "La décision favorable de ce titre a été enregistrée avant le circuit du décret. Enregistrez le décret présidentiel : son numéro, sa date et sa copie. La notice d’enregistrement pourra ensuite être délivrée."
     },
     "fraisPayes": "Frais payés",
     "paiements": {
@@ -499,7 +521,16 @@
       "anciennes": "Versions précédentes : {piece}"
     },
     "delaiNonDemarre": "commence au paiement des frais",
-    "delaiPauseDroits": "en pause dans l’attente du paiement des droits"
+    "delaiPauseDroits": "en pause dans l’attente du paiement des droits",
+    "titrePresidentiel": "Titre attribué par décret présidentiel",
+    "noticeDelivree": "Notice d’enregistrement",
+    "droits": "Paiement des droits",
+    "droitsAvant": "avant le {date} · {jours, plural, =0 {dernier jour} one {il reste # jour ouvrable} other {il reste # jours ouvrables}}",
+    "droitsDepasse": "Délai de paiement dépassé : les droits étaient à payer avant le {date}",
+    "recepisse": {
+      "libelle": "Récépissé de dépôt",
+      "voir": "Voir le récépissé"
+    }
   },
   "mesDemandes": {
     "titre": "Mes demandes",
@@ -646,7 +677,11 @@
       "remboursements": "Remboursements",
       "journalEncaissements": "Journal des encaissements",
       "signalements": "Signalements",
-      "controleDocuments": "Contrôle des documents"
+      "controleDocuments": "Contrôle des documents",
+      "monOrganisation": "Mon organisation",
+      "organisationsAVerifier": "Organisations",
+      "registres": "Registres",
+      "delaisInternes": "Délais internes"
     },
     "compte": {
       "menu": "Menu de l’utilisateur",
@@ -888,7 +923,9 @@
         "aide": "Dites précisément ce qui ne va pas (pièce illisible, document non conforme…). 10 caractères au moins.",
         "annuler": "Annuler",
         "confirmer": "Confirmer la non-recevabilité"
-      }
+      },
+      "francais": "Le dossier est rédigé en français, comme l’exige le décret D/2014/012.",
+      "francaisRequis": "Cochez cette case après avoir vérifié la langue du dossier : il doit être rédigé en français."
     },
     "decision": {
       "sens": "Votre décision",
@@ -927,7 +964,13 @@
         "le": "Rendue le",
         "par": "Par",
         "motif": "Motif",
-        "observations": "Observations"
+        "observations": "Observations",
+        "decret": {
+          "sens": "Décret enregistré",
+          "le": "Enregistré le",
+          "par": "Décret enregistré par",
+          "acte": "Décret"
+        }
       },
       "avisConforme": {
         "titre": "Avis conforme défavorable",
@@ -1088,7 +1131,19 @@
           "renvoyee": "Renvoyé au service instructeur par {auteur} le {date}, pour ce motif :",
           "presentee": "Présenté de nouveau par {auteur} le {date}"
         },
-        "boutonChoisir": "Choisissez une action"
+        "boutonChoisir": "Choisissez une action",
+        "decret": {
+          "options": {
+            "transmettre": "Transmettre pour le Conseil des ministres",
+            "transmettreAide": "Le dossier est complet : le guichet unique (CPDM) enregistrera la délibération du Conseil des ministres, puis le décret ({signataire}) : la décision ne se prend pas dans la plateforme."
+          },
+          "boutonTransmettre": "Transmettre pour le Conseil des ministres",
+          "confirmation": {
+            "titreTransmission": "Transmettre la demande {numero} pour le Conseil des ministres ?",
+            "transmission": "Le projet de décret suit le circuit du Conseil des ministres, hors plateforme. Le guichet unique (CPDM) enregistrera la délibération, puis le décret ({signataire}). Cette action est tracée."
+          },
+          "transmise": "Transmis pour le Conseil des ministres par {auteur} le {date}"
+        }
       },
       "presenter": {
         "explication": "Le Secrétaire général vous a renvoyé ce dossier. Faites le nécessaire, puis présentez-le-lui de nouveau.",
@@ -1097,6 +1152,104 @@
         "enCours": "Envoi…",
         "echec": "Le dossier n’a pas été présenté"
       }
+    },
+    "titre": {
+      "signataire": "Décret pris en Conseil des ministres",
+      "explication": "Titre attribué par décret pris en Conseil des ministres. Le guichet unique (CPDM) enregistre chaque acte avec sa copie.",
+      "aucunActe": "Aucun acte enregistré pour le moment.",
+      "conseil": "Conseil des ministres",
+      "adopte": "projet adopté",
+      "nonAdopte": "projet non adopté",
+      "decret": "Décret présidentiel",
+      "decretNumero": "Décret n° {numero} du {date}",
+      "abrogation": "Décret d’abrogation",
+      "abrogationNumero": "Décret n° {numero} du {date}",
+      "acteDu": "Délibération du {date}",
+      "enregistre": "Enregistré par {agent} le {le}",
+      "obligatoires": "* champ obligatoire",
+      "champs": {
+        "adopte": "Délibération",
+        "adopteOui": "Projet de décret adopté",
+        "adopteNon": "Projet de décret non adopté",
+        "dateConseil": "Date du Conseil des ministres",
+        "motifConseil": "Résumé de la délibération",
+        "motifConseilAide": "De 10 à 2 000 caractères. Exemple : projet adopté sans réserve lors de la séance ordinaire.",
+        "fichierConseil": "Copie du relevé de décisions",
+        "numero": "Numéro du décret",
+        "numeroAide": "Tel qu’il figure sur le décret signé, de 3 à 60 caractères. Exemple : D/2026/001/PRG/SGG.",
+        "dateDecret": "Date du décret",
+        "fichierDecret": "Copie du décret signé",
+        "numeroAbrogation": "Numéro du décret d’abrogation",
+        "dateAbrogation": "Date du décret d’abrogation",
+        "motifAbrogation": "Motif de l’abrogation",
+        "motifAbrogationAide": "Tel qu’il ressort du décret, de 10 à 2 000 caractères.",
+        "fichierAbrogation": "Copie du décret d’abrogation signé",
+        "choisi": "Fichier choisi : {nom}",
+        "adopteNonAide": "Vous enregistrerez ensuite le rejet motivé de la demande.",
+        "fichierAideConseil": "PDF, JPG ou PNG, 10 Mo au plus. La copie du relevé reste interne au Ministère.",
+        "fichierAideDecret": "PDF, JPG ou PNG, 10 Mo au plus. Cette copie sera remise au titulaire avec la notice d’enregistrement, dans son espace (jamais sur la page publique).",
+        "fichierAideAbrogation": "PDF, JPG ou PNG, 10 Mo au plus. La copie du décret d’abrogation reste interne au Ministère ; sa référence s’affiche à la vérification publique."
+      },
+      "erreurs": {
+        "adopte": "Indiquez si le projet de décret a été adopté.",
+        "date": "Indiquez la date, au format JJ/MM/AAAA.",
+        "dateFuture": "La date ne peut pas être après aujourd’hui.",
+        "dateAvant": "La date ne peut pas être avant le {date}.",
+        "numero": "Indiquez le numéro du décret, de 3 à 60 caractères.",
+        "fichier": "Joignez la copie (PDF, JPG ou PNG).",
+        "format": "Ce fichier n’est pas accepté : choisissez un PDF, un JPG ou un PNG.",
+        "taille": "Ce fichier dépasse 10 Mo : réduisez-le ou numérisez-le en plus basse résolution."
+      },
+      "boutons": {
+        "conseil": "Enregistrer la délibération…",
+        "decret": "Enregistrer le décret…",
+        "rejet": "Enregistrer le rejet motivé…",
+        "abrogation": "Enregistrer le décret d’abrogation…",
+        "enCours": "Enregistrement…",
+        "annuler": "Revenir au dossier",
+        "confirmer": "Confirmer"
+      },
+      "titres": {
+        "conseil": "Délibération du Conseil des ministres",
+        "decret": "Décret présidentiel",
+        "rejet": "Rejet motivé",
+        "abrogation": "Enregistrer le décret d’abrogation du document {numero}"
+      },
+      "confirmation": {
+        "decretTitre": "Enregistrer le décret de la demande {numero} ?",
+        "decret": "Le décret n° {decret} vaut décision favorable : le demandeur en est informé. L’enregistrement est définitif et tracé.",
+        "rejetTitre": "Rejeter la demande {numero} ?",
+        "rejet": "Le demandeur lira ce motif. Le rejet est définitif et tracé.",
+        "abrogation": "Le document deviendra « NON VALIDE » sur la page publique de vérification, avec la référence du décret d’abrogation. L’enregistrement est définitif et tracé.",
+        "conseilTitre": "Enregistrer la délibération du Conseil des ministres pour la demande {numero} ?",
+        "conseilAdopte": "Suite : vous enregistrerez ensuite le décret présidentiel, avec son numéro, sa date et sa copie. L’enregistrement est définitif et tracé.",
+        "conseilNonAdopte": "Suite : vous enregistrerez ensuite le rejet motivé de la demande. L’enregistrement est définitif et tracé."
+      },
+      "rejetMotif": "Motif du rejet",
+      "rejetMotifAide": "Le demandeur lira ce motif, de 10 à 2 000 caractères. Exemple : projet de décret non adopté par le Conseil des ministres.",
+      "echec": "L’acte n’a pas été enregistré",
+      "succesConseil": "Délibération enregistrée",
+      "succesAbrogation": "Décret d’abrogation enregistré : le document n’est plus valide.",
+      "apercuRejet": "Aperçu : le demandeur lira ce motif",
+      "voirCopieActe": {
+        "conseil-ministres": "Voir la copie du relevé",
+        "decret": "Voir la copie du décret",
+        "abrogation": "Voir la copie du décret d’abrogation"
+      }
+    },
+    "rejetPaiement": {
+      "action": "Rejeter pour défaut de paiement…",
+      "titre": "Rejeter la demande {numero}",
+      "explication": "Les droits n’ont pas été payés avant le {date}, dernier jour du délai de 15 jours ouvrables. Le rejet est définitif et le demandeur en est informé avec votre motif.",
+      "motif": "Motif du rejet",
+      "aide": "Exemple : droits non payés dans le délai, aucun paiement annoncé. 10 caractères au moins.",
+      "apercu": "Aperçu : ce motif sera communiqué au demandeur",
+      "annuler": "Annuler",
+      "confirmer": "Rejeter la demande",
+      "enCours": "Rejet…",
+      "echec": "La demande n’a pas été rejetée",
+      "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
+      "succes": "Demande {numero} rejetée : le demandeur est informé du motif."
     }
   },
   "audit": {
@@ -1328,6 +1481,23 @@
         "definitive": "Une fois délivré, le document ne peut plus être modifié ; seule une révocation est possible.",
         "annuler": "Revenir au dossier",
         "confirmer": "Signer et délivrer"
+      },
+      "notice": {
+        "explication": "Vous délivrez, pour le guichet unique (CPDM), la notice d’enregistrement du titre attribué par décret.",
+        "etapes": {
+          "etablir": "La notice du titre « {document} » est établie au format PDF/A : numéro et date du décret, empreinte de sa copie, QR. La copie du décret lui est jointe.",
+          "sceller": "Elle est scellée par le cachet électronique de la plateforme (PAdES).",
+          "archiver": "Elle est archivée et inscrite au registre avec son empreinte.",
+          "remettre": "Le demandeur la reçoit aussitôt dans son espace."
+        },
+        "action": "Délivrer la notice…",
+        "enCours": "Délivrance en cours…",
+        "confirmation": {
+          "titre": "Délivrer la notice de la demande {numero}",
+          "texte": "La notice d’enregistrement du titre « {document} » va être scellée par le cachet de la plateforme et remise au demandeur, avec la copie du décret.",
+          "definitive": "Une fois délivrée, la notice ne peut plus être modifiée ; seul un décret d’abrogation la rend non valide.",
+          "confirmer": "Délivrer la notice"
+        }
       }
     },
     "document": {
@@ -1350,7 +1520,24 @@
       },
       "revoquePar": "Révoqué par",
       "detailAutorite": "Révoqué par : {autorite}",
-      "detailMotif": "Motif : {motif}"
+      "detailMotif": "Motif : {motif}",
+      "notice": {
+        "scellePar": "Scellé par",
+        "cachet": "Cachet électronique de la plateforme e-mine",
+        "copieDecret": "Copie du décret",
+        "copieDecretAide": "Jointe à la notice : la copie du décret présidentiel enregistrée par le guichet unique.",
+        "voirCopieDecret": "Voir la copie du décret",
+        "abrogee": "Abrogée",
+        "abrogeeLe": "Abrogée le",
+        "abrogeePar": "Abrogée par",
+        "motif": "Motif de l’abrogation",
+        "detailAutorite": "Abrogée par : {autorite}",
+        "alerteAbrogee": {
+          "titre": "Cette notice a été abrogée",
+          "texte": "Un décret d’abrogation a été enregistré : la notice n’est plus valide et sa vérification par code QR indique « NON VALIDE ».",
+          "visualiseur": "Notice abrogée le {date} : elle n’est plus valide."
+        }
+      }
     },
     "revocation": {
       "action": "Révoquer…",
@@ -1415,7 +1602,8 @@
         "echec": "Le signalement n’a pas été classé",
         "succes": "Signalement classé : le document reste valide.",
         "apercu": "Aperçu : la Brigade anti-fraude lira ce motif"
-      }
+      },
+      "noticeParDecret": "Notice d’un titre attribué par décret : elle n’est pas révoquée dans la plateforme. Si le titre doit être retiré, le guichet unique enregistre le décret d’abrogation sur le dossier (« Enregistrer le décret d’abrogation ») ; le signalement se classe ensuite avec un motif."
     }
   },
   "travail": {
@@ -1431,7 +1619,11 @@
       "sans-reponse": "Sans réponse",
       "avis-a-rendre": "Avis à rendre",
       "avis-instances": "Avis des instances",
-      "au-parapheur": "Au parapheur"
+      "au-parapheur": "Au parapheur",
+      "conseil-ministres": "Conseil des ministres",
+      "decret": "Décrets attendus",
+      "notice": "Notices à délivrer",
+      "paiement-depasse": "Paiement dépassé"
     },
     "commencer": "{nombre, plural, one {Commencer le traitement (#)} other {Commencer le traitement (#)}}",
     "continuer": "{nombre, plural, one {Continuer : # dossier restant} other {Continuer : # dossiers restants}}",
@@ -1451,7 +1643,11 @@
       "sans-reponse": "Compléments demandés par votre service, restés sans réponse au-delà du délai de 5 jours : relancez le demandeur ou clôturez le dossier.",
       "avis-a-rendre": "Demandes à l’instruction pour lesquelles le catalogue requiert l’avis de votre service : rendez un avis motivé, ou demandez un complément.",
       "avis-instances": "Demandes dont votre service enregistre les avis du Comité technique, de la Commission nationale ou du Service juridique, et dossiers renvoyés par le Secrétaire général.",
-      "au-parapheur": "Dossiers d’un document du Ministre ou du Président de la République, avec tous les avis requis : transmettez au signataire ou renvoyez au service instructeur."
+      "au-parapheur": "Dossiers d’un document du Ministre ou du Président de la République, avec tous les avis requis : transmettez au signataire ou renvoyez au service instructeur.",
+      "conseil-ministres": "Titres attribués par décret, transmis par le Secrétaire général : enregistrez la délibération du Conseil des ministres, ou le rejet motivé.",
+      "decret": "Projets de décret adoptés en Conseil des ministres, et titres décidés avant le circuit du décret : enregistrez le décret, avec son numéro, sa date et sa copie.",
+      "notice": "Droits payés sur un titre attribué par décret : délivrez la notice d’enregistrement, scellée par le cachet de la plateforme.",
+      "paiement-depasse": "Décisions favorables dont les droits n’ont pas été payés dans le délai de 15 jours ouvrables : prononcez le rejet motivé. Aucun dossier n’est rejeté sans votre décision."
     },
     "colonnes": {
       "numero": "Numéro",
@@ -1471,7 +1667,11 @@
       "description": "Les nouveaux dossiers apparaîtront ici dès qu’ils attendront votre action.",
       "recherche": "Aucun dossier ne correspond à cette recherche",
       "avis-instances": "Aucun avis à enregistrer",
-      "au-parapheur": "Aucun dossier au parapheur"
+      "au-parapheur": "Aucun dossier au parapheur",
+      "conseil-ministres": "Aucun dossier au Conseil des ministres",
+      "decret": "Aucun décret attendu",
+      "notice": "Aucune notice à délivrer",
+      "paiement-depasse": "Aucun délai de paiement dépassé"
     },
     "fait": {
       "recevable": "Demande {numero} déclarée recevable.",
@@ -1486,7 +1686,9 @@
       "avis_rendu": "Avis enregistré pour la demande {numero} : tous les avis sont rendus, la décision revient au signataire.",
       "transmise": "Demande {numero} transmise au signataire.",
       "renvoyee": "Demande {numero} renvoyée au service instructeur.",
-      "presentee": "Demande {numero} présentée de nouveau au Secrétaire général."
+      "presentee": "Demande {numero} présentée de nouveau au Secrétaire général.",
+      "conseil": "Délibération du Conseil des ministres enregistrée pour la demande {numero}.",
+      "decret": "Décret enregistré pour la demande {numero} : décision favorable."
     },
     "serie": {
       "libelle": "Traitement en série",
@@ -1500,7 +1702,11 @@
         "a-signer": "Documents à signer et délivrer",
         "signataire": "Documents à signer",
         "avis-instances": "Avis des instances",
-        "au-parapheur": "Dossiers au parapheur"
+        "au-parapheur": "Dossiers au parapheur",
+        "conseil-ministres": "Dossiers au Conseil des ministres",
+        "decret": "Décrets attendus",
+        "notice": "Notices à délivrer",
+        "paiement-depasse": "Délais de paiement dépassés"
       },
       "progression": "{titre} : {position} sur {total}",
       "progressionHorsFile": "{titre} : {reste}",
@@ -1532,7 +1738,10 @@
     },
     "commencerSignataire": "{nombre, plural, one {Voir le document à signer} other {Voir les documents à signer}}",
     "pourInformation": "Pour information :",
-    "descriptionInformation": "Dossiers à suivre, sans action de votre part pour l’instant."
+    "descriptionInformation": "Dossiers à suivre, sans action de votre part pour l’instant.",
+    "plusDeFiltres": "Plus de filtres",
+    "plusDeFiltresTitre": "Autres files",
+    "effacerFiltre": "Revenir à la première file"
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1547,7 +1756,10 @@
       "rejetee": "Rejetée",
       "archivee": "Archivée",
       "documentRevoque": "Document révoqué",
-      "paiementEnVerification": "Paiement en vérification"
+      "paiementEnVerification": "Paiement en vérification",
+      "auConseilMinistres": "Au Conseil des ministres",
+      "decretAttendu": "Décret attendu",
+      "noticeEnPreparation": "Notice en préparation"
     },
     "agent": {
       "fraisAttendus": "Frais attendus",
@@ -1572,7 +1784,13 @@
       "auParapheur": "Au parapheur",
       "aPresenter": "À présenter de nouveau",
       "renvoye": "Renvoyé au service instructeur",
-      "aDecider": "À décider"
+      "aDecider": "À décider",
+      "auConseilMinistres": "Au Conseil des ministres",
+      "decretAttendu": "Décret attendu",
+      "deliberationAEnregistrer": "Délibération à enregistrer",
+      "decretAEnregistrer": "Décret à enregistrer",
+      "noticeADelivrer": "Notice à délivrer",
+      "attenteNotice": "En attente de la notice"
     }
   },
   "dates": {
@@ -1601,7 +1819,12 @@
       "paiement-droits": "Paiement des droits",
       "signe": "Document signé",
       "avis-instances": "Avis des instances",
-      "visa": "Visa du Secrétaire général"
+      "visa": "Visa du Secrétaire général",
+      "conseil-ministres": "Conseil des ministres",
+      "decret": {
+        "decision": "Décret présidentiel",
+        "signe": "Notice d’enregistrement"
+      }
     },
     "etats": {
       "faiteLe": "le {date}",
@@ -1621,7 +1844,10 @@
       "decision": "Décision attendue : {signataire}",
       "avisInstances": "{nombre, plural, one {# avis attendu} other {# avis attendus}}",
       "visa": "Décision ensuite : {signataire}",
-      "renvoi": "Dossier repris par le service instructeur"
+      "renvoi": "Dossier repris par le service instructeur",
+      "conseilMinistres": "Délibération attendue",
+      "decret": "Décret attendu : {signataire}",
+      "visaDecret": "Ensuite : Conseil des ministres"
     }
   },
   "notifications": {
@@ -2108,9 +2334,40 @@
         "pauses": "Le délai est en pause",
         "aucunePause": "Jamais",
         "seuil": "« Proche du dépassement »",
-        "seuilValeur": "il reste au plus {pct} % du délai, et au moins {min, plural, =0 {0 jour} one {# jour} other {# jours}}"
+        "seuilValeur": "il reste au plus {pct} % du délai, et au moins {min, plural, =0 {0 jour} one {# jour} other {# jours}}",
+        "droits": "Droits à payer",
+        "droitsValeur": "sous {delai, plural, one {# jour ouvrable} other {# jours ouvrables}} après la décision, rappel {rappel, plural, one {# jour ouvrable} other {# jours ouvrables}} avant l’échéance",
+        "aucunDelai": "Aucun délai",
+        "feries": "Jours fériés",
+        "aucunFerie": "Aucun",
+        "aConfirmer": "à confirmer"
       },
-      "historique": "Historique de la règle des délais"
+      "historique": "Historique de la règle des délais",
+      "droits": {
+        "titre": "Paiement des droits",
+        "aide": "Après une décision favorable, les droits se paient dans ce délai, en jours ouvrables (du lundi au vendredi, hors jours fériés). Le demandeur est rappelé avant l’échéance ; au-delà, le guichet unique décide du rejet motivé.",
+        "delai": "Délai de paiement",
+        "rappel": "Rappel avant l’échéance",
+        "unite": "jours ouvrables",
+        "erreurDelai": "Saisissez un nombre entier de 1 à 90 jours ouvrables.",
+        "erreurRappel": "Saisissez un nombre entier de 1 à 30, inférieur au délai de paiement."
+      },
+      "feries": {
+        "titre": "Jours fériés",
+        "aide": "Ces dates ne comptent pas dans les délais en jours ouvrables. Une date sans texte source est signalée « à confirmer ».",
+        "date": "Date",
+        "libelleFr": "Nom en français",
+        "libelleEn": "Nom en anglais",
+        "source": "Texte source",
+        "sourceExemple": "Exemple : décret n° D/…",
+        "retirer": "Retirer",
+        "ajouter": "Ajouter un jour férié",
+        "erreurs": {
+          "date": "Saisissez la date du jour férié.",
+          "libelle": "Saisissez le nom en français, de 2 à 80 caractères.",
+          "doublon": "Cette date figure déjà dans le calendrier."
+        }
+      }
     },
     "canaux": {
       "titre": "Canaux des notifications",
@@ -3218,7 +3475,264 @@
       "motif": "Motif",
       "auteur": "Auteur",
       "action": "Action",
-      "objet": "Objet"
+      "objet": "Objet",
+      "reference": "N° d’ordre",
+      "nature": "Nature"
+    }
+  },
+  "registres": {
+    "titre": "Registres",
+    "description": "Dépôts et documents délivrés, numérotés dans l’ordre par la plateforme. Une ligne enregistrée n’est jamais modifiée.",
+    "registres": {
+      "CPDM": "Guichet unique (CPDM)",
+      "DNM": "Direction nationale des Mines (DNM)"
+    },
+    "filtres": {
+      "registre": "Registre",
+      "annee": "Année"
+    },
+    "recherche": {
+      "libelle": "Rechercher dans le registre",
+      "exemple": "Exemple : DEM-2026-000123",
+      "bouton": "Rechercher"
+    },
+    "natures": {
+      "depot": "Dépôt",
+      "acte": "Document délivré",
+      "copie": "Copie reçue"
+    },
+    "colonnes": {
+      "reference": "N° d’ordre",
+      "date": "Enregistré le",
+      "nature": "Nature",
+      "demande": "Demande",
+      "document": "Document",
+      "demandeur": "Demandeur"
+    },
+    "documentDelivre": "Document {numero}",
+    "vide": {
+      "titre": "Aucune ligne pour {annee}",
+      "description": "Les dépôts et les documents délivrés de cette année apparaîtront ici dès leur enregistrement."
+    },
+    "videRecherche": {
+      "titre": "Aucune ligne ne correspond à « {recherche} »",
+      "description": "Vérifiez le numéro de la demande ou du document, ou videz la recherche."
+    },
+    "aucunRegistre": {
+      "titre": "Aucun registre pour votre profil",
+      "description": "Les registres sont tenus par le guichet unique (CPDM) et la Direction nationale des Mines."
+    },
+    "note": "Le numéro d’ordre est attribué par la base de données, par registre et par année. La copie d’une autorisation de reconnaissance délivrée par la DNM est portée au registre de la CPDM.",
+    "element": "ligne",
+    "elements": "lignes",
+    "auNomDuSecretariat": "Au nom du Secrétariat central"
+  },
+  "delaisInternes": {
+    "titre": "Délais internes",
+    "description": "Le délai légal d’une fiche est fixé par le Ministère. Chaque service règle ici son délai interne ; la somme des délais internes ne dépasse jamais le délai légal. Un réglage s’applique aux nouveaux dossiers et reste tracé.",
+    "aucuneFiche": {
+      "titre": "Aucune fiche",
+      "description": "Le catalogue ne contient aucune fiche active."
+    },
+    "fiche": {
+      "legal": "Délai légal : {n, plural, one {# jour} other {# jours}}",
+      "reste": "Reste à répartir : {n, plural, one {# jour} other {# jours}}"
+    },
+    "services": {
+      "DNM": "Direction nationale des Mines (DNM)",
+      "CPDM": "Guichet unique (CPDM)"
+    },
+    "valeur": "{n, plural, one {# jour} other {# jours}}",
+    "nonRegle": "Non réglé",
+    "regler": "Régler",
+    "modifier": "Modifier",
+    "reglerPour": "Régler le délai de {service} pour « {fiche} »",
+    "modifierPour": "Modifier le délai de {service} pour « {fiche} »",
+    "formulaire": {
+      "jours": "Délai interne (jours)",
+      "joursAide": "Entre 1 et {max} jours : la somme avec l’autre service ne dépasse pas le délai légal.",
+      "erreurJours": "Saisissez un nombre de jours entre 1 et {max}.",
+      "motif": "Motif du réglage",
+      "motifAide": "Pourquoi ce délai ? Il est conservé avec votre nom et la date.",
+      "enregistrer": "Enregistrer le délai",
+      "annuler": "Annuler",
+      "enregistre": "Délai enregistré. Il s’applique aux nouveaux dossiers.",
+      "indisponible": "Le service est momentanément indisponible. Réessayez dans un instant.",
+      "erreur": "Enregistrement impossible"
+    },
+    "droit": {
+      "titre": "Habilitation à régler les délais de la CPDM",
+      "description": "Cette habilitation n’appartient à aucun profil : vous la donnez à un agent du guichet unique désigné, et vous pouvez la retirer. Chaque attribution et chaque retrait sont tracés.",
+      "aucunAgent": "Aucun agent actif au guichet unique.",
+      "attribue": "Habilitation donnée le {date}",
+      "aucun": "Aucune habilitation",
+      "attribuer": "Donner l’habilitation",
+      "retirer": "Retirer l’habilitation",
+      "attribuerPour": "Donner l’habilitation à {nom}",
+      "retirerPour": "Retirer l’habilitation à {nom}",
+      "motif": "Motif",
+      "motifAide": "Pourquoi cette décision ? Elle est tracée.",
+      "confirmerAttribuer": "Donner",
+      "confirmerRetirer": "Retirer",
+      "annuler": "Annuler",
+      "fait": "Habilitation mise à jour.",
+      "erreur": "Enregistrement impossible"
+    }
+  },
+  "organisation": {
+    "titre": "Mon organisation",
+    "description": {
+      "vide": "Déclarez votre société pour déposer des demandes en son nom.",
+      "declaree": "Toute modification est à nouveau vérifiée par la CPDM."
+    },
+    "obligatoire": "* champ obligatoire",
+    "etat": {
+      "titre": "Vérification par la CPDM",
+      "aVerifier": "La CPDM n’a pas encore vérifié votre organisation. Vous serez prévenu de sa décision dans votre espace et par e‑mail.",
+      "verifiee": "Organisation vérifiée par la CPDM le {date}.",
+      "refuseeTitre": "La CPDM a refusé votre organisation",
+      "refuseeAction": "Corrigez les informations ou les pièces indiquées, puis enregistrez : la CPDM vérifiera à nouveau."
+    },
+    "statuts": {
+      "aVerifier": "À vérifier par la CPDM",
+      "verifiee": "Vérifiée",
+      "refusee": "Refusée"
+    },
+    "formulaire": {
+      "titre": "Déclaration de la société"
+    },
+    "identite": {
+      "titre": "Identité de la société"
+    },
+    "champs": {
+      "raisonSociale": "Raison sociale",
+      "nif": "NIF",
+      "rccm": "RCCM",
+      "adresse": "Siège social",
+      "telephone": "Téléphone",
+      "email": "E‑mail",
+      "capital": "Capital social"
+    },
+    "aides": {
+      "rccm": "Exemple : GN-KAL-2020-B-00123"
+    },
+    "dirigeants": {
+      "titre": "Dirigeants",
+      "nom": "Nom du dirigeant",
+      "fonction": "Fonction",
+      "ajouter": "Ajouter un dirigeant",
+      "aucun": "Aucun dirigeant déclaré."
+    },
+    "actionnaires": {
+      "titre": "Actionnaires",
+      "aide": "Obligatoire pour un permis d’exploitation semi-industriel (capital 100 % guinéen).",
+      "nom": "Nom de l’actionnaire",
+      "nationalite": "Nationalité",
+      "part": "Part (%)",
+      "ajouter": "Ajouter un actionnaire",
+      "aucun": "Aucun actionnaire déclaré.",
+      "resume": "Total des parts : {total} %. Part guinéenne : {guineenne} %."
+    },
+    "retirer": "Retirer",
+    "declarer": "Déclarer mon organisation",
+    "enregistrer": "Enregistrer les modifications",
+    "enCours": "Enregistrement…",
+    "enregistre": {
+      "titre": "Organisation enregistrée",
+      "texte": "La CPDM va la vérifier. Vous pouvez maintenant joindre vos pièces ci-dessous."
+    },
+    "erreurs": {
+      "titre": "L’organisation n’a pas été enregistrée",
+      "corriger": "Corrigez les champs signalés, puis enregistrez à nouveau.",
+      "api": "Une erreur est survenue. Réessayez dans un instant.",
+      "raisonSociale": "Indiquez la raison sociale (2 caractères au moins).",
+      "nif": "Le NIF compte 8 à 20 caractères : lettres, chiffres ou tirets.",
+      "rccm": "Le RCCM compte 8 à 20 caractères.",
+      "adresse": "Indiquez le siège social (3 caractères au moins).",
+      "telephone": "Saisissez un numéro guinéen, par exemple +224 620 00 00 00.",
+      "email": "Saisissez une adresse e‑mail valide, par exemple contact@societe.test.",
+      "capital": "Indiquez le capital social en francs guinéens.",
+      "dirigeantNom": "Indiquez le nom du dirigeant.",
+      "dirigeantFonction": "Indiquez sa fonction.",
+      "dirigeants": "Ajoutez au moins un dirigeant.",
+      "actionnaireNom": "Indiquez le nom de l’actionnaire.",
+      "part": "Indiquez une part entre 0,01 et 100.",
+      "total": "Le total des parts dépasse 100 %. Corrigez la répartition."
+    },
+    "pieces": {
+      "titre": "Pièces de l’organisation",
+      "consigne": "Formats PDF, JPEG ou PNG, 10 Mo au plus.",
+      "consigneCpdm": "Consultez les pièces avant de décider.",
+      "apresDeclaration": "Vous pourrez joindre vos statuts, l’extrait du RCCM et la répartition du capital dès que la société sera déclarée.",
+      "types": {
+        "statuts": "Statuts",
+        "extrait_rccm": "Extrait du RCCM",
+        "repartition_capital": "Répartition du capital"
+      },
+      "etiquettes": {
+        "repartition_capital": "Obligatoire pour le PESI"
+      }
+    },
+    "liste": {
+      "titre": "Organisations à vérifier",
+      "titreDossier": "Organisation à vérifier",
+      "description": "{nombre, plural, =0 {Aucune organisation n’attend votre vérification.} one {# organisation attend votre vérification, la plus ancienne d’abord.} other {# organisations attendent votre vérification, les plus anciennes d’abord.}}",
+      "colonnes": {
+        "raisonSociale": "Société",
+        "nif": "NIF",
+        "declaree": "Déclarée",
+        "statut": "Statut",
+        "actions": "Actions"
+      },
+      "declareeLe": "Déclarée le {date}",
+      "attente": "{jours, plural, =0 {Reçue aujourd’hui} one {En attente depuis # jour} other {En attente depuis # jours}}",
+      "aVerifier": "À vérifier",
+      "verifierLe": "Vérifier le dossier",
+      "vide": {
+        "titre": "Aucune organisation à vérifier",
+        "description": "Les nouvelles déclarations des investisseurs apparaîtront ici."
+      }
+    },
+    "dossier": {
+      "description": "Déclaration de l’investisseur et pièces jointes.",
+      "decisionTitre": "Votre décision",
+      "decisionTexte": "Vérifiez la déclaration et les pièces, puis vérifiez l’organisation ou refusez-la en expliquant ce qui manque.",
+      "refuseeTitre": "Organisation refusée, en attente de correction",
+      "declaration": "Déclaration"
+    },
+    "decision": {
+      "annuler": "Annuler",
+      "enCours": "Enregistrement…",
+      "erreur": "La décision n’a pas été enregistrée. Réessayez dans un instant.",
+      "verifier": {
+        "bouton": "Vérifier l’organisation",
+        "titre": "Vérifier {nom}",
+        "confirmer": "Confirmer la vérification",
+        "effet": "L’investisseur pourra déposer des demandes au nom de cette société."
+      },
+      "refuser": {
+        "bouton": "Refuser",
+        "titre": "Refuser {nom}",
+        "confirmer": "Confirmer le refus",
+        "effet": "L’investisseur devra corriger sa déclaration ou ses pièces. Il lira votre motif."
+      },
+      "motif": "Motif du refus",
+      "motifAide": "Dites précisément ce qui manque ou ce qui est inexact.",
+      "apercu": "L’investisseur lira ce motif"
+    },
+    "pays": {
+      "GN": "Guinée",
+      "SN": "Sénégal",
+      "ML": "Mali",
+      "CI": "Côte d’Ivoire",
+      "LR": "Libéria",
+      "SL": "Sierra Leone",
+      "FR": "France",
+      "CN": "Chine",
+      "AE": "Émirats arabes unis",
+      "GB": "Royaume-Uni",
+      "US": "États-Unis",
+      "ZA": "Afrique du Sud"
     }
   }
 }

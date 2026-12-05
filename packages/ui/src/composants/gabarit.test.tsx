@@ -69,42 +69,37 @@ describe("gabarit de l'application", () => {
     expect(screen.getByRole("main")).toHaveTextContent("Contenu");
   });
 
-  it("porte la petite marque tricolore sous le sous-titre, jamais la bande pleine (I1)", () => {
+  it("porte le petit drapeau à droite du sous-titre, jamais de bande tricolore (I1)", () => {
     const { container } = afficher({ sousTitre: "Mines et géologie" });
-    const verifier = (marques: number) => {
-      const couleurs = Array.from(container.querySelectorAll("[data-couleurs-nationales]"));
-      expect(couleurs.map((c) => c.getAttribute("data-couleurs-nationales"))).toEqual(
-        Array(marques).fill("marque"),
-      );
-      // Aucun aplat aux couleurs nationales hors de la marque.
-      for (const aplat of container.querySelectorAll('[class*="bg-guinee-"]')) {
-        expect(aplat.closest('[data-couleurs-nationales="marque"]')).not.toBeNull();
-      }
-      for (const marque of couleurs) {
-        expect(marque).toHaveAttribute("aria-hidden", "true");
-        expect(marque).toHaveClass("w-10", "h-[3px]");
-        expect(marque.previousElementSibling).toHaveTextContent("Mines et géologie");
-        expect(Array.from(marque.children).map((c) => c.className)).toEqual([
+    const verifier = (drapeaux: number) => {
+      const trouves = Array.from(container.ownerDocument.querySelectorAll(".bg-guinee-rouge"));
+      expect(trouves).toHaveLength(drapeaux);
+      for (const rouge of trouves) {
+        const drapeau = rouge.parentElement!;
+        expect(drapeau).toHaveAttribute("aria-hidden", "true");
+        expect(drapeau).toHaveClass("w-6", "h-4");
+        expect(Array.from(drapeau.children).map((c) => c.className)).toEqual([
           expect.stringContaining("bg-guinee-rouge"),
           expect.stringContaining("bg-guinee-jaune"),
           expect.stringContaining("bg-guinee-vert"),
         ]);
+        // À droite du texte : le sous-titre précède le drapeau.
+        expect(drapeau.previousSibling?.textContent).toBe("Mines et géologie");
       }
     };
     verifier(1);
-    // Menu mobile ouvert : la même marque, sous le même libellé.
+    // Aucune bande pleine largeur dans la barre du haut.
+    expect(screen.getByRole("banner").querySelector('[class*="bg-guinee-"]')).toBeNull();
+    // Menu mobile ouvert : le même drapeau, au même endroit.
     fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
     verifier(2);
-    expect(
-      screen.getByRole("dialog").querySelector('[data-couleurs-nationales="marque"]'),
-    ).not.toBeNull();
   });
 
-  it("garde la marque visible quand le menu est réduit", () => {
+  it("menu réduit : le drapeau suit le libellé masqué, rien d'autre n'apparaît", () => {
     const { container } = afficher({ sousTitre: "Mines et géologie" });
     fireEvent.click(screen.getByRole("button", { name: "Réduire le menu" }));
-    const marque = container.querySelector('[data-couleurs-nationales="marque"]')!;
-    expect(marque.closest('[class*="sr-only"]')).toBeNull();
+    const rouge = container.ownerDocument.querySelector(".bg-guinee-rouge")!;
+    expect(rouge.closest('[class*="sr-only"]')).not.toBeNull();
   });
 
   it("n'affiche pas le titre de section quand le menu n'a qu'une section", () => {

@@ -9,11 +9,17 @@ import gn.gov.mines.emine.shared.gouvernance.EtatVersion;
 import gn.gov.mines.emine.shared.jooq.Routines;
 import gn.gov.mines.emine.shared.jooq.tables.records.VersionRegleDelaiRecord;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Règle des délais et ses versions (table {@code version_regle_delai}, V27) : lue ici, écrite
@@ -25,6 +31,8 @@ public class ParametresDelaiRepository {
   /** Version en vigueur aujourd'hui (heure de Conakry), calculée par la base. */
   static final Field<Integer> EN_VIGUEUR =
       DSL.function("fn_regle_delai_version_en_vigueur", Integer.class);
+
+  private static final JsonMapper JSON = JsonMapper.builder().build();
 
   private final DSLContext dsl;
 
@@ -86,6 +94,9 @@ public class ParametresDelaiRepository {
         p.pauseDroits(),
         (short) p.seuilProchePourcent(),
         (short) p.seuilProcheMinJours(),
+        p.delaiDroitsJours() == null ? null : p.delaiDroitsJours().shortValue(),
+        p.rappelDroitsJours() == null ? null : p.rappelDroitsJours().shortValue(),
+        JSONB.valueOf(JSON.writeValueAsString(joursFeriesJson(p.joursFeries()))),
         motif,
         dateEffet);
   }
@@ -99,13 +110,53 @@ public class ParametresDelaiRepository {
     return Routines.fnDeciderRegleDelai(dsl.configuration(), version, decision.code(), motif);
   }
 
-  private static RegleDelais.Parametres parametres(VersionRegleDelaiRecord v) {
+  /** Paramètres d'une version (V27, V57). */
+  static RegleDelais.Parametres parametres(VersionRegleDelaiRecord v) {
     return new RegleDelais.Parametres(
         v.getDepart(),
         v.getPauseComplement(),
         v.getPauseDroits(),
         v.getSeuilProchePourcent(),
-        v.getSeuilProcheMinJours());
+        v.getSeuilProcheMinJours(),
+        v.getDelaiDroitsJours() == null ? null : v.getDelaiDroitsJours().intValue(),
+        v.getRappelDroitsJours() == null ? null : v.getRappelDroitsJours().intValue(),
+        joursFeries(v.getJoursFeries()));
+  }
+
+  /** Calendrier écrit par la base ({@code fn_normaliser_jours_feries}, V57). */
+  static List<RegleDelais.JourFerie> joursFeries(JSONB json) {
+    List<RegleDelais.JourFerie> jours = new ArrayList<>();
+    if (json == null || json.data() == null) {
+      return jours;
+    }
+    for (JsonNode j : JSON.readTree(json.data())) {
+      jours.add(
+          new RegleDelais.JourFerie(
+              LocalDate.parse(j.path("date").asString()),
+              texte(j, "libelle_fr"),
+              texte(j, "libelle_en"),
+              texte(j, "source")));
+    }
+    return jours;
+  }
+
+  private static List<Map<String, Object>> joursFeriesJson(List<RegleDelais.JourFerie> jours) {
+    return jours.stream()
+        .map(
+            j -> {
+              Map<String, Object> m = new LinkedHashMap<>();
+              m.put("date", j.date().toString());
+              m.put("libelle_fr", j.libelleFr());
+              m.put("libelle_en", j.libelleEn());
+              m.put("source", j.source());
+              return m;
+            })
+        .toList();
+  }
+
+  private static String texte(JsonNode j, String cle) {
+    JsonNode n = j.get(cle);
+    return n == null || n.isNull() ? null : vide(n.asString());
   }
 
   private static Field<String> nom(Field<String> prenom, Field<String> nom) {

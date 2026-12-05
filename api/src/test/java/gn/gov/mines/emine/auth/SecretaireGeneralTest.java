@@ -81,7 +81,7 @@ class SecretaireGeneralTest extends TestIntegration {
             post("/api/v1/demandes/1/recevabilite")
                 .with(sg)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isForbidden());
   }
 }

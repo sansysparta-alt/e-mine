@@ -128,6 +128,8 @@ export type VueTableauDeBordProps = {
   remboursementsAValider?: number;
   /** Signataire : signalements de la Brigade sur ses documents, à décider (US-06.8). */
   signalementsADecider?: number;
+  /** Guichet unique (CPDM) : organisations à vérifier (US-01.9). */
+  organisationsAVerifier?: number;
   /** Données indisponibles (API injoignable) : état d'erreur explicite, aucun chiffre. */
   indisponible?: boolean;
 };
@@ -182,6 +184,7 @@ export function VueTableauDeBord({
   aValider,
   remboursementsAValider = 0,
   signalementsADecider = 0,
+  organisationsAVerifier = 0,
   signataire = true,
   indisponible = false,
 }: VueTableauDeBordProps) {
@@ -290,6 +293,21 @@ export function VueTableauDeBord({
             className="inline-flex min-h-11 items-center font-semibold text-royal underline"
           >
             {t("signalementsADecider.lien", { nombre: signalementsADecider })}
+          </Link>
+        </Alerte>
+      ) : null}
+
+      {organisationsAVerifier > 0 ? (
+        <Alerte
+          nature="avertissement"
+          titre={t("organisationsAVerifier.titre", { nombre: organisationsAVerifier })}
+        >
+          <p>{t("organisationsAVerifier.texte", { nombre: organisationsAVerifier })}</p>
+          <Link
+            href="/organisations"
+            className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+          >
+            {t("organisationsAVerifier.lien", { nombre: organisationsAVerifier })}
           </Link>
         </Alerte>
       ) : null}

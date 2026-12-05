@@ -149,7 +149,7 @@ class AvisTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("recevable"));
     mvc.perform(get(decision(id)).with(jeton(Personas.DIRECTEUR, "DIRECTEUR")))
@@ -165,7 +165,18 @@ class AvisTest extends TestIntegration {
                 "$.groupes[*].cle", contains("avis-a-rendre", "avis-instances", "sans-reponse")));
     mvc.perform(get("/api/v1/demandes/a-traiter").with(jeton(GUICHET, "GUICHET")))
         .andExpect(
-            jsonPath("$.groupes[*].cle", contains("a-examiner", "avis-instances", "sans-reponse")));
+            jsonPath(
+                "$.groupes[*].cle",
+                // US-02.12 : actes des titres attribués par décret, puis notice.
+                contains(
+                    "a-examiner",
+                    "avis-instances",
+                    "sans-reponse",
+                    "conseil-ministres",
+                    "decret",
+                    "notice",
+                    // US-02.16 : droits non payés dans le délai (rejet motivé).
+                    "paiement-depasse")));
     mvc.perform(
             get("/api/v1/demandes")
                 .param("groupe", "avis-a-rendre")
@@ -182,7 +193,8 @@ class AvisTest extends TestIntegration {
     mvc.perform(get("/api/v1/demandes/" + id).with(dnm()))
         .andExpect(jsonPath("$.aTraiterParMoi").value(false));
     mvc.perform(get("/api/v1/demandes/" + id).with(geologue()))
-        .andExpect(jsonPath("$.aTraiterParMoi").value(true));
+        .andExpect(jsonPath("$.aTraiterParMoi").value(true))
+        .andExpect(jsonPath("$.avisARendreParMoi").value(true));
   }
 
   @Test
@@ -216,7 +228,7 @@ class AvisTest extends TestIntegration {
             post("/api/v1/demandes/" + id + "/recevabilite")
                 .with(jeton(GUICHET, "GUICHET"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"recevable\":true}"))
+                .content("{\"recevable\":true,\"francaisAtteste\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.statut").value("en_instruction"));
     return id;

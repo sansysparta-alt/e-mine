@@ -267,6 +267,11 @@
           "texte": "Pay the filing fee, then track each step here. You are notified by email."
         }
       }
+    },
+    "organisationsAVerifier": {
+      "titre": "{nombre, plural, one {# organisation to check} other {# organisations to check}}",
+      "texte": "{nombre, plural, one {An investor is waiting for you to check their company before they can file.} other {Investors are waiting for you to check their companies before they can file.}}",
+      "lien": "{nombre, plural, one {Check the organisation} other {Check the organisations}}"
     }
   },
   "demande": {
@@ -367,10 +372,17 @@
       "manques": {
         "declarationHonneur": "Tick the solemn declaration.",
         "pieces": "Attach all mandatory documents (Attachments section).",
-        "autre": "Submission failed. Please try again."
+        "autre": "Submission failed. Please try again.",
+        "organisation": "Declare your organisation: this permit is reserved for a company with 100% Guinean capital.",
+        "organisationNonVerifiee": "Your organisation has not been checked by the CPDM yet. You will be able to file once it is verified.",
+        "statutsOrganisation": "Attach your organisation’s articles of association: they are required to submit a request.",
+        "extraitRccmOrganisation": "Attach your organisation’s RCCM extract: it is required to submit a request.",
+        "capitalGuineen": "Prove the 100% Guinean capital: shareholder breakdown and capital breakdown attached to the organisation documents."
       },
+      "organisationTitre": "To submit, your organisation must be complete and verified:",
       "deposer": "Submit my request",
-      "enCours": "Submitting…"
+      "enCours": "Submitting…",
+      "ouvrirOrganisation": "Open “My organisation”"
     },
     "restauration": {
       "titre": "Unsaved entries restored.",
@@ -463,7 +475,17 @@
       "demandeurReprise": "You have nothing to do for now. The Ministry is resuming the check of your file before the signatory’s decision ({signataire}).",
       "signataireDeciderPieces": "This request is admissible and you are its signatory. Review the file and the attachments below, then record your decision, favourable or rejection.",
       "signataireRejetSeul": "You are the signatory of this request. The Technical Committee on Mining Titles gave an unfavourable opinion: review the file below, then record a reasoned rejection.",
-      "signataireRejetSeulPieces": "You are the signatory of this request. The Technical Committee on Mining Titles gave an unfavourable opinion: review the file and the attachments below, then record a reasoned rejection."
+      "signataireRejetSeulPieces": "You are the signatory of this request. The Technical Committee on Mining Titles gave an unfavourable opinion: review the file and the attachments below, then record a reasoned rejection.",
+      "cpdmConseil": "The Secretary General has forwarded the file: the draft decree is before the Council of Ministers. Record its deliberation, with its date, the summary of the deliberation and the copy of the record of decisions.",
+      "cpdmDecret": "The Council of Ministers adopted the draft. Record the presidential decree: its number, date and copy. It stands as the favourable decision.",
+      "cpdmRejet": "The title cannot be granted (draft not adopted, or binding opinion unfavourable). Record the reasoned rejection of the request.",
+      "cpdmNotice": "The duties are paid: issue the title registration notice.",
+      "agentAttenteConseil": "The draft decree is before the Council of Ministers; the one-stop shop (CPDM) will record its deliberation.",
+      "agentAttenteDecret": "The Council of Ministers adopted the draft; the one-stop shop (CPDM) will record the decree ({signataire}).",
+      "demandeurConseil": "You have nothing to do for now. The draft decree granting your title is before the Council of Ministers; the decree ({signataire}) will follow if it is adopted.",
+      "demandeurDecret": "You have nothing to do for now. The Council of Ministers adopted the draft decree; the decree ({signataire}) is awaited.",
+      "sgViserDecret": "Check the file, then forward it for the Council of Ministers or send it back to the processing department.",
+      "cpdmRegulariser": "The favourable decision on this title was recorded before the decree procedure. Record the presidential decree: its number, date and copy. The registration notice can then be issued."
     },
     "fraisPayes": "Fee paid",
     "paiements": {
@@ -499,7 +521,16 @@
       "anciennes": "Previous versions: {piece}"
     },
     "delaiNonDemarre": "starts when the fees are paid",
-    "delaiPauseDroits": "paused until the duties are paid"
+    "delaiPauseDroits": "paused until the duties are paid",
+    "titrePresidentiel": "Title granted by presidential decree",
+    "noticeDelivree": "Registration notice",
+    "droits": "Payment of duties",
+    "droitsAvant": "before {date} · {jours, plural, =0 {last day} one {# working day left} other {# working days left}}",
+    "droitsDepasse": "Payment deadline passed: duties were due before {date}",
+    "recepisse": {
+      "libelle": "Filing receipt",
+      "voir": "View the receipt"
+    }
   },
   "mesDemandes": {
     "titre": "My requests",
@@ -646,7 +677,11 @@
       "remboursements": "Refunds",
       "journalEncaissements": "Collections journal",
       "signalements": "Reports",
-      "controleDocuments": "Document control"
+      "controleDocuments": "Document control",
+      "monOrganisation": "My organisation",
+      "organisationsAVerifier": "Organisations",
+      "registres": "Registers",
+      "delaisInternes": "Internal deadlines"
     },
     "compte": {
       "menu": "User menu",
@@ -888,7 +923,9 @@
         "aide": "Say precisely what is wrong (illegible document, non-compliant document…). At least 10 characters.",
         "annuler": "Cancel",
         "confirmer": "Confirm inadmissibility"
-      }
+      },
+      "francais": "The request is written in French, as required by Decree D/2014/012.",
+      "francaisRequis": "Tick this box after checking the language of the request: it must be written in French."
     },
     "decision": {
       "sens": "Your decision",
@@ -927,7 +964,13 @@
         "le": "Given on",
         "par": "By",
         "motif": "Reason",
-        "observations": "Remarks"
+        "observations": "Remarks",
+        "decret": {
+          "sens": "Decree recorded",
+          "le": "Recorded on",
+          "par": "Decree recorded by",
+          "acte": "Decree"
+        }
       },
       "avisConforme": {
         "titre": "Binding unfavourable opinion",
@@ -1088,7 +1131,19 @@
           "renvoyee": "Sent back to the processing department by {auteur} on {date}, for this reason:",
           "presentee": "Submitted again by {auteur} on {date}"
         },
-        "boutonChoisir": "Choose an action"
+        "boutonChoisir": "Choose an action",
+        "decret": {
+          "options": {
+            "transmettre": "Forward for the Council of Ministers",
+            "transmettreAide": "The file is complete: the one-stop shop (CPDM) will record the deliberation of the Council of Ministers, then the decree ({signataire}): the decision is not taken in the platform."
+          },
+          "boutonTransmettre": "Forward for the Council of Ministers",
+          "confirmation": {
+            "titreTransmission": "Forward request {numero} for the Council of Ministers?",
+            "transmission": "The draft decree follows the Council of Ministers procedure, outside the platform. The one-stop shop (CPDM) will record the deliberation, then the decree ({signataire}). This action is logged."
+          },
+          "transmise": "Forwarded for the Council of Ministers by {auteur} on {date}"
+        }
       },
       "presenter": {
         "explication": "The Secretary General sent this file back to you. Do what is needed, then submit it to them again.",
@@ -1097,6 +1152,104 @@
         "enCours": "Sending…",
         "echec": "The file was not submitted"
       }
+    },
+    "titre": {
+      "signataire": "Decree adopted in the Council of Ministers",
+      "explication": "Title granted by decree adopted in the Council of Ministers. The one-stop shop (CPDM) records each act with its copy.",
+      "aucunActe": "No act recorded yet.",
+      "conseil": "Council of Ministers",
+      "adopte": "draft adopted",
+      "nonAdopte": "draft not adopted",
+      "decret": "Presidential decree",
+      "decretNumero": "Decree No. {numero} of {date}",
+      "abrogation": "Repeal decree",
+      "abrogationNumero": "Decree No. {numero} of {date}",
+      "acteDu": "Deliberation of {date}",
+      "enregistre": "Recorded by {agent} on {le}",
+      "obligatoires": "* required field",
+      "champs": {
+        "adopte": "Deliberation",
+        "adopteOui": "Draft decree adopted",
+        "adopteNon": "Draft decree not adopted",
+        "dateConseil": "Date of the Council of Ministers",
+        "motifConseil": "Summary of the deliberation",
+        "motifConseilAide": "10 to 2,000 characters. Example: draft adopted without reservation at the regular meeting.",
+        "fichierConseil": "Copy of the record of decisions",
+        "numero": "Decree number",
+        "numeroAide": "As it appears on the signed decree, 3 to 60 characters. Example: D/2026/001/PRG/SGG.",
+        "dateDecret": "Date of the decree",
+        "fichierDecret": "Copy of the signed decree",
+        "numeroAbrogation": "Repeal decree number",
+        "dateAbrogation": "Date of the repeal decree",
+        "motifAbrogation": "Reason for the repeal",
+        "motifAbrogationAide": "As stated in the decree, 10 to 2,000 characters.",
+        "fichierAbrogation": "Copy of the signed repeal decree",
+        "choisi": "File chosen: {nom}",
+        "adopteNonAide": "You will then record the reasoned rejection of the request.",
+        "fichierAideConseil": "PDF, JPG or PNG, 10 MB at most. The copy of the record stays internal to the Ministry.",
+        "fichierAideDecret": "PDF, JPG or PNG, 10 MB at most. This copy will be handed to the holder with the registration notice, in their account (never on the public page).",
+        "fichierAideAbrogation": "PDF, JPG or PNG, 10 MB at most. The copy of the repeal decree stays internal to the Ministry; its reference is shown on the public check."
+      },
+      "erreurs": {
+        "adopte": "State whether the draft decree was adopted.",
+        "date": "Enter the date, as DD/MM/YYYY.",
+        "dateFuture": "The date cannot be later than today.",
+        "dateAvant": "The date cannot be earlier than {date}.",
+        "numero": "Enter the decree number, 3 to 60 characters.",
+        "fichier": "Attach the copy (PDF, JPG or PNG).",
+        "format": "This file is not accepted: choose a PDF, a JPG or a PNG.",
+        "taille": "This file is larger than 10 MB: reduce it or scan it at a lower resolution."
+      },
+      "boutons": {
+        "conseil": "Record the deliberation…",
+        "decret": "Record the decree…",
+        "rejet": "Record the reasoned rejection…",
+        "abrogation": "Record the repeal decree…",
+        "enCours": "Recording…",
+        "annuler": "Back to the file",
+        "confirmer": "Confirm"
+      },
+      "titres": {
+        "conseil": "Council of Ministers’ deliberation",
+        "decret": "Presidential decree",
+        "rejet": "Reasoned rejection",
+        "abrogation": "Record the repeal decree of document {numero}"
+      },
+      "confirmation": {
+        "decretTitre": "Record the decree for request {numero}?",
+        "decret": "Decree No. {decret} stands as the favourable decision: the applicant is informed. Recording is final and logged.",
+        "rejetTitre": "Reject request {numero}?",
+        "rejet": "The applicant will read this reason. The rejection is final and logged.",
+        "abrogation": "The document will show as “NOT VALID” on the public verification page, with the repeal decree reference. Recording is final and logged.",
+        "conseilTitre": "Record the deliberation of the Council of Ministers for request {numero}?",
+        "conseilAdopte": "Next: you will then record the presidential decree, with its number, date and copy. The recording is final and logged.",
+        "conseilNonAdopte": "Next: you will then record the reasoned rejection of the request. The recording is final and logged."
+      },
+      "rejetMotif": "Reason for the rejection",
+      "rejetMotifAide": "The applicant will read this reason, 10 to 2,000 characters. Example: draft decree not adopted by the Council of Ministers.",
+      "echec": "The act was not recorded",
+      "succesConseil": "Deliberation recorded",
+      "succesAbrogation": "Repeal decree recorded: the document is no longer valid.",
+      "apercuRejet": "Preview: the applicant will read this reason",
+      "voirCopieActe": {
+        "conseil-ministres": "View the copy of the record",
+        "decret": "View the copy of the decree",
+        "abrogation": "View the copy of the repeal decree"
+      }
+    },
+    "rejetPaiement": {
+      "action": "Reject for non-payment…",
+      "titre": "Reject request {numero}",
+      "explication": "The duties were not paid before {date}, the last day of the 15-working-day period. The rejection is final and the applicant is informed of your reason.",
+      "motif": "Reason for rejection",
+      "aide": "Example: duties not paid within the period, no payment announced. At least 10 characters.",
+      "apercu": "Preview: this reason will be sent to the applicant",
+      "annuler": "Cancel",
+      "confirmer": "Reject the request",
+      "enCours": "Rejecting…",
+      "echec": "The request was not rejected",
+      "indisponible": "The service is temporarily unavailable. Please try again shortly.",
+      "succes": "Request {numero} rejected: the applicant is informed of the reason."
     }
   },
   "audit": {
@@ -1328,6 +1481,23 @@
         "definitive": "Once issued, the document cannot be changed; only a revocation is possible.",
         "annuler": "Back to the file",
         "confirmer": "Sign and issue"
+      },
+      "notice": {
+        "explication": "You issue, for the one-stop shop (CPDM), the registration notice of the title granted by decree.",
+        "etapes": {
+          "etablir": "The notice of the title “{document}” is produced as PDF/A: decree number and date, fingerprint of its copy, QR code. The copy of the decree is attached.",
+          "sceller": "It is sealed by the platform’s electronic seal (PAdES).",
+          "archiver": "It is archived and entered in the register with its fingerprint.",
+          "remettre": "The applicant receives it at once in their space."
+        },
+        "action": "Issue the notice…",
+        "enCours": "Issuing…",
+        "confirmation": {
+          "titre": "Issue the notice for request {numero}",
+          "texte": "The registration notice of the title “{document}” will be sealed by the platform’s seal and handed to the applicant, with the copy of the decree.",
+          "definitive": "Once issued, the notice can no longer be changed; only a repeal decree makes it not valid.",
+          "confirmer": "Issue the notice"
+        }
       }
     },
     "document": {
@@ -1350,7 +1520,24 @@
       },
       "revoquePar": "Revoked by",
       "detailAutorite": "Revoked by: {autorite}",
-      "detailMotif": "Reason: {motif}"
+      "detailMotif": "Reason: {motif}",
+      "notice": {
+        "scellePar": "Sealed by",
+        "cachet": "Electronic seal of the e-mine platform",
+        "copieDecret": "Copy of the decree",
+        "copieDecretAide": "Attached to the notice: the copy of the presidential decree recorded by the one-stop shop.",
+        "voirCopieDecret": "View the copy of the decree",
+        "abrogee": "Repealed",
+        "abrogeeLe": "Repealed on",
+        "abrogeePar": "Repealed by",
+        "motif": "Reason for the repeal",
+        "detailAutorite": "Repealed by: {autorite}",
+        "alerteAbrogee": {
+          "titre": "This notice has been repealed",
+          "texte": "A repeal decree has been recorded: the notice is no longer valid and its QR code check shows \"NOT VALID\".",
+          "visualiseur": "Notice repealed on {date}: it is no longer valid."
+        }
+      }
     },
     "revocation": {
       "action": "Revoke…",
@@ -1415,7 +1602,8 @@
         "echec": "The report was not closed",
         "succes": "Report closed: the document remains valid.",
         "apercu": "Preview: the anti-fraud brigade will read this reason"
-      }
+      },
+      "noticeParDecret": "Notice of a title granted by decree: it is not revoked in the platform. If the title must be withdrawn, the one-stop shop records the repeal decree on the file (\"Record the repeal decree\"); the report is then closed with a reason."
     }
   },
   "travail": {
@@ -1431,7 +1619,11 @@
       "sans-reponse": "No answer",
       "avis-a-rendre": "Opinions to give",
       "avis-instances": "Opinions of consulted bodies",
-      "au-parapheur": "For review"
+      "au-parapheur": "For review",
+      "conseil-ministres": "Council of Ministers",
+      "decret": "Decrees pending",
+      "notice": "Notices to issue",
+      "paiement-depasse": "Payment overdue"
     },
     "commencer": "{nombre, plural, one {Start processing (#)} other {Start processing (#)}}",
     "continuer": "{nombre, plural, one {Continue: # file left} other {Continue: # files left}}",
@@ -1451,7 +1643,11 @@
       "sans-reponse": "Additional information requested by your service with no answer after the 5-day deadline: remind the applicant or close the file.",
       "avis-a-rendre": "Requests under review for which the catalogue requires your service’s opinion: give a reasoned opinion, or request additional information.",
       "avis-instances": "Requests for which your department records the opinions of the Technical Committee, the National Mining Commission or the Legal Department, and files sent back by the Secretary General.",
-      "au-parapheur": "Files of a document signed by the Minister or the President of the Republic, with all required opinions: forward to the signatory or send back to the processing department."
+      "au-parapheur": "Files of a document signed by the Minister or the President of the Republic, with all required opinions: forward to the signatory or send back to the processing department.",
+      "conseil-ministres": "Titles granted by decree, forwarded by the Secretary General: record the Council of Ministers’ deliberation, or the reasoned rejection.",
+      "decret": "Draft decrees adopted by the Council of Ministers, and titles decided before the decree procedure: record the decree, with its number, date and copy.",
+      "notice": "Duties paid on a title granted by decree: issue the registration notice, sealed by the platform’s seal.",
+      "paiement-depasse": "Favourable decisions whose duties were not paid within 15 working days: issue a reasoned rejection. No request is rejected without your decision."
     },
     "colonnes": {
       "numero": "Number",
@@ -1471,7 +1667,11 @@
       "description": "New files will appear here as soon as they await your action.",
       "recherche": "No file matches this search",
       "avis-instances": "No opinion to record",
-      "au-parapheur": "No file for review"
+      "au-parapheur": "No file for review",
+      "conseil-ministres": "No file before the Council of Ministers",
+      "decret": "No decree pending",
+      "notice": "No notice to issue",
+      "paiement-depasse": "No overdue payment"
     },
     "fait": {
       "recevable": "Request {numero} declared admissible.",
@@ -1486,7 +1686,9 @@
       "avis_rendu": "Opinion saved for request {numero}: all opinions are in, the decision now lies with the signatory.",
       "transmise": "Request {numero} forwarded to the signatory.",
       "renvoyee": "Request {numero} sent back to the processing department.",
-      "presentee": "Request {numero} submitted again to the Secretary General."
+      "presentee": "Request {numero} submitted again to the Secretary General.",
+      "conseil": "Council of Ministers’ deliberation recorded for request {numero}.",
+      "decret": "Decree recorded for request {numero}: favourable decision."
     },
     "serie": {
       "libelle": "Batch processing",
@@ -1500,7 +1702,11 @@
         "a-signer": "Documents to sign and issue",
         "signataire": "Documents to sign",
         "avis-instances": "Opinions of consulted bodies",
-        "au-parapheur": "Files for review"
+        "au-parapheur": "Files for review",
+        "conseil-ministres": "Files before the Council of Ministers",
+        "decret": "Decrees pending",
+        "notice": "Notices to issue",
+        "paiement-depasse": "Overdue payments"
       },
       "progression": "{titre}: {position} of {total}",
       "progressionHorsFile": "{titre}: {reste}",
@@ -1532,7 +1738,10 @@
     },
     "commencerSignataire": "{nombre, plural, one {View the document to sign} other {View the documents to sign}}",
     "pourInformation": "For information:",
-    "descriptionInformation": "Files to follow, with no action from you for now."
+    "descriptionInformation": "Files to follow, with no action from you for now.",
+    "plusDeFiltres": "More filters",
+    "plusDeFiltresTitre": "Other queues",
+    "effacerFiltre": "Back to the first queue"
   },
   "statutsAffiches": {
     "demandeur": {
@@ -1547,7 +1756,10 @@
       "rejetee": "Rejected",
       "archivee": "Archived",
       "documentRevoque": "Document revoked",
-      "paiementEnVerification": "Payment being checked"
+      "paiementEnVerification": "Payment being checked",
+      "auConseilMinistres": "Before the Council of Ministers",
+      "decretAttendu": "Decree awaited",
+      "noticeEnPreparation": "Notice being prepared"
     },
     "agent": {
       "fraisAttendus": "Fee pending",
@@ -1572,7 +1784,13 @@
       "auParapheur": "Under review",
       "aPresenter": "To submit again",
       "renvoye": "Sent back to the department",
-      "aDecider": "To decide"
+      "aDecider": "To decide",
+      "auConseilMinistres": "Before the Council of Ministers",
+      "decretAttendu": "Decree pending",
+      "deliberationAEnregistrer": "Deliberation to record",
+      "decretAEnregistrer": "Decree to record",
+      "noticeADelivrer": "Notice to issue",
+      "attenteNotice": "Awaiting the notice"
     }
   },
   "dates": {
@@ -1601,7 +1819,12 @@
       "paiement-droits": "Duties payment",
       "signe": "Signed document",
       "avis-instances": "Opinions of consulted bodies",
-      "visa": "Secretary General’s review"
+      "visa": "Secretary General’s review",
+      "conseil-ministres": "Council of Ministers",
+      "decret": {
+        "decision": "Presidential decree",
+        "signe": "Registration notice"
+      }
     },
     "etats": {
       "faiteLe": "on {date}",
@@ -1621,7 +1844,10 @@
       "decision": "Decision pending: {signataire}",
       "avisInstances": "{nombre, plural, one {# opinion awaited} other {# opinions awaited}}",
       "visa": "Decision next: {signataire}",
-      "renvoi": "File being reworked by the processing department"
+      "renvoi": "File being reworked by the processing department",
+      "conseilMinistres": "Deliberation awaited",
+      "decret": "Decree awaited: {signataire}",
+      "visaDecret": "Then: Council of Ministers"
     }
   },
   "notifications": {
@@ -2108,9 +2334,40 @@
         "pauses": "The deadline is paused",
         "aucunePause": "Never",
         "seuil": "“Close to the deadline”",
-        "seuilValeur": "at most {pct}% of the deadline remains, and at least {min, plural, =0 {0 days} one {# day} other {# days}}"
+        "seuilValeur": "at most {pct}% of the deadline remains, and at least {min, plural, =0 {0 days} one {# day} other {# days}}",
+        "droits": "Duties to pay",
+        "droitsValeur": "within {delai, plural, one {# working day} other {# working days}} of the decision, reminder {rappel, plural, one {# working day} other {# working days}} before the deadline",
+        "aucunDelai": "No deadline",
+        "feries": "Public holidays",
+        "aucunFerie": "None",
+        "aConfirmer": "to be confirmed"
       },
-      "historique": "History of the deadline rule"
+      "historique": "History of the deadline rule",
+      "droits": {
+        "titre": "Payment of duties",
+        "aide": "After a favourable decision, duties are paid within this period, in working days (Monday to Friday, excluding public holidays). The applicant is reminded before the deadline; after it, the one-stop shop decides on a reasoned rejection.",
+        "delai": "Payment period",
+        "rappel": "Reminder before the deadline",
+        "unite": "working days",
+        "erreurDelai": "Enter a whole number from 1 to 90 working days.",
+        "erreurRappel": "Enter a whole number from 1 to 30, lower than the payment period."
+      },
+      "feries": {
+        "titre": "Public holidays",
+        "aide": "These dates do not count in periods expressed in working days. A date without a source text is flagged “to be confirmed”.",
+        "date": "Date",
+        "libelleFr": "Name in French",
+        "libelleEn": "Name in English",
+        "source": "Source text",
+        "sourceExemple": "Example: decree No. D/…",
+        "retirer": "Remove",
+        "ajouter": "Add a public holiday",
+        "erreurs": {
+          "date": "Enter the date of the public holiday.",
+          "libelle": "Enter the name in French, 2 to 80 characters.",
+          "doublon": "This date is already in the calendar."
+        }
+      }
     },
     "canaux": {
       "titre": "Notification channels",
@@ -3218,7 +3475,264 @@
       "motif": "Reason",
       "auteur": "Author",
       "action": "Action",
-      "objet": "Subject"
+      "objet": "Subject",
+      "reference": "Entry no.",
+      "nature": "Type"
+    }
+  },
+  "registres": {
+    "titre": "Registers",
+    "description": "Filed requests and issued documents, numbered in order by the platform. A recorded entry is never changed.",
+    "registres": {
+      "CPDM": "One-stop shop (CPDM)",
+      "DNM": "National Directorate of Mines (DNM)"
+    },
+    "filtres": {
+      "registre": "Register",
+      "annee": "Year"
+    },
+    "recherche": {
+      "libelle": "Search the register",
+      "exemple": "Example: DEM-2026-000123",
+      "bouton": "Search"
+    },
+    "natures": {
+      "depot": "Filing",
+      "acte": "Issued document",
+      "copie": "Copy received"
+    },
+    "colonnes": {
+      "reference": "Entry no.",
+      "date": "Recorded on",
+      "nature": "Type",
+      "demande": "Request",
+      "document": "Document",
+      "demandeur": "Applicant"
+    },
+    "documentDelivre": "Document {numero}",
+    "vide": {
+      "titre": "No entries for {annee}",
+      "description": "Filed requests and issued documents for this year will appear here as soon as they are recorded."
+    },
+    "videRecherche": {
+      "titre": "No entry matches “{recherche}”",
+      "description": "Check the request or document number, or clear the search."
+    },
+    "aucunRegistre": {
+      "titre": "No register for your profile",
+      "description": "Registers are kept by the one-stop shop (CPDM) and the National Directorate of Mines."
+    },
+    "note": "The entry number is assigned by the database, per register and per year. A copy of an exploration authorisation issued by the DNM is recorded in the CPDM register.",
+    "element": "entry",
+    "elements": "entries",
+    "auNomDuSecretariat": "On behalf of the Central Secretariat"
+  },
+  "delaisInternes": {
+    "titre": "Internal deadlines",
+    "description": "A form’s legal deadline is set by the Ministry. Each service sets its internal deadline here; the internal deadlines never add up to more than the legal deadline. A change applies to new files and stays on record.",
+    "aucuneFiche": {
+      "titre": "No form",
+      "description": "The catalogue has no active form."
+    },
+    "fiche": {
+      "legal": "Legal deadline: {n, plural, one {# day} other {# days}}",
+      "reste": "Left to share: {n, plural, one {# day} other {# days}}"
+    },
+    "services": {
+      "DNM": "National Directorate of Mines (DNM)",
+      "CPDM": "One-stop shop (CPDM)"
+    },
+    "valeur": "{n, plural, one {# day} other {# days}}",
+    "nonRegle": "Not set",
+    "regler": "Set",
+    "modifier": "Change",
+    "reglerPour": "Set the {service} deadline for “{fiche}”",
+    "modifierPour": "Change the {service} deadline for “{fiche}”",
+    "formulaire": {
+      "jours": "Internal deadline (days)",
+      "joursAide": "Between 1 and {max} days: together with the other service, it stays within the legal deadline.",
+      "erreurJours": "Enter a number of days between 1 and {max}.",
+      "motif": "Reason for the change",
+      "motifAide": "Why this deadline? It is kept with your name and the date.",
+      "enregistrer": "Save the deadline",
+      "annuler": "Cancel",
+      "enregistre": "Deadline saved. It applies to new files.",
+      "indisponible": "The service is temporarily unavailable. Please try again in a moment.",
+      "erreur": "Could not save"
+    },
+    "droit": {
+      "titre": "Authorisation to set the CPDM deadlines",
+      "description": "No profile holds this authorisation: you give it to a designated agent of the one-stop shop, and you can withdraw it. Every grant and every withdrawal is on record.",
+      "aucunAgent": "No active agent at the one-stop shop.",
+      "attribue": "Authorisation granted on {date}",
+      "aucun": "No authorisation",
+      "attribuer": "Grant the authorisation",
+      "retirer": "Withdraw the authorisation",
+      "attribuerPour": "Grant the authorisation to {nom}",
+      "retirerPour": "Withdraw the authorisation from {nom}",
+      "motif": "Reason",
+      "motifAide": "Why this decision? It is on record.",
+      "confirmerAttribuer": "Grant",
+      "confirmerRetirer": "Withdraw",
+      "annuler": "Cancel",
+      "fait": "Authorisation updated.",
+      "erreur": "Could not save"
+    }
+  },
+  "organisation": {
+    "titre": "My organisation",
+    "description": {
+      "vide": "Declare your company to file requests in its name.",
+      "declaree": "Any change is checked again by the CPDM."
+    },
+    "obligatoire": "* required field",
+    "etat": {
+      "titre": "CPDM check",
+      "aVerifier": "The CPDM has not checked your organisation yet. You will be notified of its decision in your account and by e‑mail.",
+      "verifiee": "Organisation verified by the CPDM on {date}.",
+      "refuseeTitre": "The CPDM rejected your organisation",
+      "refuseeAction": "Correct the information or documents mentioned, then save: the CPDM will check again."
+    },
+    "statuts": {
+      "aVerifier": "To be checked by the CPDM",
+      "verifiee": "Verified",
+      "refusee": "Rejected"
+    },
+    "formulaire": {
+      "titre": "Company declaration"
+    },
+    "identite": {
+      "titre": "Company identity"
+    },
+    "champs": {
+      "raisonSociale": "Company name",
+      "nif": "Tax ID (NIF)",
+      "rccm": "Trade register no. (RCCM)",
+      "adresse": "Registered office",
+      "telephone": "Phone",
+      "email": "Email",
+      "capital": "Share capital"
+    },
+    "aides": {
+      "rccm": "Example: GN-KAL-2020-B-00123"
+    },
+    "dirigeants": {
+      "titre": "Directors",
+      "nom": "Director’s name",
+      "fonction": "Role",
+      "ajouter": "Add a director",
+      "aucun": "No director declared."
+    },
+    "actionnaires": {
+      "titre": "Shareholders",
+      "aide": "Required for a semi-industrial mining permit (100% Guinean capital).",
+      "nom": "Shareholder’s name",
+      "nationalite": "Nationality",
+      "part": "Share (%)",
+      "ajouter": "Add a shareholder",
+      "aucun": "No shareholder declared.",
+      "resume": "Total shares: {total}%. Guinean share: {guineenne}%."
+    },
+    "retirer": "Remove",
+    "declarer": "Declare my organisation",
+    "enregistrer": "Save changes",
+    "enCours": "Saving…",
+    "enregistre": {
+      "titre": "Organisation saved",
+      "texte": "The CPDM will check it. You can now attach your documents below."
+    },
+    "erreurs": {
+      "titre": "The organisation was not saved",
+      "corriger": "Correct the fields shown, then save again.",
+      "api": "Something went wrong. Please try again in a moment.",
+      "raisonSociale": "Enter the company name (at least 2 characters).",
+      "nif": "The NIF has 8 to 20 characters: letters, digits or hyphens.",
+      "rccm": "The RCCM has 8 to 20 characters.",
+      "adresse": "Enter the registered office (at least 3 characters).",
+      "telephone": "Enter a Guinean number, for example +224 620 00 00 00.",
+      "email": "Enter a valid email address, for example contact@company.test.",
+      "capital": "Enter the share capital in Guinean francs.",
+      "dirigeantNom": "Enter the director’s name.",
+      "dirigeantFonction": "Enter their role.",
+      "dirigeants": "Add at least one director.",
+      "actionnaireNom": "Enter the shareholder’s name.",
+      "part": "Enter a share between 0.01 and 100.",
+      "total": "The shares add up to more than 100%. Correct the breakdown."
+    },
+    "pieces": {
+      "titre": "Organisation documents",
+      "consigne": "PDF, JPEG or PNG, up to 10 MB.",
+      "consigneCpdm": "Read the documents before deciding.",
+      "apresDeclaration": "You will be able to attach your articles, the RCCM extract and the capital breakdown once the company is declared.",
+      "types": {
+        "statuts": "Articles of association",
+        "extrait_rccm": "RCCM extract",
+        "repartition_capital": "Capital breakdown"
+      },
+      "etiquettes": {
+        "repartition_capital": "Required for the PESI"
+      }
+    },
+    "liste": {
+      "titre": "Organisations to check",
+      "titreDossier": "Organisation to check",
+      "description": "{nombre, plural, =0 {No organisation is waiting for your check.} one {# organisation is waiting for your check, oldest first.} other {# organisations are waiting for your check, oldest first.}}",
+      "colonnes": {
+        "raisonSociale": "Company",
+        "nif": "NIF",
+        "declaree": "Declared",
+        "statut": "Status",
+        "actions": "Actions"
+      },
+      "declareeLe": "Declared on {date}",
+      "attente": "{jours, plural, =0 {Received today} one {Waiting for # day} other {Waiting for # days}}",
+      "aVerifier": "To check",
+      "verifierLe": "Check the file",
+      "vide": {
+        "titre": "No organisation to check",
+        "description": "New declarations from investors will appear here."
+      }
+    },
+    "dossier": {
+      "description": "Investor’s declaration and attached documents.",
+      "decisionTitre": "Your decision",
+      "decisionTexte": "Check the declaration and the documents, then verify the organisation or reject it, explaining what is missing.",
+      "refuseeTitre": "Organisation rejected, awaiting correction",
+      "declaration": "Declaration"
+    },
+    "decision": {
+      "annuler": "Cancel",
+      "enCours": "Saving…",
+      "erreur": "The decision was not saved. Please try again in a moment.",
+      "verifier": {
+        "bouton": "Verify the organisation",
+        "titre": "Verify {nom}",
+        "confirmer": "Confirm verification",
+        "effet": "The investor will be able to file requests in this company’s name."
+      },
+      "refuser": {
+        "bouton": "Reject",
+        "titre": "Reject {nom}",
+        "confirmer": "Confirm rejection",
+        "effet": "The investor will have to correct their declaration or documents. They will read your reason."
+      },
+      "motif": "Reason for rejection",
+      "motifAide": "State precisely what is missing or inaccurate.",
+      "apercu": "The investor will read this reason"
+    },
+    "pays": {
+      "GN": "Guinea",
+      "SN": "Senegal",
+      "ML": "Mali",
+      "CI": "Ivory Coast",
+      "LR": "Liberia",
+      "SL": "Sierra Leone",
+      "FR": "France",
+      "CN": "China",
+      "AE": "United Arab Emirates",
+      "GB": "United Kingdom",
+      "US": "United States",
+      "ZA": "South Africa"
     }
   }
 }

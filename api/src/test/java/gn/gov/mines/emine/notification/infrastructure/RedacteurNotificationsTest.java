@@ -51,7 +51,10 @@ class RedacteurNotificationsTest {
           Map.entry("autorite_fr", "Directeur national"),
           Map.entry("autorite_en", "National Director"),
           Map.entry("objet", "FRAIS_DOSSIER"),
-          Map.entry("sigle", "AECPS-PERM"));
+          Map.entry("sigle", "AECPS-PERM"),
+          Map.entry(
+              "raison_sociale",
+              "Société minière fictive de la Haute-Guinée et des régions voisines SARL"));
 
   static Set<String> modeles() {
     Set<String> modeles = new TreeSet<>();
@@ -84,6 +87,24 @@ class RedacteurNotificationsTest {
         .isEqualTo(cles("messages/notifications.properties"));
   }
 
+  /**
+   * Aucun caractère de contrôle perdu dans les modèles (US-02.12 : un caractère de contrôle à la
+   * place de « : »).
+   */
+  @Test
+  void lesModelesNeContiennentAucunCaractereDeControle() throws IOException {
+    for (String fichier :
+        List.of("messages/notifications.properties", "messages/notifications_en.properties")) {
+      try (var flux =
+          RedacteurNotificationsTest.class.getClassLoader().getResourceAsStream(fichier)) {
+        String texte = new String(flux.readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(texte.chars().filter(c -> c < 32 && c != 10 && c != 13 && c != 9))
+            .as(fichier)
+            .isEmpty();
+      }
+    }
+  }
+
   private static Set<String> cles(String fichier) throws IOException {
     Properties p = new Properties();
     try (Reader r =
@@ -93,6 +114,37 @@ class RedacteurNotificationsTest {
       p.load(r);
     }
     return new TreeSet<>(p.stringPropertyNames());
+  }
+
+  /**
+   * US-02.12 : pour un titre attribué par décret présidentiel, le demandeur ne lit jamais « signé »
+   * ni « signature » : le décret fait la décision, la notice est scellée par la plateforme.
+   */
+  @ParameterizedTest
+  @MethodSource("modelesDuDecret")
+  void unTitreParDecretNeParleJamaisDeSignatureAuDemandeur(String modele, String langue) {
+    Map<String, Object> contenu = new HashMap<>();
+    contenu.put("titre_decret", true);
+    contenu.put("document_fr", "Permis d'exploitation industrielle");
+    contenu.put("document_en", "Industrial mining licence");
+    contenu.put("montant_gnf", 5_000_000);
+    contenu.put("document_numero", "PEI-2026-0001");
+    contenu.put("autorite", "Président de la République (décret n° D/2026/002 du 03/12/2026)");
+    contenu.put("motif", "Titre abrogé par décret pour manquement aux obligations.");
+    Message m = redacteur.rediger(notification(modele, langue, contenu));
+    String tout = (m.sujet() + " " + m.texte() + " " + m.sms()).toLowerCase(java.util.Locale.ROOT);
+    assertThat(tout).doesNotContain("sign").containsAnyOf("décret", "decree");
+  }
+
+  static List<org.junit.jupiter.params.provider.Arguments> modelesDuDecret() {
+    List<org.junit.jupiter.params.provider.Arguments> cas = new java.util.ArrayList<>();
+    for (String modele :
+        List.of("DECISION_DROITS", "DECISION_FAVORABLE", "DOCUMENT_DELIVRE", "DOCUMENT_REVOQUE")) {
+      for (String langue : List.of("fr", "en")) {
+        cas.add(org.junit.jupiter.params.provider.Arguments.of(modele, langue));
+      }
+    }
+    return cas;
   }
 
   @Test
@@ -303,6 +355,39 @@ class RedacteurNotificationsTest {
         .isEqualTo("PR · Permanent quarry operating authorisation");
     contenu.remove("sigle");
     assertThat(RedacteurNotifications.dossier(contenu, "fr", "Aïssatou Diallo")).isNull();
+  }
+
+  /**
+   * US-01.10 : le courriel d'une organisation ouvre l'écran du contenu, jamais une autre origine.
+   */
+  @Test
+  void leLienDUneNotificationDOrganisationEstLeCheminDuContenu() {
+    assertThat(lienOrganisation("/organisation")).isEqualTo("http://localhost:3001/organisation");
+    assertThat(lienOrganisation("/organisations/7"))
+        .isEqualTo("http://localhost:3001/organisations/7");
+    assertThat(lienOrganisation("//pirate.test")).isNull();
+    assertThat(lienOrganisation("https://pirate.test")).isNull();
+  }
+
+  private String lienOrganisation(String chemin) {
+    Map<String, Object> contenu = new HashMap<>();
+    contenu.put("raison_sociale", "Horizon Invest SARL");
+    contenu.put("chemin", chemin);
+    return redacteur
+        .rediger(
+            new NotificationAEnvoyer(
+                1L,
+                "email",
+                "ORGANISATION_VERIFIEE",
+                contenu,
+                1,
+                "a.diallo@exemple.test",
+                null,
+                "fr",
+                "Aïssatou",
+                null,
+                null))
+        .lienSuivi();
   }
 
   private Message redigerApplication(String modele, String langue, Map<String, Object> contenu) {

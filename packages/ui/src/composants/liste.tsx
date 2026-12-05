@@ -211,7 +211,9 @@ export function TableauDonnees<T>({
                 <td
                   key={c.cle}
                   className={cn(
-                    "flex gap-3 py-1",
+                    // `flex-wrap` : dans une carte étroite (320 px), la valeur passe sous son
+                    // intitulé au lieu de dépasser (référence insécable coupée).
+                    "flex flex-wrap gap-x-3 gap-y-0.5 py-1",
                     a.cellule,
                     c.alignement === "droite" && a.droite,
                     i === 0 && "font-semibold",
@@ -223,7 +225,9 @@ export function TableauDonnees<T>({
                   >
                     {c.entete}
                   </span>
-                  <span className={cn("min-w-0", c.interactive && classesAuDessusDuLien)}>
+                  <span
+                    className={cn("min-w-0 grow basis-36", c.interactive && classesAuDessusDuLien)}
+                  >
                     {celluleTableau(c, ligne, i === 0, lienLigne, Lien)}
                   </span>
                 </td>
@@ -280,6 +284,8 @@ export function FiltresPastilles({
   Lien = LienParDefaut,
   fin,
   variante = "pastilles",
+  griserSiVide = false,
+  compact = false,
 }: {
   libelle: string;
   options: OptionFiltre[];
@@ -291,6 +297,10 @@ export function FiltresPastilles({
    * à 375 px (lot 6-ter) ; « pastilles » : filtres d'une liste, qui passent à la ligne.
    */
   variante?: "pastilles" | "onglets";
+  /** Une pastille sans résultat (nombre 0) et non choisie est grisée et ne mène nulle part. */
+  griserSiVide?: boolean;
+  /** Pastilles plus basses à l'ordinateur (44 px conservés au tactile) : listes denses. */
+  compact?: boolean;
 }) {
   if (variante === "onglets") {
     return (
@@ -317,18 +327,9 @@ export function FiltresPastilles({
   return (
     <nav aria-label={libelle}>
       <ul className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <li key={o.valeur}>
-            <Lien
-              href={o.href}
-              aria-current={o.actif ? "true" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold",
-                o.actif
-                  ? "border-navy bg-navy text-white"
-                  : "border-bordure bg-white text-texte hover:border-royal",
-              )}
-            >
+        {options.map((o) => {
+          const contenu = (
+            <>
               {o.libelle}
               {o.nombre !== undefined ? (
                 <span
@@ -340,9 +341,44 @@ export function FiltresPastilles({
                   {o.nombre}
                 </span>
               ) : null}
-            </Lien>
-          </li>
-        ))}
+            </>
+          );
+          const forme = cn(
+            "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold",
+            compact && "md:min-h-8 md:px-3",
+          );
+          if (griserSiVide && o.nombre === 0 && !o.actif) {
+            return (
+              <li key={o.valeur}>
+                <span
+                  aria-disabled="true"
+                  className={cn(
+                    forme,
+                    "cursor-not-allowed border-bordure bg-fond text-texte-doux/70",
+                  )}
+                >
+                  {contenu}
+                </span>
+              </li>
+            );
+          }
+          return (
+            <li key={o.valeur}>
+              <Lien
+                href={o.href}
+                aria-current={o.actif ? "true" : undefined}
+                className={cn(
+                  forme,
+                  o.actif
+                    ? "border-navy bg-navy text-white"
+                    : "border-bordure bg-white text-texte hover:border-royal",
+                )}
+              >
+                {contenu}
+              </Lien>
+            </li>
+          );
+        })}
         {fin ? <li className="relative">{fin}</li> : null}
       </ul>
     </nav>

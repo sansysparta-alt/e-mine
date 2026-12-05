@@ -62,7 +62,7 @@ class UtilisateurRepository {
                     r.get(PROFIL.CODE),
                     r.get(PROFIL.LIBELLE),
                     r.get(PROFIL.EST_INTERNE),
-                    permissions(r.get(UTILISATEUR.PROFIL_ID))));
+                    permissions(r.get(UTILISATEUR.PROFIL_ID), r.get(UTILISATEUR.ID))));
   }
 
   /**
@@ -142,8 +142,11 @@ class UtilisateurRepository {
         == 1;
   }
 
-  /** Droits du profil (matrice {@code profil_permission}) ; un code inconnu de l'API est ignoré. */
-  private Set<Permission> permissions(short profilId) {
+  /**
+   * Droits du profil (matrice {@code profil_permission}) et droits attribués à l'agent ; un code
+   * inconnu de l'API est ignoré.
+   */
+  private Set<Permission> permissions(short profilId, long utilisateurId) {
     Set<Permission> permissions = EnumSet.noneOf(Permission.class);
     dsl.select(PERMISSION.CODE)
         .from(PROFIL_PERMISSION)
@@ -157,6 +160,18 @@ class UtilisateurRepository {
                     .filter(p -> p.name().equals(code))
                     .findFirst()
                     .ifPresent(permissions::add));
+    // Droits attribués à cet agent (V60) : fonction du propriétaire, sans contexte de session.
+    String[] attribues =
+        dsl.fetchValue("select fn_droits_attribues({0})", DSL.val(utilisateurId))
+                instanceof String[] codes
+            ? codes
+            : new String[0];
+    for (String code : attribues) {
+      Arrays.stream(Permission.values())
+          .filter(p -> p.name().equals(code))
+          .findFirst()
+          .ifPresent(permissions::add);
+    }
     return permissions;
   }
 }

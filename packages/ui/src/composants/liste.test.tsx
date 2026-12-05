@@ -57,3 +57,40 @@ describe("FiltresPastilles « onglets » (lot 6-ter)", () => {
     );
   });
 });
+
+describe("TableauDonnees en carte étroite (320 px)", () => {
+  it("laisse la valeur passer sous son intitulé au lieu de couper une référence insécable", () => {
+    render(
+      <TableauDonnees
+        legende="Paiements"
+        lignes={lignes}
+        cleLigne={(l) => l.id}
+        colonnes={[{ cle: "numero", entete: "Référence", rendu: (l) => l.numero }]}
+      />,
+    );
+    const cellule = screen.getAllByRole("cell")[0]!;
+    expect(cellule).toHaveClass("flex-wrap");
+    const valeur = screen.getAllByText("RMB-2026-000001")[0]!.closest("span.min-w-0");
+    expect(valeur).toHaveClass("grow", "basis-36");
+  });
+});
+
+describe("FiltresPastilles : pastille sans résultat grisée (catalogue public)", () => {
+  const options = [
+    { valeur: "", libelle: "Tous", href: "/c", actif: true, nombre: 4 },
+    { valeur: "a", libelle: "Ministre", href: "/c?s=a", actif: false, nombre: 4 },
+    { valeur: "b", libelle: "Président", href: "/c?s=b", actif: false, nombre: 0 },
+  ];
+
+  it("grise et désactive une pastille à zéro résultat, sans lien", () => {
+    render(<FiltresPastilles libelle="Signataire" options={options} griserSiVide />);
+    expect(screen.queryByRole("link", { name: /Président/ })).toBeNull();
+    expect(screen.getByText("Président").closest("[aria-disabled='true']")).not.toBeNull();
+    expect(screen.getByRole("link", { name: /Ministre/ })).toBeInTheDocument();
+  });
+
+  it("garde le comportement habituel sans l'option (autres listes)", () => {
+    render(<FiltresPastilles libelle="Signataire" options={options} />);
+    expect(screen.getByRole("link", { name: /Président/ })).toBeInTheDocument();
+  });
+});

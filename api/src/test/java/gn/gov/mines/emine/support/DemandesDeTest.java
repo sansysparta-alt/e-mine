@@ -330,6 +330,63 @@ public final class DemandesDeTest {
       ps.setLong(2, demande);
       ps.executeUpdate();
     }
+    decretEnregistre(demande);
+  }
+
+  /**
+   * US-02.12 : pour un titre attribué par décret présidentiel transmis par le Secrétaire général,
+   * délibération adoptée du Conseil des ministres et décret enregistrés par le premier agent du
+   * profil qui porte le signataire (copies internes fictives). Sans effet pour un autre document.
+   */
+  public static void decretEnregistre(long demande) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement requis =
+            c.prepareStatement(
+                "SELECT fn_decret_requis(d.id) AND COALESCE(fn_attend_decision(d.id), false)"
+                    + " AND fn_avis_instances_manquants(d.id) = 0"
+                    + " AND (NOT fn_visa_requis(d.id) OR fn_dernier_visa(d.id) = 'transmise'),"
+                    + " (SELECT u.id FROM utilisateur u WHERE u.profil_id = d.signataire_profil_id"
+                    + " ORDER BY u.id LIMIT 1) FROM demande d WHERE d.id = ?");
+        PreparedStatement copie =
+            c.prepareStatement(
+                "INSERT INTO piece_jointe (demande_id, type_piece, nom_fichier, mime_type,"
+                    + " taille_octets, empreinte_sha256, stockage_cle, depose_par, interne)"
+                    + " VALUES (?, 'COPIE_AVIS_INSTANCE', 'acte.pdf', 'application/pdf', 1000,"
+                    + " repeat('c', 64), 'tests/' || gen_random_uuid(), ?, true) RETURNING id");
+        PreparedStatement acte =
+            c.prepareStatement(
+                "INSERT INTO acte_presidentiel (demande_id, nature, adopte, numero, date_acte,"
+                    + " motif, piece_jointe_id, enregistre_par) VALUES (?, ?, ?, ?,"
+                    + " fn_aujourdhui_conakry(), ?, ?, ?)")) {
+      requis.setLong(1, demande);
+      ResultSet rs = requis.executeQuery();
+      if (!rs.next() || !rs.getBoolean(1)) {
+        return;
+      }
+      long agent = rs.getLong(2);
+      String[][] actes = {
+        {"conseil_ministres", "true", null, "Projet de décret adopté en Conseil des ministres."},
+        {"decret", null, "D/2026/" + demande + "/PRG/SGG", null}
+      };
+      for (String[] a : actes) {
+        copie.setLong(1, demande);
+        copie.setLong(2, agent);
+        ResultSet p = copie.executeQuery();
+        p.next();
+        acte.setLong(1, demande);
+        acte.setString(2, a[0]);
+        if (a[1] == null) {
+          acte.setNull(3, java.sql.Types.BOOLEAN);
+        } else {
+          acte.setBoolean(3, Boolean.parseBoolean(a[1]));
+        }
+        acte.setString(4, a[2]);
+        acte.setString(5, a[3]);
+        acte.setLong(6, p.getLong(1));
+        acte.setLong(7, agent);
+        acte.executeUpdate();
+      }
+    }
   }
 
   /**

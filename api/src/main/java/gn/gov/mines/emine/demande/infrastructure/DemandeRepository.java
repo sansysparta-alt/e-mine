@@ -1,5 +1,6 @@
 package gn.gov.mines.emine.demande.infrastructure;
 
+import static gn.gov.mines.emine.shared.jooq.Tables.ACTE_PRESIDENTIEL;
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_DECISION;
 import static gn.gov.mines.emine.shared.jooq.Tables.AVIS_INSTANCE;
 import static gn.gov.mines.emine.shared.jooq.Tables.COMPLEMENT;
@@ -15,6 +16,7 @@ import static gn.gov.mines.emine.shared.jooq.Tables.PREFECTURE;
 import static gn.gov.mines.emine.shared.jooq.Tables.PROFIL;
 import static gn.gov.mines.emine.shared.jooq.Tables.SERVICE_INSTRUCTEUR;
 import static gn.gov.mines.emine.shared.jooq.Tables.SUBSTANCE;
+import static gn.gov.mines.emine.shared.jooq.Tables.TITRE_SIGNATAIRE;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT_AVIS;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
@@ -278,8 +280,9 @@ public class DemandeRepository {
                           .join(PROFIL)
                           .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
                           .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))
-                          .and(DSL.cardinality(VERSION_DOCUMENT.AVIS_INSTANCES).gt(0))
                           .and(PROFIL.CODE.eq(profilCode))))
+              // Avis manquants (fiche avec instances), ou renvoi du Secrétaire général, avec ou
+              // sans instance consultée (V55).
               .and(
                   DSL.not(VISA_TRANSMIS)
                       .and(AVIS_INSTANCE_MANQUANT)
@@ -291,20 +294,37 @@ public class DemandeRepository {
               .and(DSL.not(AVIS_INSTANCE_MANQUANT))
               .and(DSL.not(VISA_TRANSMIS))
               .and(DSL.not(RENVOI_EN_COURS));
-      case A_DECIDER ->
+      // Avis des instances enregistrés et, s'il est requis, visa du SG (US-02.13) ; un titre
+      // attribué par décret passe par le Conseil des ministres et le décret (US-02.12, V55).
+      case A_DECIDER -> PRET_POUR_DECISION.and(signataire).and(DSL.not(DECRET_REQUIS));
+      case CONSEIL_MINISTRES ->
+          PRET_POUR_DECISION.and(signataire).and(DECRET_REQUIS).and(DSL.not(CONSEIL_ENREGISTRE));
+      // Mêmes règles que fn_files_demande (V56) : titre décidé avant V55 sans décret compris.
+      case DECRET ->
+          PRET_POUR_DECISION
+              .and(DECRET_REQUIS)
+              .and(CONSEIL_ENREGISTRE)
+              .or(DECRET_A_REGULARISER)
+              .and(signataire);
+      case A_SIGNER ->
+          DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire).and(DSL.not(DECRET_REQUIS));
+      case NOTICE ->
           DEMANDE
               .STATUT
-              .eq(StatutDemande.avis_rendu)
-              .or(
-                  DEMANDE
-                      .STATUT
-                      .eq(StatutDemande.recevable)
-                      .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)))
+              .eq(StatutDemande.droits_payes)
               .and(signataire)
-              // Avis des instances enregistrés et, s'il est requis, visa du SG (US-02.13).
-              .and(DSL.not(AVIS_INSTANCE_MANQUANT))
-              .and(DSL.not(VISA_REQUIS_FICHE).or(VISA_TRANSMIS));
-      case A_SIGNER -> DEMANDE.STATUT.eq(StatutDemande.droits_payes).and(signataire);
+              .and(DECRET_REQUIS)
+              .and(DECRET_ENREGISTRE);
+      // Mêmes règles que fn_paiement_droits_depasse (V57), pour le guichet unique (CPDM).
+      case PAIEMENT_DEPASSE ->
+          PAIEMENT_DROITS_DEPASSE.and(
+              DSL.exists(
+                  DSL.selectOne()
+                      .from(SERVICE_INSTRUCTEUR)
+                      .join(PROFIL)
+                      .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+                      .where(SERVICE_INSTRUCTEUR.CODE.eq(SERVICE_GUICHET_UNIQUE))
+                      .and(PROFIL.CODE.eq(profilCode))));
     };
   }
 
@@ -379,15 +399,15 @@ public class DemandeRepository {
   /**
    * Jours restants d'un état du délai ({@code delai_demande}, V43), égaux au délai moins {@code
    * fn_jours_traitement} : jours figés pendant une pause ; sinon échéance moins aujourd'hui, au
-   * plus délai − 1 (un jour de traitement au moins). {@code null} tant que le délai n'a pas
-   * commencé.
+   * plus le délai (jour de départ non compté, V57 : il reste 60 jours le jour du départ). {@code
+   * null} tant que le délai n'a pas commencé.
    */
   private static Field<Integer> restants(DelaiDemande dd, Instant maintenant) {
     Field<Integer> delai = DEMANDE.DELAI_JOURS.cast(Integer.class);
     return DSL.when(dd.JOURS_FIGES.isNotNull(), delai.minus(dd.JOURS_FIGES))
         .when(
             dd.ECHEANCE.isNotNull(),
-            DSL.least(delai.minus(1), DSL.localDateDiff(dd.ECHEANCE, aujourdhui(maintenant))));
+            DSL.least(delai, DSL.localDateDiff(dd.ECHEANCE, aujourdhui(maintenant))));
   }
 
   /**
@@ -399,6 +419,67 @@ public class DemandeRepository {
     return DSL.field(
         DSL.select(restants(dd, maintenant)).from(dd).where(dd.DEMANDE_ID.eq(DEMANDE.ID)));
   }
+
+  /** Service instructeur du guichet unique (V51) : la CPDM. */
+  static final String SERVICE_GUICHET_UNIQUE = "CPDM";
+
+  /** Date du jour à l'heure de Conakry, lue dans la base (même jour que ses fonctions). */
+  private static final Field<LocalDate> AUJOURDHUI_BASE =
+      DSL.function("fn_aujourdhui_conakry", LocalDate.class);
+
+  private static final DelaiDemande DD_DROITS = DELAI_DEMANDE.as("dd_droits");
+
+  /** Dernier jour pour payer les droits (V57), pour une demande qui les attend. */
+  static final Field<LocalDate> DROITS_ECHEANCE =
+      DSL.field(
+              DSL.select(DD_DROITS.DROITS_ECHEANCE)
+                  .from(DD_DROITS)
+                  .where(DD_DROITS.DEMANDE_ID.eq(DEMANDE.ID))
+                  .and(DEMANDE.STATUT.eq(StatutDemande.decision)))
+          .as("droits_echeance");
+
+  /** Jours ouvrables d'ici l'échéance des droits (fonction de la base, calendrier en vigueur). */
+  static final Field<Integer> DROITS_JOURS_OUVRABLES =
+      DSL.field(
+              DSL.select(
+                      DSL.function(
+                          "fn_jours_ouvrables_entre",
+                          Integer.class,
+                          AUJOURDHUI_BASE,
+                          DD_DROITS.DROITS_ECHEANCE))
+                  .from(DD_DROITS)
+                  .where(DD_DROITS.DEMANDE_ID.eq(DEMANDE.ID))
+                  .and(DD_DROITS.DROITS_ECHEANCE.isNotNull())
+                  .and(DEMANDE.STATUT.eq(StatutDemande.decision)))
+          .as("droits_jours_ouvrables");
+
+  /**
+   * Délai de paiement des droits dépassé (V57, même règle que {@code fn_paiement_droits_depasse}) :
+   * droits attendus, échéance passée, aucun paiement des droits en cours ni payé.
+   */
+  static final Condition PAIEMENT_DROITS_DEPASSE =
+      DEMANDE
+          .STATUT
+          .eq(StatutDemande.decision)
+          .and(
+              DSL.exists(
+                  DSL.selectOne()
+                      .from(DD_DROITS)
+                      .where(DD_DROITS.DEMANDE_ID.eq(DEMANDE.ID))
+                      .and(DD_DROITS.DROITS_ECHEANCE.lt(AUJOURDHUI_BASE))))
+          .and(
+              DSL.notExists(
+                  DSL.selectOne()
+                      .from(PAIEMENT)
+                      .where(PAIEMENT.DEMANDE_ID.eq(DEMANDE.ID))
+                      .and(PAIEMENT.OBJET.eq(ObjetPaiement.DROITS))
+                      .and(
+                          PAIEMENT.STATUT.in(
+                              StatutPaiement.en_attente,
+                              StatutPaiement.a_verifier,
+                              StatutPaiement.paye))));
+
+  static final String DROITS_DEPASSE_COL = "paiement_droits_depasse";
 
   private static final DelaiDemande DD_PAUSE = DELAI_DEMANDE.as("dd_pause");
 
@@ -804,10 +885,17 @@ public class DemandeRepository {
 
   /**
    * Étape du circuit en cours d'une demande qui attend la décision ({@code avis-instances}, {@code
-   * visa} ou {@code null} : V51), calculée seulement pour ces statuts.
+   * visa} ou {@code null} : V51), calculée seulement pour ces statuts ; {@code decret} pour un
+   * titre présidentiel décidé avant V55, décret à enregistrer (V56).
    */
   static final Field<String> CIRCUIT_EN_COURS_BRUT =
-      DSL.when(ATTEND_DECISION_STATUT, Routines.fnCircuitEtapeEnCours(DEMANDE.ID));
+      DSL.when(ATTEND_DECISION_STATUT, Routines.fnCircuitEtapeEnCours(DEMANDE.ID))
+          .when(
+              DEMANDE
+                  .STATUT
+                  .in(StatutDemande.decision, StatutDemande.droits_payes)
+                  .and(DSL.condition(Routines.fnDecretARegulariser(DEMANDE.ID))),
+              DSL.inline("decret"));
 
   static final Field<String> CIRCUIT_EN_COURS = CIRCUIT_EN_COURS_BRUT.as("circuit_en_cours");
 
@@ -824,6 +912,66 @@ public class DemandeRepository {
                   .STATUT
                   .eq(StatutDemande.recevable)
                   .and(DSL.cardinality(PROFILS_AVIS_REQUIS).eq(0)));
+
+  /**
+   * Titre attribué par décret présidentiel : le signataire de la fiche du dépôt est le Président de
+   * la République (même règle que {@code fn_decret_requis}, V55). Écrit en sous-requête : la
+   * fonction, appelée ligne à ligne, coûte plusieurs secondes sur un volume réel (MesuresApiTest).
+   */
+  static final Condition DECRET_REQUIS =
+      DSL.condition(
+          "exists (select 1 from {0} td left join {1} v on v.id = {2}"
+              + " join {3} ts on ts.libelle = fn_titre_officiel(coalesce(v.signe_par, td.signe_par))"
+              + " where td.id = {4} and ts.decret_presidentiel)",
+          TYPE_DOCUMENT,
+          VERSION_DOCUMENT,
+          DEMANDE.VERSION_DOCUMENT_ID,
+          TITRE_SIGNATAIRE,
+          DEMANDE.TYPE_DOCUMENT_ID);
+
+  static final Field<Boolean> DECRET_REQUIS_CHAMP = DSL.field(DECRET_REQUIS).as("decret_requis");
+
+  /** Délibération du Conseil des ministres enregistrée (V55). */
+  static final Condition CONSEIL_ENREGISTRE =
+      DSL.exists(
+          DSL.selectOne()
+              .from(ACTE_PRESIDENTIEL)
+              .where(ACTE_PRESIDENTIEL.DEMANDE_ID.eq(DEMANDE.ID))
+              .and(ACTE_PRESIDENTIEL.NATURE.eq("conseil_ministres")));
+
+  /** Décret présidentiel enregistré (V55) : la notice peut être délivrée. */
+  static final Condition DECRET_ENREGISTRE =
+      DSL.exists(
+          DSL.selectOne()
+              .from(ACTE_PRESIDENTIEL)
+              .where(ACTE_PRESIDENTIEL.DEMANDE_ID.eq(DEMANDE.ID))
+              .and(ACTE_PRESIDENTIEL.NATURE.eq("decret")));
+
+  /**
+   * Titre décidé avant V55, sans décret ni document délivré : décret à enregistrer (même règle que
+   * {@code fn_decret_a_regulariser}, V56). Écrit en sous-requêtes pour les comptages, comme {@link
+   * #AVIS_INSTANCE_MANQUANT} : la fonction coûtait environ 25 s par comptage sur 48 000 dossiers.
+   */
+  static final Condition DECRET_A_REGULARISER =
+      DEMANDE
+          .STATUT
+          .in(StatutDemande.decision, StatutDemande.droits_payes)
+          .and(DECRET_REQUIS)
+          .and(DSL.not(DECRET_ENREGISTRE))
+          .and(
+              DSL.notExists(
+                  DSL.selectOne()
+                      .from(DOCUMENT_DELIVRE)
+                      .where(DOCUMENT_DELIVRE.DEMANDE_ID.eq(DEMANDE.ID))));
+
+  /**
+   * Prête pour la décision : décision attendue, avis des instances enregistrés et, s'il est requis,
+   * dossier transmis par le Secrétaire général (même règle que {@code fn_files_demande}, V55).
+   */
+  static final Condition PRET_POUR_DECISION =
+      ATTEND_DECISION
+          .and(DSL.not(AVIS_INSTANCE_MANQUANT))
+          .and(DSL.not(VISA_REQUIS_FICHE).or(VISA_TRANSMIS));
 
   /** La fiche du dépôt demande des avis techniques (V18, {@code fn_avis_requis}). */
   static final Field<Boolean> AVIS_REQUIS =
@@ -881,6 +1029,9 @@ public class DemandeRepository {
   /** Colonne calculée : la demande est « à traiter » par le profil connecté. */
   static final String A_TRAITER_PAR_MOI = "a_traiter_par_moi";
 
+  /** L'avis technique du profil connecté est attendu (« Avis à rendre », US-05.3). */
+  static final String AVIS_A_RENDRE_PAR_MOI = "avis_a_rendre_par_moi";
+
   /** Colonne calculée : la demande est en retard sur le délai du catalogue, à ce jour. */
   static final String EN_RETARD = "en_retard";
 
@@ -896,6 +1047,13 @@ public class DemandeRepository {
     Field<Boolean> aTraiterParMoi =
         DSL.field(moi == null ? DSL.falseCondition() : conditionATraiter(moi))
             .as(A_TRAITER_PAR_MOI);
+    // Distingue l'avis technique à rendre de l'avis des instances que le guichet enregistre.
+    Field<Boolean> avisARendreParMoi =
+        DSL.field(
+                moi == null || !moi.groupes().contains(GroupeATraiter.AVIS_A_RENDRE)
+                    ? DSL.falseCondition()
+                    : condition(GroupeATraiter.AVIS_A_RENDRE, moi.profilCode()))
+            .as(AVIS_A_RENDRE_PAR_MOI);
     Instant maintenant = Instant.now();
     Field<Boolean> enRetard = DSL.field(conditionEnRetard(maintenant)).as(EN_RETARD);
     Field<Integer> joursRestants =
@@ -938,6 +1096,7 @@ public class DemandeRepository {
             ETAPE_DEPUIS,
             PASSAGES,
             aTraiterParMoi,
+            avisARendreParMoi,
             enRetard,
             joursRestants,
             proche,
@@ -947,8 +1106,12 @@ public class DemandeRepository {
             AVIS_REQUIS,
             INSTANCES_REQUISES,
             VISA_REQUIS,
+            DECRET_REQUIS_CHAMP,
             CIRCUIT_EN_COURS,
-            AVIS_CONFORME_DEFAVORABLE)
+            AVIS_CONFORME_DEFAVORABLE,
+            DROITS_ECHEANCE,
+            DROITS_JOURS_OUVRABLES,
+            DSL.field(PAIEMENT_DROITS_DEPASSE).as(DROITS_DEPASSE_COL))
         .from(DEMANDE)
         .join(TYPE_DOCUMENT)
         .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
@@ -1001,7 +1164,19 @@ public class DemandeRepository {
         Boolean.TRUE.equals(r.get(DOCUMENT_REVOQUE)),
         circuit(r),
         Boolean.TRUE.equals(r.get(AVIS_CONFORME_DEFAVORABLE)),
+        Boolean.TRUE.equals(r.get(AVIS_A_RENDRE_PAR_MOI, Boolean.class)),
+        delaiDroits(r),
         null);
+  }
+
+  /** Délai de paiement des droits lu avec la demande (V57), {@code null} sans délai. */
+  static DemandeDetail.DelaiDroits delaiDroits(Record r) {
+    LocalDate echeance = r.get(DROITS_ECHEANCE);
+    Integer jours = r.get(DROITS_JOURS_OUVRABLES);
+    return echeance == null || jours == null
+        ? null
+        : new DemandeDetail.DelaiDroits(
+            echeance, jours, Boolean.TRUE.equals(r.get(DROITS_DEPASSE_COL, Boolean.class)));
   }
 
   /** Circuit du décret lu avec la demande (dates : seulement dans la frise de suivi). */
@@ -1011,6 +1186,8 @@ public class DemandeRepository {
         Boolean.TRUE.equals(r.get(VISA_REQUIS)),
         r.get(CIRCUIT_EN_COURS),
         null,
+        null,
+        Boolean.TRUE.equals(r.get(DECRET_REQUIS_CHAMP)),
         null);
   }
 
@@ -1022,6 +1199,36 @@ public class DemandeRepository {
             .join(PROFIL)
             .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
             .where(PROFIL.CODE.eq(profilCode)));
+  }
+
+  /**
+   * Le profil est celui du guichet unique (service instructeur CPDM, V51) : il enregistre les
+   * dépôts au nom du Secrétariat central et décide du rejet des dossiers dont les droits ne sont
+   * pas payés dans le délai (V57, L7-Q10, L7-SC).
+   */
+  public boolean estProfilGuichetUnique(String profilCode) {
+    return dsl.fetchExists(
+        DSL.selectOne()
+            .from(SERVICE_INSTRUCTEUR)
+            .join(PROFIL)
+            .on(PROFIL.ID.eq(SERVICE_INSTRUCTEUR.PROFIL_ID))
+            .where(PROFIL.CODE.eq(profilCode))
+            .and(SERVICE_INSTRUCTEUR.CODE.eq(SERVICE_GUICHET_UNIQUE)));
+  }
+
+  /**
+   * Le profil porte un signataire dont les titres sont attribués par décret présidentiel (CPDM pour
+   * le Président de la République, V55) : il enregistre le Conseil des ministres, le décret et
+   * délivre la notice.
+   */
+  public boolean portePresidentiel(String profilCode) {
+    return dsl.fetchExists(
+        DSL.selectOne()
+            .from(TITRE_SIGNATAIRE)
+            .join(PROFIL)
+            .on(PROFIL.ID.eq(TITRE_SIGNATAIRE.PROFIL_ID))
+            .where(PROFIL.CODE.eq(profilCode))
+            .and(TITRE_SIGNATAIRE.DECRET_PRESIDENTIEL.isTrue()));
   }
 
   private static int passages(Record r) {

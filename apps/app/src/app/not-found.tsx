@@ -17,7 +17,7 @@ export default async function IntrouvableRacine() {
         <NavigationApplication
           compte={moi.id}
           utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}
-          profil={{ permissions: moi.permissions, interne: moi.interne }}
+          profil={{ permissions: moi.permissions, interne: moi.interne, code: moi.profil.code }}
         >
           <PageIntrouvable />
         </NavigationApplication>
