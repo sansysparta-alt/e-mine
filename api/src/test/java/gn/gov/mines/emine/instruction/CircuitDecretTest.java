@@ -10,6 +10,8 @@ import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.emptyOrNullString;
+import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -123,6 +125,9 @@ class CircuitDecretTest extends TestIntegration {
         .andExpect(jsonPath("$.etapeCircuit").value("avis-instances"))
         // Sigle officiel de la fiche du dépôt, affiché à la place du code (L7-Q4).
         .andExpect(jsonPath("$.sigle").value("PR"))
+        // Libellé de la fiche du dépôt : sert aux listes quand la fiche a été retirée du catalogue.
+        .andExpect(jsonPath("$.libelleDocument", not(emptyOrNullString())))
+        .andExpect(jsonPath("$.libelleDocument", not(equalTo("PR"))))
         .andExpect(jsonPath("$.aTraiterParMoi").value(true))
         // Le guichet enregistre l'avis des instances : ce n'est pas un avis technique à rendre.
         .andExpect(jsonPath("$.avisARendreParMoi").value(false))

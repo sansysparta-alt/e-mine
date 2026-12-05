@@ -51,6 +51,8 @@ function demande(partiel: Partial<DemandeDto>): DemandeDto {
     parDecret: false,
     avisARendreParMoi: false,
     sigle: "PEX",
+    libelleDocument: "Permis d'exploitation",
+    libelleDocumentEn: null,
     avancement: null,
     ...partiel,
   };

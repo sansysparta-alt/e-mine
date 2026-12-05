@@ -30,7 +30,10 @@ export async function GET(requete: Request) {
       id: d.id,
       numero: d.numero,
       document: libelleDocument(
-        documents.find((doc) => doc.code === d.typeDocumentCode),
+        documents.find((doc) => doc.code === d.typeDocumentCode) ?? {
+          libelleFr: d.libelleDocument,
+          libelleEn: d.libelleDocumentEn,
+        },
         langue,
         d.typeDocumentCode,
       ),

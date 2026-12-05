@@ -70,6 +70,8 @@ function dossier(id: number, statut: string, fraisPayes = true): DemandeDto {
     parDecret: false,
     avisARendreParMoi: false,
     sigle: "PEX",
+    libelleDocument: "Permis d'exploitation",
+    libelleDocumentEn: null,
     avancement: null,
     delaiDroits: null,
   };

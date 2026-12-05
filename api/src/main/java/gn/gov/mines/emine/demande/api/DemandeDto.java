@@ -37,6 +37,9 @@ record DemandeDto(
     String typeDocumentCode,
     @Schema(description = "Sigle officiel du document (PR, PESI…), affiché à la place du code")
         String sigle,
+    @Schema(description = "Libellé du document dans la fiche du dépôt (français)")
+        String libelleDocument,
+    @Schema(nullable = true, description = "Le même en anglais") String libelleDocumentEn,
     Demandeur demandeur,
     @Schema(nullable = true) Short prefectureId,
     @Schema(nullable = true) String prefectureNom,
@@ -120,6 +123,8 @@ record DemandeDto(
         d.statut(),
         d.typeDocumentCode(),
         d.sigle(),
+        d.libelleDocument(),
+        d.libelleDocumentEn(),
         new Demandeur(
             d.demandeur().prenom(),
             d.demandeur().nom(),

@@ -1,7 +1,8 @@
 import type { DemandeDto } from "@emine/api-client";
 import { classesReference, cn, type ComposantLien, TableauDonnees, TexteSurligne } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { libelleDocumentDeLaDemande } from "../referentiels";
 import { DateAttente } from "../demande/date-attente";
 import { cleAttente } from "../demande/statut";
 import { StatutDemande } from "../demande/statut-demande";
@@ -40,6 +41,7 @@ export function TableauTravail({
   maintenant,
   recherche = "",
 }: TableauTravailProps) {
+  const langue = useLocale();
   const t = useTranslations("travail");
   const tCommun = useTranslations("commun");
   const surligne = (texte: string) => <TexteSurligne texte={texte} recherche={recherche} />;
@@ -67,7 +69,7 @@ export function TableauTravail({
         {
           cle: "document",
           entete: t("colonnes.document"),
-          rendu: (d) => surligne(libelles[d.typeDocumentCode] ?? d.sigle),
+          rendu: (d) => surligne(libelleDocumentDeLaDemande(d, libelles, langue)),
         },
         {
           cle: "demandeur",

@@ -824,6 +824,26 @@ public class DemandeRepository {
               TYPE_DOCUMENT.CODE)
           .as("sigle_document");
 
+  /** Libellé français du document : fiche du dépôt, à défaut fiche en vigueur. */
+  static final Field<String> LIBELLE_DOCUMENT =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(VERSION_DOCUMENT.LIBELLE_FR)
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              TYPE_DOCUMENT.LIBELLE_FR)
+          .as("libelle_document");
+
+  /** Libellé anglais du document (facultatif) : fiche du dépôt, à défaut fiche en vigueur. */
+  static final Field<String> LIBELLE_DOCUMENT_EN =
+      DSL.coalesce(
+              DSL.field(
+                  DSL.select(VERSION_DOCUMENT.LIBELLE_EN)
+                      .from(VERSION_DOCUMENT)
+                      .where(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))),
+              TYPE_DOCUMENT.LIBELLE_EN)
+          .as("libelle_document_en");
+
   /** La fiche du dépôt demande l'avis d'au moins une instance consultée (V50). */
   static final Field<Boolean> INSTANCES_REQUISES =
       DSL.coalesce(
@@ -1081,6 +1101,8 @@ public class DemandeRepository {
             DEMANDE.MOTIF_REJET,
             TYPE_DOCUMENT.CODE,
             SIGLE,
+            LIBELLE_DOCUMENT,
+            LIBELLE_DOCUMENT_EN,
             UTILISATEUR.ID,
             UTILISATEUR.PRENOM,
             UTILISATEUR.NOM,
@@ -1132,6 +1154,8 @@ public class DemandeRepository {
         r.get(DEMANDE.STATUT).getLiteral(),
         r.get(TYPE_DOCUMENT.CODE),
         r.get(SIGLE),
+        r.get(LIBELLE_DOCUMENT),
+        r.get(LIBELLE_DOCUMENT_EN),
         new DemandeDetail.Demandeur(
             r.get(UTILISATEUR.ID),
             r.get(UTILISATEUR.PRENOM),

@@ -5143,6 +5143,14 @@
             "type" : "string",
             "description" : "Sigle officiel du document (PR, PESI…), affiché à la place du code"
           },
+          "libelleDocument" : {
+            "type" : "string",
+            "description" : "Libellé du document dans la fiche du dépôt (français)"
+          },
+          "libelleDocumentEn" : {
+            "type" : [ "string", "null" ],
+            "description" : "Le même en anglais"
+          },
           "demandeur" : {
             "$ref" : "#/components/schemas/Demandeur"
           },
@@ -5249,7 +5257,7 @@
             } ]
           }
         },
-        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiDroits", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
+        "required" : [ "aTraiterParMoi", "avancement", "avisARendreParMoi", "avisConformeDefavorable", "bloque", "creeLe", "delaiDemarre", "delaiDroits", "delaiSuspendu", "demandeur", "deposeLe", "documentRevoque", "enRetard", "etapeCircuit", "etapeDepuis", "fraisPayes", "id", "joursRestants", "libelleDocument", "libelleDocumentEn", "motifRejet", "motifSuspension", "numero", "paiementEnVerification", "parDecret", "passages", "prefectureId", "prefectureNom", "procheDepassement", "sigle", "statut", "substanceCode", "substanceLibelle", "superficieHa", "typeDocumentCode" ]
       },
       "Demandeur" : {
         "type" : "object",

@@ -117,7 +117,10 @@ export async function exporterDemandes(
         return [
           d.numero ?? "",
           libelleDocument(
-            documents.find((x) => x.code === d.typeDocumentCode),
+            documents.find((x) => x.code === d.typeDocumentCode) ?? {
+              libelleFr: d.libelleDocument,
+              libelleEn: d.libelleDocumentEn,
+            },
             langue,
             d.typeDocumentCode,
           ),

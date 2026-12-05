@@ -32,7 +32,8 @@ import {
   Wallet,
 } from "@emine/ui/icones";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { libelleDocumentDeLaDemande } from "./referentiels";
 import type { ReactNode } from "react";
 import { TableauDemandes } from "./demande/tableau-demandes";
 import { BoutonExportRapport } from "./liste/bouton-export-rapport";
@@ -641,6 +642,7 @@ function CeQueJeDoisFaire({
   /** Brouillons non déposés (vue « brouillons » de l'API) : à terminer, jamais « Rien à faire ». */
   brouillons?: number;
 }) {
+  const langue = useLocale();
   const t = useTranslations("tableauDeBord.aFaire");
   const tRejet = useTranslations("paiementRejete");
   if (aFaire.length === 0 && brouillons > 0) {
@@ -680,7 +682,7 @@ function CeQueJeDoisFaire({
                 className={cn("block font-semibold text-navy", classesLienEtire)}
               >
                 <span className="whitespace-nowrap tabular-nums">{demande.numero}</span> ·{" "}
-                {libelles[demande.typeDocumentCode] ?? demande.sigle}
+                {libelleDocumentDeLaDemande(demande, libelles, langue)}
               </Link>
               <span className="block text-sm text-texte-doux">
                 {complementDe && montantGnf != null
