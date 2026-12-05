@@ -48,7 +48,7 @@ Les images sont dans `tests/e2e/captures/<PROFIL>/<nom>-bureau.png` et `<nom>-mo
 - État vide utile (il dit quoi faire) ; aucune erreur brute de l'API, aucun écran blanc, aucune clé de traduction affichée (`statuts.xxx`, `MISSING_MESSAGE`).
 
 **Identité et formulaires**
-- En-tête officiel sur une ligne et bande aux couleurs nationales (I1) ; page active au style commun (N1).
+- Site et connexion : en-tête officiel sur une ligne et bande aux couleurs nationales ; application : petit drapeau (`DrapeauGuinee`) à droite de « Mines et géologie » et jamais de bande (I1) ; page active au style commun (N1).
 - Astérisque collé au libellé, aide courte avec exemple, erreur sous le champ (F1 à F3) ; lien secondaire sous le bouton principal, sans guillemets (B2).
 - Nouvel utilisateur : bienvenue et premières étapes, état vide avec action (S2, S3).
 

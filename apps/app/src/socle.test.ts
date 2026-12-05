@@ -66,6 +66,13 @@ describe("socle : contrôles du code source", () => {
     expect(manquants).toEqual([]);
   });
 
+  it("aucun écran ne remet la bande nationale pleine largeur : le gabarit porte le drapeau (I1)", () => {
+    const fautifs = SOURCES.filter(({ texte }) => /BandeNationale|bg-guinee-/.test(texte)).map(
+      ({ chemin }) => relatif(chemin),
+    );
+    expect(fautifs).toEqual([]);
+  });
+
   it("un module serveur n'appelle aucune fonction exportée par un module client", () => {
     const resoudre = (depuis: string, source: string): string | null => {
       const base = source.startsWith("@/")

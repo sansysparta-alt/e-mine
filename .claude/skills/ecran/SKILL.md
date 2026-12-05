@@ -42,7 +42,7 @@ _Déplacée de `CLAUDE.md` le 02/12/2026 (elle n'est plus chargée à chaque ses
 Une seule charte pour **tout écran, existant ou nouveau** : site public, pages de connexion (Keycloak), application, e-mails et PDF. Niveau visé : celui des grandes plateformes (GOV.UK, Stripe, GitHub, Linear). Chaque règle a un code, repris dans le **tableau de relecture** livré avant chaque recette (§ 6). Les règles de recette R1 à R11 et les exigences d'ergonomie E1 à E10 du porteur y sont reprises (entre parenthèses). Composants et noms de code : § 1 et 2 ci-dessus.
 
 **Identité (I)**
-- **I1 En-tête** : « République de Guinée · Travail – Justice – Solidarité · Ministère des Mines et de la Géologie » sur une ligne (repli propre à 375 px), puis la **bande aux couleurs nationales** (rouge, jaune, vert), sur le site (filet fin sous le bandeau officiel) et la connexion ; **pas dans l'application**, où un petit drapeau décoratif suit le sous-titre du menu latéral. Aucun logo officiel (règle 3).
+- **I1 En-tête** : couleurs nationales (rouge, jaune, vert) sous deux formes. **Site public et connexion** : « République de Guinée · Travail – Justice – Solidarité · Ministère des Mines et de la Géologie » sur une ligne (repli propre à 375 px), puis la **bande aux couleurs nationales** (`BandeNationale`, filet fin sous le bandeau officiel), identique sur les deux. **Application de gestion** : **jamais de bande** ; un **petit drapeau de la Guinée** décoratif (`DrapeauGuinee`) à droite du sous-titre « Mines et géologie » du menu latéral et du menu mobile, posé par `GabaritApplication` (décision du porteur du 02/12/2026, forme du drapeau retenue le 05/12/2026 à la place de la marque tricolore). Tout est décoratif (`aria-hidden`). **E-mails et PDF** : inchangés (le rapport PDF garde sa bande, `api/src/main/resources/gabarits/rapport.html`). Aucun logo officiel (règle 3).
 - **I2 Pied de page** commun au site : liens utiles (Catalogue, Vérifier un document, Aide), contact de l'assistance, choix de langue, mentions légales, conditions d'utilisation, confidentialité, mention « démonstration », bande aux couleurs nationales.
 - **I3 Langue** : choix toujours à la même place (site : à côté de « Accéder à mon espace » et au pied ; connexion : en haut ; application : menu de l'utilisateur) ; nom de chaque langue dans sa langue (E8).
 - **I4 Titre d'onglet** propre à chaque page : « <Page> · e-mine ».
@@ -122,7 +122,7 @@ Avant d'envoyer une recette au porteur, **relire soi-même chaque écran créé 
 
 | Règle | Respectée | Écrans | Remarque |
 |---|---|---|---|
-| I1 En-tête | oui | site (toutes pages), connexion, application | |
+| I1 En-tête | oui | site et connexion (bande), application (marque) | |
 | F1 Astérisque collé | non → corrigé (#PR) | inscription | |
 
 - Une ligne par règle de la charte qui concerne les écrans touchés ; « non » seulement avec la correction faite ou la raison (et la story qui la reprend).
