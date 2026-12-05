@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "api:client": "turbo run generate --filter=@emine/api-client",
-    "infra:up": "docker compose up -d --wait",
+    "infra:up": "pnpm infra:keycloak:spi && docker compose up -d --wait",
     "infra:down": "docker compose stop",
     "infra:ps": "docker compose ps",
     "infra:logs": "docker compose logs -f --tail=100",
@@ -31,7 +31,8 @@
     "e2e:fumee": "pnpm --filter @emine/e2e e2e --project=fumee --no-deps",
     "recette:captures": "pnpm --filter @emine/e2e captures",
     "signature:certificat": "node scripts/certificat-signature.mjs",
-    "infra:keycloak:reset": "docker compose up -d --wait --force-recreate keycloak",
+    "infra:keycloak:spi": "node scripts/mvnw.mjs -q -B -ntp -pl infra/keycloak/spi-code-email package -DskipTests",
+    "infra:keycloak:reset": "pnpm infra:keycloak:spi && docker compose up -d --wait --force-recreate keycloak",
     "db:seed": "node scripts/db-seed.mjs",
     "db:demo": "node scripts/db-seed.mjs demo"
   },

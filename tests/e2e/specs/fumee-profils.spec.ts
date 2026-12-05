@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type Browser, expect, type Page, test } from "@playwright/test";
+import { saisirCodeSiDemande } from "./outils/code-email";
 
 /**
  * Test de fumée par profil (leçons de recette L-03, L-05, L-06 : `docs/09-lecons-recette.md`).
@@ -48,7 +49,10 @@ async function connecter(browser: Browser, email: string): Promise<Page> {
   await page.goto("/");
   await page.locator("#username").fill(email);
   await page.locator("#password").fill(MOT_DE_PASSE);
+  const depuis = new Date();
   await page.locator("#kc-login").click();
+  // Profil interne : code reçu par e-mail si la double authentification est en service (US-01.8).
+  await saisirCodeSiDemande(page, email, depuis);
   await expect(page).toHaveURL(/\/tableau-de-bord/);
   return page;
 }

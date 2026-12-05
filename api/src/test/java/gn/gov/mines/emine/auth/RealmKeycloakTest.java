@@ -253,6 +253,65 @@ class RealmKeycloakTest extends TestIntegration {
     }
   }
 
+  @Test
+  void lAttributInterneDesProfilsSuitLaBase() {
+    // US-01.8 : la double authentification ne vise que les profils internes ; Keycloak le lit sur
+    // l'attribut emine.interne de chaque rôle, qui doit dire la même chose que profil.est_interne.
+    List<java.util.Map<String, Object>> profils =
+        jdbc.queryForList("SELECT code, est_interne FROM profil");
+    assertThat(profils).hasSize(17);
+    for (java.util.Map<String, Object> p : profils) {
+      JsonNode role = role((String) p.get("code"));
+      assertThat(attribut(role, "emine.interne"))
+          .as("emine.interne du profil %s", p.get("code"))
+          .isEqualTo(String.valueOf(p.get("est_interne")));
+    }
+  }
+
+  @Test
+  void laDoubleAuthentificationViseLaCpdmEtLesSignatairesJamaisLesUsagers() {
+    // US-01.8 : activée d'abord pour le guichet unique (CPDM) et pour les profils signataires,
+    // déduits du catalogue (D4 : titres de signataire en vigueur) et des droits SIGNER et VISER
+    // (parapheur), jamais d'une liste de personnes.
+    Set<String> attendus =
+        new java.util.TreeSet<>(
+            jdbc.queryForList(
+                "SELECT p.code FROM profil p JOIN titre_signataire t ON t.profil_id = p.id"
+                    + " WHERE NOT t.retire AND p.est_interne"
+                    + " UNION SELECT p.code FROM profil p"
+                    + " JOIN profil_permission pp ON pp.profil_id = p.id"
+                    + " JOIN permission pm ON pm.id = pp.permission_id"
+                    + " WHERE pm.code IN ('SIGNER', 'VISER') AND p.est_interne"
+                    + " UNION SELECT 'GUICHET'",
+                String.class));
+    assertThat(attendus).contains("GUICHET", "DIRECTEUR", "MINISTRE");
+
+    Set<String> actives = new java.util.TreeSet<>();
+    for (String code : jdbc.queryForList("SELECT code FROM profil", String.class)) {
+      if ("true".equals(attribut(role(code), "emine.double-auth"))) {
+        actives.add(code);
+      }
+    }
+    assertThat(actives).containsAll(attendus);
+    List<String> usagers =
+        jdbc.queryForList("SELECT code FROM profil WHERE NOT est_interne", String.class);
+    assertThat(actives).doesNotContainAnyElementsOf(usagers);
+  }
+
+  private JsonNode role(String nom) {
+    for (JsonNode r : realm.path("roles").path("realm")) {
+      if (nom.equals(r.path("name").asString())) {
+        return r;
+      }
+    }
+    throw new AssertionError("rôle absent : " + nom);
+  }
+
+  private static String attribut(JsonNode role, String nom) {
+    JsonNode valeurs = role.path("attributes").path(nom);
+    return valeurs.isArray() && !valeurs.isEmpty() ? valeurs.get(0).asString() : null;
+  }
+
   private JsonNode client(String clientId) {
     for (JsonNode c : realm.path("clients")) {
       if (clientId.equals(c.path("clientId").asString())) {

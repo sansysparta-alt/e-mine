@@ -715,3 +715,15 @@ body.emine {
     margin-top: 0;
   }
 }
+
+/* --- Code de connexion reçu par e-mail (US-01.8) --- */
+/* Consigne au-dessus du champ, dans la couleur du texte (elle dit où chercher le code). */
+.emine .emine-consigne {
+  margin: 0 0 1.25rem;
+}
+/* Champ du code : chiffres espacés et tabulaires, lisibles et faciles à vérifier. */
+.emine .pf-c-form-control.emine-code {
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+}

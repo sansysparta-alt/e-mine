@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 import { allerA, attendreChampPret, attendreHydratation } from "./outils/hydratation";
+import { saisirCodeSiDemande } from "./outils/code-email";
 
 const DOSSIER_CAPTURES = fileURLToPath(
   new URL(`../captures/${process.env.E2E_DOSSIER ?? "parcours"}/`, import.meta.url),
@@ -87,7 +88,10 @@ async function connecter(browser: Browser, email: string): Promise<Page> {
   // Seule porte d'entrée : « / » mène directement à la page de connexion Keycloak.
   await page.locator("#username").fill(email);
   await page.locator("#password").fill(MOT_DE_PASSE);
+  const depuis = new Date();
   await page.locator("#kc-login").click();
+  // Profil interne : code reçu par e-mail si la double authentification est en service (US-01.8).
+  await saisirCodeSiDemande(page, email, depuis);
   await expect(page).toHaveURL(/\/tableau-de-bord/);
   await attendreHydratation(page);
   return page;

@@ -36,7 +36,12 @@ jobs:
           cache: pnpm
 
       - name: Variables de démonstration (fictives)
-        run: cp .env.example .env
+        # Double authentification coupée par le repli global (US-01.8) : les specs se connectent avec
+        # les personas internes ; la spec double-authentification.spec.ts se signale alors ignorée.
+        run: |
+          cp .env.example .env
+          sed -i 's/^DOUBLE_AUTH_ACTIVE=.*/DOUBLE_AUTH_ACTIVE=false/' .env
+          grep -qx 'DOUBLE_AUTH_ACTIVE=false' .env
       - run: pnpm install --frozen-lockfile
 
       - name: Infrastructure (PostgreSQL, Keycloak, MinIO, Mailpit)

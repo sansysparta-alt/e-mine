@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
+import { saisirCodeSiDemande } from "./outils/code-email";
 
 /**
  * Accès aux écrans selon le profil (règle unique : la configuration de la navigation) :
@@ -17,7 +18,10 @@ async function connecter(browser: Browser, email: string): Promise<Page> {
   // Seule porte d'entrée : « / » mène directement à la page de connexion Keycloak.
   await page.locator("#username").fill(email);
   await page.locator("#password").fill(MOT_DE_PASSE);
+  const depuis = new Date();
   await page.locator("#kc-login").click();
+  // Profil interne : code reçu par e-mail si la double authentification est en service (US-01.8).
+  await saisirCodeSiDemande(page, email, depuis);
   await expect(page).toHaveURL(/\/tableau-de-bord/);
   return page;
 }
