@@ -75,7 +75,7 @@ test("catalogue : l'administrateur propose, le Ministre approuve, le catalogue p
 
   await approuver(ministre);
   expect(await delaiPublic(request)).toBe(nouveau);
-  await expect(ministre.getByText(`Fiche publiée`).first()).toBeVisible();
+  await expect(ministre.getByText(`Fiche en vigueur`).first()).toBeVisible();
 
   // Remise en état, par le même circuit.
   await proposerDelai(admin, initial, "Démonstration E2E : retour au délai initial");
