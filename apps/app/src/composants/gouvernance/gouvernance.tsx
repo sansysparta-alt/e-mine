@@ -1,6 +1,7 @@
 import { BadgeStatut, Carte, formaterDate, type TonBadge } from "@emine/ui";
 import { useTranslations, useLocale } from "next-intl";
 import type { ReactNode } from "react";
+import { TexteSaisi } from "./texte-saisi";
 
 /**
  * Gouvernance des paramètres (lot 4, US-02.8) : une version est proposée par l'administrateur,
@@ -120,7 +121,9 @@ export function CarteProposition({
         </p>
         <div>
           <h3 className="font-semibold text-navy">{t("proposition.motif")}</h3>
-          <p className="whitespace-pre-line">{v.motif}</p>
+          <p className="whitespace-pre-line">
+            <TexteSaisi texte={v.motif} />
+          </p>
         </div>
         {children}
         {decision}
@@ -135,13 +138,10 @@ export function CarteProposition({
  */
 export function LigneMotif({ texte, refus = false }: { texte: string; refus?: boolean }) {
   const t = useTranslations("gouvernance.etiquettes");
-  const langue = useLocale();
-  // Motif saisi en français par l'agent, sans champ anglais : dit « (FR) » dans l'interface anglaise.
   return (
     <p className="whitespace-pre-line">
       <span className="font-semibold">{t(refus ? "motifRefus" : "motif")}</span>{" "}
-      <span lang="fr">{texte}</span>
-      {langue === "en" ? <span className="text-texte-doux"> (FR)</span> : null}
+      <TexteSaisi texte={texte} />
     </p>
   );
 }

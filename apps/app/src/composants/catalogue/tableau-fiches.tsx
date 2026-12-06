@@ -62,6 +62,7 @@ export function TableauFiches({
         {
           cle: "delai",
           entete: t("colonnes.delai"),
+          enteteSurUneLigne: true,
           rendu: (l) => (
             <span className="whitespace-nowrap">{t("jours", { n: l.delaiJours })}</span>
           ),
@@ -74,6 +75,7 @@ export function TableauFiches({
         {
           cle: "version",
           entete: t("colonnes.version"),
+          enteteSurUneLigne: true,
           rendu: (l) => <span className="whitespace-nowrap tabular-nums">{l.numeroEnVigueur}</span>,
         },
         {

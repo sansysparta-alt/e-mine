@@ -37,7 +37,11 @@ export function ChampDateEffet({
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="font-semibold text-navy">
-        {t("libelle")}
+        {t("libelle")}{" "}
+        <span aria-hidden="true" className="text-danger">
+          *
+        </span>
+        <span className="sr-only">({t("obligatoire")})</span>
       </label>
       <p id={`${id}-aide`} className="text-sm text-texte-doux">
         {t("aide")}

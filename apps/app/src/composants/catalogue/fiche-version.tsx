@@ -5,6 +5,7 @@ import { formaterDate, formaterGnf } from "@emine/ui";
 /** Champs du barème (US-02.3), montants en GNF entiers. */
 const CHAMPS_MONTANT = ["fraisDossierGnf", "droitsGnf", "attestationGnf"];
 import { useLocale, useTranslations } from "next-intl";
+import { TexteSaisi, texteSaisiEnLigne } from "../gouvernance/texte-saisi";
 import { libelleProfil, libelleSignataire } from "../referentiels";
 import { Fragment } from "react";
 
@@ -167,7 +168,14 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
       {groupe(
         t("sections.circuit"),
         <>
-          {ligne("instruitPar", version.instruitPar)}
+          {ligne(
+            "instruitPar",
+            version.instruitParEn?.length || langue !== "en" ? (
+              version.instruitPar
+            ) : (
+              <TexteSaisi texte={version.instruitPar} />
+            ),
+          )}
           {version.instruitParEn
             ? ligne("instruitParEn", <span lang="en">{version.instruitParEn}</span>)
             : null}
@@ -254,7 +262,7 @@ export function LigneDecision({
         <>
           {t("versionReprise", {
             date: formaterDate(version.decideeLe, langue),
-            motif: version.motif,
+            motif: texteSaisiEnLigne(version.motif, langue),
           })}
         </>
       );

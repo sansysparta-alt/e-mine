@@ -19,6 +19,7 @@ import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { sigleFiche } from "@/composants/catalogue/sigle-fiche";
 import { DecisionVersion } from "@/composants/catalogue/decision-version";
+import { TexteSaisi } from "@/composants/gouvernance/texte-saisi";
 import { aujourdhuiConakry, LigneMotif } from "@/composants/gouvernance/gouvernance";
 import {
   ContenuFiche,
@@ -177,8 +178,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
             <div>
               <h3 className="font-semibold text-navy">{t("fiche.motif")}</h3>
               <p className="whitespace-pre-line">
-                <span lang="fr">{proposition.motif}</span>
-                {langue === "en" ? <span className="text-texte-doux"> (FR)</span> : null}
+                <TexteSaisi texte={proposition.motif} />
               </p>
             </div>
             <TableauChangements

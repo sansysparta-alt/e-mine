@@ -156,7 +156,7 @@ export function Pagination({
                 </span>
               )}
             </li>
-            <li className="px-2 font-semibold text-navy sm:hidden">
+            <li className="px-2 font-semibold whitespace-nowrap text-navy sm:hidden">
               {libelles.pageSur(page, totalPages)}
             </li>
             {pagesAffichees(page, totalPages).map((p, i) => (

@@ -1913,7 +1913,7 @@
       "TOUS": "All",
       "A_VALIDER_admin": "Awaiting approval",
       "A_VALIDER_ministre": "To approve",
-      "INACTIFS": "Withdrawn"
+      "INACTIFS": "Withdrawn from the catalogue"
     },
     "colonnes": {
       "code": "Code",
@@ -2933,6 +2933,7 @@
     "voirContenu": "Show the content of version {n}",
     "champDate": {
       "erreurVide": "Enter an effective date, as DD/MM/YYYY.",
+      "obligatoire": "required",
       "libelle": "Effective date",
       "format": "DD/MM/YYYY",
       "aide": "Today or later, as DD/MM/YYYY. Requests submitted from that date follow the new version.",

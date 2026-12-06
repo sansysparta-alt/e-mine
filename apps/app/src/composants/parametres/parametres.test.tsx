@@ -110,7 +110,7 @@ describe("proposition d'une règle des délais (US-02.6, US-02.8)", () => {
       target: { value: "0" },
     });
     expect(screen.getByText("Saisissez un nombre entier entre 1 et 100.")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Date d’effet"), { target: { value: "01/01/2020" } });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "01/01/2020" } });
     fireEvent.change(screen.getByLabelText("Motif de la modification"), {
       target: { value: "Motif suffisamment long" },
     });

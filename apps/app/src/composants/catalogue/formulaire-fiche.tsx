@@ -651,7 +651,7 @@ export function FormulaireFiche({
         </Alerte>
       ) : null}
 
-      <div className="flex flex-col items-start gap-3 sm:items-end">
+      <div className="flex flex-col items-stretch gap-3 sm:items-end">
         <Bouton type="submit" taille="grande" disabled={enCours}>
           {t("envoyer")}
         </Bouton>

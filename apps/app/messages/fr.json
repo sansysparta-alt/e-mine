@@ -2933,6 +2933,7 @@
     "voirContenu": "Voir le contenu de la version {n}",
     "champDate": {
       "erreurVide": "Saisissez une date d’effet, au format JJ/MM/AAAA.",
+      "obligatoire": "obligatoire",
       "libelle": "Date d’effet",
       "format": "JJ/MM/AAAA",
       "aide": "Aujourd’hui ou plus tard, au format JJ/MM/AAAA. Les demandes déposées à partir de cette date suivent la nouvelle version.",
