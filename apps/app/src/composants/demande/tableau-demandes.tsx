@@ -5,6 +5,7 @@ import {
   type ComposantLien,
   type SensTri,
   TableauDonnees,
+  type TriTableau,
   TexteSurligne,
 } from "@emine/ui";
 import Link from "next/link";
@@ -177,20 +178,25 @@ export function TableauDemandes({
           rendu: (d) => <ActionsDemande demande={d} />,
         },
   );
+  const triTableau: TriTableau = lienTri
+    ? {
+        tri,
+        lienTri,
+        libellesTri: {
+          trier: t("tri.trier"),
+          croissant: t("tri.croissant"),
+          decroissant: t("tri.decroissant"),
+        },
+      }
+    : {};
   return (
     <TableauDonnees
       legende={legende}
       lignes={demandes}
       cleLigne={(d) => d.id}
-      tri={tri}
-      lienTri={lienTri}
+      {...triTableau}
       Lien={LienNext}
       lienLigne={lienDemande}
-      libellesTri={{
-        trier: t("tri.trier"),
-        croissant: t("tri.croissant"),
-        decroissant: t("tri.decroissant"),
-      }}
       colonnes={colonnes}
     />
   );

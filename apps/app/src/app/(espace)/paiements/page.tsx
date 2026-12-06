@@ -81,6 +81,7 @@ async function ContenuMesPaiements({ searchParams }: Props) {
   if (moi.interne || !moi.permissions.includes("PAYER")) notFound();
   const t = await getTranslations("mesPaiements");
   const tObjet = await getTranslations("paiement.objet");
+  const tCommun = await getTranslations("commun");
   const page = Math.max(1, Number.parseInt(p.page ?? "1", 10) || 1);
   const taille = tailleAutorisee(Number.parseInt(p.taille ?? "", 10));
   const q = p.q?.trim() || undefined;
@@ -132,7 +133,16 @@ async function ContenuMesPaiements({ searchParams }: Props) {
     return (
       <div className="flex flex-col gap-6">
         <EnTetePage titre={t("titre")} description={t("description")} />
-        <EtatVide icone={CreditCard} titre={t("vide.titre")} description={t("vide.description")} />
+        <EtatVide
+          icone={CreditCard}
+          titre={t("vide.titre")}
+          description={t("vide.description")}
+          action={
+            <Bouton asChild>
+              <Link href="/demandes">{tCommun("voirMesDemandes")}</Link>
+            </Bouton>
+          }
+        />
       </div>
     );
   }

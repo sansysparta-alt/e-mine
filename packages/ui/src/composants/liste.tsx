@@ -62,16 +62,28 @@ export const classesLigneCliquable = "relative cursor-pointer hover:bg-fond";
 /** Élément d'action d'une ligne cliquable : au-dessus du lien étiré. */
 export const classesAuDessusDuLien = "relative z-10";
 
-export type TableauDonneesProps<T> = {
+/** Textes du tri, dans la langue de l'écran (aucun texte français par défaut). */
+export type LibellesTri = { croissant: string; decroissant: string; trier: string };
+
+/**
+ * Tri : dès qu'une adresse de tri est fournie, les libellés traduits sont obligatoires (ils
+ * nomment le sens du tri aux lecteurs d'écran).
+ */
+export type TriTableau =
+  | {
+      tri?: { colonne: string; sens: SensTri };
+      /** Adresse de la liste triée par cette colonne (sens suivant calculé par l'appelant). */
+      lienTri: (colonne: string) => string;
+      libellesTri: LibellesTri;
+    }
+  | { tri?: undefined; lienTri?: undefined; libellesTri?: undefined };
+
+export type TableauDonneesProps<T> = TriTableau & {
   /** Légende lue par les lecteurs d'écran (titre du tableau). */
   legende: string;
   colonnes: ColonneTableau<T>[];
   lignes: T[];
   cleLigne: (ligne: T) => string | number;
-  tri?: { colonne: string; sens: SensTri };
-  /** Adresse de la liste triée par cette colonne (sens suivant calculé par l'appelant). */
-  lienTri?: (colonne: string) => string;
-  libellesTri?: { croissant: string; decroissant: string; trier: string };
   Lien?: ComposantLien;
   /**
    * Adresse de l'élément d'une ligne : la ligne entière devient cliquable (lien étiré sur la
@@ -126,7 +138,7 @@ export function TableauDonnees<T>({
   cleLigne,
   tri,
   lienTri,
-  libellesTri = { croissant: "tri croissant", decroissant: "tri décroissant", trier: "Trier par" },
+  libellesTri,
   voirDetail,
   Lien = LienParDefaut,
   lienLigne,
@@ -176,7 +188,7 @@ export function TableauDonnees<T>({
                     c.alignement === "droite" && "text-right",
                   )}
                 >
-                  {c.triable && lienTri ? (
+                  {c.triable && lienTri && libellesTri ? (
                     <Lien
                       href={lienTri(c.cle)}
                       className="inline-flex min-h-11 items-center gap-1.5 hover:text-royal"
@@ -215,7 +227,7 @@ export function TableauDonnees<T>({
                     // intitulé au lieu de dépasser (référence insécable coupée).
                     "flex flex-wrap gap-x-3 gap-y-0.5 py-1",
                     a.cellule,
-                    c.alignement === "droite" && a.droite,
+                    c.alignement === "droite" && cn(a.droite, "tabular-nums"),
                     i === 0 && "font-semibold",
                   )}
                 >
@@ -312,7 +324,7 @@ export function FiltresPastilles({
                 href={o.href}
                 aria-current={o.actif ? "true" : undefined}
                 className={cn(
-                  "flex min-h-10 flex-1 items-center justify-center rounded-md px-2 text-center text-sm leading-tight font-semibold sm:px-3",
+                  "flex min-h-11 flex-1 items-center justify-center rounded-md px-2 text-center text-sm leading-tight font-semibold sm:px-3",
                   o.actif ? "bg-navy text-white" : "text-texte hover:bg-ice",
                 )}
               >

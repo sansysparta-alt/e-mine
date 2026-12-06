@@ -1,7 +1,8 @@
 {
   "site": {
     "titre": "e-mine · Mines et géologie de Guinée",
-    "description": "Plateforme de démonstration du Ministère des Mines et de la Géologie : demandes en ligne et vérification des documents (données fictives)."
+    "description": "Plateforme de démonstration du Ministère des Mines et de la Géologie : demandes en ligne et vérification des documents (données fictives).",
+    "marque": "e-mine"
   },
   "accessibilite": {
     "allerAuContenu": "Aller au contenu principal"
@@ -206,7 +207,9 @@
     "expire": {
       "titre": "Document expiré",
       "texte": "Ce document a bien été délivré par la plateforme e-mine, mais il n’est plus valable depuis le {date}."
-    }
+    },
+    "filAriane": "Fil d’Ariane",
+    "resultat": "Résultat de la vérification"
   },
   "verificationRecu": {
     "titre": "Vérifier un reçu",
@@ -246,7 +249,9 @@
     "moyens": {
       "TRESORPAY": "TrésorPay",
       "VIREMENT": "Virement bancaire"
-    }
+    },
+    "filAriane": "Fil d’Ariane",
+    "resultat": "Résultat de la vérification du reçu"
   },
   "enTeteOfficiel": {
     "republique": "République de Guinée",
@@ -514,6 +519,15 @@
       "suivante": "Suivant",
       "page": "Page {numero}",
       "pageSur": "Page {numero} sur {total}"
+    }
+  },
+  "etats": {
+    "chargement": "Chargement en cours…",
+    "erreur": {
+      "titre": "Cette page n’a pas pu s’afficher.",
+      "description": "Une erreur inattendue est survenue. Vos données ne sont pas perdues.",
+      "reessayer": "Réessayer",
+      "accueil": "Revenir à l’accueil"
     }
   }
 }

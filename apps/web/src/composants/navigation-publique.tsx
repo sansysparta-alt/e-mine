@@ -102,7 +102,7 @@ export function LienPied({ href, children }: { href: string; children: ReactNode
       href={href}
       aria-current={actif ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center underline sm:min-h-8",
+        "inline-flex min-h-11 items-center underline",
         actif && "font-semibold text-navy",
       )}
     >

@@ -73,6 +73,7 @@ async function ContenuMesDocuments({ searchParams }: Props) {
   const moi = await chargerMoi();
   if (moi.interne || !moi.permissions.includes("DEPOSER")) notFound();
   const t = await getTranslations("mesDocuments");
+  const tCommun = await getTranslations("commun");
   const page = Math.max(1, Number.parseInt(p.page ?? "1", 10) || 1);
   const taille = tailleAutorisee(Number.parseInt(p.taille ?? "", 10));
   const validite = VALIDITES.find((v) => v === p.validite);
@@ -182,7 +183,16 @@ async function ContenuMesDocuments({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <EnTetePage titre={t("titre")} description={t("description")} />
       {aucunDocument ? (
-        <EtatVide icone={FileCheck2} titre={t("vide.titre")} description={t("vide.description")} />
+        <EtatVide
+          icone={FileCheck2}
+          titre={t("vide.titre")}
+          description={t("vide.description")}
+          action={
+            <Bouton asChild>
+              <Link href="/demandes">{tCommun("voirMesDemandes")}</Link>
+            </Bouton>
+          }
+        />
       ) : (
         <>
           <RechercheListe

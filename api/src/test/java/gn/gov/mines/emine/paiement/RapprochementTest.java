@@ -28,6 +28,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -41,6 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
  * fois.
  */
 @AutoConfigureMockMvc
+@TestPropertySource(properties = "emine.releves.exemple-actif=true")
 @Import(StockageEnMemoire.Config.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RapprochementTest extends TestIntegration {

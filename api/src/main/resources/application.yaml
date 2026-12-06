@@ -114,9 +114,9 @@ emine:
   recus:
     url-publique: ${PUBLIC_WEB_URL:http://localhost:3000}
   # Relevés bancaires (US-04.8) : relevé d'exemple de démonstration, À DÉSACTIVER en recette et
-  # production (RELEVE_EXEMPLE_ACTIF=false).
+  # production (RELEVE_EXEMPLE_ACTIF=false, valeur par défaut).
   releves:
-    exemple-actif: ${RELEVE_EXEMPLE_ACTIF:true}
+    exemple-actif: ${RELEVE_EXEMPLE_ACTIF:false}
   # Signature des documents délivrés (US-06.2) : PAdES-BASELINE-B, certificat de test en V1
   # (pnpm signature:certificat, exclu de Git) ; pkcs11 (SoftHSM2) au plan complet.
   signature:
