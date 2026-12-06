@@ -9,6 +9,7 @@ describe("recherche pendant la saisie", () => {
     const surRecherche = vi.fn();
     render(
       <ChampRecherche
+        libelleVider="Effacer la recherche"
         libelle="Rechercher"
         boutonLibelle="Rechercher"
         surRecherche={surRecherche}
@@ -28,6 +29,7 @@ describe("recherche pendant la saisie", () => {
     const surRecherche = vi.fn();
     render(
       <ChampRecherche
+        libelleVider="Effacer la recherche"
         libelle="Rechercher"
         boutonLibelle="Rechercher"
         surRecherche={surRecherche}
@@ -44,6 +46,7 @@ describe("recherche pendant la saisie", () => {
   it("sans rappel, reste un formulaire GET avec son bouton visible (sans JavaScript)", () => {
     render(
       <ChampRecherche
+        libelleVider="Effacer la recherche"
         libelle="Rechercher"
         boutonLibelle="Rechercher"
         conserver={{ statut: "deposee" }}
@@ -58,6 +61,7 @@ describe("recherche pendant la saisie", () => {
     const surRecherche = vi.fn();
     render(
       <ChampRecherche
+        libelleVider="Effacer la recherche"
         libelle="Rechercher"
         boutonLibelle="Rechercher"
         valeur="DEM"
@@ -75,6 +79,7 @@ describe("recherche pendant la saisie", () => {
   it("propose des suggestions sans doublon, et suit une recherche changée hors du champ", () => {
     const { container, rerender } = render(
       <ChampRecherche
+        libelleVider="Effacer la recherche"
         libelle="Rechercher"
         boutonLibelle="Rechercher"
         valeur="permis"
@@ -89,6 +94,7 @@ describe("recherche pendant la saisie", () => {
     ]);
     rerender(
       <ChampRecherche
+        libelleVider="Effacer la recherche"
         libelle="Rechercher"
         boutonLibelle="Rechercher"
         suggestions={["Permis de recherche"]}
@@ -103,6 +109,7 @@ describe("grande recherche d'accueil", () => {
   it("libellé visible, envoi vers la page indiquée, bouton principal affiché", () => {
     render(
       <ChampRecherche
+        libelleVider="Effacer la recherche"
         grand
         action="/catalogue"
         libelle="Quel document recherchez-vous ?"
@@ -119,7 +126,14 @@ describe("grande recherche d'accueil", () => {
   });
 
   it("la croix vide le champ et rend le focus", () => {
-    render(<ChampRecherche grand libelle="Rechercher" boutonLibelle="Rechercher" />);
+    render(
+      <ChampRecherche
+        libelleVider="Effacer la recherche"
+        grand
+        libelle="Rechercher"
+        boutonLibelle="Rechercher"
+      />,
+    );
     const champ = screen.getByRole("searchbox", { name: "Rechercher" });
     fireEvent.change(champ, { target: { value: "permis" } });
     fireEvent.click(screen.getByRole("button", { name: "Effacer la recherche" }));
@@ -132,13 +146,21 @@ describe("ChampRecherche : bouton visible pendant la recherche automatique", () 
   const base = { libelle: "Rechercher un document", boutonLibelle: "Rechercher" };
 
   it("masque le bouton quand la recherche part pendant la saisie", () => {
-    render(<ChampRecherche {...base} surRecherche={() => {}} />);
+    render(
+      <ChampRecherche libelleVider="Effacer la recherche" {...base} surRecherche={() => {}} />,
+    );
     expect(screen.getByRole("button", { name: "Rechercher" })).toHaveClass("sr-only");
   });
 
   it("garde le bouton affiché avec boutonVisible, et élargit le formulaire", () => {
     render(
-      <ChampRecherche {...base} surRecherche={() => {}} boutonVisible className="max-w-2xl" />,
+      <ChampRecherche
+        libelleVider="Effacer la recherche"
+        {...base}
+        surRecherche={() => {}}
+        boutonVisible
+        className="max-w-2xl"
+      />,
     );
     expect(screen.getByRole("button", { name: "Rechercher" })).not.toHaveClass("sr-only");
     expect(screen.getByRole("search")).toHaveClass("max-w-2xl");

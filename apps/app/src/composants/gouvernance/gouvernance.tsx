@@ -1,4 +1,4 @@
-import { BadgeStatut, Carte, formaterDate, type TonBadge } from "@emine/ui";
+import { BadgeStatut, Carte, dateDuJour, formaterDate, type TonBadge } from "@emine/ui";
 import { useTranslations, useLocale } from "next-intl";
 import type { ReactNode } from "react";
 import { TexteSaisi } from "./texte-saisi";
@@ -246,7 +246,7 @@ export function HistoriqueVersions<V extends VersionGouvernee>({
 
 /** Date du jour à l'heure de Conakry (UTC+0), au format AAAA-MM-JJ d'un champ date. */
 export function aujourdhuiConakry(maintenant = new Date()): string {
-  return maintenant.toISOString().slice(0, 10);
+  return dateDuJour(maintenant);
 }
 
 /** La date d'effet est-elle acceptable (aujourd'hui ou plus tard) ? */

@@ -47,9 +47,15 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
         </span>
       ),
     },
-    { cle: "enCours", entete: t("colonnes.enCours"), rendu: (d) => nombre(d.enCours) },
+    {
+      cle: "enCours",
+      alignement: "droite",
+      entete: t("colonnes.enCours"),
+      rendu: (d) => nombre(d.enCours),
+    },
     {
       cle: "enRetard",
+      alignement: "droite",
       entete: t("colonnes.enRetard"),
       rendu: (d) =>
         d.enRetard > 0 ? (
@@ -58,9 +64,15 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
           nombre(0)
         ),
     },
-    { cle: "delivrees", entete: t("colonnes.delivrees"), rendu: (d) => nombre(d.delivrees) },
+    {
+      cle: "delivrees",
+      alignement: "droite",
+      entete: t("colonnes.delivrees"),
+      rendu: (d) => nombre(d.delivrees),
+    },
     {
       cle: "dansLeDelai",
+      alignement: "droite",
       entete: t("colonnes.dansLeDelai"),
       // Part calculée par l'API, avec le nombre qui la justifie (« 75 % (3 sur 4) »).
       rendu: (d) =>
@@ -76,9 +88,15 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
           </span>
         ),
     },
-    { cle: "rejetees", entete: t("colonnes.rejetees"), rendu: (d) => nombre(d.rejetees) },
+    {
+      cle: "rejetees",
+      alignement: "droite",
+      entete: t("colonnes.rejetees"),
+      rendu: (d) => nombre(d.rejetees),
+    },
     {
       cle: "encaissements",
+      alignement: "droite",
       entete: t("colonnes.encaissements"),
       rendu: (d) => formaterGnf(d.encaissementsGnf, langue),
     },

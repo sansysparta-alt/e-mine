@@ -246,6 +246,31 @@ export function adresseFiche(id: number, groupe: CleGroupe): string {
   return `/demandes/${id}?file=${groupe}`;
 }
 
+/**
+ * Lit la file de traitement en série page par page, **sans limite fixe**, mais seulement jusqu'à
+ * ce que le dossier courant et son voisin suivant soient connus : un guichet dont la file compte
+ * des milliers de dossiers ne lit pas tout à chaque ouverture (aucune lecture inutile). `total`
+ * est celui de l'API (première page).
+ */
+export async function lireFileJusquAuCourant(
+  lirePage: (page: number) => Promise<{ ids: number[]; total: number }>,
+  courant: number,
+): Promise<{ ids: number[]; total: number; appels: number }> {
+  const ids: number[] = [];
+  let total = 0;
+  let appels = 0;
+  for (let page = 1; ; page += 1) {
+    const lot = await lirePage(page);
+    appels += 1;
+    if (page === 1) total = lot.total;
+    ids.push(...lot.ids);
+    const index = ids.indexOf(courant);
+    const fini = lot.ids.length === 0 || ids.length >= lot.total;
+    if (fini || (index >= 0 && index + 1 < ids.length)) break;
+  }
+  return { ids, total: Math.max(total, ids.length), appels };
+}
+
 /** Position du dossier dans la file et dossiers voisins (identifiants dans l'ordre de la file). */
 export function positionDansFile(ids: number[], courant: number) {
   const index = ids.indexOf(courant);

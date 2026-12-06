@@ -1,6 +1,6 @@
 "use client";
 
-import { Alerte, Bouton } from "@emine/ui";
+import { Alerte, Bouton, dateDuJour } from "@emine/ui";
 import { FileDown, FileSpreadsheet } from "@emine/ui/icones";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -21,7 +21,7 @@ export function versCsv({ colonnes, lignes }: DonneesExport): string {
 
 /** Nom de fichier sûr : « demandes-2026-11-28 ». */
 export function nomFichier(base: string, maintenant = new Date()): string {
-  const jour = maintenant.toISOString().slice(0, 10);
+  const jour = dateDuJour(maintenant);
   const propre = base
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")

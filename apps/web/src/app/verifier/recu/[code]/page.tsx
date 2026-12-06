@@ -1,5 +1,13 @@
 import { ErreurApi, verifierRecu, type VerificationRecuDto } from "@emine/api-client";
-import { Alerte, Bouton, Carte, formaterDate, formaterDateHeure, formaterGnf } from "@emine/ui";
+import {
+  Alerte,
+  Bouton,
+  Carte,
+  FilAriane,
+  formaterDate,
+  formaterDateHeure,
+  formaterGnf,
+} from "@emine/ui";
 import { ShieldAlert, ShieldCheck } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,12 +45,25 @@ async function verifier(code: string | null): Promise<Issue> {
 export default async function PageVerificationRecu({ params }: Props) {
   const { code } = await params;
   const t = await getTranslations("verificationRecu");
+  const tVerification = await getTranslations("verification");
   const issue = await verifier(extraireCode(code));
   return (
     <main
       id="contenu"
       className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 *:max-w-3xl sm:px-6"
     >
+      <FilAriane
+        libelle={t("filAriane")}
+        etapes={[
+          { libelle: tVerification("titre"), href: "/verifier" },
+          { libelle: t("resultat") },
+        ]}
+        Lien={({ href, children, ...props }) => (
+          <Link href={href} {...props}>
+            {children}
+          </Link>
+        )}
+      />
       <h1 className="text-3xl sm:text-4xl">{t("titre")}</h1>
       {issue.cas === "trouve" ? (
         <Resultat recu={issue.recu} />

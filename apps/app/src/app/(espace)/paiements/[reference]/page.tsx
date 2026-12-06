@@ -84,6 +84,7 @@ async function ContenuDetailPaiement({ params }: Props) {
     getTranslations("paiement.objet"),
   ]);
   const tRemb = await getTranslations("remboursements");
+  const tMoyens = await getTranslations("paiement.choix.moyens");
   const document = libelleDocument(
     documents.find((d) => d.code === demande.typeDocumentCode) ?? {
       libelleFr: demande.libelleDocument,
@@ -198,8 +199,7 @@ async function ContenuDetailPaiement({ params }: Props) {
                   </Link>{" "}
                   {t("soldeParDetail", {
                     montant: formaterGnf(paiement.solde.complementGnf, langue),
-                    moyen:
-                      paiement.solde.complementMoyen === "VIREMENT" ? t("virement") : "TrésorPay",
+                    moyen: tMoyens(`${paiement.solde.complementMoyen}.titre`),
                   })}
                 </dd>
                 <dt className="font-semibold">{t("montantDu")}</dt>
@@ -212,7 +212,7 @@ async function ContenuDetailPaiement({ params }: Props) {
               </>
             )}
             <dt className="font-semibold">{t("moyen")}</dt>
-            <dd>{virement ? t("virement") : "TrésorPay"}</dd>
+            <dd>{tMoyens(`${paiement.moyen}.titre`)}</dd>
             <dt className="font-semibold">{t("reference")}</dt>
             <dd className="tabular-nums">{paiement.reference}</dd>
             {paiement.complementDe ? (

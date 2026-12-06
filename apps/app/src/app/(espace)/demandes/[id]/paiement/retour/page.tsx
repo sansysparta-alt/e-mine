@@ -15,6 +15,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { AttenteConfirmation } from "@/composants/paiement/attente-confirmation";
 import { BadgeStatutPaiement } from "@/composants/paiement/badge-statut-paiement";
 import { LienRecu } from "@/composants/paiement/lien-recu";
+import { TENTATIVES_PAR_JOUR } from "@/composants/paiement/tentatives";
 import {
   enAttenteDeConfirmation,
   peutReessayer,
@@ -67,6 +68,7 @@ async function ContenuRetourPaiement({ params, searchParams }: Props) {
   const t = await getTranslations("paiement.retour");
   const moi = await chargerMoi();
   const tObjet = await getTranslations("paiement.objet");
+  const tMoyens = await getTranslations("paiement.choix.moyens");
   const lienDemande = `/demandes/${id}`;
   const lienPayer = `/demandes/${id}/paiement`;
   const numeroDemande =
@@ -118,7 +120,7 @@ async function ContenuRetourPaiement({ params, searchParams }: Props) {
           <dt className="font-semibold">{t("montant")}</dt>
           <dd className="tabular-nums">{formaterGnf(paiement.montantGnf, langue)}</dd>
           <dt className="font-semibold">{t("moyen")}</dt>
-          <dd>{paiement.moyen === "TRESORPAY" ? "TrésorPay" : t("virement")}</dd>
+          <dd>{tMoyens(`${paiement.moyen}.titre`)}</dd>
           {paiement.datePaiement ? (
             <>
               <dt className="font-semibold">{t("payeLe")}</dt>
@@ -203,7 +205,7 @@ function Issue({
           <p className="mt-1">
             {tentatives > 0
               ? t("tentativesRestantes", { nombre: tentatives })
-              : t("tentativesEpuisees")}
+              : t("tentativesEpuisees", { max: TENTATIVES_PAR_JOUR })}
           </p>
         ) : null}
       </Alerte>
