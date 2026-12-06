@@ -11,7 +11,8 @@ import { useState, useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
-import { aujourdhuiConakry, ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
+import { ChampDateEffet } from "../gouvernance/champ-date-effet";
+import { aujourdhuiConakry, dateEffetValide } from "../gouvernance/gouvernance";
 import { actualiser } from "@/composants/actualisation";
 
 /** Bornes communes avec l'API et la base (V20). */

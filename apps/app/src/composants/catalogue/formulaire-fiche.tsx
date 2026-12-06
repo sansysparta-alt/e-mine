@@ -24,7 +24,8 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { actualiser } from "@/composants/actualisation";
-import { ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
+import { ChampDateEffet } from "../gouvernance/champ-date-effet";
+import { dateEffetValide } from "../gouvernance/gouvernance";
 
 /** Bornes communes avec l'API (FicheDocumentController, V18). */
 export const BORNES_FICHE = {

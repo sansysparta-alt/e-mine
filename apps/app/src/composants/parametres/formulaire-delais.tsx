@@ -12,7 +12,8 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { erreurMotif } from "../instruction/champ-motif";
-import { aujourdhuiConakry, ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
+import { ChampDateEffet } from "../gouvernance/champ-date-effet";
+import { aujourdhuiConakry, dateEffetValide } from "../gouvernance/gouvernance";
 import { ChangementsRegleDelais } from "./resume-regle-delais";
 import {
   ChampsDroitsFeries,

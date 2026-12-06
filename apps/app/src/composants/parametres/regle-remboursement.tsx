@@ -7,11 +7,11 @@ import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import {
-  ChampDateEffet,
   ChangementsProposes,
   aujourdhuiConakry,
   dateEffetValide,
 } from "../gouvernance/gouvernance";
+import { ChampDateEffet } from "../gouvernance/champ-date-effet";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
 import { actualiser } from "@/composants/actualisation";
 
