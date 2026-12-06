@@ -5,7 +5,7 @@ import { BookOpen } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   FILTRES_CATALOGUE,
   type FiltreCatalogue,
@@ -16,7 +16,7 @@ import { BoutonsExport } from "@/composants/liste/boutons-export";
 import { exporterCatalogue } from "@/serveur/exports";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { RechercheListe } from "@/composants/liste/recherche-liste";
-import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
+import { appelPage, chargerMoi, chargerReferentiels, optionsApi } from "@/serveur/donnees";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("catalogue");
@@ -58,6 +58,12 @@ async function ContenuCatalogue({ searchParams }: Props) {
     ),
   );
   const compteurs = data.compteurs;
+  // Nom du document dans la langue de l'écran (la liste de l'API ne porte que le français).
+  const langue = await getLocale();
+  const { documents } = await chargerReferentiels();
+  const libelles = Object.fromEntries(
+    documents.map((d) => [d.code, langue === "en" && d.libelleEn ? d.libelleEn : d.libelleFr]),
+  );
   const adresse = (filtre: FiltreCatalogue) => {
     const q = new URLSearchParams();
     if (filtre !== "TOUS") q.set("filtre", filtre);
@@ -131,7 +137,12 @@ async function ContenuCatalogue({ searchParams }: Props) {
         />
       ) : (
         <div className="flex flex-col gap-4">
-          <TableauFiches lignes={data.elements} legende={t("titre")} recherche={p.q} />
+          <TableauFiches
+            lignes={data.elements}
+            legende={t("titre")}
+            recherche={p.q}
+            libelles={libelles}
+          />
           <PaginationListe
             chemin="/catalogue"
             parametres={{ filtre: p.filtre === "TOUS" ? undefined : p.filtre, q: p.q }}

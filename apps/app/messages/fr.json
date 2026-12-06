@@ -1992,12 +1992,12 @@
         "apres": "Proposé"
       },
       "proposition": {
-        "titre": "Modification proposée (version {numero})",
+        "titre": "Modification proposée (version {numero})",
         "proposee": "Proposée le {date} par {nom}",
         "attente": "En attente depuis {n, plural, =0 {moins d’un jour} one {# jour} other {# jours}}",
         "legende": "Ce que change la proposition",
         "aide": {
-          "ministre": "Vérifiez chaque changement : après votre validation, il s’appliquera à sa date d’effet aux demandes déposées ensuite. Les demandes en cours gardent la fiche de leur dépôt.",
+          "ministre": "Vérifiez chaque changement avant de valider. Les demandes en cours gardent la fiche de leur dépôt.",
           "admin": "Cette modification attend la validation du Ministre. Vous pouvez la retirer tant qu’il n’a pas décidé."
         },
         "dateEffet": "Prendra effet le {date} (au plus tôt le jour de la validation), tarifs compris.",
@@ -2088,7 +2088,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Valider la version {numero} ?",
-          "texte": "La version {numero} s’appliquera à sa date d’effet, dès votre validation si cette date est arrivée. La validation est tracée à votre nom.",
+          "texte": "Vous validez la version {numero}. La validation est tracée à votre nom.",
           "bouton": "Confirmer la validation",
           "titreObjet": "Valider la version {numero} de {objet} ?"
         },

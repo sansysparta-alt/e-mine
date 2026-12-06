@@ -64,10 +64,10 @@ export function lignesPiecesEn(texte: string): string[] {
 }
 
 /** Montant du barème en GNF entiers (vide si le document n'a pas cet objet de paiement). */
-// Saisi avec des espaces (« 4 500 000 », R4) : comparé sans eux.
+// Saisi avec des espaces (« 4 500 000 », R4) ou des virgules en anglais (« 4,500,000 ») : comparé sans eux.
 const montant = z
   .string()
-  .transform((v) => v.replace(/\s/g, ""))
+  .transform((v) => v.replace(/[\s,]/g, ""))
   .refine(
     (v) =>
       v === "" || (/^\d{1,13}$/.test(v) && Number(v) > 0 && Number(v) <= BORNES_FICHE.montantMax),

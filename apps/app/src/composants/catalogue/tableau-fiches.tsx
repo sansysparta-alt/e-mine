@@ -20,11 +20,14 @@ export function TableauFiches({
   lignes,
   legende,
   recherche = "",
+  libelles = {},
 }: {
   lignes: LigneFicheDto[];
   legende: string;
   /** Texte recherché : parties trouvées surlignées. */
   recherche?: string;
+  /** Nom du document dans la langue de l'écran, par code ; repli : le français de la liste. */
+  libelles?: Record<string, string>;
 }) {
   const t = useTranslations("catalogue");
   const tReferentiels = useTranslations("referentiels");
@@ -48,7 +51,7 @@ export function TableauFiches({
                 <span className="font-mono">
                   <TexteSurligne texte={l.sigle} recherche={recherche} />
                 </span>{" "}
-                · <TexteSurligne texte={l.libelleFr} recherche={recherche} />
+                · <TexteSurligne texte={libelles[l.code] ?? l.libelleFr} recherche={recherche} />
               </span>
               <span className="text-sm text-texte-doux">
                 {tCategories.has(l.categorie) ? tCategories(l.categorie) : l.categorie}

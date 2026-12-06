@@ -18,9 +18,13 @@ const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 
-function avecTraductions(enfant: React.ReactNode) {
+function avecTraductions(enfant: React.ReactNode, langue: "fr" | "en" = "fr") {
   return render(
-    <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
+    <NextIntlClientProvider
+      locale={langue}
+      messages={langue === "en" ? en : fr}
+      timeZone="Africa/Conakry"
+    >
       {enfant}
     </NextIntlClientProvider>,
   );
@@ -378,7 +382,10 @@ describe("tableau de bord du Ministre (US-02.4)", () => {
 });
 
 describe("tarifs versionnés (US-02.3)", () => {
-  function formulaire(proposer = vi.fn().mockResolvedValue({ ok: true, valeur: { numero: 4 } })) {
+  function formulaire(
+    proposer = vi.fn().mockResolvedValue({ ok: true, valeur: { numero: 4 } }),
+    langue: "fr" | "en" = "fr",
+  ) {
     avecTraductions(
       <FormulaireFiche
         code="PEX"
@@ -389,9 +396,27 @@ describe("tarifs versionnés (US-02.3)", () => {
         profilsAvis={[{ code: "DNM", libelle: "Agent DNM" }]}
         proposer={proposer}
       />,
+      langue,
     );
     return proposer;
   }
+
+  it("en anglais, les montants se saisissent et s'envoient avec des virgules (« 16,000,000 »)", async () => {
+    const proposer = formulaire(undefined, "en");
+    expect(screen.getByLabelText(/^Duties/)).toHaveValue("16,000,000");
+    fireEvent.change(screen.getByLabelText(/^Filing fee/), { target: { value: "6000000" } });
+    expect(screen.getByLabelText(/^Filing fee/)).toHaveValue("6,000,000");
+    fireEvent.change(screen.getByLabelText(/Reason for the change/), {
+      target: { value: "Test order: fees revised" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Submit to the Minister/ }));
+    await waitFor(() =>
+      expect(proposer).toHaveBeenCalledWith(
+        "PEX",
+        expect.objectContaining({ fraisDossierGnf: 6_000_000, droitsGnf: 16_000_000 }),
+      ),
+    );
+  });
 
   it("le barème de référence reprend un tarif approuvé à venir", () => {
     expect(

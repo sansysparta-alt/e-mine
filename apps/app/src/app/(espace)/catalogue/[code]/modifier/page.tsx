@@ -3,7 +3,7 @@ import { TraductionsClient } from "@/i18n/traductions-client";
 import { dateDuJour, EnTetePage } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { FormulaireFiche } from "@/composants/catalogue/formulaire-fiche";
 import { proposerFiche } from "@/serveur/actions-catalogue";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
@@ -36,6 +36,7 @@ async function ContenuModifierFiche({ params }: Props) {
   const moi = await chargerMoi();
   if (!moi.interne || !moi.permissions.includes("PARAMETRER")) notFound();
   const t = await getTranslations("catalogue.formulaire");
+  const langue = await getLocale();
 
   const adresse = `/catalogue/${code}/modifier`;
   let fiche;
@@ -62,9 +63,12 @@ async function ContenuModifierFiche({ params }: Props) {
           />
         }
         titre={t("titre")}
-        description={`${fiche.sigle} · ${fiche.enVigueur.libelleFr} — ${t("versionActuelle", {
-          numero: fiche.enVigueur.numero,
-        })}`}
+        description={`${fiche.sigle} · ${langue === "en" && fiche.enVigueur.libelleEn ? fiche.enVigueur.libelleEn : fiche.enVigueur.libelleFr} — ${t(
+          "versionActuelle",
+          {
+            numero: fiche.enVigueur.numero,
+          },
+        )}`}
       />
       <FormulaireFiche
         code={fiche.code}

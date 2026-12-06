@@ -1992,12 +1992,12 @@
         "apres": "Proposed"
       },
       "proposition": {
-        "titre": "Proposed change (version {numero})",
+        "titre": "Proposed change (version {numero})",
         "proposee": "Proposed on {date} by {nom}",
         "attente": "Waiting for {n, plural, =0 {less than a day} one {# day} other {# days}}",
         "legende": "What the proposal changes",
         "aide": {
-          "ministre": "Check each change: after your approval, it applies from its effective date to requests filed afterwards. Pending requests keep the record in force when they were filed.",
+          "ministre": "Check each change before approving. Pending requests keep the record in force when they were filed.",
           "admin": "This change is awaiting the Minister’s approval. You can withdraw it until a decision is made."
         },
         "dateEffet": "Takes effect on {date} (at the earliest on the day of approval), fees included.",
@@ -2088,7 +2088,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Approve version {numero}?",
-          "texte": "Version {numero} will apply from its effective date, as soon as you approve it if that date has already arrived. The approval is recorded in your name.",
+          "texte": "You are approving version {numero}. The approval is recorded in your name.",
           "bouton": "Confirm approval",
           "titreObjet": "Approve version {numero} of {objet}?"
         },

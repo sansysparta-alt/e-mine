@@ -1,6 +1,13 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type Browser, type BrowserContext, expect, type Page, test } from "@playwright/test";
+import {
+  type Browser,
+  type BrowserContext,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from "@playwright/test";
 import { saisirCodeSiDemande } from "./outils/code-email";
 
 /**
@@ -48,13 +55,14 @@ async function capturer(page: Page, nom: string) {
 }
 
 /** Capture de la seule fenêtre (dialogues, bloc à l'écran) : une page entière les rend illisibles. */
-async function capturerVue(page: Page, nom: string) {
+async function capturerVue(page: Page, nom: string, centrer?: Locator) {
   mkdirSync(DOSSIER, { recursive: true });
   for (const [suffixe, largeur, hauteur] of [
     ["bureau", 1280, 800],
     ["mobile", 375, 812],
   ] as const) {
     await page.setViewportSize({ width: largeur, height: hauteur });
+    await centrer?.scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
     await page.screenshot({ path: `${DOSSIER}${nom}-${suffixe}.png`, caret: "initial" });
   }
@@ -112,7 +120,12 @@ test("catalogue : captures de l'administrateur technique (sans soumettre)", asyn
     // Champ vidé : le format attendu (JJ/MM/AAAA) se lit dans le champ lui-même.
     await date.fill("");
     await date.scrollIntoViewIfNeeded();
-    await capturerVue(page, `admin-formulaire-date-vide-${l}`);
+    await capturerVue(page, `admin-formulaire-date-vide-${l}`, date);
+    // Envoi avec le champ vide : l'erreur se lit sous le champ (rien n'est envoyé).
+    await page.locator("form button[type=submit]").click();
+    await page.waitForTimeout(500);
+    expect(page.url()).toContain("/modifier");
+    await capturerVue(page, `admin-formulaire-date-vide-erreur-${l}`, date);
   }
   await contexte.close();
 });
