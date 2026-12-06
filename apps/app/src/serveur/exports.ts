@@ -7,6 +7,7 @@ import {
   listerTypesDocuments,
   listerAVerifier,
   listerDemandes,
+  listerFichesDocuments,
   listerMesSignalements,
   listerRemboursements,
   listerSignalementsADecider,
@@ -24,7 +25,8 @@ import { fichierRapportPilotage } from "@/composants/tableau-de-bord/fichier-rap
 import { getLocale, getTranslations } from "next-intl/server";
 import { presentationStatut } from "@/composants/demande/statut";
 import { presentationSignalement } from "@/composants/delivrance/presentation-signalement";
-import { libelleDocument } from "@/composants/referentiels";
+import { presentationLigne } from "@/composants/catalogue/presentation";
+import { libelleDocument, libelleSignataire } from "@/composants/referentiels";
 import {
   presentationStatutRemboursement,
   profilRemboursement,
@@ -131,6 +133,44 @@ export async function exporterDemandes(
           d.deposeLe ? formaterDate(d.deposeLe, langue) : "",
         ];
       }),
+    };
+  });
+}
+
+/** Catalogue des documents : mêmes filtre et recherche que l'écran, toutes les pages. */
+export async function exporterCatalogue(
+  filtre: string | undefined,
+  q: string | undefined,
+): Promise<ResultatAction<DonneesExport>> {
+  return exporter(async () => {
+    const [t, tCat, tCategories, tStatuts, tReferentiels, options] = await Promise.all([
+      getTranslations("catalogue"),
+      getTranslations("exports.colonnes"),
+      getTranslations("catalogue.categories"),
+      getTranslations("catalogue.statuts"),
+      getTranslations("referentiels"),
+      optionsApi(),
+    ]);
+    const fiches = await toutes((page) =>
+      listerFichesDocuments({ filtre, q, page, taille: TAILLE }, options).then((r) => r.data),
+    );
+    return {
+      colonnes: [
+        t("colonnes.document"),
+        tCat("categorie"),
+        t("colonnes.delai"),
+        t("colonnes.signataire"),
+        t("colonnes.version"),
+        t("colonnes.statut"),
+      ],
+      lignes: fiches.map((f) => [
+        `${f.sigle} · ${f.libelleFr}`,
+        tCategories.has(f.categorie) ? tCategories(f.categorie) : f.categorie,
+        t("jours", { n: f.delaiJours }),
+        libelleSignataire(f.signataire, tReferentiels),
+        String(f.numeroEnVigueur),
+        tStatuts(presentationLigne(f).cle),
+      ]),
     };
   });
 }

@@ -3462,6 +3462,7 @@
     "enCours": "Préparation…",
     "echec": "L’export n’a pas pu être préparé. Réessayez dans un instant.",
     "colonnes": {
+      "categorie": "Catégorie",
       "demande": "Demande",
       "document": "Document",
       "statut": "Statut",

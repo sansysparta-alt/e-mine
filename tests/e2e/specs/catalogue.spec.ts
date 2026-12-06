@@ -192,3 +192,29 @@ async function capturerCanaux(page: Page, largeur: string) {
     caret: "initial",
   });
 }
+
+/**
+ * Export de la liste du catalogue (charte L2) : le CSV reprend la recherche de l'écran, avec les
+ * libellés et les en-têtes de la liste ; aucune donnée n'est modifiée.
+ */
+test("catalogue : l'export CSV reprend la liste filtrée", async ({ browser }) => {
+  const admin = await connecter(browser, COMPTES.admin);
+  await admin.goto("/catalogue?q=CCC");
+  await expect(admin.getByRole("link", { name: /CCC · Copie certifiée conforme/ })).toBeVisible();
+  const [telechargement] = await Promise.all([
+    admin.waitForEvent("download"),
+    admin.getByRole("button", { name: "Exporter en CSV" }).click(),
+  ]);
+  const chemin = await telechargement.path();
+  const { readFileSync } = await import("node:fs");
+  const lignes = readFileSync(chemin, "utf8")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .split(/\r\n/);
+  expect(lignes[0]).toBe("Document;Catégorie;Délai cible;Signataire;Version;Statut");
+  expect(lignes).toHaveLength(2);
+  expect(lignes[1]).toMatch(/^CCC · Copie certifiée conforme[^;]*;/);
+  expect(telechargement.suggestedFilename()).toMatch(
+    /^catalogue-et-tarifs-\d{4}-\d{2}-\d{2}\.csv$/,
+  );
+});

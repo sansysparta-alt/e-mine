@@ -12,6 +12,8 @@ import {
   lireParametresCatalogue,
 } from "@/composants/catalogue/presentation";
 import { TableauFiches } from "@/composants/catalogue/tableau-fiches";
+import { BoutonsExport } from "@/composants/liste/boutons-export";
+import { exporterCatalogue } from "@/serveur/exports";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { RechercheListe } from "@/composants/liste/recherche-liste";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
@@ -30,7 +32,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
  */
 export default async function Catalogue(props: Props) {
   return (
-    <TraductionsClient espaces={["pagination", "rechercheListe"]}>
+    <TraductionsClient espaces={["pagination", "rechercheListe", "exports"]}>
       <ContenuCatalogue {...props} />
     </TraductionsClient>
   );
@@ -66,7 +68,26 @@ async function ContenuCatalogue({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <EnTetePage titre={t("titre")} description={t(`description.${profil}`)} />
+      <EnTetePage
+        titre={t("titre")}
+        description={t(`description.${profil}`)}
+        actions={
+          <BoutonsExport
+            titre={t("titre")}
+            filtres={[
+              `${t("filtres.libelle")} : ${t(`filtres.${p.filtre === "A_VALIDER" ? `A_VALIDER_${profil}` : p.filtre}`)}`,
+              p.q ? `${t("recherche.libelle")} : ${p.q}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            charger={exporterCatalogue.bind(
+              null,
+              p.filtre === "TOUS" ? undefined : p.filtre,
+              p.q || undefined,
+            )}
+          />
+        }
+      />
 
       <RechercheListe
         libelle={t("recherche.libelle")}
