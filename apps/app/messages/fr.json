@@ -2000,7 +2000,8 @@
           "ministre": "Vérifiez chaque changement : après votre validation, il s’appliquera à sa date d’effet aux demandes déposées ensuite. Les demandes en cours gardent la fiche de leur dépôt.",
           "admin": "Cette modification attend la validation du Ministre. Vous pouvez la retirer tant qu’il n’a pas décidé."
         },
-        "dateEffet": "Prendra effet le {date} (au plus tôt le jour de la validation), tarifs compris."
+        "dateEffet": "Prendra effet le {date} (au plus tôt le jour de la validation), tarifs compris.",
+        "dateEffetImmediate": "Prendra effet dès sa validation, tarifs compris."
       },
       "programmee": {
         "titre": "Version {numero} programmée",
@@ -2040,8 +2041,6 @@
       "aide": {
         "pieces": "Documents que le demandeur joint à sa demande.",
         "delaiJours": "Jours calendaires visés entre le paiement des frais et la délivrance.",
-        "instruitPar": "Service qui examine le dossier.",
-        "signataire": "Autorité qui décide et signe le document.",
         "avis": "Services qui rendent un avis motivé avant la décision.",
         "tarifs": "Montants payés par le demandeur, en francs guinéens.",
         "dureeValiditeMois": "Le document délivré porte sa date de fin. Après cette date, la vérification publique l’indique comme expiré.",
@@ -2089,7 +2088,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Valider la version {numero} ?",
-          "texte": "La fiche s’appliquera à sa date d’effet, tout de suite si elle est du jour. La validation est tracée à votre nom.",
+          "texte": "La version {numero} s’appliquera à sa date d’effet, dès votre validation si cette date est arrivée. La validation est tracée à votre nom.",
           "bouton": "Confirmer la validation",
           "titreObjet": "Valider la version {numero} de {objet} ?"
         },
@@ -2132,7 +2131,7 @@
         "motifDesactivation": "Expliquez pourquoi le document quitte le catalogue (10 caractères au moins).",
         "tarifs": "Montants en francs guinéens entiers. Un paiement garde le montant en vigueur à sa création.",
         "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les demandeurs anglophones voient le français.",
-        "sigle": "Abréviation affichée à la place du code. Exemple : PESI",
+        "sigle": "Abréviation affichée dans les listes. Exemple : PESI",
         "dureeValiditeMois": "En mois, de 1 à 600. Exemple : 180 pour 15 ans. Laissez vide si la durée reste à confirmer : le document n’aura pas de date de fin.",
         "instances": "Leurs avis sont enregistrés par le service instructeur (CPDM ou DNM), avec la copie de l’avis signé. Un avis défavorable du Comité technique ne permet qu’un rejet motivé."
       },
@@ -2174,7 +2173,7 @@
         "jours": "jours",
         "mois": "mois"
       },
-      "valeursProvisoires": "Pièces, délai et frais provisoires, à confirmer par le Ministère (hors durée de validité)",
+      "valeursProvisoires": "Valeurs provisoires : pièces, délai et frais à confirmer par le Ministère",
       "champObligatoire": "champ obligatoire",
       "visa": {
         "avec": "Les documents de ce signataire passent par le parapheur du Secrétaire général avant la décision.",
@@ -2932,7 +2931,7 @@
     "champDate": {
       "libelle": "Date d’effet",
       "format": "JJ/MM/AAAA",
-      "aide": "Aujourd’hui ou plus tard. Les demandes déposées à partir de cette date suivent la nouvelle version.",
+      "aide": "Aujourd’hui ou plus tard, au format JJ/MM/AAAA. Les demandes déposées à partir de cette date suivent la nouvelle version.",
       "erreur": "Choisissez aujourd’hui ou une date à venir."
     },
     "approbation": "La version s’appliquera à sa date d’effet (aujourd’hui au plus tôt) aux demandes déposées ensuite ; les demandes en cours gardent la leur. La validation est tracée à votre nom.",

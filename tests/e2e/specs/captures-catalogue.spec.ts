@@ -47,6 +47,20 @@ async function capturer(page: Page, nom: string) {
   await page.setViewportSize({ width: 1280, height: 800 });
 }
 
+/** Capture de la seule fenêtre (dialogues, bloc à l'écran) : une page entière les rend illisibles. */
+async function capturerVue(page: Page, nom: string) {
+  mkdirSync(DOSSIER, { recursive: true });
+  for (const [suffixe, largeur, hauteur] of [
+    ["bureau", 1280, 800],
+    ["mobile", 375, 812],
+  ] as const) {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${DOSSIER}${nom}-${suffixe}.png`, caret: "initial" });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+}
+
 function passee(): string {
   const d = new Date(Date.now() - 3 * 86_400_000);
   return d.toISOString().slice(0, 10).split("-").reverse().join("/");
@@ -95,6 +109,10 @@ test("catalogue : captures de l'administrateur technique (sans soumettre)", asyn
     await date.fill(future());
     await page.waitForTimeout(300);
     await capturer(page, `admin-formulaire-date-future-${l}`);
+    // Champ vidé : le format attendu (JJ/MM/AAAA) se lit dans le champ lui-même.
+    await date.fill("");
+    await date.scrollIntoViewIfNeeded();
+    await capturerVue(page, `admin-formulaire-date-vide-${l}`);
   }
   await contexte.close();
 });
@@ -122,9 +140,13 @@ test("catalogue : captures du Ministre (dialogue ouvert puis annulé)", async ({
       trouve = true;
       console.log(`CONSTAT ${l} : proposition à valider sur ${href}`);
       await capturer(page, `ministre-fiche-a-valider-${l}`);
+      await page
+        .getByRole("heading", { name: /Modification proposée|Proposed change/ })
+        .scrollIntoViewIfNeeded();
+      await capturerVue(page, `ministre-bloc-proposition-${l}`);
       await bouton.first().click();
       await page.getByRole("dialog").waitFor();
-      await capturer(page, `ministre-dialogue-validation-${l}`);
+      await capturerVue(page, `ministre-dialogue-validation-${l}`);
       await page.getByRole("button", { name: /Annuler|Cancel/ }).click();
       break;
     }

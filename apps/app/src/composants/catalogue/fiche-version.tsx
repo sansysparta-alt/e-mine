@@ -162,15 +162,11 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
       {groupe(
         t("sections.circuit"),
         <>
-          {ligne("instruitPar", version.instruitPar, t("aide.instruitPar"))}
+          {ligne("instruitPar", version.instruitPar)}
           {version.instruitParEn
             ? ligne("instruitParEn", <span lang="en">{version.instruitParEn}</span>)
             : null}
-          {ligne(
-            "signataire",
-            libelleSignataire(version.signataire, tReferentiels),
-            t("aide.signataire"),
-          )}
+          {ligne("signataire", libelleSignataire(version.signataire, tReferentiels))}
           {ligne(
             "avis",
             version.avis.length

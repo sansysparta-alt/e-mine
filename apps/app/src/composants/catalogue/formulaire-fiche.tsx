@@ -24,6 +24,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { actualiser } from "@/composants/actualisation";
+import { libelleProfil, libelleSignataire } from "../referentiels";
 import { ChampDateEffet } from "../gouvernance/champ-date-effet";
 import { dateEffetValide } from "../gouvernance/gouvernance";
 
@@ -211,6 +212,7 @@ export function FormulaireFiche({
   const tChamps = useTranslations("catalogue.fiche.champs");
   const tFiche = useTranslations("catalogue.fiche");
   const tGouvernance = useTranslations("gouvernance");
+  const tReferentiels = useTranslations("referentiels");
   const tCategories = useTranslations("catalogue.categories");
   const tRegistres = useTranslations("catalogue.registres");
   const router = useRouter();
@@ -537,7 +539,7 @@ export function FormulaireFiche({
             >
               {signataires.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {libelleSignataire(s, tReferentiels)}
                 </option>
               ))}
             </select>
@@ -558,7 +560,7 @@ export function FormulaireFiche({
             </p>
             {profilsAvis.map((p) => (
               <CaseACocher key={p.code} value={p.code} {...register("avis")}>
-                {p.libelle}
+                {libelleProfil(p.code, p.libelle, tReferentiels)}
               </CaseACocher>
             ))}
           </fieldset>

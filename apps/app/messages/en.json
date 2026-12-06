@@ -2000,7 +2000,8 @@
           "ministre": "Check each change: after your approval, it applies from its effective date to requests filed afterwards. Pending requests keep the record in force when they were filed.",
           "admin": "This change is awaiting the Minister’s approval. You can withdraw it until a decision is made."
         },
-        "dateEffet": "Takes effect on {date} (at the earliest on the day of approval), fees included."
+        "dateEffet": "Takes effect on {date} (at the earliest on the day of approval), fees included.",
+        "dateEffetImmediate": "Takes effect as soon as it is approved, fees included."
       },
       "programmee": {
         "titre": "Version {numero} scheduled",
@@ -2040,8 +2041,6 @@
       "aide": {
         "pieces": "Documents the applicant attaches to the request.",
         "delaiJours": "Calendar days targeted between fee payment and issuance.",
-        "instruitPar": "Department that reviews the file.",
-        "signataire": "Authority that decides and signs the document.",
         "avis": "Departments that give a reasoned opinion before the decision.",
         "tarifs": "Amounts paid by the applicant, in Guinean francs.",
         "dureeValiditeMois": "The issued document shows its end date. After that date, public verification shows it as expired.",
@@ -2089,7 +2088,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Approve version {numero}?",
-          "texte": "The record will apply from its effective date, right away if it is today’s. The approval is recorded in your name.",
+          "texte": "Version {numero} will apply from its effective date, as soon as you approve it if that date has already arrived. The approval is recorded in your name.",
           "bouton": "Confirm approval",
           "titreObjet": "Approve version {numero} of {objet}?"
         },
@@ -2132,7 +2131,7 @@
         "motifDesactivation": "Explain why the document leaves the catalogue (at least 10 characters).",
         "tarifs": "Amounts in whole Guinean francs. A payment keeps the amount in force when it was created.",
         "piecesEn": "One translation per line, in the same order as the French documents. Empty: English-speaking users see the French.",
-        "sigle": "Abbreviation shown instead of the code. Example: PESI",
+        "sigle": "Abbreviation shown in lists. Example: PESI",
         "dureeValiditeMois": "In months, from 1 to 600. Example: 180 for 15 years. Leave empty if the period is still to be confirmed: the document will have no end date.",
         "instances": "Their opinions are recorded by the processing department (CPDM or DNM), with the copy of the signed opinion. An unfavourable opinion of the Technical Committee only allows a reasoned rejection."
       },
@@ -2174,7 +2173,7 @@
         "jours": "days",
         "mois": "months"
       },
-      "valeursProvisoires": "Provisional required files, processing time and fees, to be confirmed by the Ministry (validity period excluded)",
+      "valeursProvisoires": "Provisional values: required files, processing time and fees to be confirmed by the Ministry",
       "champObligatoire": "required field",
       "visa": {
         "avec": "Documents of this signatory go through the Secretary General’s review before the decision.",

@@ -19,7 +19,7 @@ import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { sigleFiche } from "@/composants/catalogue/sigle-fiche";
 import { DecisionVersion } from "@/composants/catalogue/decision-version";
-import { LigneMotif } from "@/composants/gouvernance/gouvernance";
+import { aujourdhuiConakry, LigneMotif } from "@/composants/gouvernance/gouvernance";
 import {
   ContenuFiche,
   LigneDecision,
@@ -85,10 +85,20 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
   const proposition = fiche.proposition ?? null;
   const programmee = fiche.programmee ?? null;
   const action = fiche.action as ActionFiche;
+  const dejaEffective = proposition
+    ? proposition.dateEffet.slice(0, 10) <= aujourdhuiConakry()
+    : false;
+  const texteEffet = proposition
+    ? dejaEffective
+      ? t("fiche.proposition.dateEffetImmediate")
+      : t("fiche.proposition.dateEffet", { date: formaterDate(proposition.dateEffet, langue) })
+    : "";
   const taille = tailleAutorisee(Number(tailleDemandee), 10);
-  const pages = Math.max(1, Math.ceil(fiche.historique.length / taille));
+  // La proposition en attente est déjà dite plus haut : l'historique ne la répète pas (D4).
+  const historique = fiche.historique.filter((h) => !(proposition && h.statut === "a_valider"));
+  const pages = Math.max(1, Math.ceil(historique.length / taille));
   const page = Math.min(Math.max(1, Number(pageDemandee) || 1), pages);
-  const versions = fiche.historique.slice((page - 1) * taille, page * taille);
+  const versions = historique.slice((page - 1) * taille, page * taille);
   const attente = proposition ? joursCalendairesDepuis(proposition.proposeeLe) : 0;
   const message =
     resultat && ["approuver", "refuser", "retirer"].includes(resultat)
@@ -101,7 +111,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <EnTetePage
         retour={<FilArianeApp rubrique="catalogue" courante={fiche.sigle} />}
-        titre={`${fiche.sigle} · ${v.libelleFr}`}
+        titre={`${fiche.sigle} · ${langue === "en" && v.libelleEn ? v.libelleEn : v.libelleFr}`}
         description={
           tCategories.has(fiche.categorie) ? tCategories(fiche.categorie) : fiche.categorie
         }
@@ -160,16 +170,13 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
               changements={proposition.changements}
               legende={t("fiche.proposition.legende")}
             />
-            <p className="font-semibold">
-              {t("fiche.proposition.dateEffet", {
-                date: formaterDate(proposition.dateEffet, langue),
-              })}
-            </p>
+            <p className="font-semibold">{texteEffet}</p>
             {action !== "AUCUNE" ? (
               <DecisionVersion
                 code={fiche.code}
                 numero={proposition.numero}
                 action={action}
+                resumeEffet={texteEffet}
                 changeSignataire={proposition.changements.some((c) => c.champ === "signataire")}
                 desactive={proposition.changements.some(
                   (c) => c.champ === "actif" && c.apres === "false",
@@ -267,7 +274,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
             chemin={`/catalogue/${fiche.code}`}
             page={page}
             taille={taille}
-            total={fiche.historique.length}
+            total={historique.length}
             elements={{
               un: t("fiche.historique.element"),
               plusieurs: t("fiche.historique.elements"),
