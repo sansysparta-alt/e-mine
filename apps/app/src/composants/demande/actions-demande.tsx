@@ -119,7 +119,7 @@ export function ActionsDemande({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setConfirmation(false)}
               disabled={enCours}
             >

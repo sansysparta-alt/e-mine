@@ -1401,7 +1401,7 @@
       "regle_paiement_en": "Payments (English)",
       "acteur_en": "Actor (English)",
       "pieces_cles_en": "Required documents (English)",
-      "instruit_par_en": "Reviewed by (English)",
+      "instruit_par_en": "Processed by (English)",
       "regle_delai_version": "Deadline rule at submission (version)",
       "revoque_autorite": "Revoked by",
       "revoque_autorite_en": "Revoked by (English)",
@@ -1913,14 +1913,14 @@
       "TOUS": "All",
       "A_VALIDER_admin": "Awaiting approval",
       "A_VALIDER_ministre": "To approve",
-      "INACTIFS": "Withdrawn"
+      "INACTIFS": "Withdrawn from the catalogue"
     },
     "colonnes": {
       "code": "Code",
       "document": "Document",
       "delai": "Target time",
       "signataire": "Signatory",
-      "version": "Version",
+      "version": "Version in force",
       "statut": "Status"
     },
     "jours": "{n, plural, one {# day} other {# days}}",
@@ -1964,7 +1964,7 @@
         "a_valider": "Pending"
       },
       "champs": {
-        "libelleFr": "Name",
+        "libelleFr": "French name",
         "libelleEn": "English name",
         "pieces": "Required documents",
         "delaiJours": "Target time",
@@ -1977,7 +1977,7 @@
         "droitsGnf": "Duties",
         "attestationGnf": "Single payment (certificate)",
         "piecesEn": "Required documents in English",
-        "instruitParEn": "Reviewed by, in English",
+        "instruitParEn": "Processed by, in English",
         "sigle": "Official acronym",
         "categorie": "Category",
         "serviceRegistre": "Register",
@@ -1992,15 +1992,18 @@
         "apres": "Proposed"
       },
       "proposition": {
-        "titre": "Proposed change (version {numero})",
+        "titre": "Proposed change (version {numero})",
         "proposee": "Proposed on {date} by {nom}",
         "attente": "Waiting for {n, plural, =0 {less than a day} one {# day} other {# days}}",
         "legende": "What the proposal changes",
         "aide": {
-          "ministre": "Check each change: after your approval, it applies from its effective date to requests filed afterwards. Pending requests keep the record in force when they were filed.",
+          "ministre": "Check each change before approving. Pending requests keep the record in force when they were filed.",
           "admin": "This change is awaiting the Minister’s approval. You can withdraw it until a decision is made."
         },
-        "dateEffet": "Takes effect on {date} (at the earliest on the day of approval), fees included."
+        "dateEffet": "Takes effect on {date} (at the earliest on the day of approval).",
+        "dateEffetTarifs": "Takes effect on {date} (at the earliest on the day of approval), fees included.",
+        "dateEffetImmediate": "Takes effect as soon as it is approved.",
+        "dateEffetImmediateTarifs": "Takes effect as soon as it is approved, fees included."
       },
       "programmee": {
         "titre": "Version {numero} scheduled",
@@ -2012,9 +2015,12 @@
         "texte": "This document can no longer be requested. Requests already filed will be completed."
       },
       "enVigueur": {
-        "titre": "Published record (version {numero})"
+        "titre": "Record in force (version {numero})"
       },
+      "repliFrancais": "Shown in French: no English translation entered.",
       "historique": {
+        "element": "version",
+        "elements": "versions",
         "titre": "Version history",
         "voir": "Show {n, plural, one {the change} other {the # changes}}",
         "legende": "Changes in version {numero}"
@@ -2038,8 +2044,6 @@
       "aide": {
         "pieces": "Documents the applicant attaches to the request.",
         "delaiJours": "Calendar days targeted between fee payment and issuance.",
-        "instruitPar": "Department that reviews the file.",
-        "signataire": "Authority that decides and signs the document.",
         "avis": "Departments that give a reasoned opinion before the decision.",
         "tarifs": "Amounts paid by the applicant, in Guinean francs.",
         "dureeValiditeMois": "The issued document shows its end date. After that date, public verification shows it as expired.",
@@ -2087,7 +2091,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Approve version {numero}?",
-          "texte": "The record will apply from its effective date, right away if it is today’s. The approval is recorded in your name.",
+          "texte": "The approval is recorded in your name.",
           "bouton": "Confirm approval",
           "titreObjet": "Approve version {numero} of {objet}?"
         },
@@ -2109,7 +2113,7 @@
     "formulaire": {
       "titre": "Propose a change",
       "retour": "Record {code}",
-      "versionActuelle": "published version {numero}",
+      "versionActuelle": "version in force {numero}",
       "obligatoire": "required",
       "facultatif": "optional",
       "circuit": {
@@ -2124,19 +2128,17 @@
       },
       "aide": {
         "pieces": "One document per line, without commas (20 at most).",
-        "delai": "In calendar days (1 to 365), between fee payment and issuance. Applies to requests filed after approval.",
-        "signataire": "The person who decides and signs this document.",
+        "delai": "In calendar days (1 to 365), between fee payment and issuance.",
         "avis": "Profiles that give a reasoned technical opinion before the decision, in this order.",
         "motif": "Explain the reason for the change to the Minister (at least 10 characters).",
         "motifDesactivation": "Explain why the document leaves the catalogue (at least 10 characters).",
         "tarifs": "Amounts in whole Guinean francs. A payment keeps the amount in force when it was created.",
-        "instruitPar": "Department that reviews the file, as shown to applicants.",
         "piecesEn": "One translation per line, in the same order as the French documents. Empty: English-speaking users see the French.",
-        "sigle": "Shown everywhere instead of the technical code, which never changes. Example: PESI",
+        "sigle": "Abbreviation shown in lists. Example: PESI",
         "dureeValiditeMois": "In months, from 1 to 600. Example: 180 for 15 years. Leave empty if the period is still to be confirmed: the document will have no end date.",
         "instances": "Their opinions are recorded by the processing department (CPDM or DNM), with the copy of the signed opinion. An unfavourable opinion of the Technical Committee only allows a reasoned rejection."
       },
-      "actif": "This document can be requested (in the catalogue)",
+      "actif": "Open to requests",
       "signataireChange": {
         "titre": "Change of signatory",
         "texte": "It affects the legal value of issued documents: the Minister will see it highlighted before approving."
@@ -2174,7 +2176,7 @@
         "jours": "days",
         "mois": "months"
       },
-      "valeursProvisoires": "Provisional required files, processing time and fees, to be confirmed by the Ministry (validity period excluded)",
+      "valeursProvisoires": "Provisional values: required files, processing time and fees to be confirmed by the Ministry",
       "champObligatoire": "required field",
       "visa": {
         "avec": "Documents of this signatory go through the Secretary General’s review before the decision.",
@@ -2932,8 +2934,11 @@
     "historique": "Version history",
     "voirContenu": "Show the content of version {n}",
     "champDate": {
+      "erreurVide": "Enter an effective date, as DD/MM/YYYY.",
+      "obligatoire": "required",
       "libelle": "Effective date",
-      "aide": "Today or later. From that date, new requests follow the new version; requests in progress keep theirs.",
+      "format": "DD/MM/YYYY",
+      "aide": "Today or later, as DD/MM/YYYY. Requests submitted from that date follow the new version.",
       "erreur": "Choose today or a future date."
     },
     "approbation": "The version will apply from its effective date (today at the earliest) to requests submitted afterwards; requests in progress keep theirs. The approval is recorded in your name.",
@@ -3467,6 +3472,8 @@
     "enCours": "Preparing…",
     "echec": "The export could not be prepared. Try again in a moment.",
     "colonnes": {
+      "versionEnVigueur": "Version in force",
+      "categorie": "Category",
       "demande": "Request",
       "document": "Document",
       "statut": "Status",

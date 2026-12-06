@@ -11,7 +11,8 @@ import { useState, useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
-import { aujourdhuiConakry, ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
+import { ChampDateEffet } from "../gouvernance/champ-date-effet";
+import { aujourdhuiConakry, dateEffetValide } from "../gouvernance/gouvernance";
 import { actualiser } from "@/composants/actualisation";
 
 /** Bornes communes avec l'API et la base (V20). */
@@ -383,7 +384,7 @@ export function FormulaireWorkflow({ code, enVigueur, enregistrer }: FormulaireW
       ) : null}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Bouton asChild variante="secondaire">
+        <Bouton asChild variante="lien">
           <Link href={`/workflows/${code}`}>{t("annuler")}</Link>
         </Bouton>
         <Bouton type="submit" taille="grande" disabled={enCours}>

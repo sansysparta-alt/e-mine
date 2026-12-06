@@ -112,7 +112,7 @@ export function BoutonProposerRemboursement({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               disabled={enCours}
               onClick={() => setOuvert(false)}
             >

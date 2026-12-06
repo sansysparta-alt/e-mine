@@ -18,9 +18,13 @@ const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 
-function avecTraductions(enfant: React.ReactNode) {
+function avecTraductions(enfant: React.ReactNode, langue: "fr" | "en" = "fr") {
   return render(
-    <NextIntlClientProvider locale="fr" messages={fr} timeZone="Africa/Conakry">
+    <NextIntlClientProvider
+      locale={langue}
+      messages={langue === "en" ? en : fr}
+      timeZone="Africa/Conakry"
+    >
       {enfant}
     </NextIntlClientProvider>,
   );
@@ -378,7 +382,10 @@ describe("tableau de bord du Ministre (US-02.4)", () => {
 });
 
 describe("tarifs versionnés (US-02.3)", () => {
-  function formulaire(proposer = vi.fn().mockResolvedValue({ ok: true, valeur: { numero: 4 } })) {
+  function formulaire(
+    proposer = vi.fn().mockResolvedValue({ ok: true, valeur: { numero: 4 } }),
+    langue: "fr" | "en" = "fr",
+  ) {
     avecTraductions(
       <FormulaireFiche
         code="PEX"
@@ -389,9 +396,27 @@ describe("tarifs versionnés (US-02.3)", () => {
         profilsAvis={[{ code: "DNM", libelle: "Agent DNM" }]}
         proposer={proposer}
       />,
+      langue,
     );
     return proposer;
   }
+
+  it("en anglais, les montants se saisissent et s'envoient avec des virgules (« 16,000,000 »)", async () => {
+    const proposer = formulaire(undefined, "en");
+    expect(screen.getByLabelText(/^Duties/)).toHaveValue("16,000,000");
+    fireEvent.change(screen.getByLabelText(/^Filing fee/), { target: { value: "6000000" } });
+    expect(screen.getByLabelText(/^Filing fee/)).toHaveValue("6,000,000");
+    fireEvent.change(screen.getByLabelText(/Reason for the change/), {
+      target: { value: "Test order: fees revised" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Submit to the Minister/ }));
+    await waitFor(() =>
+      expect(proposer).toHaveBeenCalledWith(
+        "PEX",
+        expect.objectContaining({ fraisDossierGnf: 6_000_000, droitsGnf: 16_000_000 }),
+      ),
+    );
+  });
 
   it("le barème de référence reprend un tarif approuvé à venir", () => {
     expect(
@@ -404,7 +429,20 @@ describe("tarifs versionnés (US-02.3)", () => {
     expect(screen.getByLabelText(/^Droits/)).toHaveValue("16 000 000");
     expect(screen.queryByLabelText(/Paiement unique/)).toBeNull();
     // La date d'effet concerne toute la fiche : proposée aujourd'hui par défaut (US-02.15).
-    expect(screen.getByLabelText(/Date d’effet/)).toHaveValue("2026-11-23");
+    expect(screen.getByLabelText(/Date d’effet/)).toHaveValue("23/11/2026");
+  });
+
+  it("une date d'effet vide dit de la saisir, au lieu de parler d'une date à venir", async () => {
+    const proposer = formulaire();
+    fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
+      target: { value: "Arrêté de test : frais revus" },
+    });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
+    expect(
+      await screen.findByText("Saisissez une date d’effet, au format JJ/MM/AAAA."),
+    ).toBeInTheDocument();
+    expect(proposer).not.toHaveBeenCalled();
   });
 
   it("la date d'effet est refusée si elle est passée, et envoyée avec la proposition", async () => {
@@ -413,13 +451,13 @@ describe("tarifs versionnés (US-02.3)", () => {
     fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
       target: { value: "Arrêté de test : frais revus" },
     });
-    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "2026-11-01" } });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "01/11/2026" } });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
     expect(
       await screen.findByText("Choisissez aujourd’hui ou une date à venir."),
     ).toBeInTheDocument();
     expect(proposer).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "2026-12-15" } });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "15/12/2026" } });
     fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
     await waitFor(() =>
       expect(proposer).toHaveBeenCalledWith(

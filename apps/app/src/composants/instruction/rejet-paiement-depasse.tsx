@@ -98,7 +98,7 @@ export function RejetPaiementDepasse({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setOuvert(false)}
               disabled={enCours}
             >

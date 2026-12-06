@@ -48,7 +48,7 @@ export function AbandonnerBrouillon({ demandeId }: { demandeId: number }) {
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setOuvert(false)}
               disabled={enCours}
             >

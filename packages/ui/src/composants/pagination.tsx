@@ -99,7 +99,7 @@ export function Pagination({
 
   return (
     <div className="flex flex-col gap-3 border-t border-bordure pt-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-texte-doux">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-texte-doux sm:justify-start sm:text-left">
         <form method="get" action={chemin} className="flex items-center gap-2">
           {Object.entries(parametres).map(([cle, v]) =>
             v ? <input key={cle} type="hidden" name={cle} value={v} /> : null,
@@ -136,7 +136,7 @@ export function Pagination({
 
       {totalPages > 1 ? (
         <nav aria-label={libelles.zone}>
-          <ul className="flex items-center gap-1.5">
+          <ul className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
             <li>
               {page > 1 ? (
                 <Lien
@@ -156,7 +156,7 @@ export function Pagination({
                 </span>
               )}
             </li>
-            <li className="px-2 font-semibold text-navy sm:hidden">
+            <li className="order-first w-full px-2 text-center font-semibold whitespace-nowrap text-navy sm:order-none sm:hidden sm:w-auto">
               {libelles.pageSur(page, totalPages)}
             </li>
             {pagesAffichees(page, totalPages).map((p, i) => (

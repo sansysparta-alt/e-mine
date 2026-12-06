@@ -119,6 +119,30 @@ describe("socle : un seul composant de pièces jointes (L-28)", () => {
     "composants/paiement/declaration-virement.tsx",
     "composants/releve/import-releve.tsx",
   ];
+  it("aucun hook d'état dans un fichier sans « use client » (L-37)", () => {
+    // Un Server Component qui importe un fichier à hooks sans directive ne compile pas : l'espace
+    // connecté répond 500 alors que les tests de composants restent verts.
+    const HOOKS = /\b(useState|useEffect|useRef|useReducer|useTransition|useCallback|useMemo)\(/;
+    const fautifs = SOURCES.filter(
+      (f) =>
+        /\.tsx?$/.test(f.chemin) &&
+        !/\.test\./.test(f.chemin) &&
+        HOOKS.test(f.texte) &&
+        !estClient(f.texte),
+    ).map((f) => relatif(f.chemin));
+    expect(fautifs).toEqual([]);
+  });
+
+  it("« Annuler » est un lien secondaire, jamais un second bouton à bordure (B2)", () => {
+    const boutons = /<Bouton(?:(?!<\/Bouton>).)*?<\/Bouton>/gs;
+    const fautifs = SOURCES.filter((f) =>
+      (f.texte.match(boutons) ?? []).some(
+        (b) => b.includes('variante="secondaire"') && /\{t\("(?:[a-z]+\.)?annuler"\)\}/.test(b),
+      ),
+    ).map((f) => relatif(f.chemin));
+    expect(fautifs).toEqual([]);
+  });
+
   it("aucun champ fichier hors des composants prévus", () => {
     const hors = SOURCES.filter((s) => /type=["']file["']/.test(s.texte))
       .map((s) => relatif(s.chemin))

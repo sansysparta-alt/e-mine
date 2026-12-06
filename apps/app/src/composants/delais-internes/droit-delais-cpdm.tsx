@@ -138,7 +138,7 @@ function FormulaireDroit({
         <Bouton type="submit" disabled={enCours}>
           {t(agent.peutRegler ? "confirmerRetirer" : "confirmerAttribuer")}
         </Bouton>
-        <Bouton type="button" variante="secondaire" onClick={() => fermer(false)}>
+        <Bouton type="button" variante="lien" onClick={() => fermer(false)}>
           {t("annuler")}
         </Bouton>
       </div>

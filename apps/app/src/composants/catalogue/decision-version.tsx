@@ -28,6 +28,8 @@ export type DecisionVersionProps = {
   adresseApres?: string;
   /** Texte de la confirmation de validation (défaut : publication de la fiche). */
   texteApprobation?: string;
+  /** Effet de la version (« Effet : prendra effet le 05/12/2026 »), dit dans le dialogue de validation. */
+  resumeEffet?: string;
   /**
    * Ce qui est décidé, nommé dans le titre de la confirmation (« la règle des délais ») : sans lui,
    * le titre dit seulement « la version N » (fiche du catalogue).
@@ -54,6 +56,7 @@ export function DecisionVersion({
   decider,
   adresseApres,
   texteApprobation,
+  resumeEffet,
   objet,
   texteRefus,
 }: DecisionVersionProps) {
@@ -145,12 +148,7 @@ export function DecisionVersion({
         surFermeture={enCours ? undefined : () => setChoix(null)}
         actions={
           <>
-            <Bouton
-              type="button"
-              variante="secondaire"
-              disabled={enCours}
-              onClick={() => setChoix(null)}
-            >
+            <Bouton type="button" variante="lien" disabled={enCours} onClick={() => setChoix(null)}>
               {t("annuler")}
             </Bouton>
             <Bouton type="button" disabled={enCours} onClick={envoyer}>
@@ -166,9 +164,12 @@ export function DecisionVersion({
               : choix === "refuser" && texteRefus
                 ? texteRefus
                 : choix
-                  ? t(`confirmation.${choix}.texte`)
+                  ? t(`confirmation.${choix}.texte`, { numero })
                   : null}
           </p>
+          {choix === "approuver" && resumeEffet ? (
+            <p className="font-semibold">{resumeEffet}</p>
+          ) : null}
           {choix === "approuver" && changeSignataire ? (
             <Alerte nature="avertissement" titre={t("signataire.titre")}>
               {t("signataire.texte")}

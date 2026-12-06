@@ -66,7 +66,7 @@ export function PasserDossier({ demandeId, groupe, suivant, classes }: PasserDos
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setOuvert(false)}
               disabled={enCours}
             >

@@ -1,13 +1,7 @@
-import {
-  BadgeStatut,
-  Carte,
-  classesChamp,
-  dateDuJour,
-  formaterDate,
-  type TonBadge,
-} from "@emine/ui";
+import { BadgeStatut, Carte, dateDuJour, formaterDate, type TonBadge } from "@emine/ui";
 import { useTranslations, useLocale } from "next-intl";
 import type { ReactNode } from "react";
+import { TexteSaisi } from "./texte-saisi";
 
 /**
  * Gouvernance des paramètres (lot 4, US-02.8) : une version est proposée par l'administrateur,
@@ -127,7 +121,9 @@ export function CarteProposition({
         </p>
         <div>
           <h3 className="font-semibold text-navy">{t("proposition.motif")}</h3>
-          <p className="whitespace-pre-line">{v.motif}</p>
+          <p className="whitespace-pre-line">
+            <TexteSaisi texte={v.motif} />
+          </p>
         </div>
         {children}
         {decision}
@@ -144,7 +140,8 @@ export function LigneMotif({ texte, refus = false }: { texte: string; refus?: bo
   const t = useTranslations("gouvernance.etiquettes");
   return (
     <p className="whitespace-pre-line">
-      <span className="font-semibold">{t(refus ? "motifRefus" : "motif")}</span> {texte}
+      <span className="font-semibold">{t(refus ? "motifRefus" : "motif")}</span>{" "}
+      <TexteSaisi texte={texte} />
     </p>
   );
 }
@@ -255,44 +252,4 @@ export function aujourdhuiConakry(maintenant = new Date()): string {
 /** La date d'effet est-elle acceptable (aujourd'hui ou plus tard) ? */
 export function dateEffetValide(date: string, aujourdhui = aujourdhuiConakry()): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= aujourdhui;
-}
-
-/** Champ « Date d'effet » d'une proposition, avec son aide et son erreur. */
-export function ChampDateEffet({
-  id,
-  valeur,
-  surChangement,
-  erreur,
-}: {
-  id: string;
-  valeur: string;
-  surChangement: (v: string) => void;
-  erreur?: string;
-}) {
-  const t = useTranslations("gouvernance.champDate");
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-semibold text-navy">
-        {t("libelle")}
-      </label>
-      <p id={`${id}-aide`} className="text-sm text-texte-doux">
-        {t("aide")}
-      </p>
-      <input
-        id={id}
-        type="date"
-        min={aujourdhuiConakry()}
-        value={valeur}
-        onChange={(e) => surChangement(e.target.value)}
-        aria-describedby={`${id}-aide${erreur ? ` ${id}-erreur` : ""}`}
-        aria-invalid={erreur ? true : undefined}
-        className={`${classesChamp} max-w-60`}
-      />
-      {erreur ? (
-        <p id={`${id}-erreur`} className="text-sm font-semibold text-danger">
-          {erreur}
-        </p>
-      ) : null}
-    </div>
-  );
 }

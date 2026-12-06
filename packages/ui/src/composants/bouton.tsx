@@ -11,6 +11,8 @@ const styles = cva(
         primaire: "bg-royal text-white hover:bg-navy",
         secondaire: "border-2 border-royal bg-white text-royal hover:bg-ice",
         discret: "text-royal underline-offset-4 hover:underline",
+        /** Action secondaire d'une boîte de dialogue (« Annuler ») : un lien, pas un second bouton (charte B2). */
+        lien: "px-2 text-royal underline underline-offset-4 hover:text-navy",
       },
       taille: {
         normale: "text-base",

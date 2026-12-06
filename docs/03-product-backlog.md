@@ -553,6 +553,13 @@ Le lot 7 (catalogue réel du Ministère, décret D/2014/012) est **codé de bout
 - **Dette technique** : `@Validated` posé sur la classe de sept contrôleurs (administration, registres, instances du circuit, titre présidentiel, écarts, paiement, reçu) : un paramètre invalide y donne une erreur 500 au lieu de 400 ; retiré seulement d'`ActesPublicsController`.
 - **Données de démonstration** : rien à refaire dans `db/demo/` ; DEM-2026-000013 à 016 n'existent que sur le poste et s'affichent désormais avec le libellé de leur fiche.
 
+### Sprint A à E — Bilan (06/12/2026)
+
+- **PR** : #167 et #168 (main), #169 double authentification par code e-mail (US-01.8), #170 et #171 (fusionnées), #172 charte du catalogue (base #169). Aucune migration nouvelle.
+- **#172** : export CSV/PDF du catalogue, date d'effet saisie JJ/MM/AAAA, texte saisi sans champ anglais marqué (FR), pagination mobile, cibles tactiles de 44 px contrôlées à 375 px. Six relectures d'écrans, CI verte.
+- **Leçons** : L-33 (récidive), L-37 (hook sans « use client »), L-38 (`TexteSaisi`), L-39 (fumée jamais lancée en local) dans `docs/09`.
+- **Reste** : voir `docs/08`.
+
 ### Lot 7 — Catalogue réel du Ministère
 
 | ID | Story | Pts | Prio |

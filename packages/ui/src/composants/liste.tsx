@@ -28,6 +28,8 @@ export type ColonneTableau<T> = {
   /** Colonne triable : l'en-tête devient un lien vers la liste triée. */
   triable?: boolean;
   alignement?: "gauche" | "droite";
+  /** En-tête sur une seule ligne (« Version en vigueur ») : la colonne s'élargit au lieu de couper. */
+  enteteSurUneLigne?: boolean;
   /**
    * Cellule contenant ses propres boutons ou liens d'action : placée au-dessus du lien de ligne,
    * elle garde son comportement (règle des lignes cliquables).
@@ -186,6 +188,7 @@ export function TableauDonnees<T>({
                   className={cn(
                     "px-4 py-3 text-sm font-semibold text-texte-doux",
                     c.alignement === "droite" && "text-right",
+                    c.enteteSurUneLigne && "whitespace-nowrap",
                   )}
                 >
                   {c.triable && lienTri && libellesTri ? (
@@ -233,7 +236,7 @@ export function TableauDonnees<T>({
                 >
                   <span
                     aria-hidden="true"
-                    className={cn("w-28 shrink-0 text-sm text-texte-doux", a.intitule)}
+                    className={cn("w-28 shrink-0 text-sm font-normal text-texte-doux", a.intitule)}
                   >
                     {c.entete}
                   </span>

@@ -8,6 +8,8 @@ import { formaterSaisieMontant } from "../format";
 export type ChampMontantProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   /** Unité affichée après le champ (« GNF » par défaut). */
   unite?: string;
+  /** Langue d'affichage : séparateur de milliers de la langue (espace en français, virgule en anglais). */
+  langue?: string;
 };
 
 /**
@@ -17,7 +19,7 @@ export type ChampMontantProps = Omit<InputHTMLAttributes<HTMLInputElement>, "typ
  * forme ; `lireSaisieMontant` en tire le nombre.
  */
 export const ChampMontant = forwardRef<HTMLInputElement, ChampMontantProps>(function ChampMontant(
-  { unite = "GNF", className, onChange, ...props },
+  { unite = "GNF", langue = "fr", className, onChange, ...props },
   ref,
 ) {
   function surSaisie(e: ChangeEvent<HTMLInputElement>) {
@@ -26,7 +28,7 @@ export const ChampMontant = forwardRef<HTMLInputElement, ChampMontantProps>(func
     const curseur = champ.selectionStart ?? avant.length;
     // Position du curseur exprimée en chiffres, pour la retrouver après la mise en forme.
     const chiffresAvantCurseur = avant.slice(0, curseur).replace(/\D/g, "").length;
-    const apres = formaterSaisieMontant(avant);
+    const apres = formaterSaisieMontant(avant, langue);
     champ.value = apres;
     let position = 0;
     for (let vus = 0; position < apres.length && vus < chiffresAvantCurseur; position++) {

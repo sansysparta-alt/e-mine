@@ -116,7 +116,7 @@ export function DemandeComplement({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setOuvert(false)}
               disabled={enCours}
             >
@@ -427,7 +427,7 @@ export function ComplementSansReponse({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setDialogue(false)}
               disabled={enCours}
             >

@@ -61,7 +61,11 @@ export function Dialogue({
             {avecReferences(titre)}
           </h2>
           <div>{children}</div>
-          {actions ? <div className="flex flex-wrap justify-end gap-3">{actions}</div> : null}
+          {actions ? (
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+              {actions}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </dialog>

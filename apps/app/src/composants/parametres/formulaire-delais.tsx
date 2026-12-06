@@ -12,7 +12,8 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { erreurMotif } from "../instruction/champ-motif";
-import { aujourdhuiConakry, ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
+import { ChampDateEffet } from "../gouvernance/champ-date-effet";
+import { aujourdhuiConakry, dateEffetValide } from "../gouvernance/gouvernance";
 import { ChangementsRegleDelais } from "./resume-regle-delais";
 import {
   ChampsDroitsFeries,
@@ -276,7 +277,7 @@ export function FormulaireDelais({ initial, proposer }: FormulaireDelaisProps) {
         </Alerte>
       ) : null}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Bouton asChild variante="secondaire">
+        <Bouton asChild variante="lien">
           <Link href="/parametres">{t("annuler")}</Link>
         </Bouton>
         <Bouton type="submit" taille="grande" disabled={enCours}>

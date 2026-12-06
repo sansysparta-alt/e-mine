@@ -75,7 +75,7 @@ test("catalogue : l'administrateur propose, le Ministre approuve, le catalogue p
 
   await approuver(ministre);
   expect(await delaiPublic(request)).toBe(nouveau);
-  await expect(ministre.getByText(`Fiche publiée`).first()).toBeVisible();
+  await expect(ministre.getByText(`Fiche en vigueur`).first()).toBeVisible();
 
   // Remise en état, par le même circuit.
   await proposerDelai(admin, initial, "Démonstration E2E : retour au délai initial");
@@ -192,3 +192,65 @@ async function capturerCanaux(page: Page, largeur: string) {
     caret: "initial",
   });
 }
+
+/**
+ * Export de la liste du catalogue (charte L2) : le CSV reprend la recherche de l'écran, avec les
+ * libellés et les en-têtes de la liste ; aucune donnée n'est modifiée.
+ */
+test("catalogue : l'export CSV reprend la liste filtrée", async ({ browser }) => {
+  const admin = await connecter(browser, COMPTES.admin);
+  await admin.goto("/catalogue?q=CCC");
+  await expect(admin.getByRole("link", { name: /CCC · Copie certifiée conforme/ })).toBeVisible();
+  const [telechargement] = await Promise.all([
+    admin.waitForEvent("download"),
+    admin.getByRole("button", { name: "Exporter en CSV" }).click(),
+  ]);
+  const chemin = await telechargement.path();
+  const { readFileSync } = await import("node:fs");
+  const lignes = readFileSync(chemin, "utf8")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .split(/\r\n/);
+  expect(lignes[0]).toBe("Document;Catégorie;Délai cible;Signataire;Version en vigueur;Statut");
+  expect(lignes).toHaveLength(2);
+  expect(lignes[1]).toMatch(/^CCC · Copie certifiée conforme[^;]*;/);
+  expect(telechargement.suggestedFilename()).toMatch(
+    /^catalogue-et-tarifs-\d{4}-\d{2}-\d{2}\.csv$/,
+  );
+});
+
+/**
+ * Cibles tactiles (charte B3, E9) : à 375 px, la pagination, « Annuler » du formulaire et les
+ * résumés « Voir le changement » de la fiche font au moins 44 px de haut. Mesure réelle : une
+ * capture réduite ne permet pas de l'estimer.
+ */
+test("catalogue : à 375 px, les cibles tactiles font au moins 44 px", async ({ browser }) => {
+  const admin = await connecter(browser, COMPTES.admin);
+  await admin.setViewportSize({ width: 375, height: 812 });
+  const trop_petites: string[] = [];
+  let mesurees = 0;
+  const mesurer = async (page: Page, selecteur: string, nom: string) => {
+    const hauteurs = await page
+      .locator(selecteur)
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height * 10) / 10));
+    for (const h of hauteurs) {
+      // Hauteur 0 : élément masqué à cette largeur (numéros de page, réservés à l'ordinateur).
+      if (h === 0) continue;
+      mesurees += 1;
+      if (h < 44) trop_petites.push(`${nom} : ${h} px`);
+    }
+  };
+  await admin.goto("/catalogue/CCC");
+  await expect(admin.locator("main h1")).toBeVisible();
+  await mesurer(
+    admin,
+    "nav[aria-label='Pagination'] a, nav[aria-label='Pagination'] span[aria-disabled]",
+    "pagination",
+  );
+  await mesurer(admin, "main summary", "voir le changement");
+  await admin.goto("/catalogue/PEI/modifier");
+  await expect(admin.locator("main h1")).toBeVisible();
+  await mesurer(admin, "form a[href^='/catalogue/']", "annuler");
+  expect(mesurees, "au moins la cible « Annuler » est mesurée").toBeGreaterThan(0);
+  expect(trop_petites).toEqual([]);
+});

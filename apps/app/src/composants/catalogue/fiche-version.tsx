@@ -5,6 +5,7 @@ import { formaterDate, formaterGnf } from "@emine/ui";
 /** Champs du barème (US-02.3), montants en GNF entiers. */
 const CHAMPS_MONTANT = ["fraisDossierGnf", "droitsGnf", "attestationGnf"];
 import { useLocale, useTranslations } from "next-intl";
+import { TexteSaisi, texteSaisiEnLigne } from "../gouvernance/texte-saisi";
 import { libelleProfil, libelleSignataire } from "../referentiels";
 import { Fragment } from "react";
 
@@ -125,11 +126,16 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
           {ligne("delaiJours", t("jours", { n: version.delaiJours }), t("aide.delaiJours"))}
           {ligne(
             "pieces",
-            <ul className="list-disc pl-5">
-              {version.pieces.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>,
+            <>
+              <ul lang="fr" className="list-disc pl-5">
+                {version.pieces.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+              {langue === "en" && !version.piecesEn?.length ? (
+                <p className="text-sm text-texte-doux">{t("repliFrancais")}</p>
+              ) : null}
+            </>,
             t("aide.pieces"),
           )}
           {version.piecesEn?.length
@@ -162,15 +168,18 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
       {groupe(
         t("sections.circuit"),
         <>
-          {ligne("instruitPar", version.instruitPar, t("aide.instruitPar"))}
+          {ligne(
+            "instruitPar",
+            version.instruitParEn?.length || langue !== "en" ? (
+              version.instruitPar
+            ) : (
+              <TexteSaisi texte={version.instruitPar} />
+            ),
+          )}
           {version.instruitParEn
             ? ligne("instruitParEn", <span lang="en">{version.instruitParEn}</span>)
             : null}
-          {ligne(
-            "signataire",
-            libelleSignataire(version.signataire, tReferentiels),
-            t("aide.signataire"),
-          )}
+          {ligne("signataire", libelleSignataire(version.signataire, tReferentiels))}
           {ligne(
             "avis",
             version.avis.length
@@ -253,7 +262,7 @@ export function LigneDecision({
         <>
           {t("versionReprise", {
             date: formaterDate(version.decideeLe, langue),
-            motif: version.motif,
+            motif: texteSaisiEnLigne(version.motif, langue),
           })}
         </>
       );

@@ -24,7 +24,9 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { actualiser } from "@/composants/actualisation";
-import { ChampDateEffet, dateEffetValide } from "../gouvernance/gouvernance";
+import { libelleProfil, libelleSignataire } from "../referentiels";
+import { ChampDateEffet } from "../gouvernance/champ-date-effet";
+import { dateEffetValide } from "../gouvernance/gouvernance";
 
 /** Bornes communes avec l'API (FicheDocumentController, V18). */
 export const BORNES_FICHE = {
@@ -62,10 +64,10 @@ export function lignesPiecesEn(texte: string): string[] {
 }
 
 /** Montant du barème en GNF entiers (vide si le document n'a pas cet objet de paiement). */
-// Saisi avec des espaces (« 4 500 000 », R4) : comparé sans eux.
+// Saisi avec des espaces (« 4 500 000 », R4) ou des virgules en anglais (« 4,500,000 ») : comparé sans eux.
 const montant = z
   .string()
-  .transform((v) => v.replace(/\s/g, ""))
+  .transform((v) => v.replace(/[\s,]/g, ""))
   .refine(
     (v) =>
       v === "" || (/^\d{1,13}$/.test(v) && Number(v) > 0 && Number(v) <= BORNES_FICHE.montantMax),
@@ -210,6 +212,7 @@ export function FormulaireFiche({
   const tChamps = useTranslations("catalogue.fiche.champs");
   const tFiche = useTranslations("catalogue.fiche");
   const tGouvernance = useTranslations("gouvernance");
+  const tReferentiels = useTranslations("referentiels");
   const tCategories = useTranslations("catalogue.categories");
   const tRegistres = useTranslations("catalogue.registres");
   const router = useRouter();
@@ -242,9 +245,9 @@ export function FormulaireFiche({
       avis: enVigueur.avis.map((a) => a.code),
       instances: enVigueur.instances.map((i) => i.code),
       actif: enVigueur.actif,
-      fraisDossierGnf: texteMontant(bareme.fraisDossierGnf),
-      droitsGnf: texteMontant(bareme.droitsGnf),
-      attestationGnf: texteMontant(bareme.attestationGnf),
+      fraisDossierGnf: texteMontant(bareme.fraisDossierGnf, langue),
+      droitsGnf: texteMontant(bareme.droitsGnf, langue),
+      attestationGnf: texteMontant(bareme.attestationGnf, langue),
       dateEffet: aujourdhui,
       motif: "",
     },
@@ -421,7 +424,7 @@ export function FormulaireFiche({
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-4">
             <div className="flex flex-col gap-1">
               {libelle("pieces")}
-              <p id="pieces-aide" className="text-sm text-texte-doux">
+              <p id="pieces-aide" className="text-sm text-texte-doux md:min-h-10">
                 {t("aide.pieces")}
               </p>
               <textarea
@@ -436,7 +439,7 @@ export function FormulaireFiche({
             </div>
             <div className="flex flex-col gap-1">
               {libelle("piecesEn", false)}
-              <p id="piecesEn-aide" className="text-sm text-texte-doux">
+              <p id="piecesEn-aide" className="text-sm text-texte-doux md:min-h-10">
                 {t("aide.piecesEn")}
               </p>
               <textarea
@@ -505,14 +508,11 @@ export function FormulaireFiche({
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
             {libelle("instruitPar")}
-            <p id="instruitPar-aide" className="text-sm text-texte-doux">
-              {t("aide.instruitPar")}
-            </p>
             <input
               id="instruitPar"
               {...register("instruitPar")}
               aria-invalid={errors.instruitPar ? true : undefined}
-              aria-describedby={decrit("instruitPar", true)}
+              aria-describedby={decrit("instruitPar")}
               className={classesChamp}
             />
             {erreur("instruitPar")}
@@ -531,18 +531,15 @@ export function FormulaireFiche({
           </div>
           <div className="flex flex-col gap-1">
             {libelle("signataire")}
-            <p id="signataire-aide" className="text-sm text-texte-doux">
-              {t("aide.signataire")}
-            </p>
             <select
               id="signataire"
               {...register("signataire")}
-              aria-describedby={decrit("signataire", true)}
+              aria-describedby={decrit("signataire")}
               className={`${classesChamp} sm:max-w-sm`}
             >
               {signataires.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {libelleSignataire(s, tReferentiels)}
                 </option>
               ))}
             </select>
@@ -563,7 +560,7 @@ export function FormulaireFiche({
             </p>
             {profilsAvis.map((p) => (
               <CaseACocher key={p.code} value={p.code} {...register("avis")}>
-                {p.libelle}
+                {libelleProfil(p.code, p.libelle, tReferentiels)}
               </CaseACocher>
             ))}
           </fieldset>
@@ -591,6 +588,7 @@ export function FormulaireFiche({
             <div key={o.champ} className="flex flex-col gap-1">
               {libelle(o.champ)}
               <ChampMontant
+                langue={langue}
                 id={o.champ}
                 {...register(o.champ)}
                 aria-invalid={errors[o.champ] ? true : undefined}
@@ -653,13 +651,13 @@ export function FormulaireFiche({
         </Alerte>
       ) : null}
 
-      <div className="flex flex-col items-start gap-3 sm:items-end">
+      <div className="flex flex-col items-stretch gap-3 sm:items-end">
         <Bouton type="submit" taille="grande" disabled={enCours}>
           {t("envoyer")}
         </Bouton>
         <Link
           href={`/catalogue/${code}`}
-          className="inline-flex min-h-11 items-center font-semibold text-royal underline"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-semibold text-royal underline sm:-mr-2"
         >
           {t("annuler")}
         </Link>
@@ -669,6 +667,6 @@ export function FormulaireFiche({
 }
 
 /** Montant affiché dans un champ : chiffres seuls, vide s'il n'existe pas. */
-function texteMontant(m: number | null | undefined): string {
-  return m == null ? "" : formaterSaisieMontant(String(m));
+function texteMontant(m: number | null | undefined, langue: string): string {
+  return m == null ? "" : formaterSaisieMontant(String(m), langue);
 }

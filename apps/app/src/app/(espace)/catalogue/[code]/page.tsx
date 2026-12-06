@@ -8,6 +8,7 @@ import {
   EnTetePage,
   formaterDate,
   joursCalendairesDepuis,
+  tailleAutorisee,
 } from "@emine/ui";
 import { FilePen } from "@emine/ui/icones";
 import type { Metadata } from "next";
@@ -15,9 +16,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
+import { PaginationListe } from "@/composants/liste/pagination-liste";
 import { sigleFiche } from "@/composants/catalogue/sigle-fiche";
 import { DecisionVersion } from "@/composants/catalogue/decision-version";
-import { LigneMotif } from "@/composants/gouvernance/gouvernance";
+import { TexteSaisi } from "@/composants/gouvernance/texte-saisi";
+import { aujourdhuiConakry, LigneMotif } from "@/composants/gouvernance/gouvernance";
 import {
   ContenuFiche,
   LigneDecision,
@@ -30,7 +33,7 @@ import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
 
 type Props = {
   params: Promise<{ code: string }>;
-  searchParams: Promise<{ resultat?: string; proposee?: string }>;
+  searchParams: Promise<{ resultat?: string; proposee?: string; page?: string; taille?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -49,7 +52,7 @@ const ATTENTE_SIGNALEE = 5;
  */
 export default async function FicheDocument(props: Props) {
   return (
-    <TraductionsClient espaces={["catalogue", "instruction"]}>
+    <TraductionsClient espaces={["catalogue", "instruction", "pagination"]}>
       <ContenuFicheDocument {...props} />
     </TraductionsClient>
   );
@@ -58,7 +61,7 @@ export default async function FicheDocument(props: Props) {
 async function ContenuFicheDocument({ params, searchParams }: Props) {
   const langue = await getLocale();
   const { code } = await params;
-  const { resultat, proposee } = await searchParams;
+  const { resultat, proposee, page: pageDemandee, taille: tailleDemandee } = await searchParams;
   if (!/^[A-Z]{3}$/.test(code)) notFound();
   const moi = await chargerMoi();
   if (
@@ -83,6 +86,32 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
   const proposition = fiche.proposition ?? null;
   const programmee = fiche.programmee ?? null;
   const action = fiche.action as ActionFiche;
+  const dejaEffective = proposition
+    ? proposition.dateEffet.slice(0, 10) <= aujourdhuiConakry()
+    : false;
+  // « Tarifs compris » seulement si la proposition change un tarif.
+  const avecTarifs = proposition
+    ? proposition.changements.some((c) =>
+        ["fraisDossierGnf", "droitsGnf", "attestationGnf"].includes(c.champ),
+      )
+    : false;
+  const texteEffet = proposition
+    ? dejaEffective
+      ? t(
+          avecTarifs
+            ? "fiche.proposition.dateEffetImmediateTarifs"
+            : "fiche.proposition.dateEffetImmediate",
+        )
+      : t(avecTarifs ? "fiche.proposition.dateEffetTarifs" : "fiche.proposition.dateEffet", {
+          date: formaterDate(proposition.dateEffet, langue),
+        })
+    : "";
+  const taille = tailleAutorisee(Number(tailleDemandee), 10);
+  // La proposition en attente est déjà dite plus haut : l'historique ne la répète pas (D4).
+  const historique = fiche.historique.filter((h) => !(proposition && h.statut === "a_valider"));
+  const pages = Math.max(1, Math.ceil(historique.length / taille));
+  const page = Math.min(Math.max(1, Number(pageDemandee) || 1), pages);
+  const versions = historique.slice((page - 1) * taille, page * taille);
   const attente = proposition ? joursCalendairesDepuis(proposition.proposeeLe) : 0;
   const message =
     resultat && ["approuver", "refuser", "retirer"].includes(resultat)
@@ -95,7 +124,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <EnTetePage
         retour={<FilArianeApp rubrique="catalogue" courante={fiche.sigle} />}
-        titre={`${fiche.sigle} · ${v.libelleFr}`}
+        titre={`${fiche.sigle} · ${langue === "en" && v.libelleEn ? v.libelleEn : v.libelleFr}`}
         description={
           tCategories.has(fiche.categorie) ? tCategories(fiche.categorie) : fiche.categorie
         }
@@ -148,22 +177,21 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
             </p>
             <div>
               <h3 className="font-semibold text-navy">{t("fiche.motif")}</h3>
-              <p className="whitespace-pre-line">{proposition.motif}</p>
+              <p className="whitespace-pre-line">
+                <TexteSaisi texte={proposition.motif} />
+              </p>
             </div>
             <TableauChangements
               changements={proposition.changements}
               legende={t("fiche.proposition.legende")}
             />
-            <p className="font-semibold">
-              {t("fiche.proposition.dateEffet", {
-                date: formaterDate(proposition.dateEffet, langue),
-              })}
-            </p>
+            <p className="font-semibold">{texteEffet}</p>
             {action !== "AUCUNE" ? (
               <DecisionVersion
                 code={fiche.code}
                 numero={proposition.numero}
                 action={action}
+                resumeEffet={texteEffet}
                 changeSignataire={proposition.changements.some((c) => c.champ === "signataire")}
                 desactive={proposition.changements.some(
                   (c) => c.champ === "actif" && c.apres === "false",
@@ -217,7 +245,7 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
 
       <Carte titre={t("fiche.historique.titre")}>
         <ol className="flex flex-col">
-          {fiche.historique.map((h) => {
+          {versions.map((h) => {
             const p = presentationVersion(h.statut, h.statut === "a_valider" ? action : "AUCUNE");
             return (
               <li
@@ -256,6 +284,18 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
             );
           })}
         </ol>
+        <div className="mt-4">
+          <PaginationListe
+            chemin={`/catalogue/${fiche.code}`}
+            page={page}
+            taille={taille}
+            total={historique.length}
+            elements={{
+              un: t("fiche.historique.element"),
+              plusieurs: t("fiche.historique.elements"),
+            }}
+          />
+        </div>
       </Carte>
     </div>
   );

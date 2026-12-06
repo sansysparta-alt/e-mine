@@ -1,34 +1,36 @@
-# Reprise — 05/12/2026
+# Reprise — 06/12/2026
 
 ## État
 
-- **Lot 7 (catalogue réel du Ministère, décret D/2014/012) : codé de bout en bout.** Reste la **recette du porteur**, dont A2 (#154, circuits du décret) et A3 (#155, délais internes, registres, récépissé). Bilan : `docs/03` §10, « Lot 7 — Bilan de clôture » ; règles du décret ↔ écran ↔ test : `docs/10-regles-du-decret.md`.
-- **Fusionnées** : tout jusqu'à #164 (dernières : #162 actes publiés V63, #163 date d'effet des fiches V64, #164 libellé des fiches retirées). `main` : migrations **V1 à V64**, continues.
-- **Dernière PR** : **#165** (`docs/c3c-bilan-decret`, base `main`, documentation seule) : fusion automatique par GitHub quand la CI est verte. La PR de clôture (`docs/fin-sprint-lot7`, ce fichier) suit la même règle.
+- **Lot 7 (catalogue réel du Ministère) codé**, recette du porteur en cours (A2 #154, A3 #155). Sprint suivant (A à E, 05-06/12/2026) : double authentification, finitions, charte du catalogue.
+- **Fusionnées** : #167, #168 (sur `main`), #170, #171. `main` : migrations V1 à V64, aucune nouvelle migration dans ce sprint.
+- **À fusionner, dans cet ordre** :
+  1. **#169** `us-01.8-double-authentification` → `main` (double authentification par code e-mail, US-01.8) ;
+  2. **#172** `tech/charte-catalogue` → base `us-01.8-double-authentification` (charte du catalogue : export CSV/PDF, date d'effet JJ/MM/AAAA, textes saisis marqués (FR), pagination mobile). Après la fusion de #169, GitHub reciblera #172 sur `main` ; sinon, la reciblage se fait dans la PR.
 
 ## Après la fusion, sur le poste
 
 1. `git switch main && git pull --ff-only`.
-2. `pnpm api:client` : `openapi.json` modifié (fiches programmées, libellé du document des demandes).
-3. Redémarrer `pnpm dev` : code Java modifié et migrations **V55 à V64** (appliquées au démarrage de l'API).
-4. `pnpm db:seed` : `db/seed/02-organisations.sql` modifié depuis le 02/12.
+2. `pnpm infra:keycloak:reset` : `realm-emine.json` modifié (Guichet, Directeur national, Ministre et Secrétaire général saisissent un code lu dans Mailpit, http://localhost:8025).
+3. Reporter dans `.env` la variable `DOUBLE_AUTH_ACTIVE` (facultative : `false` + reset Keycloak désactive la double authentification).
+4. Redémarrer `pnpm dev` (code Java modifié).
 
-5. **Base de démo (facultatif, PR `us-demo-parcours`)** : `pnpm db:demo:reset` recrée la base dédiée `emine_demo` (refus sur `emine` et sur toute base hors `_demo`, confirmation par saisie du nom), l'API la migre (`DB_URL=jdbc:postgresql://localhost:5432/emine_demo`), puis `pnpm db:demo:reset -- --charger` recharge `db/seed` et `db/demo` ; déroulé et parcours de recette : `docs/11-parcours-demo.md`.
-
-Ni `pnpm install`, ni réinitialisation de Keycloak, ni variable nouvelle dans `.env`.
+Ni `pnpm install`, ni `pnpm api:client`, ni `pnpm db:seed`, ni migration.
 
 ## Non fait, et pourquoi
 
-- Les propositions hors V1 de `docs/03` §10 (notifications au Directeur, au Responsable fiscal et au signataire ; séparation des tâches sur les remboursements ; petites améliorations des notifications d'agents) : sur accord du porteur.
-- Annulation d'une version de fiche programmée : on propose une version qui la remplace (`docs/02` §6, 05/12/2026).
-- L7-Q13 (documents réservés aux personnes morales) : liste provisoire, en attente de la confirmation du responsable du cahier des charges.
+- **Lot 2** (socle dupliqué) : après la recette.
+- **Écarts 38 et 39** : demandent une évolution de l'API, hors périmètre.
+- **Tentatives et plafond** de paiement : à exposer par l'API.
+- **Constats hors lot** : motifs de démonstration, phrase du Directeur, codes seuls CAR/PEX.
+- **Finitions mineures** : motifs et pièces saisis sans champ anglais, marqués (FR) en anglais ; libellé long du filtre « Retirés du catalogue ».
+- Propositions hors V1 de `docs/03` §10 ; L7-Q13 (documents des personnes morales) en attente du responsable du cahier des charges.
 
 ## Points ouverts
 
-- **Recette A2 et A3** par le porteur ; décisions de `docs/03` §10 (hors V1).
-- **Référence du texte** d'un délai légal : obligatoire dans la décision L7-Q7, non contrôlée (seule la source des jours fériés l'est).
-- **Durées de validité** du PR, du CM et de l'AR « à confirmer » (pages 11 à 56 du décret manquantes) ; délai interne de la CPDM : valeur provisoire.
-- **Format réel du relevé** et **convention TrésorPay** à obtenir de la banque et du Trésor ; `RELEVE_EXEMPLE_ACTIF` vaut désormais `false` par défaut (`.env.example`, `application.yaml`) ; à mettre à `true` seulement le temps de la démonstration du rapprochement (`docs/11-parcours-demo.md`, étape 4 bis).
-- **Textes juridiques provisoires** (conditions, confidentialité, mentions légales) à valider par le Service juridique ; durée de conservation des données à fixer.
-- **Lot 8** : double authentification (US-01.8), emblème et canal d'assistance réels.
-- Sur le poste chargé : `--maxWorkers=2` pour les tests de l'application ; les E2E y sont instables faute de mémoire, la CI fait foi.
+- **Recette A2 et A3**, puis recette du sprint (parcours ci-dessous).
+- **Référence du texte** d'un délai légal : obligatoire, non contrôlée.
+- **Durées de validité** du PR, du CM et de l'AR à confirmer ; délai interne de la CPDM provisoire.
+- **Format réel du relevé** et **convention TrésorPay** à obtenir ; `RELEVE_EXEMPLE_ACTIF=false` par défaut.
+- **Textes juridiques provisoires** à valider ; durée de conservation à fixer.
+- Poste chargé : `--maxWorkers=2` pour les tests de l'application ; `pnpm e2e:fumee` se lance à part (L-39).
