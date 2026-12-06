@@ -52,6 +52,8 @@ export {
   classesLienEtire,
   classesLigneCliquable,
   type ColonneTableau,
+  type LibellesTri,
+  type TriTableau,
   type ComposantLien,
   FiltresPastilles,
   type OptionFiltre,

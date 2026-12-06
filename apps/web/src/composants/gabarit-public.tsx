@@ -165,7 +165,7 @@ function ColonnePied({ id, titre, children }: { id: string; titre: string; child
 /** Lien du pied vers l'espace connecté (autre application) : même forme que les liens du site. */
 function LienExterne({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} className="inline-flex min-h-11 items-center underline sm:min-h-8">
+    <a href={href} className="inline-flex min-h-11 items-center underline">
       {children}
     </a>
   );

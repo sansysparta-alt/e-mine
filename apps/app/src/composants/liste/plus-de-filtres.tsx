@@ -50,7 +50,7 @@ export function PlusDeFiltres({ libelle, titre, options, actif }: PlusDeFiltresP
         {actif.libelle}
         <Link
           href={actif.effacer}
-          className="inline-flex size-9 items-center justify-center rounded-full hover:bg-white/20"
+          className="inline-flex size-11 items-center justify-center rounded-full hover:bg-white/20"
         >
           <X aria-hidden="true" className="size-4" />
           <span className="sr-only">{actif.libelleEffacer}</span>

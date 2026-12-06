@@ -1,7 +1,15 @@
 "use client";
 
 import type { EtatCircuitDto, LigneInstanceDto, VisaParapheurDto } from "@emine/api-client";
-import { Alerte, Bouton, cn, Dialogue, type DocumentAffiche, formaterDate } from "@emine/ui";
+import {
+  Alerte,
+  Bouton,
+  cn,
+  Dialogue,
+  dateDuJour,
+  type DocumentAffiche,
+  formaterDate,
+} from "@emine/ui";
 import { CircleCheck, CircleX, Clock, Eye, FileUp, Send } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -167,7 +175,7 @@ export function controlerCopie(f: {
 
 /** Date du jour à Conakry (UTC+0, sans heure d'été), au format du champ date. */
 export function aujourdhuiConakry(maintenant: Date = new Date()): string {
-  return maintenant.toISOString().slice(0, 10);
+  return dateDuJour(maintenant);
 }
 
 type ErreursAvis = Partial<Record<"instance" | "sens" | "dateAvis" | "motif" | "fichier", string>>;

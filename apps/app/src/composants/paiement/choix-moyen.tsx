@@ -6,6 +6,7 @@ import { Building2, CreditCard } from "@emine/ui/icones";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
+import { TENTATIVES_PAR_JOUR } from "./tentatives";
 
 type Moyen = "TRESORPAY" | "VIREMENT";
 
@@ -137,7 +138,7 @@ export function ChoixMoyen({
 
       {epuisees ? (
         <Alerte nature="avertissement" titre={t("erreurs.PAY-002")}>
-          {t("tentativesEpuisees")}
+          {t("tentativesEpuisees", { max: TENTATIVES_PAR_JOUR })}
         </Alerte>
       ) : null}
 

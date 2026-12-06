@@ -107,6 +107,7 @@ export function ScannerQr() {
               ref={video}
               muted
               playsInline
+              aria-label={t("apercu")}
               className="aspect-square w-full rounded-md bg-navy"
             />
           )}

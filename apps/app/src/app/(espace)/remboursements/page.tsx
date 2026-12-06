@@ -1,8 +1,9 @@
 import { listerRemboursements } from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
-import { EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
+import { Bouton, EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
 import { Undo2 } from "@emine/ui/icones";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
@@ -93,7 +94,16 @@ async function ContenuRemboursements({ searchParams }: Props) {
             ]}
           />
           {resultat.total === 0 ? (
-            <EtatVide icone={Undo2} titre={t("aucun")} />
+            <EtatVide
+              icone={Undo2}
+              titre={t("aucun")}
+              description={t("aucunAide")}
+              action={
+                <Bouton asChild variante="secondaire">
+                  <Link href="/remboursements">{t("effacerFiltre")}</Link>
+                </Bouton>
+              }
+            />
           ) : (
             <div className="flex flex-col gap-4">
               <TableauRemboursements remboursements={resultat.elements} profil={profil} />

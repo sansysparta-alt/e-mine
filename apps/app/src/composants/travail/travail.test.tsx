@@ -20,6 +20,7 @@ import {
   type CleGroupe,
   cleLibelleFile,
   groupesDepuis,
+  lireFileJusquAuCourant,
   lireParametresTravail,
   parametresListe,
   positionDansFile,
@@ -392,5 +393,37 @@ describe("libellé de la file (recette du lot 6-ter)", () => {
   it("« Dossiers à traiter » dès qu'une autre action s'y ajoute", () => {
     expect(cleLibelleFile("tout", [g("tout"), g("a-examiner"), g("a-signer")])).toBe("tout");
     expect(cleLibelleFile("a-examiner", [g("a-examiner")])).toBe("a-examiner");
+  });
+});
+
+describe("lecture de la file en série sans limite fixe ni lecture inutile", () => {
+  const file = Array.from({ length: 450 }, (_, i) => i + 1);
+  const lirePage = vi.fn(async (page: number) => ({
+    ids: file.slice((page - 1) * 100, page * 100),
+    total: file.length,
+  }));
+  beforeEach(() => lirePage.mockClear());
+
+  it("trouve un dossier au-delà de 100 et s'arrête dès que son suivant est connu", async () => {
+    const r = await lireFileJusquAuCourant(lirePage, 150);
+    expect(positionDansFile(r.ids, 150)).toMatchObject({ dansLaFile: true, position: 150 });
+    expect(r.total).toBe(450);
+    expect(r.appels).toBe(2);
+  });
+
+  it("ne lit qu'une page quand le dossier est dans la première", async () => {
+    expect((await lireFileJusquAuCourant(lirePage, 3)).appels).toBe(1);
+  });
+
+  it("lit la page suivante quand le dossier est le dernier d'une page (son suivant y est)", async () => {
+    const r = await lireFileJusquAuCourant(lirePage, 100);
+    expect(r.appels).toBe(2);
+    expect(r.ids[100]).toBe(101);
+  });
+
+  it("se termine sur une file vide ou un dossier absent", async () => {
+    const r = await lireFileJusquAuCourant(lirePage, 9999);
+    expect(r.appels).toBe(5);
+    expect(r.ids).toHaveLength(450);
   });
 });

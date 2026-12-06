@@ -81,6 +81,7 @@ import {
   groupesDepuis,
   lireActionFaite,
   parametresListe,
+  lireFileJusquAuCourant,
   positionDansFile,
 } from "@/composants/travail/file-travail";
 import {
@@ -374,10 +375,16 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   let barre = null;
   let serie: ContexteSerie | null = null;
   if (groupeSerie) {
-    const enFile = await appelPage(chemin, async () =>
-      listerDemandes({ ...parametresListe(groupeSerie), page: 1, taille: 100 }, await optionsApi()),
-    );
-    const ids = enFile.data.elements.map((d) => d.id);
+    // Lecture page par page (100 par appel), arrêtée dès que le dossier et son suivant sont connus.
+    const { ids, total } = await lireFileJusquAuCourant(async (numeroPage) => {
+      const lot = await appelPage(chemin, async () =>
+        listerDemandes(
+          { ...parametresListe(groupeSerie), page: numeroPage, taille: 100 },
+          await optionsApi(),
+        ),
+      );
+      return { ids: lot.data.elements.map((d) => d.id), total: lot.data.total };
+    }, demande.id);
     const position = positionDansFile(ids, demande.id);
     const suivant = position.dansLaFile
       ? position.suivant
@@ -389,7 +396,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         groupe={groupeSerie.cle}
         cleLibelle={cleLibelleFile(groupeSerie.cle, groupesFile)}
         position={position.dansLaFile ? position.position : null}
-        total={enFile.data.total}
+        total={total}
         precedent={position.dansLaFile ? position.precedent : null}
         suivant={suivant}
       />

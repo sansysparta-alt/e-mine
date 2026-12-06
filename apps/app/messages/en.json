@@ -789,7 +789,7 @@
       },
       "redirection": "You will be taken to the secure TrésorPay page.",
       "tentatives": "{nombre, plural, one {You have # attempt left today.} other {You have # attempts left today.}}",
-      "tentativesEpuisees": "You have made 3 online payment attempts today. You can try again tomorrow from midnight.",
+      "tentativesEpuisees": "You have made {max} online payment attempts today. You can try again tomorrow from midnight.",
       "indisponibleTexte": "No amount has been charged and no attempt has been counted. Please try again in a few minutes.",
       "redirectionVirement": "You will get the account details and a reference valid for 7 days.",
       "indisponible": "Not available"
@@ -808,7 +808,7 @@
       "recu": "Receipt",
       "reessayer": "Try the payment again",
       "tentativesRestantes": "{nombre, plural, one {You have # attempt left today.} other {You have # attempts left today.}}",
-      "tentativesEpuisees": "You have reached 3 attempts today: you can try again tomorrow.",
+      "tentativesEpuisees": "You have reached {max} attempts today: you can try again tomorrow.",
       "attente": {
         "enCours": "TrésorPay is confirming your payment…",
         "longueTitre": "Confirmation pending",
@@ -2281,7 +2281,9 @@
     "decision": {
       "aApprouverTitre": "{n, plural, one {# workflow proposal to approve} other {# workflow proposals to approve}}"
     },
-    "refusInchange": "The workflow in force does not change."
+    "refusInchange": "The workflow in force does not change.",
+    "videAide": "Workflows are proposed by the administrator and then validated by the Minister: they will appear here once validated. Meanwhile, the catalogue lists the documents concerned.",
+    "voirCatalogue": "View the catalogue"
   },
   "parametres": {
     "titre": "Rules and notifications",
@@ -2993,7 +2995,8 @@
       "libelle": "Copy: {quoi}",
       "fait": "Copied: {quoi}"
     },
-    "actions": "Actions"
+    "actions": "Actions",
+    "voirMesDemandes": "View my requests"
   },
   "releves": {
     "titre": "Bank statements",
@@ -3275,7 +3278,9 @@
       },
       "apercuRefus": "Preview: the tax officer will read this reason"
     },
-    "proposeLePar": "Proposed on {date} by {auteur}"
+    "proposeLePar": "Proposed on {date} by {auteur}",
+    "aucunAide": "No refund has this status at the moment. Show all refunds to find them.",
+    "effacerFiltre": "Clear the filter"
   },
   "journalEncaissements": {
     "titre": "Collections journal",
@@ -3426,7 +3431,8 @@
       "titre": "Scan the document’s QR code",
       "consigne": "Hold the document’s QR code in front of the camera.",
       "fermer": "Close",
-      "cameraRefusee": "The camera is not available. Allow it in your browser, or paste the QR link into the search."
+      "cameraRefusee": "The camera is not available. Allow it in your browser, or paste the QR link into the search.",
+      "apercu": "Camera image"
     },
     "signalements": {
       "titre": "My reports",

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
 import { ChoixMoyen } from "./choix-moyen";
+import { TENTATIVES_PAR_JOUR } from "./tentatives";
 import { texteComplet } from "@/test/texte";
 
 const moyens: MoyenDto[] = [
@@ -121,5 +122,13 @@ describe("ChoixMoyen (US-04.2)", () => {
     fireEvent.click(screen.getByRole("radio", { name: /TrésorPay/ }));
     fireEvent.click(screen.getByRole("button", { name: /avec TrésorPay/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Ce paiement a déjà été effectué");
+  });
+
+  it("dit le nombre de tentatives quotidiennes depuis la constante partagée, sans le coder dans le texte", () => {
+    afficher(vi.fn(), 0);
+    expect(
+      screen.getByText(new RegExp(`${TENTATIVES_PAR_JOUR} tentatives de paiement en ligne`)),
+    ).toBeInTheDocument();
+    expect(JSON.stringify(fr.paiement)).not.toContain("3 tentatives");
   });
 });
