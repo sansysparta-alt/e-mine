@@ -1920,7 +1920,7 @@
       "document": "Document",
       "delai": "Target time",
       "signataire": "Signatory",
-      "version": "Version",
+      "version": "Version in force",
       "statut": "Status"
     },
     "jours": "{n, plural, one {# day} other {# days}}",
@@ -2088,7 +2088,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Approve version {numero}?",
-          "texte": "You are approving version {numero}. The approval is recorded in your name.",
+          "texte": "The approval is recorded in your name.",
           "bouton": "Confirm approval",
           "titreObjet": "Approve version {numero} of {objet}?"
         },
@@ -2929,6 +2929,7 @@
     "historique": "Version history",
     "voirContenu": "Show the content of version {n}",
     "champDate": {
+      "erreurVide": "Enter an effective date, as DD/MM/YYYY.",
       "libelle": "Effective date",
       "format": "DD/MM/YYYY",
       "aide": "Today or later, as DD/MM/YYYY. Requests submitted from that date follow the new version.",

@@ -432,6 +432,19 @@ describe("tarifs versionnés (US-02.3)", () => {
     expect(screen.getByLabelText(/Date d’effet/)).toHaveValue("23/11/2026");
   });
 
+  it("une date d'effet vide dit de la saisir, au lieu de parler d'une date à venir", async () => {
+    const proposer = formulaire();
+    fireEvent.change(screen.getByLabelText(/Motif de la modification/), {
+      target: { value: "Arrêté de test : frais revus" },
+    });
+    fireEvent.change(screen.getByLabelText(/Date d’effet/), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Soumettre au Ministre" }));
+    expect(
+      await screen.findByText("Saisissez une date d’effet, au format JJ/MM/AAAA."),
+    ).toBeInTheDocument();
+    expect(proposer).not.toHaveBeenCalled();
+  });
+
   it("la date d'effet est refusée si elle est passée, et envoyée avec la proposition", async () => {
     const proposer = formulaire();
     fireEvent.change(screen.getByLabelText(/^Frais de dossier/), { target: { value: "6000000" } });

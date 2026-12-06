@@ -211,7 +211,7 @@ test("catalogue : l'export CSV reprend la liste filtrée", async ({ browser }) =
     .replace(/^\uFEFF/, "")
     .trim()
     .split(/\r\n/);
-  expect(lignes[0]).toBe("Document;Catégorie;Délai cible;Signataire;Version;Statut");
+  expect(lignes[0]).toBe("Document;Catégorie;Délai cible;Signataire;Version en vigueur;Statut");
   expect(lignes).toHaveLength(2);
   expect(lignes[1]).toMatch(/^CCC · Copie certifiée conforme[^;]*;/);
   expect(telechargement.suggestedFilename()).toMatch(

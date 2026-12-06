@@ -1920,7 +1920,7 @@
       "document": "Document",
       "delai": "Délai cible",
       "signataire": "Signataire",
-      "version": "Version",
+      "version": "Version en vigueur",
       "statut": "Statut"
     },
     "jours": "{n, plural, one {# jour} other {# jours}}",
@@ -2088,7 +2088,7 @@
       "confirmation": {
         "approuver": {
           "titre": "Valider la version {numero} ?",
-          "texte": "Vous validez la version {numero}. La validation est tracée à votre nom.",
+          "texte": "La validation est tracée à votre nom.",
           "bouton": "Confirmer la validation",
           "titreObjet": "Valider la version {numero} de {objet} ?"
         },
@@ -2929,6 +2929,7 @@
     "historique": "Historique des versions",
     "voirContenu": "Voir le contenu de la version {n}",
     "champDate": {
+      "erreurVide": "Saisissez une date d’effet, au format JJ/MM/AAAA.",
       "libelle": "Date d’effet",
       "format": "JJ/MM/AAAA",
       "aide": "Aujourd’hui ou plus tard, au format JJ/MM/AAAA. Les demandes déposées à partir de cette date suivent la nouvelle version.",

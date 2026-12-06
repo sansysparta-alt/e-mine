@@ -60,7 +60,7 @@ export function ChampDateEffet({
       />
       {erreur ? (
         <p id={`${id}-erreur`} className="text-sm font-semibold text-danger">
-          {erreur}
+          {saisie.trim() === "" ? t("erreurVide") : erreur}
         </p>
       ) : null}
     </div>
