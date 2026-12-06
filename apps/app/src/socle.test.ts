@@ -133,6 +133,16 @@ describe("socle : un seul composant de pièces jointes (L-28)", () => {
     expect(fautifs).toEqual([]);
   });
 
+  it("« Annuler » est un lien secondaire, jamais un second bouton à bordure (B2)", () => {
+    const boutons = /<Bouton(?:(?!<\/Bouton>).)*?<\/Bouton>/gs;
+    const fautifs = SOURCES.filter((f) =>
+      (f.texte.match(boutons) ?? []).some(
+        (b) => b.includes('variante="secondaire"') && /\{t\("(?:[a-z]+\.)?annuler"\)\}/.test(b),
+      ),
+    ).map((f) => relatif(f.chemin));
+    expect(fautifs).toEqual([]);
+  });
+
   it("aucun champ fichier hors des composants prévus", () => {
     const hors = SOURCES.filter((s) => /type=["']file["']/.test(s.texte))
       .map((s) => relatif(s.chemin))

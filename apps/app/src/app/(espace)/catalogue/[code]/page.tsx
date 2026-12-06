@@ -88,10 +88,22 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
   const dejaEffective = proposition
     ? proposition.dateEffet.slice(0, 10) <= aujourdhuiConakry()
     : false;
+  // « Tarifs compris » seulement si la proposition change un tarif.
+  const avecTarifs = proposition
+    ? proposition.changements.some((c) =>
+        ["fraisDossierGnf", "droitsGnf", "attestationGnf"].includes(c.champ),
+      )
+    : false;
   const texteEffet = proposition
     ? dejaEffective
-      ? t("fiche.proposition.dateEffetImmediate")
-      : t("fiche.proposition.dateEffet", { date: formaterDate(proposition.dateEffet, langue) })
+      ? t(
+          avecTarifs
+            ? "fiche.proposition.dateEffetImmediateTarifs"
+            : "fiche.proposition.dateEffetImmediate",
+        )
+      : t(avecTarifs ? "fiche.proposition.dateEffetTarifs" : "fiche.proposition.dateEffet", {
+          date: formaterDate(proposition.dateEffet, langue),
+        })
     : "";
   const taille = tailleAutorisee(Number(tailleDemandee), 10);
   // La proposition en attente est déjà dite plus haut : l'historique ne la répète pas (D4).
@@ -164,7 +176,10 @@ async function ContenuFicheDocument({ params, searchParams }: Props) {
             </p>
             <div>
               <h3 className="font-semibold text-navy">{t("fiche.motif")}</h3>
-              <p className="whitespace-pre-line">{proposition.motif}</p>
+              <p className="whitespace-pre-line">
+                <span lang="fr">{proposition.motif}</span>
+                {langue === "en" ? <span className="text-texte-doux"> (FR)</span> : null}
+              </p>
             </div>
             <TableauChangements
               changements={proposition.changements}

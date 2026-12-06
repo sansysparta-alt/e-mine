@@ -506,7 +506,7 @@ export function EnregistrerActe({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setConfirmation(false)}
               disabled={enCours}
             >
@@ -646,7 +646,7 @@ export function RejeterTitrePresidentiel({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setConfirmation(false)}
               disabled={enCours}
             >

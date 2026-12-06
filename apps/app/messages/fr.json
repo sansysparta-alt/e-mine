@@ -2000,8 +2000,10 @@
           "ministre": "Vérifiez chaque changement avant de valider. Les demandes en cours gardent la fiche de leur dépôt.",
           "admin": "Cette modification attend la validation du Ministre. Vous pouvez la retirer tant qu’il n’a pas décidé."
         },
-        "dateEffet": "Prendra effet le {date} (au plus tôt le jour de la validation), tarifs compris.",
-        "dateEffetImmediate": "Prendra effet dès sa validation, tarifs compris."
+        "dateEffet": "Prendra effet le {date} (au plus tôt le jour de la validation).",
+        "dateEffetTarifs": "Prendra effet le {date} (au plus tôt le jour de la validation), tarifs compris.",
+        "dateEffetImmediate": "Prendra effet dès sa validation.",
+        "dateEffetImmediateTarifs": "Prendra effet dès sa validation, tarifs compris."
       },
       "programmee": {
         "titre": "Version {numero} programmée",
@@ -2015,6 +2017,7 @@
       "enVigueur": {
         "titre": "Fiche en vigueur (version {numero})"
       },
+      "repliFrancais": "Affiché en français : aucune traduction anglaise saisie.",
       "historique": {
         "element": "version",
         "elements": "versions",

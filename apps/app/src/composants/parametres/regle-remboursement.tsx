@@ -137,12 +137,7 @@ export function FormulaireRegleRemboursement({
         <Bouton type="submit" disabled={enCours}>
           {enCours ? t("enCours") : t("envoyer")}
         </Bouton>
-        <Bouton
-          type="button"
-          variante="secondaire"
-          disabled={enCours}
-          onClick={() => setOuvert(false)}
-        >
+        <Bouton type="button" variante="lien" disabled={enCours} onClick={() => setOuvert(false)}>
           {t("annuler")}
         </Bouton>
       </div>

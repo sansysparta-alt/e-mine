@@ -206,7 +206,7 @@ export function ExamenRecevabilite({
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setDialogue(false)}
               disabled={enCours}
             >

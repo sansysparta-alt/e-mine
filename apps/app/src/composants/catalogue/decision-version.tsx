@@ -148,12 +148,7 @@ export function DecisionVersion({
         surFermeture={enCours ? undefined : () => setChoix(null)}
         actions={
           <>
-            <Bouton
-              type="button"
-              variante="secondaire"
-              disabled={enCours}
-              onClick={() => setChoix(null)}
-            >
+            <Bouton type="button" variante="lien" disabled={enCours} onClick={() => setChoix(null)}>
               {t("annuler")}
             </Bouton>
             <Bouton type="button" disabled={enCours} onClick={envoyer}>

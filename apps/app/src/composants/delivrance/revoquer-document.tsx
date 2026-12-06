@@ -92,7 +92,7 @@ export function RevoquerDocument({ demandeId, numero, revoquer }: RevoquerDocume
           <>
             <Bouton
               type="button"
-              variante="secondaire"
+              variante="lien"
               onClick={() => setOuvert(false)}
               disabled={enCours}
             >

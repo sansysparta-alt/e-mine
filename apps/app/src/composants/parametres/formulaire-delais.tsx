@@ -277,7 +277,7 @@ export function FormulaireDelais({ initial, proposer }: FormulaireDelaisProps) {
         </Alerte>
       ) : null}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Bouton asChild variante="secondaire">
+        <Bouton asChild variante="lien">
           <Link href="/parametres">{t("annuler")}</Link>
         </Bouton>
         <Bouton type="submit" taille="grande" disabled={enCours}>

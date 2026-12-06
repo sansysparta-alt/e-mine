@@ -125,11 +125,16 @@ export function ContenuFiche({ version }: { version: VersionDto }) {
           {ligne("delaiJours", t("jours", { n: version.delaiJours }), t("aide.delaiJours"))}
           {ligne(
             "pieces",
-            <ul className="list-disc pl-5">
-              {version.pieces.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>,
+            <>
+              <ul lang="fr" className="list-disc pl-5">
+                {version.pieces.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+              {langue === "en" && !version.piecesEn?.length ? (
+                <p className="text-sm text-texte-doux">{t("repliFrancais")}</p>
+              ) : null}
+            </>,
             t("aide.pieces"),
           )}
           {version.piecesEn?.length

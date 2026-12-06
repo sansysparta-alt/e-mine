@@ -135,9 +135,13 @@ export function CarteProposition({
  */
 export function LigneMotif({ texte, refus = false }: { texte: string; refus?: boolean }) {
   const t = useTranslations("gouvernance.etiquettes");
+  const langue = useLocale();
+  // Motif saisi en français par l'agent, sans champ anglais : dit « (FR) » dans l'interface anglaise.
   return (
     <p className="whitespace-pre-line">
-      <span className="font-semibold">{t(refus ? "motifRefus" : "motif")}</span> {texte}
+      <span className="font-semibold">{t(refus ? "motifRefus" : "motif")}</span>{" "}
+      <span lang="fr">{texte}</span>
+      {langue === "en" ? <span className="text-texte-doux"> (FR)</span> : null}
     </p>
   );
 }
