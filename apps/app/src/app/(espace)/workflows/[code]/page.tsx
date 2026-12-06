@@ -147,7 +147,7 @@ async function ContenuDetailWorkflow({ params, searchParams }: Props) {
           nature="info"
           titre={tGouvernance("programmee.titre", {
             n: w.programmee.version,
-            date: formaterDate(w.programmee.dateEffet),
+            date: formaterDate(w.programmee.dateEffet, langue),
           })}
         >
           {tGouvernance("programmee.texte", { actuelle: v.version })}

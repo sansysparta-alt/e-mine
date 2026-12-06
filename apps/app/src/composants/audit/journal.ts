@@ -63,6 +63,8 @@ export function formaterValeur(
     statutsPaiement: Traduire;
     oui: string;
     non: string;
+    /** Langue d’affichage des montants et des dates. */
+    langue: string;
     /** Valeurs particulières (départ du délai). */
     valeurs?: Traduire;
     /** « 1 jour », « 60 jours ». */
@@ -85,11 +87,11 @@ export function formaterValeur(
       table === "paiement" ? t.statutsPaiement : table === "demande" ? t.statuts : null;
     if (source?.has(valeur)) return source(valeur);
   }
-  if (/_gnf$/.test(champ) && /^\d+$/.test(valeur)) return formaterGnf(Number(valeur));
-  if (DATE.test(valeur)) return formaterDate(valeur);
+  if (/_gnf$/.test(champ) && /^\d+$/.test(valeur)) return formaterGnf(Number(valeur), t.langue);
+  if (DATE.test(valeur)) return formaterDate(valeur, t.langue);
   if (HORODATAGE.test(valeur)) {
     const d = new Date(valeur);
-    if (!Number.isNaN(d.getTime())) return formaterDateHeure(valeur);
+    if (!Number.isNaN(d.getTime())) return formaterDateHeure(valeur, t.langue);
   }
   return valeur;
 }

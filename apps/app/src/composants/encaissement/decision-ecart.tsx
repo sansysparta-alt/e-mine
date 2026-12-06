@@ -12,7 +12,7 @@ import {
 } from "@emine/ui";
 import { Archive, Ban, CircleCheck, Coins, Link2, Undo2 } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { DecisionEcart } from "@/serveur/actions-encaissements";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
@@ -63,6 +63,7 @@ export function DecisionsEcart({
   /** Virements auxquels associer une ligne (R4) : choisis dans une liste, jamais saisis. */
   chargerAssociables?: ChargerAssociables;
 }) {
+  const langue = useLocale();
   const t = useTranslations("aVerifier.decision");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
@@ -184,6 +185,7 @@ export function DecisionsEcart({
               {t(`${choix}.effet`, {
                 reste: formaterGnf(
                   Math.max(0, (element.montantAttenduGnf ?? 0) - element.montantGnf),
+                  langue,
                 ),
               })}
             </p>
@@ -194,7 +196,7 @@ export function DecisionsEcart({
               >
                 <legend className="font-semibold">{t("reference")}</legend>
                 <p className="text-sm text-texte-doux">
-                  {t("referenceAide", { montant: formaterGnf(element.montantGnf) })}
+                  {t("referenceAide", { montant: formaterGnf(element.montantGnf, langue) })}
                 </p>
                 {associables === null ? (
                   <p role="status" className="text-texte-doux">
@@ -236,7 +238,7 @@ export function DecisionsEcart({
                             </span>
                             <span className="text-sm text-texte-doux">
                               {a.declareLe
-                                ? t("declareLe", { date: formaterDate(a.declareLe) })
+                                ? t("declareLe", { date: formaterDate(a.declareLe, langue) })
                                 : t("nonDeclare")}
                             </span>
                           </span>

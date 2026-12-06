@@ -128,7 +128,7 @@ export async function exporterDemandes(
           [`${d.demandeur.prenom} ${d.demandeur.nom}`, d.demandeur.organisation]
             .filter(Boolean)
             .join(" · "),
-          d.deposeLe ? formaterDate(d.deposeLe) : "",
+          d.deposeLe ? formaterDate(d.deposeLe, langue) : "",
         ];
       }),
     };
@@ -140,11 +140,12 @@ export async function exporterRemboursements(
   statut?: string,
 ): Promise<ResultatAction<DonneesExport>> {
   return exporter(async () => {
-    const [t, tR, options, moi] = await Promise.all([
+    const [t, tR, options, moi, langue] = await Promise.all([
       getTranslations("exports.colonnes"),
       getTranslations("remboursements"),
       optionsApi(),
       chargerMoi(),
+      getLocale(),
     ]);
     const profil = profilRemboursement(moi.permissions);
     const elements = await toutes((page) =>
@@ -163,10 +164,10 @@ export async function exporterRemboursements(
       lignes: elements.map((r) => [
         r.numero,
         r.referencePaiement,
-        formaterGnf(r.montantGnf),
+        formaterGnf(r.montantGnf, langue),
         tR(`statuts.${presentationStatutRemboursement(r.statut, profil, r.aTraiterParMoi).cle}`),
         r.demandePar ?? "",
-        formaterDate(r.demandeLe),
+        formaterDate(r.demandeLe, langue),
         r.referenceOrdre ?? "",
       ]),
     };
@@ -176,10 +177,11 @@ export async function exporterRemboursements(
 /** « À vérifier » du Responsable fiscal. */
 export async function exporterAVerifier(): Promise<ResultatAction<DonneesExport>> {
   return exporter(async () => {
-    const [t, tV, options] = await Promise.all([
+    const [t, tV, options, langue] = await Promise.all([
       getTranslations("exports.colonnes"),
       getTranslations("aVerifier"),
       optionsApi(),
+      getLocale(),
     ]);
     const elements = await toutes((page) =>
       listerAVerifier({ page, taille: TAILLE }, options).then((r) => r.data),
@@ -195,11 +197,11 @@ export async function exporterAVerifier(): Promise<ResultatAction<DonneesExport>
       ],
       lignes: elements.map((e) => [
         e.type === "ligne" ? e.libelle : tV("paiementEnLigne"),
-        formaterDate(e.dateOperation),
-        formaterGnf(e.montantGnf),
+        formaterDate(e.dateOperation, langue),
+        formaterGnf(e.montantGnf, langue),
         e.referencePaiement ?? "",
         e.numeroDemande ?? "",
-        formaterDate(e.signaleLe),
+        formaterDate(e.signaleLe, langue),
       ]),
     };
   });
@@ -233,7 +235,7 @@ export async function exporterRegistre(parametres: {
       ],
       lignes: elements.map((l) => [
         l.reference,
-        formaterDateHeure(l.enregistreLe),
+        formaterDateHeure(l.enregistreLe, langue),
         tR.has(`natures.${l.nature}`) ? tR(`natures.${l.nature}`) : l.nature,
         [l.demandeNumero, l.documentNumero].filter(Boolean).join(" · "),
         `${(langue === "en" ? l.libelleEn : null) ?? l.libelleFr} (${l.sigle})`,
@@ -248,10 +250,11 @@ export async function exporterSignalements(
   source: "a-decider" | "en-cours" | "traites",
 ): Promise<ResultatAction<DonneesExport>> {
   return exporter(async () => {
-    const [t, tS, options] = await Promise.all([
+    const [t, tS, options, langue] = await Promise.all([
       getTranslations("exports.colonnes"),
       getTranslations("delivrance.signalements.statuts"),
       optionsApi(),
+      getLocale(),
     ]);
     const elements = await toutes((page) =>
       (source === "a-decider"
@@ -264,7 +267,7 @@ export async function exporterSignalements(
       lignes: elements.map((s) => [
         s.numeroDocument,
         s.numeroDemande ?? "",
-        formaterDate(s.signaleLe),
+        formaterDate(s.signaleLe, langue),
         s.motif,
         tS(presentationSignalement(s).cle),
       ]),
@@ -294,7 +297,7 @@ export async function exporterJournal(
     return {
       colonnes: [t("date"), t("auteur"), t("action"), t("objet")],
       lignes: elements.map((e) => [
-        formaterDateHeure(e.date),
+        formaterDateHeure(e.date, langue),
         [e.auteur, e.auteurProfil].filter(Boolean).join(" · "),
         [
           tA(`operations.${e.operation}`),

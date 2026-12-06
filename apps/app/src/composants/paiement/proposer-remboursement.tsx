@@ -14,7 +14,7 @@ import {
 } from "@emine/ui";
 import { Undo2 } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import { ChampMotif, erreurMotif } from "../instruction/champ-motif";
@@ -39,6 +39,7 @@ export function BoutonProposerRemboursement({
   paiement: PaiementDto;
   proposer: ProposerRemboursement;
 }) {
+  const langue = useLocale();
   const t = useTranslations("proposerRemboursement");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
@@ -58,7 +59,7 @@ export function BoutonProposerRemboursement({
     if (montantInvalide || probleme) {
       setErreurs({
         montant: montantInvalide
-          ? t("montantInvalide", { plafond: formaterGnf(plafond) })
+          ? t("montantInvalide", { plafond: formaterGnf(plafond, langue) })
           : undefined,
         motif: probleme ? tMotif(`erreurs.${probleme}`) : undefined,
       });
@@ -133,10 +134,10 @@ export function BoutonProposerRemboursement({
               {paiement.plafondRemboursement && paiement.plafondRemboursement.engageGnf > 0
                 ? // Lot 6-bis : plafond de la demande, expliqué par ce qui est déjà engagé.
                   t("montantAideEngage", {
-                    plafond: formaterGnf(plafond),
-                    engage: formaterGnf(paiement.plafondRemboursement.engageGnf),
+                    plafond: formaterGnf(plafond, langue),
+                    engage: formaterGnf(paiement.plafondRemboursement.engageGnf, langue),
                   })
-                : t("montantAide", { plafond: formaterGnf(plafond) })}
+                : t("montantAide", { plafond: formaterGnf(plafond, langue) })}
             </p>
             <ChampMontant
               id={`${id}-montant`}

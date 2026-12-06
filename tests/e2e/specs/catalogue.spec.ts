@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
+import { saisirCodeSiDemande } from "./outils/code-email";
 
 /**
  * Catalogue administrable (US-02.2, US-02.4) de bout en bout, avec les personas fictives du seed :
@@ -20,7 +21,10 @@ async function connecter(browser: Browser, email: string): Promise<Page> {
   // Seule porte d'entrée : « / » mène directement à la page de connexion Keycloak.
   await page.locator("#username").fill(email);
   await page.locator("#password").fill(MOT_DE_PASSE);
+  const depuis = new Date();
   await page.locator("#kc-login").click();
+  // Profil interne : code reçu par e-mail si la double authentification est en service (US-01.8).
+  await saisirCodeSiDemande(page, email, depuis);
   await expect(page).toHaveURL(/\/tableau-de-bord/);
   return page;
 }
@@ -46,7 +50,7 @@ async function approuver(ministre: Page) {
   await ministre.getByRole("link", { name: "1 fiche du catalogue" }).click();
   await ministre.getByRole("link", { name: /CCC · Copie certifiée conforme/ }).click();
   await expect(ministre.getByText("À valider").first()).toBeVisible();
-  await ministre.getByRole("button", { name: "Valider" }).click();
+  await ministre.getByRole("button", { name: "Valider la version" }).click();
   await ministre.getByRole("button", { name: "Confirmer la validation" }).click();
   await expect(ministre.getByText(/La modification est validée/)).toBeVisible();
 }

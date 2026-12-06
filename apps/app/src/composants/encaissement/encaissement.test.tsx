@@ -54,13 +54,13 @@ describe("décisions sur un écart (US-04.9)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Rejeter/ }));
     const boite = screen.getByRole("dialog", { name: "Rejeter ce paiement ?" });
     expect(within(boite).getByText(/il devra payer à nouveau/)).toBeVisible();
-    fireEvent.click(within(boite).getByRole("button", { name: "Rejeter le paiement" }));
+    fireEvent.click(within(boite).getByRole("button", { name: "Confirmer le rejet" }));
     expect(decider).not.toHaveBeenCalled();
     expect(within(boite).getByText(/10 caractères/)).toBeVisible();
     fireEvent.change(within(boite).getByLabelText(/Motif/), {
       target: { value: "Montant reçu inférieur au montant dû." },
     });
-    fireEvent.click(within(boite).getByRole("button", { name: "Rejeter le paiement" }));
+    fireEvent.click(within(boite).getByRole("button", { name: "Confirmer le rejet" }));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     expect(decider).toHaveBeenCalledWith(
       { ligneId: 12 },
@@ -187,7 +187,7 @@ describe("décisions sur un écart (US-04.9)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /Valider le paiement/ }));
     fireEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", { name: "Valider le paiement" }),
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Confirmer la validation" }),
     );
     await waitFor(() =>
       expect(decider).toHaveBeenCalledWith({ reference: "PAY-2026-000123" }, "VALIDER", "", ""),

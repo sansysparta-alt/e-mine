@@ -314,14 +314,14 @@ async function ContenuDetailPaiement({ params }: Props) {
                     {r.executeLe
                       ? t("remboursements.effectue", {
                           numero: r.numero,
-                          date: formaterDate(r.executeLe),
+                          date: formaterDate(r.executeLe, langue),
                           ordre: r.referenceOrdre ?? "",
                         })
                       : r.motifRefus
                         ? t("remboursements.refuse", { numero: r.numero, motif: r.motifRefus })
                         : t("remboursements.enCours", {
                             numero: r.numero,
-                            date: formaterDate(r.demandeLe),
+                            date: formaterDate(r.demandeLe, langue),
                           })}
                   </span>
                 </li>

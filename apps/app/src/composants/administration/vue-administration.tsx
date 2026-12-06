@@ -36,6 +36,7 @@ export function VueAdministration({
   /** Dernières opérations du journal d'audit. */
   operations: EntreeJournalDto[];
 }) {
+  const langue = useLocale();
   const t = useTranslations("administration");
   const tReferentiels = useTranslations("referentiels");
   const tAudit = useTranslations("audit");
@@ -142,7 +143,7 @@ export function VueAdministration({
               ))}
             </ul>
             <p className="mt-3 text-sm text-texte-doux">
-              {t("services.verifie", { date: formaterDateHeure(tableau.verifieLe) })}
+              {t("services.verifie", { date: formaterDateHeure(tableau.verifieLe, langue) })}
             </p>
           </Carte>
         </section>
@@ -164,7 +165,7 @@ export function VueAdministration({
                       })}
                     </span>
                     <span className="text-sm text-texte-doux">
-                      {formaterDateHeure(o.date)} · {o.auteur ?? t("operations.systeme")}
+                      {formaterDateHeure(o.date, langue)} · {o.auteur ?? t("operations.systeme")}
                     </span>
                   </Link>
                 </li>

@@ -8,7 +8,7 @@ import {
   TableauDonnees,
 } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
@@ -30,9 +30,10 @@ export type RepartitionDocumentsProps = {
  * délai moyen et encaissements sur la période. La ligne ouvre la liste des demandes de ce document.
  */
 export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionDocumentsProps) {
+  const langue = useLocale();
   const t = useTranslations("tableauDeBord.repartition");
   const tCommun = useTranslations("commun");
-  const nombre = (n: number) => formaterNombre(n);
+  const nombre = (n: number) => formaterNombre(n, langue);
   const colonnes: ColonneTableau<ParDocumentDto>[] = [
     {
       cle: "document",
@@ -97,7 +98,7 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
       cle: "encaissements",
       alignement: "droite",
       entete: t("colonnes.encaissements"),
-      rendu: (d) => formaterGnf(d.encaissementsGnf),
+      rendu: (d) => formaterGnf(d.encaissementsGnf, langue),
     },
   ];
   return (

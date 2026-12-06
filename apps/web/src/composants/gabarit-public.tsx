@@ -1,4 +1,4 @@
-import { BandeNationale, Bouton } from "@emine/ui";
+import { ADRESSE_ASSISTANCE, BandeNationale, Bouton } from "@emine/ui";
 import { LogIn, Mail } from "@emine/ui/icones";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -24,9 +24,6 @@ export function adresseConnexion(): string {
 export function adresseInscription(): string {
   return `${adresseEspace()}/api/auth/login?action=inscription`;
 }
-
-/** Adresse de l'assistance : la même que sur la page de connexion (thème Keycloak). */
-export const ADRESSE_ASSISTANCE = "assistance@e-mine.test";
 
 /**
  * Gabarit commun du site public (charte I1 à I3, lot 6-ter) : en-tête officiel sur une ligne et

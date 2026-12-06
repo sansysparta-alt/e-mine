@@ -12,7 +12,7 @@ import {
 } from "@emine/ui";
 import { Ban, CircleCheck, ReceiptText } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { DecisionRemboursement } from "@/serveur/actions-remboursements";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
@@ -54,6 +54,7 @@ export function ActionsRemboursement({
   remboursement: RemboursementDto;
   decider: DeciderRemboursement;
 }) {
+  const langue = useLocale();
   const t = useTranslations("remboursements.actions");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
@@ -136,7 +137,7 @@ export function ActionsRemboursement({
           <div className="flex flex-col gap-4">
             <p>
               {t(`${choix}.effet`, {
-                montant: formaterGnf(remboursement.montantGnf),
+                montant: formaterGnf(remboursement.montantGnf, langue),
                 beneficiaire: remboursement.beneficiaire ?? "",
               })}
             </p>

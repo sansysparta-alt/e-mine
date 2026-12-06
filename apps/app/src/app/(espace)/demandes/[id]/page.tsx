@@ -448,7 +448,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         <dt className="font-semibold">{t("document")}</dt>
         <dd>{`${libelleDuDocument} (${demande.sigle})`}</dd>
         <dt className="font-semibold">{t("deposeLe")}</dt>
-        <dd>{demande.deposeLe ? formaterDateHeure(demande.deposeLe) : "—"}</dd>
+        <dd>{demande.deposeLe ? formaterDateHeure(demande.deposeLe, langue) : "—"}</dd>
         {demande.deposeLe ? (
           <>
             <dt className="font-semibold">{t("recepisse.libelle")}</dt>
@@ -470,8 +470,8 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             >
               {tDates("depuis", {
                 jours: attenteEtape,
-                heure: formaterHeure(demande.etapeDepuis),
-                date: formaterDate(demande.etapeDepuis),
+                heure: formaterHeure(demande.etapeDepuis, langue),
+                date: formaterDate(demande.etapeDepuis, langue),
               })}
             </dd>
           </>
@@ -524,7 +524,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
               {demande.delaiDroits.depasse ? (
                 <span className="inline-flex items-center gap-1 font-semibold text-danger">
                   <TriangleAlert aria-hidden="true" className="size-4" />
-                  {t("droitsDepasse", { date: formaterDate(demande.delaiDroits.echeance) })}
+                  {t("droitsDepasse", { date: formaterDate(demande.delaiDroits.echeance, langue) })}
                 </span>
               ) : (
                 <span
@@ -538,7 +538,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
                     <Hourglass aria-hidden="true" className="size-4" />
                   ) : null}
                   {t("droitsAvant", {
-                    date: formaterDate(demande.delaiDroits.echeance),
+                    date: formaterDate(demande.delaiDroits.echeance, langue),
                     jours: Math.max(0, demande.delaiDroits.joursOuvrablesRestants),
                   })}
                 </span>
@@ -549,7 +549,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
                 <RejetPaiementDepasse
                   demandeId={demande.id}
                   numero={demande.numero ?? ""}
-                  echeance={formaterDate(demande.delaiDroits.echeance)}
+                  echeance={formaterDate(demande.delaiDroits.echeance, langue)}
                   rejeter={rejeterPaiementDepasse}
                 />
               ) : null}
@@ -825,10 +825,13 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       ) : null}
       <p>
         {t(`etape.${etape.cle}`, {
-          montant: aPayer != null ? formaterGnf(aPayer) : "—",
-          droits: document?.tarifs.droitsGnf != null ? formaterGnf(document.tarifs.droitsGnf) : "—",
+          montant: aPayer != null ? formaterGnf(aPayer, langue) : "—",
+          droits:
+            document?.tarifs.droitsGnf != null
+              ? formaterGnf(document.tarifs.droitsGnf, langue)
+              : "—",
           signataire: signataire || "—",
-          limite: complementOuvert ? formaterDate(complementOuvert.dateLimite) : "—",
+          limite: complementOuvert ? formaterDate(complementOuvert.dateLimite, langue) : "—",
         })}
       </p>
       {complementOuvert ? (

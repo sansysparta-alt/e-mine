@@ -26,6 +26,7 @@ const TON_NATURE: Record<string, TonBadge> = { depot: "neutre", acte: "succes", 
  * numéro d'ordre attribué par la base. La ligne ouvre la demande concernée.
  */
 export function TableauRegistre({ lignes }: { lignes: LigneRegistreDto[] }) {
+  const langue = useLocale();
   const t = useTranslations("registres");
   const tCommun = useTranslations("commun");
   const anglais = useLocale() === "en";
@@ -54,7 +55,7 @@ export function TableauRegistre({ lignes }: { lignes: LigneRegistreDto[] }) {
         {
           cle: "date",
           entete: t("colonnes.date"),
-          rendu: (l) => formaterDateHeure(l.enregistreLe),
+          rendu: (l) => formaterDateHeure(l.enregistreLe, langue),
         },
         {
           cle: "nature",

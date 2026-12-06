@@ -2,7 +2,7 @@
 
 import type { AgentDelaisInternesDto } from "@emine/api-client";
 import { Alerte, BadgeStatut, Bouton, Carte, formaterDate } from "@emine/ui";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { actualiser } from "@/composants/actualisation";
@@ -24,6 +24,7 @@ export type DroitDelaisCpdmProps = {
  * attribution et chaque retrait sont motivés et tracés.
  */
 export function DroitDelaisCpdm({ agents, changer }: DroitDelaisCpdmProps) {
+  const langue = useLocale();
   const t = useTranslations("delaisInternes.droit");
   const [ouvert, setOuvert] = useState<number | null>(null);
   const [fait, setFait] = useState(false);
@@ -44,7 +45,7 @@ export function DroitDelaisCpdm({ agents, changer }: DroitDelaisCpdmProps) {
                   <span>
                     <BadgeStatut ton={a.peutRegler ? "succes" : "neutre"}>
                       {a.peutRegler && a.attribueLe
-                        ? t("attribue", { date: formaterDate(a.attribueLe) })
+                        ? t("attribue", { date: formaterDate(a.attribueLe, langue) })
                         : t("aucun")}
                     </BadgeStatut>
                   </span>

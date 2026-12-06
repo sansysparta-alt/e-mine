@@ -2,7 +2,7 @@
 
 import { formaterDate } from "@emine/ui";
 import { Download, Eye } from "@emine/ui/icones";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useVisualiseurDocument } from "../documents/visualiseur";
 import { documentDelivreAffiche } from "./document-delivre";
 
@@ -28,6 +28,7 @@ export function TelechargerDocument({
   numero?: string;
   revocation?: Revocation | null;
 }) {
+  const langue = useLocale();
   const t = useTranslations("mesDocuments.telechargement");
   const { ouvrir, visualiseur } = useVisualiseurDocument();
   const url = `/api/demandes/${demandeId}/document/contenu`;
@@ -41,7 +42,7 @@ export function TelechargerDocument({
     );
   }
   const avertissement = revocation.le
-    ? t("revoque.titreDate", { date: formaterDate(revocation.le) })
+    ? t("revoque.titreDate", { date: formaterDate(revocation.le, langue) })
     : t("revoque.titre");
   const detail = [
     revocation.autorite ? t("revoque.autorite", { autorite: revocation.autorite }) : null,

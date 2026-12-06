@@ -12,7 +12,7 @@ import {
 } from "@emine/ui";
 import { CircleCheck, CircleX, Clock, Eye, FileUp, Send } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { actualiser } from "@/composants/actualisation";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
@@ -85,9 +85,9 @@ export function ListeAvisInstances({
                 <>
                   <p className="pl-7 text-sm text-texte-doux">
                     {t("enregistre", {
-                      date: l.dateAvis ? formaterDate(l.dateAvis) : "",
+                      date: l.dateAvis ? formaterDate(l.dateAvis, langue) : "",
                       agent: l.enregistrePar ?? "",
-                      le: l.enregistreLe ? formaterDate(l.enregistreLe) : "",
+                      le: l.enregistreLe ? formaterDate(l.enregistreLe, langue) : "",
                     })}
                   </p>
                   <p className="pl-7 whitespace-pre-line">{l.motif}</p>
@@ -127,6 +127,7 @@ function HistoriqueParapheur({
   visas: VisaParapheurDto[];
   parDecret: boolean;
 }) {
+  const langue = useLocale();
   const t = useTranslations("instruction.circuit.parapheur");
   return (
     <div className="border-t border-bordure pt-4">
@@ -141,7 +142,7 @@ function HistoriqueParapheur({
                   : `actions.${v.action === "transmise" || v.action === "renvoyee" ? v.action : "presentee"}`,
                 {
                   auteur: v.auteur,
-                  date: formaterDate(v.le),
+                  date: formaterDate(v.le, langue),
                 },
               )}
             </p>

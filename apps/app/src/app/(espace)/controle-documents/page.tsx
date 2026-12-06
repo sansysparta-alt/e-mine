@@ -114,7 +114,7 @@ async function ContenuControleDocuments({ searchParams }: Props) {
         </span>
       ),
     },
-    { cle: "date", entete: t("colonnes.date"), rendu: (d) => formaterDate(d.delivreLe) },
+    { cle: "date", entete: t("colonnes.date"), rendu: (d) => formaterDate(d.delivreLe, langue) },
     {
       cle: "actions",
       entete: t("colonnes.actions"),

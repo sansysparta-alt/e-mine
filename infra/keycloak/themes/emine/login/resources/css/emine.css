@@ -410,8 +410,13 @@ body.emine {
 }
 .emine-securite {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.375rem;
+}
+/* Cadenas aligné sur la première ligne quand la mention passe sur deux lignes (US-01.8). */
+.emine-securite svg {
+  flex: none;
+  margin-top: 0.2em;
 }
 .emine-aide {
   margin-top: 0.25rem !important;
@@ -668,8 +673,8 @@ body.emine {
 }
 
 /* ------------------------------------------------- Ordinateur : un seul écran (lot 7) */
-/* Panneau de l'État fixe sur toute la hauteur pendant que le formulaire défile (inscription,
-   erreurs) ; mobile : bandeau en haut, inchangé. */
+/* Panneau de l'État fixe sur toute la hauteur pendant que le formulaire défile ; remplacé à la fin
+   du fichier par un panneau étiré sur toute la page (US-01.8) ; mobile : bandeau en haut, inchangé. */
 @media (min-width: 56.0625rem) {
   .emine-identite {
     position: sticky;
@@ -713,5 +718,91 @@ body.emine {
   }
   .emine-carte:has(#kc-register-form) .emine-langues {
     margin-top: 0;
+  }
+}
+
+/* --- Code de connexion reçu par e-mail (US-01.8) --- */
+/* Consigne au-dessus du champ, dans la couleur du texte (elle dit où chercher le code). */
+.emine .emine-consigne {
+  margin: 0 0 1.25rem;
+}
+/* Champ du code : chiffres espacés et tabulaires, lisibles et faciles à vérifier. */
+.emine .pf-c-form-control.emine-code {
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+}
+/* Erreur sous le champ du code : icône d’alerte, puis le texte (jamais la couleur seule). */
+.emine #erreur-code.emine-erreur-champ {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--emine-danger);
+}
+.emine #erreur-code.emine-erreur-champ .fa {
+  margin-top: 0.15em;
+}
+/* « Recevoir un nouveau code » et « Retour à la connexion » groupés sous le bouton, 44 px chacun. */
+.emine #kc-code-email-form .emine-lien-secondaire {
+  margin: 0.25rem 0 0;
+}
+.emine #kc-code-email-form #kc-form-buttons + .emine-lien-secondaire {
+  margin-top: 0.75rem;
+}
+/* Page du code : carte ancrée en haut, sans saut quand une erreur apparaît. */
+.emine-formulaire:has(#kc-code-email-form) {
+  justify-content: flex-start;
+}
+/* Annonce de la double authentification (page de connexion seulement) : bloc à part, adressé aux
+   agents, plus petit et plus appuyé que la mention de sécurité. */
+.emine .emine-pied-carte .emine-annonce-agents {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--emine-navy);
+}
+/* Page d’erreur : carte ancrée en haut, message avec l’icône d’alerte, bouton principal en lien. */
+.emine-formulaire:has(#kc-error-message) {
+  justify-content: flex-start;
+}
+.emine .emine-erreur-page {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  font-weight: 600;
+  color: var(--emine-danger);
+}
+.emine .emine-erreur-page .fa {
+  margin-top: 0.2em;
+}
+.emine a.pf-c-button.pf-m-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #fff;
+}
+/* Ordinateur : le panneau de l’État s’étire sur toute la hauteur de la page quand la carte dépasse
+   l’écran (relecture d’US-01.8) ; il reste d’au moins un écran de haut sinon. */
+@media (min-width: 56.0625rem) {
+  .emine-identite {
+    position: relative;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+/* Mobile : un seul espace sous « Investisseur, pas encore de compte ? Créer un compte ». */
+@media (max-width: 56rem) {
+  .emine #kc-info #kc-info-wrapper,
+  .emine #kc-info .login-pf-signup {
+    margin: 0 !important;
+  }
+  .emine #kc-info {
+    margin-bottom: 0.75rem !important;
   }
 }

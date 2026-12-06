@@ -338,13 +338,13 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
               <dd>
                 {demande.superficieHa == null
                   ? t("document.nonPrecise")
-                  : formaterSuperficie(demande.superficieHa)}
+                  : formaterSuperficie(demande.superficieHa, langue)}
               </dd>
               <dt className="font-semibold">{t("document.aPayer")}</dt>
               <dd>
                 {document.tarifs.aPayerAuDepotGnf == null
                   ? t("document.gratuit")
-                  : formaterGnf(document.tarifs.aPayerAuDepotGnf)}
+                  : formaterGnf(document.tarifs.aPayerAuDepotGnf, langue)}
               </dd>
             </dl>
             <DepotDemande
@@ -397,6 +397,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
 }
 
 function EtatEnregistrement({ etat }: { etat: Etat }) {
+  const langue = useLocale();
   const t = useTranslations("demande");
   if (etat.nature === "erreur") {
     if (etat.code === "AUTH-001") {
@@ -427,7 +428,7 @@ function EtatEnregistrement({ etat }: { etat: Etat }) {
       {etat.nature === "enregistrement" ? t("enregistrement.enCours") : null}
       {etat.nature === "enregistre"
         ? t("enregistrement.fait", {
-            heure: formaterHeure(etat.a),
+            heure: formaterHeure(etat.a, langue),
           })
         : null}
     </p>
@@ -475,7 +476,7 @@ function ResumeDocument({ document }: { document: TypeDocumentDto }) {
         {t("delai", { jours: document.delaiJours })} ·{" "}
         {document.tarifs.aPayerAuDepotGnf == null
           ? t("gratuit")
-          : t("frais", { montant: formaterGnf(document.tarifs.aPayerAuDepotGnf) })}
+          : t("frais", { montant: formaterGnf(document.tarifs.aPayerAuDepotGnf, langue) })}
       </p>
       <p className="mt-2 font-semibold">{t("piecesRequises")}</p>
       <ul className="list-disc pl-6">

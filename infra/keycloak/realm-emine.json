@@ -27,6 +27,13 @@
   "minimumQuickLoginWaitSeconds": 60,
   "quickLoginCheckMilliSeconds": 1000,
   "maxDeltaTimeSeconds": 43200,
+  "eventsEnabled": true,
+  "eventsExpiration": 7776000,
+  "eventsListeners": [
+    "jboss-logging"
+  ],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
@@ -34,71 +41,192 @@
     "realm": [
       {
         "name": "ADMIN_TECH",
-        "description": "Profil 01 — Administrateur Technique"
+        "description": "Profil 01 — Administrateur Technique",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "GUICHET",
-        "description": "Profil 02 — Agent Guichet Unique (CPDM)"
+        "description": "Profil 02 — Agent Guichet Unique (CPDM)",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "true"
+          ]
+        }
       },
       {
         "name": "DNM",
-        "description": "Profil 03 — Agent DNM"
+        "description": "Profil 03 — Agent DNM",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "INSPECTEUR",
-        "description": "Profil 04 — Inspecteur des Mines"
+        "description": "Profil 04 — Inspecteur des Mines",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "GEOLOGUE",
-        "description": "Profil 05 — Géologue (DNG)"
+        "description": "Profil 05 — Géologue (DNG)",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "FISCAL",
-        "description": "Profil 06 — Responsable Fiscal"
+        "description": "Profil 06 — Responsable Fiscal",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "DIRECTEUR",
-        "description": "Profil 07 — Directeur national des Mines"
+        "description": "Profil 07 — Directeur national des Mines",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "true"
+          ]
+        }
       },
       {
         "name": "MINISTRE",
-        "description": "Profil 08 — Ministre"
+        "description": "Profil 08 — Ministre",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "true"
+          ]
+        }
       },
       {
         "name": "INVESTISSEUR",
-        "description": "Profil 09 — Investisseur Extérieur"
+        "description": "Profil 09 — Investisseur Extérieur",
+        "attributes": {
+          "emine.interne": [
+            "false"
+          ]
+        }
       },
       {
         "name": "SOCIETE_MINIERE",
-        "description": "Profil 10 — Société Minière"
+        "description": "Profil 10 — Société Minière",
+        "attributes": {
+          "emine.interne": [
+            "false"
+          ]
+        }
       },
       {
         "name": "COMMUNAUTE",
-        "description": "Profil 11 — Communauté Locale"
+        "description": "Profil 11 — Communauté Locale",
+        "attributes": {
+          "emine.interne": [
+            "false"
+          ]
+        }
       },
       {
         "name": "PME",
-        "description": "Profil 12 — PME Guinéenne"
+        "description": "Profil 12 — PME Guinéenne",
+        "attributes": {
+          "emine.interne": [
+            "false"
+          ]
+        }
       },
       {
         "name": "TUTELLE",
-        "description": "Profil 13 — Organismes sous Tutelle"
+        "description": "Profil 13 — Organismes sous Tutelle",
+        "attributes": {
+          "emine.interne": [
+            "false"
+          ]
+        }
       },
       {
         "name": "BRIGADE",
-        "description": "Profil 14 — Brigade Anti-Fraude"
+        "description": "Profil 14 — Brigade Anti-Fraude",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "APPRENANT",
-        "description": "Profil 15 — Apprenant (Cadre du Ministère)"
+        "description": "Profil 15 — Apprenant (Cadre du Ministère)",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "WEBMASTER",
-        "description": "Profil 16 — Webmaster"
+        "description": "Profil 16 — Webmaster",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "false"
+          ]
+        }
       },
       {
         "name": "SECRETAIRE_GENERAL",
-        "description": "Profil 17 — Secrétaire général"
+        "description": "Profil 17 — Secrétaire général",
+        "attributes": {
+          "emine.interne": [
+            "true"
+          ],
+          "emine.double-auth": [
+            "true"
+          ]
+        }
       },
       {
         "name": "offline_access",
@@ -587,6 +715,65 @@
           "userSetupAllowed": false
         }
       ]
+    },
+    {
+      "alias": "navigateur e-mine",
+      "description": "Connexion e-mine (US-01.8) : session existante, sinon identifiant, mot de passe et code par e-mail pour les profils internes concernés",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "flowAlias": "navigateur e-mine formulaires",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "navigateur e-mine formulaires",
+      "description": "Mot de passe, puis code de 8 chiffres envoyé par e-mail (5 minutes, 3 essais) aux profils dont l'attribut emine.double-auth vaut true",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "emine-code-email",
+          "authenticatorConfig": "code e-mail e-mine",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "browserFlow": "navigateur e-mine",
+  "authenticatorConfig": [
+    {
+      "alias": "code e-mail e-mine",
+      "config": {
+        "validiteSecondes": "300",
+        "essaisMax": "3",
+        "renvoisMax": "3",
+        "delaiRenvoiSecondes": "30"
+      }
     }
   ]
 }

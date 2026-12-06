@@ -32,7 +32,7 @@
     "dossiers": {
       "titre": "Dernières demandes",
       "vide": "Aucun dossier à traiter pour le moment.",
-      "aide": "Les demandes déposées par les usagers apparaîtront ici.",
+      "aide": "Les demandes déposées par les demandeurs apparaîtront ici.",
       "toutes": "Voir toutes les demandes ({nombre})"
     },
     "erreurs": {
@@ -561,7 +561,7 @@
     "elements": "demandes",
     "recherche": {
       "libelle": "Rechercher une demande",
-      "exemple": "N° ou document (ex. permis)",
+      "exemple": "Exemple : DEM-2026-000123",
       "bouton": "Rechercher"
     },
     "plusDeFiltres": "Plus de filtres",
@@ -701,7 +701,7 @@
     },
     "introuvable": {
       "titre": "Cette page est introuvable",
-      "description": "L’adresse n’existe pas, ou cette page est réservée à un autre profil. Revenez à votre tableau de bord : le menu propose les pages ouvertes à votre profil.",
+      "description": "L’adresse est peut-être incomplète, ou la page a été déplacée. Revenez à votre tableau de bord : le menu propose les pages de votre espace.",
       "retour": "Revenir au tableau de bord"
     }
   },
@@ -710,8 +710,8 @@
     "afficher": "Afficher",
     "parPage": "par page",
     "resume": "{debut}–{fin} sur {total} {elements}",
-    "precedente": "Préc.",
-    "suivante": "Suiv.",
+    "precedente": "Précédent",
+    "suivante": "Suivant",
     "page": "Page {numero}",
     "pageSur": "Page {numero} sur {total}"
   },
@@ -1257,7 +1257,7 @@
     "description": "Toutes les modifications enregistrées par la base, de la plus récente à la plus ancienne. Le journal ne peut être ni modifié ni effacé.",
     "recherche": {
       "libelle": "Rechercher dans le journal",
-      "exemple": "Numéro, référence ou e‑mail",
+      "exemple": "Exemple : DEM-2026-000123",
       "bouton": "Rechercher"
     },
     "periode": {
@@ -1631,7 +1631,7 @@
     "suivantOuvert": "Voici le dossier suivant : {numero}.",
     "recherche": {
       "libelle": "Rechercher un dossier",
-      "exemple": "Numéro ou document",
+      "exemple": "Exemple : DEM-2026-000123",
       "bouton": "Rechercher"
     },
     "aide": {
@@ -1748,7 +1748,7 @@
       "aCompleter": "À compléter",
       "fraisAPayer": "Frais à payer",
       "verification": "Contrôle du dossier",
-      "complementAFournir": "Complément à fournir",
+      "complementAFournir": "Pièces à fournir",
       "instruction": "En cours d’instruction",
       "droitsAPayer": "Droits à payer",
       "preparation": "Document en préparation",
@@ -1765,7 +1765,7 @@
       "fraisAttendus": "Frais attendus",
       "aExaminer": "À examiner",
       "auGuichet": "Au guichet",
-      "complementAttendu": "Complément attendu",
+      "complementAttendu": "Pièces attendues",
       "attenteDecision": "En attente de décision",
       "instruction": "En instruction",
       "droitsAttendus": "Droits attendus",
@@ -2036,12 +2036,12 @@
         "ligne": "{objet} : {montant} à partir du {date}"
       },
       "aide": {
-        "pieces": "Documents que l’usager joint à sa demande.",
+        "pieces": "Documents que le demandeur joint à sa demande.",
         "delaiJours": "Jours calendaires visés entre le paiement des frais et la délivrance.",
         "instruitPar": "Service qui examine le dossier.",
         "signataire": "Autorité qui décide et signe le document.",
         "avis": "Services qui rendent un avis motivé avant la décision.",
-        "tarifs": "Montants payés par l’usager, en francs guinéens.",
+        "tarifs": "Montants payés par le demandeur, en francs guinéens.",
         "dureeValiditeMois": "Le document délivré porte sa date de fin. Après cette date, la vérification publique l’indique comme expiré.",
         "instances": "Instances sans compte : leur avis est enregistré par le service instructeur, avec sa copie, avant la décision.",
         "visaSecretaireGeneral": "Suit le signataire : les documents du Ministre et du Président de la République passent par le Secrétaire général avant la décision."
@@ -2068,8 +2068,8 @@
       }
     },
     "decision": {
-      "approuver": "Valider",
-      "refuser": "Refuser",
+      "approuver": "Valider la version",
+      "refuser": "Refuser la version",
       "retirer": "Retirer la proposition",
       "annuler": "Annuler",
       "motif": "Motif du refus",
@@ -2101,7 +2101,7 @@
         "retirer": {
           "titre": "Retirer la version {numero} ?",
           "texte": "La proposition ne sera pas soumise au Ministre. Vous pourrez en proposer une autre.",
-          "bouton": "Retirer",
+          "bouton": "Retirer la version",
           "titreObjet": "Retirer la version {numero} de {objet} ?"
         }
       }
@@ -2130,8 +2130,8 @@
         "motif": "Expliquez au Ministre la raison de la modification (10 caractères au moins).",
         "motifDesactivation": "Expliquez pourquoi le document quitte le catalogue (10 caractères au moins).",
         "tarifs": "Montants en francs guinéens entiers. Un paiement garde le montant en vigueur à sa création.",
-        "instruitPar": "Service qui examine le dossier, tel qu’affiché aux usagers.",
-        "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les usagers anglophones voient le français.",
+        "instruitPar": "Service qui examine le dossier, tel qu’affiché aux demandeurs.",
+        "piecesEn": "Une traduction par ligne, dans le même ordre que les pièces en français. Vide : les demandeurs anglophones voient le français.",
         "sigle": "Affiché partout à la place du code technique, qui ne change jamais. Exemple : PESI",
         "dureeValiditeMois": "En mois, de 1 à 600. Exemple : 180 pour 15 ans. Laissez vide si la durée reste à confirmer : le document n’aura pas de date de fin.",
         "instances": "Leurs avis sont enregistrés par le service instructeur (CPDM ou DNM), avec la copie de l’avis signé. Un avis défavorable du Comité technique ne permet qu’un rejet motivé."
@@ -2216,7 +2216,7 @@
     "modifier": "Proposer une modification",
     "enVigueur": "Circuit en vigueur (version {n})",
     "delaiAide": "Délais cibles des documents de la famille, fixés sur leur fiche et validés par le Ministre.",
-    "affichage": "Ce circuit informe les usagers et les agents. Le traitement d’un dossier suit la fiche de son document (avis requis, signataire).",
+    "affichage": "Ce circuit informe les demandeurs et les agents. Le traitement d’un dossier suit la fiche de son document (avis requis, signataire).",
     "historique": "Historique des versions",
     "actuelle": "en vigueur",
     "par": "Modifiée le {date} par {nom}",
@@ -2539,7 +2539,7 @@
       },
       "suivre": {
         "question": "Comment savoir où en est ma demande ?",
-        "reponse": "La fiche de la demande montre chaque étape franchie et ce qui est attendu de vous. Vous êtes prévenu par notification, e‑mail et SMS à chaque étape ; la cloche en haut de l’écran affiche les dernières notifications."
+        "reponse": "La fiche de la demande montre chaque étape franchie et ce qui est attendu de vous. Vous êtes prévenu par notification à chaque étape ; les plus importantes vous parviennent aussi par e‑mail ou par SMS. La cloche en haut de l’écran affiche les dernières notifications."
       },
       "document": {
         "question": "Où trouver mon document signé ?",
@@ -2579,8 +2579,8 @@
     "titre": "Mentions légales",
     "description": "Éditeur du service, hébergement, données personnelles et accessibilité.",
     "demonstration": {
-      "titre": "Version de démonstration",
-      "texte": "Ce texte est provisoire : il sera arrêté par le Ministère avant la mise en service. Les données présentées sont fictives."
+      "titre": "Texte provisoire",
+      "texte": "Ce texte est provisoire : il est à valider par le Service juridique du Ministère avant la mise en service."
     },
     "editeur": {
       "titre": "Éditeur",
@@ -2679,7 +2679,7 @@
       },
       "recherche": {
         "libelle": "Rechercher un compte",
-        "exemple": "Nom, e‑mail ou organisation",
+        "exemple": "Exemple : a.camara@e-mine.test",
         "bouton": "Rechercher"
       },
       "colonnes": {
@@ -2725,7 +2725,7 @@
     },
     "recherche": {
       "libelle": "Rechercher un paiement",
-      "exemple": "Référence, reçu ou demande",
+      "exemple": "Exemple : PAY-2026-000123",
       "bouton": "Rechercher"
     },
     "filtres": {
@@ -2774,7 +2774,7 @@
     "motif": "Motif : {motif}",
     "recherche": {
       "libelle": "Rechercher un document",
-      "exemple": "N° ou document (ex. permis)",
+      "exemple": "Exemple : PESI-2026-0001",
       "bouton": "Rechercher"
     },
     "filtres": {
@@ -3006,7 +3006,7 @@
     "import": {
       "titre": "Importer un relevé",
       "fichier": "Relevé bancaire (CSV)",
-      "aideFichier": "Format CSV du contrat : date_operation;libelle;montant_gnf;sens. 2 Mo au plus.",
+      "aideFichier": "Fichier CSV, une opération par ligne, quatre colonnes séparées par des points-virgules : date, libellé de la banque (avec la référence du paiement), montant en GNF, sens (C pour un crédit, D pour un débit). Exemple : 26/11/2026;VIR SARL HORIZON PAY-2026-000123;5 000 000;C. La première ligne reprend les titres : date_operation;libelle;montant_gnf;sens. 2 Mo au plus.",
       "banque": "Banque",
       "aideBanque": "Facultatif : la banque du compte des virements par défaut.",
       "date": "Date du relevé",
@@ -3033,7 +3033,7 @@
     "importeLe": "le {date}",
     "vide": {
       "titre": "Aucun relevé importé",
-      "description": "Importez le premier relevé du compte des virements : les virements déclarés par les usagers seront confirmés automatiquement."
+      "description": "Importez le premier relevé du compte des virements : les virements déclarés par les demandeurs seront confirmés automatiquement."
     },
     "detail": {
       "titreOnglet": "Relevé",
@@ -3137,13 +3137,13 @@
         "bouton": "Valider le paiement",
         "titre": "Valider ce paiement ?",
         "effet": "Le paiement est confirmé : le reçu est émis et la demande poursuit son instruction. Un excédent éventuel pourra être remboursé.",
-        "confirmer": "Valider le paiement"
+        "confirmer": "Confirmer la validation"
       },
       "REJETER": {
-        "bouton": "Rejeter",
+        "bouton": "Rejeter le paiement",
         "titre": "Rejeter ce paiement ?",
         "effet": "Le paiement est rejeté et le demandeur en est informé avec votre motif : il devra payer à nouveau.",
-        "confirmer": "Rejeter le paiement"
+        "confirmer": "Confirmer le rejet"
       },
       "ASSOCIER": {
         "bouton": "Associer",
@@ -3259,16 +3259,16 @@
       "ordreAide": "Référence donnée par le Trésor pour ce remboursement.",
       "ordreObligatoire": "Indiquez la référence de l’ordre de remboursement du Trésor.",
       "valider": {
-        "bouton": "Valider",
+        "bouton": "Valider le remboursement",
         "titre": "Valider le remboursement {numero} ?",
         "effet": "Le remboursement de {montant} à {beneficiaire} sera validé : le Responsable fiscal pourra demander l’ordre au Trésor.",
-        "confirmer": "Valider le remboursement"
+        "confirmer": "Confirmer la validation"
       },
       "refuser": {
-        "bouton": "Refuser",
+        "bouton": "Refuser le remboursement",
         "titre": "Refuser le remboursement {numero} ?",
         "effet": "Le remboursement de {montant} n’aura pas lieu. Le motif est conservé au journal.",
-        "confirmer": "Refuser le remboursement"
+        "confirmer": "Confirmer le refus"
       },
       "executer": {
         "bouton": "Enregistrer l’ordre",
@@ -3411,7 +3411,7 @@
     },
     "recherche": {
       "libelle": "Numéro du document, de la demande ou lien du QR",
-      "exemple": "Exemple : PRE-2026-0003",
+      "exemple": "Exemple : PESI-2026-0001",
       "bouton": "Rechercher"
     },
     "rechercheCarte": {
@@ -3634,7 +3634,7 @@
     },
     "actionnaires": {
       "titre": "Actionnaires",
-      "aide": "Obligatoire pour un permis d’exploitation semi-industriel (capital 100 % guinéen).",
+      "aide": "Obligatoire pour un permis d’exploitation semi-industrielle (capital 100 % guinéen).",
       "nom": "Nom de l’actionnaire",
       "nationalite": "Nationalité",
       "part": "Part (%)",
@@ -3720,7 +3720,7 @@
         "effet": "L’investisseur pourra déposer des demandes au nom de cette société."
       },
       "refuser": {
-        "bouton": "Refuser",
+        "bouton": "Refuser l’organisation",
         "titre": "Refuser {nom}",
         "confirmer": "Confirmer le refus",
         "effet": "L’investisseur devra corriger sa déclaration ou ses pièces. Il lira votre motif."

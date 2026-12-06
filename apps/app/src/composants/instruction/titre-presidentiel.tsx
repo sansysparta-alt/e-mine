@@ -4,7 +4,7 @@ import type { EtatTitrePresidentielDto } from "@emine/api-client";
 import { Alerte, Bouton, classesChamp, cn, Dialogue, formaterDate } from "@emine/ui";
 import { CircleCheck, CircleX, Eye, FileUp, Landmark, Send } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { actualiser } from "@/composants/actualisation";
 import { useVisualiseurDocument } from "../documents/visualiseur";
@@ -45,6 +45,7 @@ export function ActesPresidentiels({
   /** Notice délivrée : la copie du décret se consulte avec elle, un seul bouton sur l'écran. */
   copieDecretAvecLaNotice?: boolean;
 }) {
+  const langue = useLocale();
   const t = useTranslations("instruction.titre");
   const { ouvrir, visualiseur } = useVisualiseurDocument();
   const lignes: {
@@ -61,7 +62,7 @@ export function ActesPresidentiels({
     lignes.push({
       nature: "conseil-ministres",
       titre: t("conseil"),
-      sens: `${t("acteDu", { date: formaterDate(etat.conseilDate) })} · ${
+      sens: `${t("acteDu", { date: formaterDate(etat.conseilDate, langue) })} · ${
         etat.conseilAdopte ? t("adopte") : t("nonAdopte")
       }`,
       favorable: etat.conseilAdopte === true,
@@ -75,7 +76,10 @@ export function ActesPresidentiels({
     lignes.push({
       nature: "decret",
       titre: t("decret"),
-      sens: t("decretNumero", { numero: etat.decretNumero, date: formaterDate(etat.decretDate) }),
+      sens: t("decretNumero", {
+        numero: etat.decretNumero,
+        date: formaterDate(etat.decretDate, langue),
+      }),
       favorable: true,
       motif: null,
       copie: etat.decretCopieNom,
@@ -89,7 +93,7 @@ export function ActesPresidentiels({
       titre: t("abrogation"),
       sens: t("abrogationNumero", {
         numero: etat.abrogationNumero,
-        date: formaterDate(etat.abrogationDate),
+        date: formaterDate(etat.abrogationDate, langue),
       }),
       favorable: false,
       motif: etat.abrogationMotif,
@@ -122,7 +126,10 @@ export function ActesPresidentiels({
                 </span>
               </p>
               <p className="pl-7 text-sm text-texte-doux">
-                {t("enregistre", { agent: l.par ?? "", le: l.le ? formaterDate(l.le) : "" })}
+                {t("enregistre", {
+                  agent: l.par ?? "",
+                  le: l.le ? formaterDate(l.le, langue) : "",
+                })}
               </p>
               {l.motif ? <p className="pl-7 whitespace-pre-line">{l.motif}</p> : null}
               {l.nature === "decret" && copieDecretAvecLaNotice ? null : (
@@ -197,6 +204,7 @@ export function EnregistrerActe({
   numeroDocument,
   serie,
 }: EnregistrerActeProps) {
+  const langue = useLocale();
   const t = useTranslations("instruction.titre");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
@@ -234,7 +242,7 @@ export function EnregistrerActe({
     if (!date) e.date = t("erreurs.date");
     else if (date > maxDate) e.date = t("erreurs.dateFuture");
     else if (dateMin && date < dateMin) {
-      e.date = t("erreurs.dateAvant", { date: formaterDate(dateMin) });
+      e.date = t("erreurs.dateAvant", { date: formaterDate(dateMin, langue) });
     }
     const probleme = avecMotif ? erreurMotif(motif) : null;
     if (probleme) e.motif = tMotif(`erreurs.${probleme}`);
@@ -516,7 +524,7 @@ export function EnregistrerActe({
               <dt className="font-semibold">{t("champs.adopte")}</dt>
               <dd>{adopte ? t("champs.adopteOui") : t("champs.adopteNon")}</dd>
               <dt className="font-semibold">{t("champs.dateConseil")}</dt>
-              <dd>{date ? formaterDate(date) : "—"}</dd>
+              <dd>{date ? formaterDate(date, langue) : "—"}</dd>
               <dt className="font-semibold">{t("champs.motifConseil")}</dt>
               <dd className="whitespace-pre-line">{motif.trim()}</dd>
               <dt className="font-semibold">{t("champs.fichierConseil")}</dt>

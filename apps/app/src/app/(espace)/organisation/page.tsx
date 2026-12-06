@@ -2,7 +2,7 @@ import { lireMonOrganisation } from "@emine/api-client";
 import { Alerte, BadgeStatut, Carte, EnTetePage, formaterDate } from "@emine/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { FormulaireOrganisation } from "@/composants/organisation/formulaire-organisation";
 import { PiecesOrganisation } from "@/composants/organisation/pieces-organisation";
 import { presentationStatutOrganisation } from "@/composants/organisation/statut";
@@ -29,6 +29,7 @@ export default async function MonOrganisation() {
 }
 
 async function ContenuOrganisation() {
+  const langue = await getLocale();
   const moi = await chargerMoi();
   if (moi.interne || !moi.permissions.includes("DEPOSER")) notFound();
   const t = await getTranslations("organisation");
@@ -50,7 +51,7 @@ async function ContenuOrganisation() {
               <BadgeStatut ton={p.ton}>{t(`statuts.${p.cle}`)}</BadgeStatut>
             </div>
             {o.statutVerification === "verifiee" && o.verifieeLe ? (
-              <p>{t("etat.verifiee", { date: formaterDate(o.verifieeLe) })}</p>
+              <p>{t("etat.verifiee", { date: formaterDate(o.verifieeLe, langue) })}</p>
             ) : o.statutVerification === "refusee" ? (
               <Alerte nature="avertissement" titre={t("etat.refuseeTitre")}>
                 {o.motifRefus ? <p className="whitespace-pre-line">{o.motifRefus}</p> : null}

@@ -46,10 +46,17 @@ services:
       OIDC_CLIENT_SECRET_APP: ${OIDC_CLIENT_SECRET_APP:?Copier .env.example en .env}
       # Lu par le thème (theme.properties) : liens des conditions et de la confidentialité du site
       PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:3000}
+      # Double authentification par code e-mail des profils internes (US-01.8). Repli global :
+      # false la coupe pour tous les comptes (démonstration, E2E), sans toucher au realm. Lue au
+      # démarrage : la changer recrée le conteneur, donc réimporte le realm (pnpm infra:keycloak:reset).
+      DOUBLE_AUTH_ACTIVE: ${DOUBLE_AUTH_ACTIVE:-true}
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
       # Thème de la page de connexion e-mine (correctifs J2)
       - ./infra/keycloak/themes/emine:/opt/keycloak/themes/emine:ro
+      # Authentificateur « code par e-mail » (US-01.8), construit par pnpm infra:keycloak:spi
+      # (appelé par pnpm infra:up et pnpm infra:keycloak:reset).
+      - ./infra/keycloak/spi-code-email/target/providers:/opt/keycloak/providers:ro
     ports:
       - "8081:8080"
     mem_limit: 896m

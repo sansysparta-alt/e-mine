@@ -6,7 +6,7 @@ import {
   formaterDate,
   type TonBadge,
 } from "@emine/ui";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import type { ReactNode } from "react";
 
 /**
@@ -65,18 +65,19 @@ export function BadgeVersion({ etat, decideur }: { etat: string; decideur: boole
 
 /** « Proposée le … par … · Validée le … par … » : qui a fait quoi, et quand. */
 export function TraceVersion({ v }: { v: VersionGouvernee }) {
+  const langue = useLocale();
   const t = useTranslations("gouvernance");
   const morceaux: string[] = [];
   if (v.proposeePar) {
-    morceaux.push(t("proposee", { date: formaterDate(v.proposeeLe), nom: v.proposeePar }));
+    morceaux.push(t("proposee", { date: formaterDate(v.proposeeLe, langue), nom: v.proposeePar }));
   }
   if (v.decideeLe && v.etat !== "a_valider") {
     const cle = v.etat === "refusee" ? "refusee" : v.etat === "retiree" ? "retiree" : "validee";
     morceaux.push(
       v.decideePar
-        ? t(`decision.${cle}`, { date: formaterDate(v.decideeLe), nom: v.decideePar })
+        ? t(`decision.${cle}`, { date: formaterDate(v.decideeLe, langue), nom: v.decideePar })
         : v.proposeePar
-          ? t(`decision.${cle}SansNom`, { date: formaterDate(v.decideeLe) })
+          ? t(`decision.${cle}SansNom`, { date: formaterDate(v.decideeLe, langue) })
           : t("decision.initiale"),
     );
   }
@@ -101,6 +102,7 @@ export function CarteProposition({
   /** Ce qui est proposé, quand la page en montre plusieurs (« Règle des délais »). */
   objet?: string;
 }) {
+  const langue = useLocale();
   const t = useTranslations("gouvernance");
   return (
     <Carte
@@ -120,7 +122,9 @@ export function CarteProposition({
         <p className="text-sm text-texte-doux">
           {decideur ? t("proposition.aideMinistre") : t("proposition.aideAdmin")}
         </p>
-        <p className="font-semibold">{t("dateEffet", { date: formaterDate(v.dateEffet) })}</p>
+        <p className="font-semibold">
+          {t("dateEffet", { date: formaterDate(v.dateEffet, langue) })}
+        </p>
         <div>
           <h3 className="font-semibold text-navy">{t("proposition.motif")}</h3>
           <p className="whitespace-pre-line">{v.motif}</p>
@@ -200,6 +204,7 @@ export function HistoriqueVersions<V extends VersionGouvernee>({
   /** Titre de la carte, quand plusieurs règles se partagent la page ; « Historique des versions » par défaut. */
   titre?: string;
 }) {
+  const langue = useLocale();
   const t = useTranslations("gouvernance");
   return (
     <Carte titre={titre ?? t("historique")}>
@@ -221,7 +226,7 @@ export function HistoriqueVersions<V extends VersionGouvernee>({
               v.etat === "a_valider" ? (
                 <>
                   {v.proposeePar || v.decideeLe ? " · " : null}
-                  {t("depuis", { date: formaterDate(v.dateEffet) })}
+                  {t("depuis", { date: formaterDate(v.dateEffet, langue) })}
                 </>
               ) : null}
             </p>

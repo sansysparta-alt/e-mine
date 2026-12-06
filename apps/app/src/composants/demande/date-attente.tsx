@@ -1,6 +1,6 @@
 import { cn, formaterDate, joursCalendairesDepuis } from "@emine/ui";
 import { Hourglass, PauseCircle, TriangleAlert } from "@emine/ui/icones";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 /** Attente à l'étape au-delà de laquelle le dossier est signalé (délai à surveiller). */
 export const ATTENTE_LONGUE_JOURS = 5;
@@ -47,14 +47,15 @@ export function DateAttente({
   delai,
   maintenant = new Date(),
 }: DateAttenteProps) {
+  const langue = useLocale();
   const t = useTranslations("dates");
   const jours = joursCalendairesDepuis(etapeDepuis, maintenant);
   return (
     <span className="flex flex-col">
       <span>
         {deposeLe
-          ? t("deposeeLe", { date: formaterDate(deposeLe) })
-          : t("creeeLe", { date: formaterDate(creeLe) })}
+          ? t("deposeeLe", { date: formaterDate(deposeLe, langue) })
+          : t("creeeLe", { date: formaterDate(creeLe, langue) })}
       </span>
       {avecAttente ? (
         <span

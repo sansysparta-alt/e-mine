@@ -129,7 +129,7 @@ describe("DecisionOrganisation", () => {
     render(
       enveloppe(<DecisionOrganisation id={7} raisonSociale="Société Test SA" decider={decider} />),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refuser l’organisation" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmer le refus" }));
     expect(decider).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText(/Motif du refus/), {

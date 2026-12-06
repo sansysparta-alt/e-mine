@@ -4,7 +4,7 @@ import type { ComplementDto, ResultatComplementDto } from "@emine/api-client";
 import { Alerte, Bouton, CaseACocher, classesChamp, Dialogue, formaterDate } from "@emine/ui";
 import { MessageSquareText, Send, TriangleAlert } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { libelleProfilParNom } from "../referentiels";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
@@ -191,6 +191,7 @@ export function ResumeComplement({
   complement: ComplementDto;
   interne: boolean;
 }) {
+  const langue = useLocale();
   const t = useTranslations("instruction.complement");
   const tReferentiels = useTranslations("referentiels");
   const profil = libelleProfilParNom(complement.auteurProfil, tReferentiels);
@@ -198,7 +199,7 @@ export function ResumeComplement({
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
       <dt className="font-semibold">{t("demandeLe")}</dt>
-      <dd>{t("demandeLeValeur", { date: formaterDate(complement.demandeLe), auteur })}</dd>
+      <dd>{t("demandeLeValeur", { date: formaterDate(complement.demandeLe, langue), auteur })}</dd>
       <dt className="font-semibold">{t("motif")}</dt>
       <dd className="whitespace-pre-line">{complement.motif}</dd>
       {complement.piecesDemandees.length > 0 ? (
@@ -217,11 +218,11 @@ export function ResumeComplement({
         <>
           <dt className="font-semibold">{t("dateLimite")}</dt>
           <dd>
-            {formaterDate(complement.dateLimite)}
+            {formaterDate(complement.dateLimite, langue)}
             {complement.relanceLe ? (
               <span className="text-texte-doux">
                 {" · "}
-                {t("relanceLe", { date: formaterDate(complement.relanceLe) })}
+                {t("relanceLe", { date: formaterDate(complement.relanceLe, langue) })}
               </span>
             ) : null}
           </dd>
@@ -344,6 +345,7 @@ export function ComplementSansReponse({
   clore,
   serie,
 }: ComplementSansReponseProps) {
+  const langue = useLocale();
   const t = useTranslations("instruction.complement.sansReponse");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
@@ -391,7 +393,7 @@ export function ComplementSansReponse({
   return (
     <div className="flex flex-col gap-4">
       <Alerte nature="avertissement" titre={t("titre")}>
-        {t("explication", { date: formaterDate(dateLimite) })}
+        {t("explication", { date: formaterDate(dateLimite, langue) })}
       </Alerte>
       {erreurApi ? (
         <Alerte nature="erreur" titre={t("echec")}>
@@ -468,6 +470,7 @@ export function HistoriqueComplements({
   complements: ComplementDto[];
   interne: boolean;
 }) {
+  const langue = useLocale();
   const t = useTranslations("instruction.complement.historique");
   return (
     <ol className="flex flex-col divide-y divide-bordure">
@@ -476,9 +479,9 @@ export function HistoriqueComplements({
           <ResumeComplement complement={c} interne={interne} />
           <p className="font-semibold">
             {c.reponduLe
-              ? t("repondu", { date: formaterDate(c.reponduLe) })
+              ? t("repondu", { date: formaterDate(c.reponduLe, langue) })
               : c.closLe
-                ? t("clos", { date: formaterDate(c.closLe) })
+                ? t("clos", { date: formaterDate(c.closLe, langue) })
                 : t("enAttente")}
           </p>
           {c.reponse ? <p className="whitespace-pre-line text-texte-doux">{c.reponse}</p> : null}

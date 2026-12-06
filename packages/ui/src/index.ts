@@ -1,3 +1,4 @@
+export { ADRESSE_ASSISTANCE } from "./assistance";
 export { cn } from "./cn";
 export { Alerte, type AlerteProps } from "./composants/alerte";
 export { Bouton, type BoutonProps } from "./composants/bouton";

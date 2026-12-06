@@ -1,9 +1,8 @@
-import { Bouton } from "@emine/ui";
+import { ADRESSE_ASSISTANCE, Bouton } from "@emine/ui";
 import { ChevronDown } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ADRESSE_ASSISTANCE } from "@/composants/gabarit-public";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("aide"))("titre") };

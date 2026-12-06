@@ -12,7 +12,7 @@ import {
   TableauDonnees,
 } from "@emine/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
@@ -29,6 +29,7 @@ export function TableauJournalEncaissements({
 }: {
   lignes: LigneJournalEncaissementsDto[];
 }) {
+  const langue = useLocale();
   const t = useTranslations("journalEncaissements");
   const tObjet = useTranslations("paiement.objet");
   const tCommun = useTranslations("commun");
@@ -43,7 +44,7 @@ export function TableauJournalEncaissements({
         l.demandeId != null ? `/demandes/${l.demandeId}` : "/journal-encaissements"
       }
       colonnes={[
-        { cle: "date", entete: t("colonnes.date"), rendu: (l) => formaterDate(l.date) },
+        { cle: "date", entete: t("colonnes.date"), rendu: (l) => formaterDate(l.date, langue) },
         {
           cle: "operation",
           entete: t("colonnes.operation"),
@@ -91,9 +92,9 @@ export function TableauJournalEncaissements({
                   ? // Lot 6-bis : soldé par un complément, les deux moyens et leurs montants.
                     t("moyensComplement", {
                       moyen: t(`moyens.${l.moyen}`),
-                      montant: formaterGnf(l.montantGnf - l.complementGnf),
+                      montant: formaterGnf(l.montantGnf - l.complementGnf, langue),
                       moyenComplement: t(`moyens.${l.complementMoyen}`),
-                      montantComplement: formaterGnf(l.complementGnf),
+                      montantComplement: formaterGnf(l.complementGnf, langue),
                     })
                   : t(`moyens.${l.moyen}`)}
               </span>
@@ -111,7 +112,7 @@ export function TableauJournalEncaissements({
                 l.montantGnf < 0 ? "text-danger" : "text-texte",
               )}
             >
-              {formaterGnfSigne(l.montantGnf, l.montantGnf < 0)}
+              {formaterGnfSigne(l.montantGnf, l.montantGnf < 0, langue)}
             </span>
           ),
         },

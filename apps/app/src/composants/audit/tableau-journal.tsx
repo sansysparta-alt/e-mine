@@ -38,8 +38,9 @@ export function TableauJournal({
   entrees: EntreeJournalDto[];
   legende: string;
 }) {
+  const langue = useLocale();
   const t = useTranslations("audit");
-  const anglais = useLocale() === "en";
+  const anglais = langue === "en";
   const tReferentiels = useTranslations("referentiels");
   const tStatut = useTranslations("statuts");
   const tStatutPaiement = useTranslations("statutsPaiement");
@@ -50,6 +51,7 @@ export function TableauJournal({
     statutsPaiement: tStatutPaiement,
     oui: t("oui"),
     non: t("non"),
+    langue,
     valeurs: tValeurs,
     jours: (n: number) => tValeurs("jours", { n }),
   };
@@ -88,7 +90,9 @@ export function TableauJournal({
         {
           cle: "date",
           entete: t("colonnes.date"),
-          rendu: (e) => <span className="whitespace-nowrap">{formaterDateHeure(e.date)}</span>,
+          rendu: (e) => (
+            <span className="whitespace-nowrap">{formaterDateHeure(e.date, langue)}</span>
+          ),
         },
         {
           cle: "auteur",

@@ -3,7 +3,7 @@
 import type { ResultatDecisionDto } from "@emine/api-client";
 import { Alerte, Bouton, cn, Dialogue, formaterGnf } from "@emine/ui";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import type { ResultatAction } from "@/serveur/erreurs-formulaire";
 import {
@@ -50,6 +50,7 @@ export function PriseDecision({
   serie,
   favorablePossible = true,
 }: PriseDecisionProps) {
+  const langue = useLocale();
   const t = useTranslations("instruction.decision");
   const tMotif = useTranslations("instruction.motif");
   const id = useId();
@@ -111,7 +112,7 @@ export function PriseDecision({
   const consequence =
     sens === "favorable"
       ? droitsGnf != null
-        ? t("consequence.droits", { montant: formaterGnf(droitsGnf) })
+        ? t("consequence.droits", { montant: formaterGnf(droitsGnf, langue) })
         : t("consequence.sansDroits")
       : sens === "rejet"
         ? t("consequence.rejet")

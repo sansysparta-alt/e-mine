@@ -29,6 +29,26 @@ const CATEGORIES = {
 };
 const DOSSIER = fileURLToPath(new URL("./lighthouse/", import.meta.url));
 
+/** Dernier code de connexion (US-01.8) envoyé à cette adresse depuis `depuis` (Mailpit). */
+async function codeRecu(email, depuis) {
+  const mailpit = process.env.MAILPIT_URL ?? "http://localhost:8025";
+  for (let essai = 0; essai < 30; essai++) {
+    const requete = `${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=5`;
+    const liste = await (await fetch(requete)).json();
+    const recent = liste.messages.find(
+      (m) =>
+        /code de connexion|sign-in code/i.test(m.Subject) && Date.parse(m.Created) >= depuis - 2000,
+    );
+    if (recent) {
+      const detail = await (await fetch(`${mailpit}/api/v1/message/${recent.ID}`)).json();
+      const trouve = /^\s*(\d{4}) (\d{4})\s*$/m.exec(detail.Text);
+      if (trouve) return `${trouve[1]}${trouve[2]}`;
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error(`Aucun code de connexion reçu par ${email}`);
+}
+
 /** Cookies de session de l'application après connexion du persona Ministre. */
 async function cookieSession() {
   const navigateur = await chromium.launch();
@@ -36,7 +56,16 @@ async function cookieSession() {
   await page.goto(APP);
   await page.locator("#username").fill("i.soumah@e-mine.test");
   await page.locator("#password").fill(process.env.DEMO_PASSWORD ?? "");
+  const depuis = Date.now();
   await page.locator("#kc-login").click();
+  // Double authentification en service sur le poste (US-01.8) : page du code, code lu dans Mailpit.
+  await page.waitForURL(
+    (u) => !u.href.includes("/realms/emine/") || u.href.includes("login-actions"),
+  );
+  if ((await page.locator("#code").count()) > 0) {
+    await page.locator("#code").fill(await codeRecu("i.soumah@e-mine.test", depuis));
+    await page.locator("#kc-login").click();
+  }
   await page.waitForURL(/\/tableau-de-bord/);
   const cookies = await page.context().cookies(APP);
   await navigateur.close();
