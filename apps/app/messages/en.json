@@ -1920,7 +1920,7 @@
       "document": "Document",
       "delai": "Target time",
       "signataire": "Signatory",
-      "version": "Version in force",
+      "version": "In force",
       "statut": "Status"
     },
     "jours": "{n, plural, one {# day} other {# days}}",
@@ -1964,7 +1964,7 @@
         "a_valider": "Pending"
       },
       "champs": {
-        "libelleFr": "Name",
+        "libelleFr": "French name",
         "libelleEn": "English name",
         "pieces": "Required documents",
         "delaiJours": "Target time",
@@ -3466,6 +3466,7 @@
     "enCours": "Preparing…",
     "echec": "The export could not be prepared. Try again in a moment.",
     "colonnes": {
+      "versionEnVigueur": "Version in force",
       "categorie": "Category",
       "demande": "Request",
       "document": "Document",

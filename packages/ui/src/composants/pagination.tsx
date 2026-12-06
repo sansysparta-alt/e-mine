@@ -136,7 +136,7 @@ export function Pagination({
 
       {totalPages > 1 ? (
         <nav aria-label={libelles.zone}>
-          <ul className="flex items-center gap-1.5">
+          <ul className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
             <li>
               {page > 1 ? (
                 <Lien
@@ -156,7 +156,7 @@ export function Pagination({
                 </span>
               )}
             </li>
-            <li className="px-2 font-semibold whitespace-nowrap text-navy sm:hidden">
+            <li className="order-first w-full px-2 text-center font-semibold whitespace-nowrap text-navy sm:order-none sm:hidden sm:w-auto">
               {libelles.pageSur(page, totalPages)}
             </li>
             {pagesAffichees(page, totalPages).map((p, i) => (

@@ -424,7 +424,7 @@ export function FormulaireFiche({
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-4">
             <div className="flex flex-col gap-1">
               {libelle("pieces")}
-              <p id="pieces-aide" className="text-sm text-texte-doux">
+              <p id="pieces-aide" className="text-sm text-texte-doux md:min-h-10">
                 {t("aide.pieces")}
               </p>
               <textarea
@@ -439,7 +439,7 @@ export function FormulaireFiche({
             </div>
             <div className="flex flex-col gap-1">
               {libelle("piecesEn", false)}
-              <p id="piecesEn-aide" className="text-sm text-texte-doux">
+              <p id="piecesEn-aide" className="text-sm text-texte-doux md:min-h-10">
                 {t("aide.piecesEn")}
               </p>
               <textarea
@@ -657,7 +657,7 @@ export function FormulaireFiche({
         </Bouton>
         <Link
           href={`/catalogue/${code}`}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-semibold text-royal underline"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-semibold text-royal underline sm:-mr-2"
         >
           {t("annuler")}
         </Link>

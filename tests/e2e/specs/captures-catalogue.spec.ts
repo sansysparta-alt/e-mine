@@ -45,8 +45,19 @@ async function langue(contexte: BrowserContext, code: "fr" | "en") {
   ]);
 }
 
+/**
+ * Les en-têtes et menus collés (sticky, fixed) se répètent au milieu d'une capture pleine page :
+ * ils sont posés à plat le temps de la capture (artefact d'outil, pas un défaut de l'écran).
+ */
+async function aPlat(page: Page) {
+  await page.addStyleTag({
+    content: "header, aside { position: static !important; }",
+  });
+}
+
 async function capturer(page: Page, nom: string) {
   mkdirSync(DOSSIER, { recursive: true });
+  await aPlat(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.screenshot({ path: `${DOSSIER}${nom}-bureau.png`, fullPage: true, caret: "initial" });
   await page.setViewportSize({ width: 375, height: 812 });
@@ -157,6 +168,12 @@ test("catalogue : captures du Ministre (dialogue ouvert puis annulé)", async ({
         .getByRole("heading", { name: /Modification proposée|Proposed change/ })
         .scrollIntoViewIfNeeded();
       await capturerVue(page, `ministre-bloc-proposition-${l}`);
+      // Les boutons de décision, en bas du bloc, sur leur propre capture.
+      await page
+        .getByRole("button", { name: /Refuser la version|Reject the version/ })
+        .first()
+        .scrollIntoViewIfNeeded();
+      await capturerVue(page, `ministre-bloc-decision-${l}`);
       await bouton.first().click();
       await page.getByRole("dialog").waitFor();
       await capturerVue(page, `ministre-dialogue-validation-${l}`);

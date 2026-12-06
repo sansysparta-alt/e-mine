@@ -1920,7 +1920,7 @@
       "document": "Document",
       "delai": "Délai cible",
       "signataire": "Signataire",
-      "version": "Version en vigueur",
+      "version": "En vigueur",
       "statut": "Statut"
     },
     "jours": "{n, plural, one {# jour} other {# jours}}",
@@ -3466,6 +3466,7 @@
     "enCours": "Préparation…",
     "echec": "L’export n’a pas pu être préparé. Réessayez dans un instant.",
     "colonnes": {
+      "versionEnVigueur": "Version en vigueur",
       "categorie": "Catégorie",
       "demande": "Demande",
       "document": "Document",

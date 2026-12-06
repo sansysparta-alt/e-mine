@@ -224,7 +224,7 @@ export function TableauDonnees<T>({
                 >
                   <span
                     aria-hidden="true"
-                    className={cn("w-28 shrink-0 text-sm text-texte-doux", a.intitule)}
+                    className={cn("w-28 shrink-0 text-sm font-normal text-texte-doux", a.intitule)}
                   >
                     {c.entete}
                   </span>

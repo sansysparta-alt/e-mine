@@ -160,7 +160,7 @@ export async function exporterCatalogue(
         tCat("categorie"),
         t("colonnes.delai"),
         t("colonnes.signataire"),
-        t("colonnes.version"),
+        tCat("versionEnVigueur"),
         t("colonnes.statut"),
       ],
       lignes: fiches.map((f) => [
