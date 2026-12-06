@@ -1920,7 +1920,7 @@
       "document": "Document",
       "delai": "Délai cible",
       "signataire": "Signataire",
-      "version": "En vigueur",
+      "version": "Version en vigueur",
       "statut": "Statut"
     },
     "jours": "{n, plural, one {# jour} other {# jours}}",

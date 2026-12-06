@@ -66,14 +66,19 @@ async function capturer(page: Page, nom: string) {
 }
 
 /** Capture de la seule fenêtre (dialogues, bloc à l'écran) : une page entière les rend illisibles. */
-async function capturerVue(page: Page, nom: string, centrer?: Locator) {
+async function capturerVue(
+  page: Page,
+  nom: string,
+  cible?: Locator,
+  place: ScrollLogicalPosition = "center",
+) {
   mkdirSync(DOSSIER, { recursive: true });
   for (const [suffixe, largeur, hauteur] of [
     ["bureau", 1280, 800],
     ["mobile", 375, 812],
   ] as const) {
     await page.setViewportSize({ width: largeur, height: hauteur });
-    await centrer?.scrollIntoViewIfNeeded();
+    await cible?.evaluate((el, p) => el.scrollIntoView({ block: p }), place);
     await page.waitForTimeout(200);
     await page.screenshot({ path: `${DOSSIER}${nom}-${suffixe}.png`, caret: "initial" });
   }
@@ -131,7 +136,7 @@ test("catalogue : captures de l'administrateur technique (sans soumettre)", asyn
     // Champ vidé : le format attendu (JJ/MM/AAAA) se lit dans le champ lui-même.
     await date.fill("");
     await date.scrollIntoViewIfNeeded();
-    await capturerVue(page, `admin-formulaire-date-vide-${l}`, date);
+    await capturerVue(page, `admin-formulaire-date-vide-${l}`, date, "center");
     // Envoi avec le champ vide : l'erreur se lit sous le champ (rien n'est envoyé).
     await page.locator("form button[type=submit]").click();
     await page.waitForTimeout(500);
@@ -164,16 +169,15 @@ test("catalogue : captures du Ministre (dialogue ouvert puis annulé)", async ({
       trouve = true;
       console.log(`CONSTAT ${l} : proposition à valider sur ${href}`);
       await capturer(page, `ministre-fiche-a-valider-${l}`);
-      await page
-        .getByRole("heading", { name: /Modification proposée|Proposed change/ })
-        .scrollIntoViewIfNeeded();
-      await capturerVue(page, `ministre-bloc-proposition-${l}`);
+      const titreBloc = page.getByRole("heading", {
+        name: /Modification proposée|Proposed change/,
+      });
+      await capturerVue(page, `ministre-bloc-proposition-${l}`, titreBloc, "start");
       // Les boutons de décision, en bas du bloc, sur leur propre capture.
-      await page
+      const refuser = page
         .getByRole("button", { name: /Refuser la version|Reject the version/ })
-        .first()
-        .scrollIntoViewIfNeeded();
-      await capturerVue(page, `ministre-bloc-decision-${l}`);
+        .first();
+      await capturerVue(page, `ministre-bloc-decision-${l}`, refuser, "end");
       await bouton.first().click();
       await page.getByRole("dialog").waitFor();
       await capturerVue(page, `ministre-dialogue-validation-${l}`);
