@@ -169,7 +169,7 @@ public class ServiceDelivrance {
         generateur.generer(
             new ContenuDocument(
                 numero,
-                type.code(),
+                type.sigle(),
                 type.libelleFr(),
                 demande.demandeurNom(),
                 demande.organisation(),

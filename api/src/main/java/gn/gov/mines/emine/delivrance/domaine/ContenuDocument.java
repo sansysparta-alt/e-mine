@@ -7,7 +7,8 @@ import java.time.Instant;
  * catalogue. Aucune valeur n'est calculée par le gabarit : tout est fourni ici.
  *
  * @param numero numéro du document {@code <CODE>-AAAA-NNNN}, attribué par la base (V10)
- * @param codeType code du document au catalogue (PEX, CAR…)
+ * @param sigle sigle officiel de la fiche gardée par la demande (PR, PESI…, L7-Q4), jamais le code
+ *     technique du catalogue
  * @param libelleDocument libellé de l'application (D2)
  * @param titulaire prénom et nom du demandeur
  * @param organisation raison sociale, ou {@code null} pour une personne physique
@@ -27,7 +28,7 @@ import java.time.Instant;
  */
 public record ContenuDocument(
     String numero,
-    String codeType,
+    String sigle,
     String libelleDocument,
     String titulaire,
     String organisation,
@@ -47,7 +48,7 @@ public record ContenuDocument(
   /** Document signé par son signataire (pas une notice d'enregistrement). */
   public ContenuDocument(
       String numero,
-      String codeType,
+      String sigle,
       String libelleDocument,
       String titulaire,
       String organisation,
@@ -62,7 +63,7 @@ public record ContenuDocument(
       java.time.LocalDate valideJusquAu) {
     this(
         numero,
-        codeType,
+        sigle,
         libelleDocument,
         titulaire,
         organisation,

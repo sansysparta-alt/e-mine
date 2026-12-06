@@ -76,7 +76,7 @@ export function TableauJournalEncaissements({
                 </Link>
               ) : null}
               <span className="text-sm text-texte-doux">
-                {tObjet.has(l.objet) ? tObjet(l.objet) : l.objet} · {l.codeDocument}
+                {tObjet.has(l.objet) ? tObjet(l.objet) : l.objet} · {l.sigleDocument}
               </span>
             </span>
           ),

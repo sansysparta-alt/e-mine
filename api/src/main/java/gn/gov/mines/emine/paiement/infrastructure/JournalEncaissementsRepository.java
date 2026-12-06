@@ -5,6 +5,7 @@ import static gn.gov.mines.emine.shared.jooq.Tables.PAIEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.REMBOURSEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.TYPE_DOCUMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
+import static gn.gov.mines.emine.shared.jooq.Tables.VERSION_DOCUMENT;
 
 import gn.gov.mines.emine.shared.jooq.enums.MoyenPaiement;
 import gn.gov.mines.emine.shared.jooq.enums.ObjetPaiement;
@@ -56,6 +57,7 @@ public class JournalEncaissementsRepository {
       Long demandeId,
       String numeroDemande,
       String codeDocument,
+      String sigleDocument,
       String payeur,
       String complementMoyen,
       Long complementGnf) {}
@@ -139,6 +141,8 @@ public class JournalEncaissementsRepository {
             .and(REMBOURSEMENT.MOTIF.eq("rejet_demande"))
             .and(periode(dateOrdre, c))
             .and(filtres(c));
+    // Sigle officiel de la fiche du dépôt (L7-Q4), à défaut celui de la fiche en vigueur.
+    Field<String> sigle = DSL.coalesce(VERSION_DOCUMENT.SIGLE, TYPE_DOCUMENT.SIGLE);
     Field<String> nomPayeur = DSL.concat(payeur.PRENOM, DSL.inline(" "), payeur.NOM);
     // Lot 6-bis : un paiement soldé par un complément indique les deux moyens dans son détail.
     var complement = PAIEMENT.as("complement_journal");
@@ -154,6 +158,7 @@ public class JournalEncaissementsRepository {
                 DEMANDE.ID.as("demande_id"),
                 DEMANDE.NUMERO.as("numero_demande"),
                 TYPE_DOCUMENT.CODE.as("code_document"),
+                sigle.as("sigle_document"),
                 nomPayeur.as("payeur"),
                 complement.MOYEN.cast(SQLDataType.VARCHAR).as("complement_moyen"),
                 complement.MONTANT_GNF.as("complement_gnf"))
@@ -168,6 +173,8 @@ public class JournalEncaissementsRepository {
             .on(DEMANDE.ID.eq(PAIEMENT.DEMANDE_ID))
             .join(TYPE_DOCUMENT)
             .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
+            .leftJoin(VERSION_DOCUMENT)
+            .on(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))
             .leftJoin(payeur)
             .on(payeur.ID.eq(PAIEMENT.PAYEUR_ID))
             .where(encaissements);
@@ -183,6 +190,7 @@ public class JournalEncaissementsRepository {
                 DEMANDE.ID.as("demande_id"),
                 DEMANDE.NUMERO.as("numero_demande"),
                 TYPE_DOCUMENT.CODE.as("code_document"),
+                sigle.as("sigle_document"),
                 nomPayeur.as("payeur"),
                 DSL.inline(null, SQLDataType.VARCHAR).as("complement_moyen"),
                 DSL.inline(null, SQLDataType.BIGINT).as("complement_gnf"))
@@ -193,6 +201,8 @@ public class JournalEncaissementsRepository {
             .on(DEMANDE.ID.eq(PAIEMENT.DEMANDE_ID))
             .join(TYPE_DOCUMENT)
             .on(TYPE_DOCUMENT.ID.eq(DEMANDE.TYPE_DOCUMENT_ID))
+            .leftJoin(VERSION_DOCUMENT)
+            .on(VERSION_DOCUMENT.ID.eq(DEMANDE.VERSION_DOCUMENT_ID))
             .leftJoin(payeur)
             .on(payeur.ID.eq(PAIEMENT.PAYEUR_ID))
             .where(remboursements);
@@ -233,6 +243,7 @@ public class JournalEncaissementsRepository {
         r.get("demande_id", Long.class),
         r.get("numero_demande", String.class),
         r.get("code_document", String.class),
+        r.get("sigle_document", String.class),
         r.get("payeur", String.class),
         r.get("complement_moyen", String.class),
         r.get("complement_gnf", Long.class));

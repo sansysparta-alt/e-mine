@@ -36,7 +36,8 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
         objet: "FRAIS_DOSSIER",
         demandeId: 1,
         numeroDemande: "DEM-2026-000001",
-        codeDocument: "PEX",
+        codeDocument: "PRE",
+        sigleDocument: "PR",
         payeur: "Fodé Bangoura",
         complementMoyen: null,
         complementGnf: null,
@@ -52,6 +53,7 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
         demandeId: 2,
         numeroDemande: "DEM-2026-000002",
         codeDocument: "EXC",
+        sigleDocument: "EXC",
         payeur: "Fodé Bangoura",
         complementMoyen: null,
         complementGnf: null,
@@ -62,6 +64,9 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
     // Référence et pièce séparées, chacune insécable (US-11.8).
     expect(within(rangees[0]!).getByText("PAY-2026-000001")).toHaveClass("whitespace-nowrap");
     expect(within(rangees[0]!).getByText("· REC-2026-000001")).toBeVisible();
+    // L7-Q4 : sigle officiel, jamais le code technique de la fiche.
+    expect(within(rangees[0]!).getByText(/· PR$/)).toBeVisible();
+    expect(within(rangees[0]!).queryByText(/PRE/)).toBeNull();
     expect(within(rangees[1]!).getByText("Remboursement de frais")).toBeVisible();
     expect(within(rangees[1]!).getByText(/^− 200\s000\sGNF$/)).toBeVisible();
     expect(within(rangees[1]!).getByText(/OR-2026-0042/)).toBeVisible();
@@ -113,6 +118,7 @@ describe("détail des moyens d'une ligne soldée par un complément (lot 6-bis)"
             demandeId: 19,
             numeroDemande: "DEM-2026-000019",
             codeDocument: "PEX",
+            sigleDocument: "PEX",
             payeur: "Fodé Bangoura",
             complementMoyen: "TRESORPAY",
             complementGnf: 1_000_000,
