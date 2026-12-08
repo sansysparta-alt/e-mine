@@ -99,7 +99,14 @@ class DelivranceTest extends TestIntegration {
           .contains(numero)
           .contains("Permis de recherche")
           .contains("Le Ministre")
-          .contains("Dossier conforme.");
+          .contains("Dossier conforme.")
+          // L7-Q4 : le sigle officiel, jamais le code technique de la fiche.
+          .contains("Permis de recherche (PR)")
+          .doesNotContain("PRE");
+      // Sous-titre à lettres espacées : comparaison sans les espaces ajoutés par l'extraction.
+      assertThat(new PDFTextStripper().getText(doc).replaceAll("[ \t\u00a0]", ""))
+          .contains("·PR")
+          .doesNotContain("·PRE");
     }
   }
 

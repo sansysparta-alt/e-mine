@@ -181,14 +181,14 @@
     </table>
 
     <h1 th:if="${!d.notice()}" th:text="${d.libelleDocument}">Permis d'exploitation</h1>
-    <div th:if="${!d.notice()}" class="sous-titre" th:text="'DOCUMENT OFFICIEL · ' + ${d.codeType}">
+    <div th:if="${!d.notice()}" class="sous-titre" th:text="'DOCUMENT OFFICIEL · ' + ${d.sigle}">
       DOCUMENT OFFICIEL
     </div>
     <h1 th:if="${d.notice()}">Notice d’enregistrement du titre</h1>
     <div
       th:if="${d.notice()}"
       class="sous-titre"
-      th:text="${d.libelleDocument} + ' · ' + ${d.codeType}"
+      th:text="${d.libelleDocument} + ' · ' + ${d.sigle}"
     >
       PERMIS D’EXPLOITATION
     </div>
@@ -229,7 +229,7 @@
       </tr>
       <tr>
         <th>Document</th>
-        <td th:text="${d.libelleDocument} + ' (' + ${d.codeType} + ')'">Permis</td>
+        <td th:text="${d.libelleDocument} + ' (' + ${d.sigle} + ')'">Permis</td>
       </tr>
       <tr>
         <th>Numéro du document</th>

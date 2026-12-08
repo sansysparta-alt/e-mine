@@ -170,6 +170,7 @@ class JournalEncaissementsController {
       @Schema(nullable = true) Long demandeId,
       @Schema(nullable = true) String numeroDemande,
       String codeDocument,
+      String sigleDocument,
       @Schema(nullable = true) String payeur,
       @Schema(nullable = true) String complementMoyen,
       @Schema(nullable = true) Long complementGnf) {
@@ -186,6 +187,7 @@ class JournalEncaissementsController {
           l.demandeId(),
           l.numeroDemande(),
           l.codeDocument(),
+          l.sigleDocument(),
           l.payeur(),
           l.complementMoyen(),
           l.complementGnf());

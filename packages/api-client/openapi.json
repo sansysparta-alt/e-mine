@@ -8496,6 +8496,9 @@
           "codeDocument" : {
             "type" : "string"
           },
+          "sigleDocument" : {
+            "type" : "string"
+          },
           "payeur" : {
             "type" : [ "string", "null" ]
           },
@@ -8507,7 +8510,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "codeDocument", "complementGnf", "complementMoyen", "date", "demandeId", "montantGnf", "moyen", "numeroDemande", "objet", "payeur", "piece", "reference", "type" ]
+        "required" : [ "codeDocument", "complementGnf", "complementMoyen", "date", "demandeId", "montantGnf", "moyen", "numeroDemande", "objet", "payeur", "piece", "reference", "sigleDocument", "type" ]
       },
       "PageJournalEncaissementsDto" : {
         "type" : "object",

@@ -81,7 +81,7 @@ public class ServiceJournalEncaissements {
                           l.reference(),
                           csv(l.piece()),
                           csv(l.numeroDemande()),
-                          csv(l.codeDocument()),
+                          csv(l.sigleDocument()),
                           l.objet(),
                           l.moyen(),
                           csv(l.payeur()),

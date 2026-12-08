@@ -5,7 +5,7 @@ _Tableau établi à la clôture du lot 7 (05/12/2026, C3c). Chaque règle renvoi
 | Règle | Décision | Écran (qui la voit) | Test |
 |---|---|---|---|
 | 16 fiches du décret en 4 catégories, explosifs en 4 fiches par signataire | L7-Q2 | `/catalogue` (administrateur, Ministre) ; catalogue public du site | `CatalogueTest`, `FichesDocumentsTest`, `liste-catalogue.test.tsx` (site), `vitrine.spec.ts` |
-| Sigle officiel affiché partout, codes techniques jamais renommés | L7-Q4 | listes, fiche de la demande, document délivré, vérification publique | `CatalogueTest`, `CircuitDecretTest`, `RegleFicheTest` |
+| Sigle officiel affiché partout, codes techniques jamais renommés | L7-Q4 | listes, fiche de la demande, document délivré, vérification publique | `CatalogueTest`, `CircuitDecretTest`, `RegleFicheTest`, `DelivranceTest`, `JournalEncaissementsTest`, `journal.test.tsx` |
 | Numérotation `<SIGLE>-AAAA-NNNN` pour les nouveaux documents, anciens inchangés | L7-Q4 | document délivré, vérification publique | `MigrationsTest` (V49) |
 | Fiches hors décret : PEX et CAR retirées, demandes en cours à leur terme | L7-Q5 | `/catalogue`, listes des demandes (libellé de la fiche du dépôt, #164) | `CatalogueTest`, `listes.test.tsx` |
 | Durée de validité gouvernée, « expiré » après la date de fin | L7-Q6 | fiche du catalogue, document délivré, vérification publique | `RegleValiditeTest`, `VerificationPubliqueTest`, `catalogue.test.tsx` |

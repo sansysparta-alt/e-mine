@@ -132,6 +132,31 @@ class JournalEncaissementsTest extends TestIntegration {
   }
 
   @Test
+  void leJournalEtSonExportDonnentLeSigleOfficielEtNonLeCodeTechnique() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PRE");
+    DemandesDeTest.payer(demande, "FRAIS_DOSSIER", 3_000_000);
+    String periode = "?du=" + aujourdhui + "&au=" + aujourdhui;
+    JsonNode page = lire("/api/v1/encaissements/journal" + periode + "&taille=100");
+    JsonNode ligne = null;
+    for (JsonNode l : page.path("elements")) {
+      if (l.path("demandeId").asLong() == demande) {
+        ligne = l;
+      }
+    }
+    assertThat(ligne).isNotNull();
+    assertThat(ligne.path("sigleDocument").asString()).isEqualTo("PR");
+    assertThat(ligne.path("codeDocument").asString()).isEqualTo("PRE");
+    String numero = ligne.path("numeroDemande").asString();
+    String csv =
+        mvc.perform(get("/api/v1/encaissements/journal.csv" + periode).with(fiscal()))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString(StandardCharsets.UTF_8);
+    assertThat(csv).contains(";" + numero + ";PR;").doesNotContain(";" + numero + ";PRE;");
+  }
+
+  @Test
   void lesIndicateursSuiventLesMemesReglesQueLesListes() throws Exception {
     JsonNode i = lire("/api/v1/encaissements/indicateurs");
     JsonNode aVerifier = lire("/api/v1/encaissements/a-verifier?taille=10");
