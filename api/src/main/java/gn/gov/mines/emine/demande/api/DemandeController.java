@@ -1,5 +1,6 @@
 package gn.gov.mines.emine.demande.api;
 
+import gn.gov.mines.emine.catalogue.TypeDocumentDto;
 import gn.gov.mines.emine.demande.application.ServiceDemandes;
 import gn.gov.mines.emine.demande.application.ServiceDepot;
 import gn.gov.mines.emine.demande.domaine.Brouillon;
@@ -214,6 +215,16 @@ class DemandeController {
       summary = "Une demande (les siennes, ou toutes pour un agent)")
   DemandeDto lire(@PathVariable long id) {
     return DemandeDto.depuis(service.lire(id));
+  }
+
+  @GetMapping("/{id}/fiche")
+  @Operation(
+      operationId = "lireFicheDemande",
+      summary =
+          "Fiche qui s'applique à la demande : celle de son dépôt (pièces, délai, signataire,"
+              + " avis) ; la fiche en vigueur pour un brouillon. Tarifs en vigueur")
+  TypeDocumentDto fiche(@PathVariable long id) {
+    return TypeDocumentDto.depuis(service.fiche(id));
   }
 
   @GetMapping("/{id}/suivi")

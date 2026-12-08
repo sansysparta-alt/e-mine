@@ -4309,6 +4309,34 @@
         }
       }
     },
+    "/api/v1/demandes/{id}/fiche" : {
+      "get" : {
+        "tags" : [ "Demandes" ],
+        "summary" : "Fiche qui s'applique à la demande : celle de son dépôt (pièces, délai, signataire, avis) ; la fiche en vigueur pour un brouillon. Tarifs en vigueur",
+        "operationId" : "lireFicheDemande",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TypeDocumentDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/demandes/{id}/document" : {
       "get" : {
         "tags" : [ "Délivrance" ],
