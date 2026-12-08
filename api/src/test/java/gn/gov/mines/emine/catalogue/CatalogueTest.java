@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import gn.gov.mines.emine.catalogue.infrastructure.TypeDocumentRepositoryTestAcces;
+import gn.gov.mines.emine.support.BaseDeDonneesDeTest;
 import gn.gov.mines.emine.support.TestIntegration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,6 +109,91 @@ class CatalogueTest extends TestIntegration {
     // Les explosifs sont une famille à part ; COR reste parmi les autres services (L7-Q5).
     assertThat(catalogue.trouverActif("EXB").orElseThrow().categorie()).isEqualTo("EXPLOSIFS");
     assertThat(catalogue.trouverActif("COR").orElseThrow().categorie()).isEqualTo("AUTRES");
+  }
+
+  /** Lot N1 (V65) : délais cibles mis à jour, provisoires ; frais et signataires inchangés. */
+  @Test
+  void lesDelaisCiblesSontMisAJour() {
+    java.util.Map.of("PRE", 45, "ACT", 30, "EXD", 20, "EXB", 10)
+        .forEach(
+            (code, jours) ->
+                assertThat(catalogue.trouverActif(code).orElseThrow())
+                    .as(code)
+                    .extracting(TypeDocument::delaiJours, TypeDocument::valeursProvisoires)
+                    .containsExactly(jours, true));
+  }
+
+  /** Lot N1 (V65) : pièces ajoutées à la suite, en français et en anglais, dans le même ordre. */
+  @Test
+  void lesPiecesNouvellesSAjoutentSansEnRetirer() {
+    piecesDe(
+        "PSI",
+        java.util.List.of(
+            "Étude de faisabilité",
+            "Étude d’impact environnemental et social",
+            "Statuts de la société",
+            "Extrait du registre du commerce",
+            "Plan de restauration",
+            "Preuve de capital 100 % guinéen"),
+        "Proof of 100% Guinean capital");
+    piecesDe(
+        "ARC",
+        java.util.List.of(
+            "Plan de recherche",
+            "Périmètre de la zone",
+            "Pièce d’identité ou statuts",
+            "Accord foncier"),
+        "Land agreement");
+    java.util.Map.of(
+            "CMI", java.util.List.of("Projet de convention minière"),
+            "AUS", java.util.List.of("Fiches de sécurité"),
+            "ARM", java.util.List.of("Étude des résidus", "Plan de gestion environnementale"),
+            "CPR", java.util.List.of("Justificatif d’activité de prospection"),
+            "EXA", java.util.List.of("Fournisseur"))
+        .forEach(
+            (code, ajouts) -> {
+              TypeDocument t = catalogue.trouverActif(code).orElseThrow();
+              int anciennes = code.equals("CMI") ? 4 : 3;
+              assertThat(t.piecesRequises()).as(code).hasSize(anciennes + ajouts.size());
+              assertThat(t.piecesRequises()).as(code).endsWith(ajouts.toArray(String[]::new));
+              assertThat(t.piecesRequisesEn()).as(code).hasSameSizeAs(t.piecesRequises());
+            });
+  }
+
+  private void piecesDe(String code, java.util.List<String> attendues, String derniereEn) {
+    TypeDocument t = catalogue.trouverActif(code).orElseThrow();
+    assertThat(t.piecesRequises()).as(code).containsExactlyElementsOf(attendues);
+    assertThat(t.piecesRequisesEn()).as(code).hasSameSizeAs(attendues).endsWith(derniereEn);
+  }
+
+  /**
+   * Lot N1 (V65) : chaque fiche modifiée garde sa version précédente, intacte, que suivent les
+   * demandes déjà déposées.
+   */
+  @Test
+  void lAncienneVersionResteIntacte() throws Exception {
+    try (var c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement();
+        var rs =
+            st.executeQuery(
+                "SELECT count(*), count(*) FILTER (WHERE a.statut = 'remplacee'"
+                    + " AND a.sigle = n.sigle AND a.signe_par = n.signe_par"
+                    + " AND a.frais_dossier_gnf IS NOT DISTINCT FROM n.frais_dossier_gnf"
+                    + " AND a.avis_instances = n.avis_instances),"
+                    + " max(a.delai_jours) FILTER (WHERE td.code = 'PRE'),"
+                    + " max(a.pieces_cles) FILTER (WHERE td.code = 'ARC')"
+                    + " FROM version_document n"
+                    + " JOIN type_document td ON td.id = n.type_document_id"
+                    + " JOIN version_document a ON a.type_document_id = n.type_document_id"
+                    + " AND a.numero = n.numero - 1"
+                    + " WHERE n.motif LIKE 'Mise à jour du catalogue du 08/12/2026%'")) {
+      rs.next();
+      assertThat(rs.getInt(1)).isEqualTo(11);
+      assertThat(rs.getInt(2)).isEqualTo(11);
+      assertThat(rs.getInt(3)).isEqualTo(30);
+      assertThat(rs.getString(4))
+          .isEqualTo("Programme de travaux, Carte de la zone, Pièce d’identité ou statuts");
+    }
   }
 
   @Test
