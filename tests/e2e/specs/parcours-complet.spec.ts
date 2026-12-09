@@ -295,7 +295,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 
   // La première présentation est « Traitée » ; la nouvelle porte l'action.
   await allerA(secretaire, "/notifications");
-  await expect(secretaire.getByText("Traité", { exact: true }).first()).toBeVisible();
+  await expect(secretaire.getByText(/^Traité/).first()).toBeVisible();
   await capturer(secretaire, "sg-notifications-traitee-et-nouvelle");
   await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
   await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);

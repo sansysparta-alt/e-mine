@@ -346,14 +346,30 @@ class OrganisationTest extends TestIntegration {
     return sub;
   }
 
+  /**
+   * Toutes les notifications du compte, page après page : la vue « Toutes » met les actions « À
+   * faire » en tête, une notification passée à « Traité » peut donc n'être plus sur la première
+   * page quand le compte en a beaucoup (autres tests, jeu de démonstration).
+   */
   private JsonNode notifications(String sub, String role) throws Exception {
-    return JSON.readTree(
-            mvc.perform(get("/api/v1/notifications").with(jeton(sub, role)))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString())
-        .path("elements");
+    var tout = JSON.createArrayNode();
+    for (int page = 1; ; page++) {
+      JsonNode lue =
+          JSON.readTree(
+              mvc.perform(
+                      get("/api/v1/notifications")
+                          .param("page", String.valueOf(page))
+                          .param("taille", "100")
+                          .with(jeton(sub, role)))
+                  .andExpect(status().isOk())
+                  .andReturn()
+                  .getResponse()
+                  .getContentAsString());
+      lue.path("elements").forEach(tout::add);
+      if (page >= lue.path("totalPages").asInt(1)) {
+        return tout;
+      }
+    }
   }
 
   /** Notifications d'un modèle pour cette organisation, de la plus récente à la plus ancienne. */
