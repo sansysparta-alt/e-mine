@@ -20,10 +20,11 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string; filtre?: 
 
 /**
  * Centre de notifications (US-07.2) : les messages envoyés à chaque étape de ses dossiers, des plus
- * récents aux plus anciens, **groupés par jour**, paginés ; filtres « Toutes » et « Non lues »
- * (le nombre de non lues est celui de la pastille de la cloche, et l'en-tête le dit) ; « Tout
- * marquer comme lu ». Chaque ligne ouvre le dossier et marque la notification comme lue ; une
- * action encore attendue (payer les droits, compléter) a son bouton.
+ * récents aux plus anciens, **groupés par jour**, paginés ; filtres « Toutes », « À faire » et
+ * « Pour information » (US-07.8) : les deux derniers se partagent toutes les notifications, et le
+ * nombre « À faire » est celui de la pastille de la cloche, redit par l'en-tête ; « Tout marquer
+ * comme lu » (lire ne retire rien de ce qui reste à faire). Chaque ligne ouvre le dossier et marque
+ * la notification comme lue ; une action encore attendue de l'usager a son bouton.
  */
 export default async function Notifications(props: Props) {
   return (
@@ -43,22 +44,33 @@ async function ContenuNotifications({ searchParams }: Props) {
   const suffixe = { demandeur: "", agent: "Agent", fiscal: "Fiscal" }[accueil.textes];
   const page = Math.max(1, Number.parseInt(p.page ?? "1", 10) || 1);
   const taille = tailleAutorisee(Number.parseInt(p.taille ?? "", 10));
-  const nonLues = p.filtre === "non-lues";
+  const vue = p.filtre === "a-faire" || p.filtre === "information" ? p.filtre : undefined;
   const resultat = (
     await appelPage("/notifications", async () =>
-      listerNotifications({ page, taille, nonLues }, await optionsApi()),
+      listerNotifications({ page, taille, vue }, await optionsApi()),
     )
   ).data;
+
+  // En-tête : les deux nombres de la cloche (actions à faire, informations non lues).
+  const resume = [
+    t("resume", { aFaire: resultat.aFaire }),
+    ...(resultat.informationsNonLues > 0
+      ? [t("informationsNonLues", { nombre: resultat.informationsNonLues })]
+      : []),
+  ].join(" ");
+  const filtres = [
+    { valeur: "", cle: "toutes", nombre: resultat.toutes },
+    { valeur: "a-faire", cle: "aFaire", nombre: resultat.aFaire },
+    { valeur: "information", cle: "information", nombre: resultat.toutes - resultat.aFaire },
+  ] as const;
 
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage
         titre={t("titre")}
         description={
-          resultat.nonLues > 0
-            ? t(moi.interne ? "descriptionNonLuesAgent" : "descriptionNonLues", {
-                nombre: resultat.nonLues,
-              })
+          resultat.aFaire > 0 || resultat.informationsNonLues > 0
+            ? resume
             : t(`description${suffixe}`)
         }
         actions={resultat.nonLues > 0 ? <ToutMarquerLu /> : null}
@@ -87,35 +99,35 @@ async function ContenuNotifications({ searchParams }: Props) {
         <>
           <FiltresPastilles
             libelle={t("filtres.libelle")}
-            options={[
-              {
-                valeur: "",
-                libelle: t("filtres.toutes"),
-                href: "/notifications",
-                actif: !nonLues,
-                nombre: resultat.toutes,
-              },
-              {
-                valeur: "non-lues",
-                libelle: t("filtres.nonLues"),
-                href: "/notifications?filtre=non-lues",
-                actif: nonLues,
-                nombre: resultat.nonLues,
-              },
-            ]}
+            options={filtres.map((f) => ({
+              valeur: f.valeur,
+              libelle: t(`filtres.${f.cle}`),
+              href: f.valeur ? `/notifications?filtre=${f.valeur}` : "/notifications",
+              actif: (vue ?? "") === f.valeur,
+              nombre: f.nombre,
+            }))}
           />
           {resultat.total === 0 ? (
             <EtatVide
               icone={CheckCheck}
-              titre={t("vide.toutLu")}
-              description={t("vide.toutLuDescription")}
+              titre={t(vue === "information" ? "vide.sansInformation" : "vide.rienAFaire")}
+              description={t(
+                vue === "information"
+                  ? "vide.sansInformationDescription"
+                  : "vide.rienAFaireDescription",
+              )}
+              action={
+                <Bouton asChild variante="secondaire">
+                  <Link href="/notifications">{t("vide.voirToutes")}</Link>
+                </Bouton>
+              }
             />
           ) : (
             <>
               <ListeNotifications notifications={resultat.elements} />
               <PaginationListe
                 chemin="/notifications"
-                parametres={{ filtre: nonLues ? "non-lues" : undefined }}
+                parametres={{ filtre: vue }}
                 page={resultat.page}
                 taille={resultat.taille}
                 total={resultat.total}

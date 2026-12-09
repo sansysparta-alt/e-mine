@@ -66,5 +66,6 @@
   "V65__delais_cibles_pieces.sql": 1023650430,
   "V66__notifications_manquantes.sql": -959191962,
   "V67__notifications_a_verifier.sql": 1490239291,
-  "V68__complement_sur_reference_initiale.sql": -1306917321
+  "V68__complement_sur_reference_initiale.sql": -1306917321,
+  "V69__actions_a_faire_remboursement.sql": -960573749
 }

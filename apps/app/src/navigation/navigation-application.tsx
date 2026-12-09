@@ -32,8 +32,8 @@ export type NavigationApplicationProps = {
   compte: number;
   utilisateur: { nomComplet: string; profil: string };
   profil: Profil;
-  /** Notifications non lues au chargement (la cloche se met ensuite à jour seule). */
-  nonLues?: number;
+  /** Compteurs de notifications au chargement (la cloche se met ensuite à jour seule). */
+  notifications?: { aFaire: number; informationsNonLues: number };
   /** Compteurs du menu au chargement, par rubrique (relus ensuite à chaque changement de page). */
   compteurs?: Record<string, number>;
   /** Pied de page (composant serveur fourni par la disposition de l'espace). */
@@ -50,7 +50,7 @@ export function NavigationApplication({
   compte,
   utilisateur,
   profil,
-  nonLues = 0,
+  notifications,
   compteurs: compteursInitiaux = {},
   piedDePage,
   children,
@@ -122,7 +122,7 @@ export function NavigationApplication({
         <RechercheGlobale compte={compte} pages={pagesRecherche} lienDemandes="/demandes" />
       }
       piedDePage={piedDePage}
-      actionsEntete={<ClocheNotifications initial={nonLues} />}
+      actionsEntete={<ClocheNotifications initial={notifications} />}
       menuUtilisateur={<MenuCompte utilisateur={utilisateur} Lien={LienNext} />}
       libelles={{
         navigation: t("titre"),

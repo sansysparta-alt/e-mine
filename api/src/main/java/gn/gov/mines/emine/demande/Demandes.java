@@ -1,11 +1,15 @@
 package gn.gov.mines.emine.demande;
 
+import gn.gov.mines.emine.auth.UtilisateurConnecte;
+import gn.gov.mines.emine.auth.UtilisateurCourant;
 import gn.gov.mines.emine.demande.application.ServicePieces;
+import gn.gov.mines.emine.demande.domaine.GroupeATraiter;
 import gn.gov.mines.emine.demande.domaine.Piece;
 import gn.gov.mines.emine.demande.infrastructure.DemandeRepository;
 import gn.gov.mines.emine.demande.infrastructure.PieceRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +24,39 @@ public class Demandes {
   private final PieceRepository pieces;
   private final ServicePieces servicePieces;
 
-  public Demandes(DemandeRepository demandes, PieceRepository pieces, ServicePieces servicePieces) {
+  private final UtilisateurCourant utilisateurCourant;
+
+  public Demandes(
+      DemandeRepository demandes,
+      PieceRepository pieces,
+      ServicePieces servicePieces,
+      UtilisateurCourant utilisateurCourant) {
     this.demandes = demandes;
     this.pieces = pieces;
     this.servicePieces = servicePieces;
+    this.utilisateurCourant = utilisateurCourant;
+  }
+
+  /**
+   * Dossiers sur lesquels le demandeur a quelque chose à faire maintenant : exactement les groupes
+   * « payer les frais », « payer les droits » et « compléter » de la règle « À traiter ».
+   */
+  public record ActionsDemandeur(
+      Set<Long> fraisAPayer, Set<Long> droitsAPayer, Set<Long> aCompleter) {}
+
+  /**
+   * Actions attendues de l'utilisateur externe connecté sur ses dossiers visibles (RLS) ; aucune
+   * pour un agent, dont les actions se lisent dans ses files.
+   */
+  @Transactional(readOnly = true)
+  public ActionsDemandeur actionsDuDemandeur() {
+    if (utilisateurCourant.get().map(UtilisateurConnecte::interne).orElse(true)) {
+      return new ActionsDemandeur(Set.of(), Set.of(), Set.of());
+    }
+    return new ActionsDemandeur(
+        demandes.idsATraiter(GroupeATraiter.PAYER_FRAIS),
+        demandes.idsATraiter(GroupeATraiter.PAYER_DROITS),
+        demandes.idsATraiter(GroupeATraiter.COMPLETER));
   }
 
   /**

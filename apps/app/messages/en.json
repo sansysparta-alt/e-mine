@@ -1854,8 +1854,8 @@
   "notifications": {
     "titre": "Notifications",
     "description": "The messages sent at each step of your files. The most important ones also reach you by email or text message.",
-    "descriptionNonLues": "{nombre, plural, =1 {1 unread notification: this is the number shown on the bell.} other {# unread notifications: this is the number shown on the bell.}} Open a notification to see the file concerned.",
-    "descriptionNonLuesAgent": "{nombre, plural, =1 {1 unread notification: this is the number shown on the bell.} other {# unread notifications: this is the number shown on the bell.}} Open a notification to see the relevant screen.",
+    "resume": "{aFaire, plural, =0 {No action is expected from you.} one {# action to take: this is the number shown on the bell.} other {# actions to take: this is the number shown on the bell.}}",
+    "informationsNonLues": "{nombre, plural, one {# unread update.} other {# unread updates.}}",
     "toutMarquerLu": "Mark all as read",
     "nonLue": "Unread",
     "element": "notification",
@@ -1863,23 +1863,28 @@
     "vide": {
       "titre": "No notifications",
       "description": "Each step of your files will be shown here; the most important ones also by email or text message.",
-      "toutLu": "You are all caught up",
-      "toutLuDescription": "No unread notification. New ones will appear here and on the bell.",
-      "descriptionAgent": "When a file awaits your action or a decision concerns you, a notification appears here and on the bell.",
+      "descriptionAgent": "As soon as a file awaits your action or a decision concerns you, a notification appears here; the bell counts those with an action to take.",
       "actionAgent": "View the files to process",
-      "descriptionFiscal": "When a payment, a statement line or a top-up awaits your decision, or a refund concerns you, a notification appears here and on the bell.",
-      "actionFiscal": "View the payments to check"
+      "descriptionFiscal": "When a payment, a statement line or a top-up awaits your decision, or a refund concerns you, a notification appears here; the bell counts those with an action to take.",
+      "actionFiscal": "View the payments to check",
+      "rienAFaire": "Nothing to do for now",
+      "rienAFaireDescription": "No action is expected from you. The messages you received stay under “For information”.",
+      "sansInformation": "No message for information",
+      "sansInformationDescription": "All your notifications await an action from you.",
+      "voirToutes": "View all notifications"
     },
     "cloche": {
-      "sansNonLues": "Notifications",
-      "avecNonLues": "Notifications, {nombre, plural, =1 {1 unread} other {# unread}}",
+      "aFaire": "{nombre, plural, one {# action to take} other {# actions to take}}",
+      "informations": "{nombre, plural, one {# unread update} other {# unread updates}}",
+      "voirAFaire": "View what is to be done",
       "voirToutes": "View all notifications",
       "erreur": "Notifications could not be loaded. Please try again in a moment."
     },
     "filtres": {
       "libelle": "Show",
       "toutes": "All",
-      "nonLues": "Unread"
+      "aFaire": "To do",
+      "information": "For information"
     },
     "jours": {
       "aujourdhui": "Today",
@@ -1887,8 +1892,10 @@
     },
     "montantDroits": "Duties to pay: {montant}",
     "actions": {
+      "payerFrais": "Pay the fees",
       "payerDroits": "Pay the duties",
-      "completer": "Complete the file"
+      "completer": "Complete the file",
+      "corrigerOrganisation": "Correct my organisation"
     },
     "descriptionAgent": "Files awaiting your action, and those you have already handled. Each notification opens the relevant screen.",
     "descriptionFiscal": "Payments, statements and top-ups awaiting your decision, and refunds that concern you. Each notification opens the relevant screen."
@@ -2546,7 +2553,7 @@
       },
       "suivre": {
         "question": "How do I know where my request stands?",
-        "reponse": "The request page shows each step completed and what is expected from you. You are notified at each step; the most important notifications also reach you by email or text message. The bell at the top of the screen shows the latest notifications."
+        "reponse": "The request page shows each step completed and what is expected from you. You are notified at each step; the most important notifications also reach you by email or text message. The bell at the top of the screen counts the actions you have to take and shows the latest notifications."
       },
       "document": {
         "question": "Where do I find my signed document?",

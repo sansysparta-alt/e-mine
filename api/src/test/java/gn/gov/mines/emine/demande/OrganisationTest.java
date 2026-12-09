@@ -436,6 +436,8 @@ class OrganisationTest extends TestIntegration {
     assertThat(refus).hasSize(1);
     assertThat(refus.get(0).path("texte").asText()).contains("Motif : Extrait RCCM illisible.");
     assertThat(refus.get(0).path("etatAction").isNull()).isTrue();
+    // US-07.8 : corriger l'organisation reste à faire tant qu'elle est refusée.
+    assertThat(refus.get(0).path("action").asText()).isEqualTo("corriger-organisation");
     assertThat(ecrites(autre, "ORGANISATION_REFUSEE", "email")).isEqualTo(1);
     assertThat(ecrites(autre, "ORGANISATION_REFUSEE", "sms")).isZero();
     assertThat(
@@ -454,6 +456,13 @@ class OrganisationTest extends TestIntegration {
                 .content(corps.replace(raison, raison + " corrigée")))
         .andExpect(status().isOk());
     assertThat(de(notifications(GUICHET, "GUICHET"), "ORGANISATION_A_VERIFIER", id)).hasSize(2);
+
+    assertThat(
+            de(notifications(autre, "INVESTISSEUR"), "ORGANISATION_REFUSEE", id)
+                .get(0)
+                .path("action")
+                .isNull())
+        .isTrue();
 
     // Vérification : l'investisseur est prévenu.
     decider(GUICHET, "GUICHET", id, "{\"verifiee\":true}").andExpect(status().isNoContent());

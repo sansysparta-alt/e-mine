@@ -1,8 +1,11 @@
 package gn.gov.mines.emine.notification.application;
 
+import gn.gov.mines.emine.demande.Demandes;
+import gn.gov.mines.emine.notification.domaine.CompteursNotifications;
 import gn.gov.mines.emine.notification.domaine.Message;
 import gn.gov.mines.emine.notification.domaine.NotificationAEnvoyer;
 import gn.gov.mines.emine.notification.domaine.NotificationInterne;
+import gn.gov.mines.emine.notification.domaine.VueNotifications;
 import gn.gov.mines.emine.notification.infrastructure.NotificationRepository;
 import gn.gov.mines.emine.notification.infrastructure.RedacteurNotifications;
 import gn.gov.mines.emine.shared.erreur.CodeErreur;
@@ -23,12 +26,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class ServiceNotificationsInternes {
 
   private final NotificationRepository notifications;
+  private final Demandes demandes;
   private final RedacteurNotifications redacteur;
   private final Clock horloge;
 
   ServiceNotificationsInternes(
-      NotificationRepository notifications, RedacteurNotifications redacteur, Clock horloge) {
+      NotificationRepository notifications,
+      Demandes demandes,
+      RedacteurNotifications redacteur,
+      Clock horloge) {
     this.notifications = notifications;
+    this.demandes = demandes;
     this.redacteur = redacteur;
     this.horloge = horloge;
   }
@@ -44,15 +52,24 @@ public class ServiceNotificationsInternes {
   public record NotificationRedigee(
       NotificationInterne notification, String titre, String texte, String dossier) {}
 
+  /** Notifications d'une vue, avec les compteurs lus dans la même transaction. */
+  public record PageNotifications(
+      PageResultat<NotificationRedigee> page, CompteursNotifications compteurs) {}
+
   @Transactional(readOnly = true)
-  public PageResultat<NotificationRedigee> lister(
-      Pagination pagination, boolean seulementNonLues, String langue) {
-    return notifications.lister(pagination, seulementNonLues).map(n -> rediger(n, langue));
+  public PageNotifications lister(Pagination pagination, String vue, String langue) {
+    VueNotifications v =
+        VueNotifications.depuis(vue)
+            .orElseThrow(() -> new ErreurMetier(CodeErreur.VAL_001, Map.of("champ", "vue")));
+    Demandes.ActionsDemandeur actions = demandes.actionsDuDemandeur();
+    return new PageNotifications(
+        notifications.lister(pagination, v, actions).map(n -> rediger(n, langue)),
+        notifications.compteurs(actions));
   }
 
   @Transactional(readOnly = true)
-  public long toutes() {
-    return notifications.toutes();
+  public CompteursNotifications compteurs() {
+    return notifications.compteurs(demandes.actionsDuDemandeur());
   }
 
   @Transactional(readOnly = true)

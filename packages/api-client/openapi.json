@@ -3611,7 +3611,7 @@
     "/api/v1/notifications" : {
       "get" : {
         "tags" : [ "Notifications" ],
-        "summary" : "Mes notifications, des plus récentes aux plus anciennes, paginées ; seulement les non lues si demandé",
+        "summary" : "Mes notifications, des plus récentes aux plus anciennes, paginées : toutes, « à faire » ou « pour information »",
         "operationId" : "listerNotifications",
         "parameters" : [ {
           "name" : "page",
@@ -3630,12 +3630,13 @@
             "format" : "int32"
           }
         }, {
-          "name" : "nonLues",
+          "name" : "vue",
           "in" : "query",
+          "description" : "Vue ; absente : toutes",
           "required" : false,
           "schema" : {
-            "type" : "boolean",
-            "default" : false
+            "type" : "string",
+            "enum" : [ "a-faire", "information" ]
           }
         } ],
         "responses" : {
@@ -3652,18 +3653,18 @@
         }
       }
     },
-    "/api/v1/notifications/non-lues" : {
+    "/api/v1/notifications/compteurs" : {
       "get" : {
         "tags" : [ "Notifications" ],
-        "summary" : "Nombre de notifications non lues",
-        "operationId" : "compterNotificationsNonLues",
+        "summary" : "Compteurs : actions à faire (cloche), non lues et informations non lues",
+        "operationId" : "compterNotifications",
         "responses" : {
           "200" : {
             "description" : "OK",
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/NonLuesDto"
+                  "$ref" : "#/components/schemas/CompteursNotificationsDto"
                 }
               }
             }
@@ -7926,7 +7927,7 @@
           },
           "action" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "payer-droits", "completer" ]
+            "enum" : [ "payer-frais", "payer-droits", "completer", "corriger-organisation" ]
           },
           "dossier" : {
             "type" : [ "string", "null" ],
@@ -7970,16 +7971,46 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "toutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aFaire" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "nonLues" : {
             "type" : "integer",
             "format" : "int64"
           },
-          "toutes" : {
+          "informationsNonLues" : {
             "type" : "integer",
             "format" : "int64"
           }
         },
-        "required" : [ "elements", "nonLues", "page", "taille", "total", "totalPages", "toutes" ]
+        "required" : [ "aFaire", "elements", "informationsNonLues", "nonLues", "page", "taille", "total", "totalPages", "toutes" ]
+      },
+      "CompteursNotificationsDto" : {
+        "type" : "object",
+        "properties" : {
+          "toutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aFaire" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nonLues" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "informationsNonLues" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "aFaire", "informationsNonLues", "nonLues", "toutes" ]
       },
       "MoiDto" : {
         "type" : "object",

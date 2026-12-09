@@ -26,6 +26,53 @@ export function adresseOuverture(
   return `/notifications/${n.id}/ouvrir?vers=${encodeURIComponent(cibleNotification(n))}`;
 }
 
+/** Une action est encore attendue du destinataire (usager ou agent) : état calculé par l'API. */
+export function estAFaire(n: Pick<NotificationDto, "action" | "etatAction">): boolean {
+  return n.action != null || n.etatAction === "a-faire";
+}
+
+/** Bouton de chaque action de l'usager : libellé, écran ouvert et icône. */
+const ACTIONS = {
+  "payer-frais": { cle: "payerFrais", icone: CreditCard, ecran: "paiement" },
+  "payer-droits": { cle: "payerDroits", icone: CreditCard, ecran: "paiement" },
+  completer: { cle: "completer", icone: FilePlus2, ecran: "demande" },
+  "corriger-organisation": {
+    cle: "corrigerOrganisation",
+    icone: FilePlus2,
+    ecran: "organisation",
+  },
+} as const;
+
+function adresseAction(n: NotificationDto, ecran: "paiement" | "demande" | "organisation") {
+  if (ecran === "organisation") return "/organisation";
+  return ecran === "paiement" ? `/demandes/${n.demandeId}/paiement` : `/demandes/${n.demandeId}`;
+}
+
+function ActionNotification({ n }: { n: NotificationDto }) {
+  const langue = useLocale();
+  const t = useTranslations("notifications");
+  if (!n.action) return null;
+  const { cle, icone: Icone, ecran } = ACTIONS[n.action];
+  if (ecran !== "organisation" && n.demandeId == null) return null;
+  // Le montant annoncé par le message des droits seulement : après un versement partiel ou rejeté,
+  // la somme due se lit sur l'écran de paiement.
+  const droits = n.modele === "DECISION_DROITS" || n.modele === "RAPPEL_PAIEMENT_DROITS";
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {droits && n.action === "payer-droits" && n.montantGnf != null ? (
+        <span className="font-semibold text-navy tabular-nums">
+          {t("montantDroits", { montant: formaterGnf(n.montantGnf, langue) })}
+        </span>
+      ) : null}
+      <Link href={adresseAction(n, ecran)} className={cn(classesAuDessusDuLien, classesAction)}>
+        <Icone aria-hidden="true" className="size-4" />
+        {t(`actions.${cle}`)}
+        {n.numeroDemande ? <span className="sr-only"> · {n.numeroDemande}</span> : null}
+      </Link>
+    </div>
+  );
+}
+
 /**
  * Premier paragraphe du message : la ligne reste courte, le dossier donne le détail. Pour un agent,
  * c'est ce qu'il doit faire (« À faire : … », motif d'un renvoi compris, US-07.8).
@@ -69,8 +116,9 @@ const classesAction =
  * Liste des notifications (US-07.2), **groupées par jour** (Aujourd'hui, Hier, puis la date) : la
  * ligne entière est un vrai lien vers le dossier (Tab, Entrée, Ctrl+clic). Une notification non lue
  * se repère par un titre en gras, une pastille et le mot « Non lue » lu par les lecteurs d'écran
- * (jamais la couleur seule). Quand une action est encore attendue (payer les droits, compléter),
- * la ligne donne le montant et le bouton de l'action, au-dessus du lien de la ligne.
+ * (jamais la couleur seule). Quand une action est encore attendue (payer, compléter, corriger son
+ * organisation), la ligne donne le bouton de l'action (et le montant des droits), au-dessus du lien
+ * de la ligne.
  */
 export function ListeNotifications({
   notifications,
@@ -137,37 +185,7 @@ export function ListeNotifications({
                         {avecReferences(resume(n.texte))}
                       </p>
                     </div>
-                    {n.action && n.demandeId != null ? (
-                      <div className="flex flex-wrap items-center gap-3">
-                        {n.action === "payer-droits" && n.montantGnf != null ? (
-                          <span className="font-semibold text-navy tabular-nums">
-                            {t("montantDroits", { montant: formaterGnf(n.montantGnf, langue) })}
-                          </span>
-                        ) : null}
-                        <Link
-                          href={
-                            n.action === "payer-droits"
-                              ? `/demandes/${n.demandeId}/paiement`
-                              : `/demandes/${n.demandeId}`
-                          }
-                          className={cn(classesAuDessusDuLien, classesAction)}
-                        >
-                          {n.action === "payer-droits" ? (
-                            <CreditCard aria-hidden="true" className="size-4" />
-                          ) : (
-                            <FilePlus2 aria-hidden="true" className="size-4" />
-                          )}
-                          {t(
-                            n.action === "payer-droits"
-                              ? "actions.payerDroits"
-                              : "actions.completer",
-                          )}
-                          {n.numeroDemande ? (
-                            <span className="sr-only"> · {n.numeroDemande}</span>
-                          ) : null}
-                        </Link>
-                      </div>
-                    ) : null}
+                    <ActionNotification n={n} />
                   </div>
                   <p className="shrink-0 text-sm whitespace-nowrap text-texte-doux">
                     {formaterHeure(n.creeLe, langue)}

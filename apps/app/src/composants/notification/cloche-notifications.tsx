@@ -7,13 +7,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import { adresseOuverture } from "./liste-notifications";
+import { adresseOuverture, estAFaire } from "./liste-notifications";
 import { useActualisation } from "../actualisation";
 
 /** Nombre de notifications du panneau. */
 const TAILLE_PANNEAU = 5;
-
-/** Fréquence de mise à jour du nombre de non lues pendant que la page est ouverte. */
 
 /** Nombre affiché sur la pastille : au-delà de 9, « 9+ » (le nombre exact est lu en entier). */
 export function pastille(nombre: number): string {
@@ -23,19 +21,35 @@ export function pastille(nombre: number): string {
 type Panneau =
   { etat: "chargement" } | { etat: "erreur" } | { etat: "pret"; elements: NotificationDto[] };
 
+/** Ce que la cloche annonce : les actions à faire, et les informations pas encore lues. */
+export type CompteursCloche = { aFaire: number; informationsNonLues: number };
+
+/** Compteurs d'une réponse de l'API, ou `null` si elle ne les donne pas. */
+function compteursDe(corps: Partial<CompteursCloche>): CompteursCloche | null {
+  return typeof corps.aFaire === "number" && typeof corps.informationsNonLues === "number"
+    ? { aFaire: corps.aFaire, informationsNonLues: corps.informationsNonLues }
+    : null;
+}
+
 /**
- * Cloche de la barre du haut (US-07.2), seul accès aux notifications : elle signale les non lues et
- * ouvre un panneau des dernières notifications, avec « Voir toutes les notifications ». Le nombre
+ * Cloche de la barre du haut (US-07.2), seul accès aux notifications. Sa pastille ne compte que
+ * les **actions à faire** (US-07.8, décision du porteur) : une information non lue n'y met pas
+ * d'alerte, elle est dite aux lecteurs d'écran et dans le panneau. Le panneau montre les dernières
+ * notifications, un accès direct à ce qui est à faire et « Voir toutes les notifications ». Le nombre
  * est relu à chaque changement de page, au retour sur l'onglet et chaque minute ; une erreur réseau
  * laisse la cloche utilisable. Bouton de 44 px qui annonce son état (`aria-expanded`), libellé
- * complet pour les lecteurs d'écran (« Notifications, 3 non lues ») ; Échap ou un clic ailleurs
+ * complet pour les lecteurs d'écran (« Notifications, 3 actions à faire ») ; Échap ou un clic ailleurs
  * referme le panneau (Échap rend le focus à la cloche).
  */
-export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
+export function ClocheNotifications({
+  initial = { aFaire: 0, informationsNonLues: 0 },
+}: {
+  initial?: CompteursCloche;
+}) {
   const langue = useLocale();
   const t = useTranslations("notifications");
   const chemin = usePathname();
-  const [nonLues, setNonLues] = useState(initial);
+  const [compteurs, setCompteurs] = useState<CompteursCloche>(initial);
   const [ouvert, setOuvert] = useState(false);
   const [panneau, setPanneau] = useState<Panneau>({ etat: "chargement" });
   const conteneur = useRef<HTMLDivElement>(null);
@@ -51,13 +65,13 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
     const annulation = new AbortController();
     void (async () => {
       try {
-        const reponse = await fetch("/api/notifications/non-lues", {
+        const reponse = await fetch("/api/notifications/compteurs", {
           cache: "no-store",
           signal: annulation.signal,
         });
         if (!reponse.ok) return;
-        const corps = (await reponse.json()) as { nombre?: number };
-        if (typeof corps.nombre === "number") setNonLues(corps.nombre);
+        const lus = compteursDe((await reponse.json()) as Partial<CompteursCloche>);
+        if (lus) setCompteurs(lus);
       } catch {
         // Annulée, hors ligne ou API indisponible : la cloche reste utilisable.
       }
@@ -72,10 +86,11 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
     fetch("/api/notifications", { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw new Error(String(r.status));
-        const corps = (await r.json()) as { elements: NotificationDto[]; nonLues?: number };
+        const corps = (await r.json()) as { elements: NotificationDto[] } & CompteursCloche;
         if (!actif) return;
         setPanneau({ etat: "pret", elements: corps.elements.slice(0, TAILLE_PANNEAU) });
-        if (typeof corps.nonLues === "number") setNonLues(corps.nonLues);
+        const lus = compteursDe(corps);
+        if (lus) setCompteurs(lus);
       })
       .catch(() => {
         if (actif) setPanneau({ etat: "erreur" });
@@ -98,6 +113,13 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
     };
   }, [ouvert]);
 
+  const { aFaire, informationsNonLues } = compteurs;
+  // « 2 actions à faire », « 1 information non lue » : lus par la cloche, affichés dans le panneau.
+  const mentions = [
+    ...(aFaire > 0 ? [t("cloche.aFaire", { nombre: aFaire })] : []),
+    ...(informationsNonLues > 0 ? [t("cloche.informations", { nombre: informationsNonLues })] : []),
+  ];
+
   return (
     <div ref={conteneur} className="relative">
       <button
@@ -116,16 +138,14 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
         )}
       >
         {/* Nom lu dans le texte (et non aria-label) : la pastille « 9+ » reste décorative (axe). */}
-        <span className="sr-only">
-          {nonLues > 0 ? t("cloche.avecNonLues", { nombre: nonLues }) : t("cloche.sansNonLues")}
-        </span>
+        <span className="sr-only">{[t("titre"), ...mentions].join(", ")}</span>
         <Bell aria-hidden="true" className="size-6" />
-        {nonLues > 0 ? (
+        {aFaire > 0 ? (
           <span
             aria-hidden="true"
             className="absolute top-1 right-1 flex min-w-5 items-center justify-center rounded-full bg-royal px-1 text-xs leading-5 font-bold text-white"
           >
-            {pastille(nonLues)}
+            {pastille(aFaire)}
           </span>
         ) : null}
       </button>
@@ -135,9 +155,21 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
           aria-label={t("titre")}
           className="absolute right-0 z-40 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-carte border border-bordure bg-white shadow-lg"
         >
-          <h2 className="border-b border-bordure px-4 py-3 font-semibold text-navy">
-            {t("titre")}
-          </h2>
+          <div className="border-b border-bordure px-4 py-3">
+            <h2 className="font-semibold text-navy">{t("titre")}</h2>
+            {mentions.length > 0 ? (
+              <p className="text-sm text-texte-doux">{mentions.join(" · ")}</p>
+            ) : null}
+            {aFaire > 0 ? (
+              <Link
+                href="/notifications?filtre=a-faire"
+                onClick={() => setOuvert(false)}
+                className="flex min-h-11 items-center font-semibold text-royal underline underline-offset-4"
+              >
+                {t("cloche.voirAFaire")}
+              </Link>
+            ) : null}
+          </div>
           <div aria-live="polite" aria-busy={panneau.etat === "chargement"}>
             {panneau.etat === "chargement" ? (
               <ul aria-hidden="true" className="divide-y divide-bordure">
@@ -174,6 +206,11 @@ export function ClocheNotifications({ initial = 0 }: { initial?: number }) {
                           {avecReferences(n.titre)}
                         </span>
                         <span className="text-sm text-texte-doux">
+                          {estAFaire(n) ? (
+                            <span className="font-semibold text-navy">
+                              {t("filtres.aFaire")} ·{" "}
+                            </span>
+                          ) : null}
                           {formaterDateHeure(n.creeLe, langue)}
                         </span>
                       </span>

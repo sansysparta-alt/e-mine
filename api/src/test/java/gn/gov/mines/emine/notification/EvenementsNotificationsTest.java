@@ -212,12 +212,12 @@ class EvenementsNotificationsTest extends TestIntegration {
     long notification = derniere(id);
 
     String non =
-        mvc.perform(get("/api/v1/notifications/non-lues").with(investisseur()))
+        mvc.perform(get("/api/v1/notifications/compteurs").with(investisseur()))
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
             .getContentAsString();
-    assertThat(non).contains("\"nombre\"");
+    assertThat(non).contains("\"aFaire\"");
 
     mvc.perform(get("/api/v1/notifications").param("taille", "10").with(investisseur()))
         .andExpect(status().isOk())
@@ -278,28 +278,86 @@ class EvenementsNotificationsTest extends TestIntegration {
             jsonPath(droits + ".action").value(org.hamcrest.Matchers.contains((Object) null)));
   }
 
+  /**
+   * US-07.8 : la cloche ne compte que les actions à faire ; « À faire » et « Pour information » se
+   * partagent toutes les notifications ; lire ne fait pas disparaître une action.
+   */
   @Test
-  void leFiltreNonLuesNeMontreQueLesNonLuesEtLesDeuxCompteursSontDonnes() throws Exception {
+  void laClocheNeCompteQueLesActionsAFaireEtAucuneNotificationNEstPerdue() throws Exception {
+    long avant = compteur("aFaire");
     long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(id, "deposee");
-    long notification = derniere(id);
-    mvc.perform(post("/api/v1/notifications/" + notification + "/lue").with(investisseur()))
-        .andExpect(status().isNoContent());
-    String page =
-        mvc.perform(
-                get("/api/v1/notifications")
-                    .param("nonLues", "true")
-                    .param("taille", "100")
-                    .with(investisseur()))
+    long depot = derniere(id);
+    // Les frais sont à payer : une action, portée par le message du dépôt.
+    assertThat(compteur("aFaire")).isEqualTo(avant + 1);
+    verifierVue("a-faire", depot, "payer-frais");
+
+    // Tout marquer comme lu ne retire rien de ce qui reste à faire.
+    mvc.perform(post("/api/v1/notifications/lues").with(investisseur()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.nombre").value(0));
+    assertThat(compteur("aFaire")).isEqualTo(avant + 1);
+    assertThat(compteur("informationsNonLues")).isZero();
+
+    // Frais payés : plus rien à faire ; le reçu arrive « pour information », non lu, sans pastille.
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    assertThat(compteur("aFaire")).isEqualTo(avant);
+    assertThat(compteur("informationsNonLues")).isEqualTo(1);
+    verifierVue("information", depot, null);
+
+    // Complément demandé, puis rappel : une seule action, sur le message le plus récent.
+    complement(id, "COMPLEMENT_DEMANDE");
+    complement(id, "COMPLEMENT_RELANCE");
+    DemandesDeTest.changerStatut(id, "complement_requis");
+    assertThat(compteur("aFaire")).isEqualTo(avant + 1);
+    verifierVue("a-faire", derniere(id), "completer");
+
+    // « À faire » + « Pour information » = toutes, en nombre comme en liste.
+    long aFaire = total("a-faire");
+    assertThat(aFaire).isEqualTo(compteur("aFaire"));
+    assertThat(aFaire + total("information")).isEqualTo(compteur("toutes"));
+    mvc.perform(get("/api/v1/notifications").param("vue", "autre").with(investisseur()))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+  }
+
+  /** La notification figure dans la vue, avec l'action attendue (ou aucune). */
+  private void verifierVue(String vue, long notification, String action) throws Exception {
+    String ligne = "$.elements[?(@.id == " + notification + ")]";
+    mvc.perform(
+            get("/api/v1/notifications")
+                .param("vue", vue)
+                .param("taille", "100")
+                .with(investisseur()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath(ligne + ".action").value(org.hamcrest.Matchers.contains(action)));
+  }
+
+  private long compteur(String champ) throws Exception {
+    return lire("/api/v1/notifications/compteurs").path(champ).asLong();
+  }
+
+  private long total(String vue) throws Exception {
+    return lire("/api/v1/notifications?vue=" + vue).path("total").asLong();
+  }
+
+  private tools.jackson.databind.JsonNode lire(String adresse) throws Exception {
+    String corps =
+        mvc.perform(get(adresse).with(investisseur()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.elements[?(@.id == " + notification + ")]").isEmpty())
-            .andExpect(jsonPath("$.elements[?(@.lue == true)]").isEmpty())
             .andReturn()
             .getResponse()
             .getContentAsString();
-    var json = tools.jackson.databind.json.JsonMapper.builder().build().readTree(page);
-    assertThat(json.path("total").asLong()).isEqualTo(json.path("nonLues").asLong());
-    assertThat(json.path("toutes").asLong()).isGreaterThan(json.path("nonLues").asLong());
+    return tools.jackson.databind.json.JsonMapper.builder().build().readTree(corps);
+  }
+
+  private static void complement(long demande, String modele) throws SQLException {
+    executer(
+        "SELECT fn_notifier(demandeur_id, '"
+            + modele
+            + "', id, NULL, fn_contenu_demande(id) || jsonb_build_object('pieces', 'Statuts',"
+            + " 'dateLimite', '2027-01-31')) FROM demande WHERE id = "
+            + demande);
   }
 
   // --- Outils ---------------------------------------------------------------------------------

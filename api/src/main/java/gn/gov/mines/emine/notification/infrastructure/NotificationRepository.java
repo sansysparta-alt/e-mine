@@ -2,12 +2,16 @@ package gn.gov.mines.emine.notification.infrastructure;
 
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.NOTIFICATION;
+import static gn.gov.mines.emine.shared.jooq.Tables.NOTIFICATION_EVENEMENT;
+import static gn.gov.mines.emine.shared.jooq.Tables.ORGANISATION;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 
+import gn.gov.mines.emine.demande.Demandes;
+import gn.gov.mines.emine.notification.domaine.CompteursNotifications;
 import gn.gov.mines.emine.notification.domaine.NotificationAEnvoyer;
 import gn.gov.mines.emine.notification.domaine.NotificationInterne;
+import gn.gov.mines.emine.notification.domaine.VueNotifications;
 import gn.gov.mines.emine.shared.jooq.enums.CanalNotification;
-import gn.gov.mines.emine.shared.jooq.enums.StatutDemande;
 import gn.gov.mines.emine.shared.pagination.PageResultat;
 import gn.gov.mines.emine.shared.pagination.Pagination;
 import java.time.Instant;
@@ -15,6 +19,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -61,26 +66,6 @@ public class NotificationRepository {
   }
 
   /**
-   * Action encore attendue de l'usager sur le dossier, quand la notification la demandait : payer
-   * les droits (« Décision favorable, droits à payer ») ou compléter le dossier. Une fois l'action
-   * faite, la notification redevient un simple historique.
-   */
-  static final Field<String> ACTION =
-      DSL.when(
-              NOTIFICATION
-                  .MODELE
-                  .eq("DECISION_DROITS")
-                  .and(DEMANDE.STATUT.eq(StatutDemande.decision)),
-              DSL.inline("payer-droits"))
-          .when(
-              NOTIFICATION
-                  .MODELE
-                  .in("COMPLEMENT_DEMANDE", "COMPLEMENT_RELANCE")
-                  .and(DEMANDE.STATUT.eq(StatutDemande.complement_requis)),
-              DSL.inline("completer"))
-          .as("action");
-
-  /**
    * Actions d'une notification d'agent encore attendues (V54) : vide quand le dossier a quitté les
    * files annoncées (« Traité ») ; {@code null} pour une notification qui n'est pas d'agent.
    */
@@ -92,16 +77,108 @@ public class NotificationRepository {
   static final Field<String> DEMANDEUR =
       DSL.concat(UTILISATEUR.PRENOM, DSL.inline(" "), UTILISATEUR.NOM).as("demandeur");
 
+  private static final Condition INTERNE = NOTIFICATION.CANAL.eq(CanalNotification.interne);
+
+  /**
+   * Notification d'agent dont une action est encore attendue, d'après l'état réel déjà calculé par
+   * la base ({@code fn_actions_restantes}, L-25) ; seuls les événements adressés aux agents sont
+   * examinés.
+   */
+  private static final Condition A_FAIRE_AGENT =
+      NOTIFICATION
+          .MODELE
+          .in(
+              DSL.select(NOTIFICATION_EVENEMENT.MODELE)
+                  .from(NOTIFICATION_EVENEMENT)
+                  .where(NOTIFICATION_EVENEMENT.DESTINATAIRE.eq("agent")))
+          .and(
+              DSL.condition(
+                  "coalesce(cardinality(fn_actions_restantes({0})), 0) > 0", NOTIFICATION.ID));
+
+  /** Messages qui demandent de payer les frais, puis les droits, puis de compléter. */
+  private static final List<String> MODELES_FRAIS =
+      List.of(
+          "DEMANDE_DEPOSEE", "REFERENCE_EXPIRE_BIENTOT", "PAIEMENT_COMPLEMENT", "PAIEMENT_REJETE");
+
+  private static final List<String> MODELES_DROITS =
+      List.of(
+          "DECISION_DROITS",
+          "RAPPEL_PAIEMENT_DROITS",
+          "REFERENCE_EXPIRE_BIENTOT",
+          "PAIEMENT_COMPLEMENT",
+          "PAIEMENT_REJETE");
+
+  private static final List<String> MODELES_COMPLEMENT =
+      List.of("COMPLEMENT_DEMANDE", "COMPLEMENT_RELANCE");
+
+  /**
+   * Action encore attendue de l'usager, portée par une seule notification : la plus récente qui la
+   * demande pour ce dossier (un rappel remplace le message précédent, qui devient un historique).
+   */
+  private static Condition derniere(Set<Long> demandes, List<String> modeles) {
+    if (demandes.isEmpty()) {
+      return DSL.falseCondition();
+    }
+    var n = NOTIFICATION.as("recente");
+    return NOTIFICATION.ID.in(
+        DSL.select(DSL.max(n.ID))
+            .from(n)
+            .where(n.CANAL.eq(CanalNotification.interne))
+            .and(n.MODELE.in(modeles))
+            .and(n.DEMANDE_ID.in(demandes))
+            .groupBy(n.DEMANDE_ID));
+  }
+
+  /** Organisation toujours refusée : la corriger reste à faire (dernier refus seulement). */
+  private static Condition organisationACorriger() {
+    var n = NOTIFICATION.as("refus");
+    return NOTIFICATION.ID.in(
+        DSL.select(DSL.max(n.ID))
+            .from(n)
+            .join(ORGANISATION)
+            .on(
+                DSL.condition(
+                    "{0} = ({1} ->> 'organisation_id')::bigint", ORGANISATION.ID, n.CONTENU))
+            .where(n.CANAL.eq(CanalNotification.interne))
+            .and(n.MODELE.eq("ORGANISATION_REFUSEE"))
+            .and(ORGANISATION.STATUT_VERIFICATION.cast(String.class).eq("refusee"))
+            .and(ORGANISATION.DELETED_AT.isNull())
+            .groupBy(ORGANISATION.ID));
+  }
+
+  /** Action attendue de l'usager ({@code payer-frais}…), ou {@code null}. */
+  private static Field<String> action(Demandes.ActionsDemandeur a) {
+    return DSL.when(derniere(a.fraisAPayer(), MODELES_FRAIS), DSL.inline("payer-frais"))
+        .when(derniere(a.droitsAPayer(), MODELES_DROITS), DSL.inline("payer-droits"))
+        .when(derniere(a.aCompleter(), MODELES_COMPLEMENT), DSL.inline("completer"))
+        .when(organisationACorriger(), DSL.inline("corriger-organisation"))
+        .as("action");
+  }
+
+  /** La notification attend encore une action de son destinataire (agent ou usager). */
+  private static Condition aFaire(Demandes.ActionsDemandeur a) {
+    return DSL.or(
+        A_FAIRE_AGENT,
+        derniere(a.fraisAPayer(), MODELES_FRAIS),
+        derniere(a.droitsAPayer(), MODELES_DROITS),
+        derniere(a.aCompleter(), MODELES_COMPLEMENT),
+        organisationACorriger());
+  }
+
   /**
    * Notifications de l'application du destinataire connecté (la RLS ne montre que les siennes), des
-   * plus récentes aux plus anciennes ; seulement les non lues si demandé.
+   * plus récentes aux plus anciennes, dans la vue demandée.
    */
-  public PageResultat<NotificationInterne> lister(Pagination pagination, boolean seulementNonLues) {
-    Condition condition = NOTIFICATION.CANAL.eq(CanalNotification.interne);
-    if (seulementNonLues) {
-      condition = condition.and(NOTIFICATION.LUE_LE.isNull());
-    }
+  public PageResultat<NotificationInterne> lister(
+      Pagination pagination, VueNotifications vue, Demandes.ActionsDemandeur actions) {
+    Condition condition =
+        switch (vue) {
+          case TOUTES -> INTERNE;
+          case A_FAIRE -> INTERNE.and(aFaire(actions));
+          case INFORMATION -> INTERNE.and(DSL.not(aFaire(actions)));
+        };
     long total = dsl.fetchCount(NOTIFICATION, condition);
+    Field<String> action = action(actions);
     List<NotificationInterne> elements =
         dsl.select(
                 NOTIFICATION.ID,
@@ -111,7 +188,7 @@ public class NotificationRepository {
                 DEMANDE.NUMERO,
                 NOTIFICATION.CREATED_AT,
                 NOTIFICATION.LUE_LE,
-                ACTION,
+                action,
                 ACTIONS_RESTANTES,
                 DEMANDEUR)
             .from(NOTIFICATION)
@@ -133,7 +210,7 @@ public class NotificationRepository {
                         r.get(DEMANDE.NUMERO),
                         r.get(NOTIFICATION.CREATED_AT),
                         r.get(NOTIFICATION.LUE_LE),
-                        r.get(ACTION),
+                        r.get(action),
                         r.get(ACTIONS_RESTANTES) == null
                             ? null
                             : Arrays.asList(r.get(ACTIONS_RESTANTES)),
@@ -141,16 +218,19 @@ public class NotificationRepository {
     return new PageResultat<>(elements, pagination.page(), pagination.taille(), total);
   }
 
-  /** Nombre de notifications du destinataire connecté (toutes, lues ou non). */
-  public long toutes() {
-    return dsl.fetchCount(NOTIFICATION, NOTIFICATION.CANAL.eq(CanalNotification.interne));
+  /** Compteurs du destinataire connecté (cloche, en-tête et filtres du centre de notifications). */
+  public CompteursNotifications compteurs(Demandes.ActionsDemandeur actions) {
+    Condition nonLue = INTERNE.and(NOTIFICATION.LUE_LE.isNull());
+    return new CompteursNotifications(
+        dsl.fetchCount(NOTIFICATION, INTERNE),
+        dsl.fetchCount(NOTIFICATION, INTERNE.and(aFaire(actions))),
+        dsl.fetchCount(NOTIFICATION, nonLue),
+        dsl.fetchCount(NOTIFICATION, nonLue.and(DSL.not(aFaire(actions)))));
   }
 
   /** Nombre de notifications non lues du destinataire connecté. */
   public long nonLues() {
-    return dsl.fetchCount(
-        NOTIFICATION,
-        NOTIFICATION.CANAL.eq(CanalNotification.interne).and(NOTIFICATION.LUE_LE.isNull()));
+    return dsl.fetchCount(NOTIFICATION, INTERNE.and(NOTIFICATION.LUE_LE.isNull()));
   }
 
   /** Marque comme lue une notification du destinataire connecté ; faux si elle n'existe pas. */

@@ -140,6 +140,34 @@ describe("centre de notifications (US-07.2)", () => {
     expect(payer[0]).toHaveAttribute("href", "/demandes/42/paiement");
   });
 
+  it("des frais à payer ou une organisation à corriger ont leur bouton, sans montant ambigu", () => {
+    enFrancais(
+      <ListeNotifications
+        maintenant={MAINTENANT}
+        notifications={[
+          notification({ modele: "PAIEMENT_COMPLEMENT", action: "payer-droits", montantGnf: 100 }),
+          notification({ id: 2, action: "payer-frais" }),
+          notification({
+            id: 3,
+            modele: "ORGANISATION_REFUSEE",
+            action: "corriger-organisation",
+            demandeId: null,
+            numeroDemande: null,
+          }),
+        ]}
+      />,
+    );
+    expect(screen.queryByText(/Droits à payer :/)).toBeNull();
+    expect(screen.getByRole("link", { name: /Payer les frais/ })).toHaveAttribute(
+      "href",
+      "/demandes/42/paiement",
+    );
+    expect(screen.getByRole("link", { name: "Corriger mon organisation" })).toHaveAttribute(
+      "href",
+      "/organisation",
+    );
+  });
+
   it("résume un message à son premier paragraphe", () => {
     expect(resume("Premier.\n\nSecond.")).toBe("Premier.");
     // US-07.8 : pour un agent, le premier paragraphe est l'action attendue et le motif du renvoi.
@@ -156,21 +184,39 @@ describe("centre de notifications (US-07.2)", () => {
     );
   });
 
-  it("la cloche annonce le nombre de non lues et l'affiche en pastille (9+ au-delà de 9)", async () => {
+  it("la pastille ne compte que les actions à faire (9+ au-delà de 9)", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ nombre: 12 }), { status: 200 })),
+      vi.fn(async () => Response.json({ aFaire: 12, informationsNonLues: 4 })),
     );
-    enFrancais(<ClocheNotifications initial={3} />);
+    enFrancais(<ClocheNotifications initial={{ aFaire: 3, informationsNonLues: 0 }} />);
     const cloche = screen.getByRole("button");
     expect(cloche).toHaveAttribute("aria-expanded", "false");
-    expect(cloche).toHaveAccessibleName("Notifications, 3 non lues");
-    await waitFor(() => expect(cloche).toHaveAccessibleName("Notifications, 12 non lues"));
+    expect(cloche).toHaveAccessibleName("Notifications, 3 actions à faire");
+    await waitFor(() =>
+      expect(cloche).toHaveAccessibleName(
+        "Notifications, 12 actions à faire, 4 informations non lues",
+      ),
+    );
     expect(screen.getByText("9+")).toBeInTheDocument();
     expect(pastille(1)).toBe("1");
   });
 
-  it("sans non lue ni réseau, la cloche reste utilisable sans pastille", async () => {
+  it("des informations non lues sont dites, sans pastille d'alerte", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ aFaire: 0, informationsNonLues: 1 })),
+    );
+    enFrancais(<ClocheNotifications />);
+    await waitFor(() =>
+      expect(screen.getByRole("button")).toHaveAccessibleName(
+        "Notifications, 1 information non lue",
+      ),
+    );
+    expect(screen.queryByText(/^\d+\+?$/)).toBeNull();
+  });
+
+  it("sans réseau, la cloche reste utilisable sans pastille", async () => {
     const appel = vi.fn(async () => {
       throw new Error("hors ligne");
     });
@@ -189,17 +235,24 @@ describe("centre de notifications (US-07.2)", () => {
           ? new Response(
               JSON.stringify({
                 elements: [
-                  notification({ id: 4, titre: "Frais à payer", lue: false, demandeId: 9 }),
+                  notification({
+                    id: 4,
+                    titre: "Frais à payer",
+                    lue: false,
+                    demandeId: 9,
+                    action: "payer-frais",
+                  }),
                   notification({ id: 3, titre: "Demande déposée", lue: true }),
                 ],
-                nonLues: 1,
+                aFaire: 1,
+                informationsNonLues: 0,
               }),
               { status: 200 },
             )
-          : new Response(JSON.stringify({ nombre: 1 }), { status: 200 }),
+          : Response.json({ aFaire: 1, informationsNonLues: 0 }),
       ),
     );
-    enFrancais(<ClocheNotifications initial={1} />);
+    enFrancais(<ClocheNotifications initial={{ aFaire: 1, informationsNonLues: 0 }} />);
     const cloche = screen.getByRole("button");
     fireEvent.click(cloche);
     expect(cloche).toHaveAttribute("aria-expanded", "true");
@@ -209,6 +262,12 @@ describe("centre de notifications (US-07.2)", () => {
     expect(panneau).toContainElement(
       screen.getByRole("link", { name: "Voir toutes les notifications" }),
     );
+    // Accès direct à ce qui est à faire ; la ligne concernée le dit.
+    expect(screen.getByRole("link", { name: "Voir ce qui est à faire" })).toHaveAttribute(
+      "href",
+      "/notifications?filtre=a-faire",
+    );
+    expect(nonLue).toHaveTextContent("À faire ·");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(cloche).toHaveAttribute("aria-expanded", "false");
     expect(cloche).toHaveFocus();
