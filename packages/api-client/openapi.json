@@ -3888,6 +3888,25 @@
         }
       }
     },
+    "/api/v1/encaissements/virements-a-rapprocher" : {
+      "get" : {
+        "tags" : [ "Encaissements" ],
+        "summary" : "Virements déclarés par les demandeurs qui attendent un relevé bancaire : nombre et déclaration du plus ancien (tableau de bord du Responsable fiscal, US-07.9)",
+        "operationId" : "lireVirementsARapprocher",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncaissementsVirementsARapprocherDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/encaissements/lignes/{id}/paiements-associables" : {
       "get" : {
         "tags" : [ "Encaissements" ],
@@ -8507,6 +8526,20 @@
           }
         },
         "required" : [ "instances", "profilsAvis", "signataires", "signatairesAvecVisa" ]
+      },
+      "EncaissementsVirementsARapprocherDto" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "plusAncienDeclareLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "nombre", "plusAncienDeclareLe" ]
       },
       "PaiementAssociableDto" : {
         "type" : "object",

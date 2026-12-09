@@ -1,5 +1,6 @@
 import {
   lireIndicateursEncaissements,
+  lireVirementsARapprocher,
   compterATraiter,
   compterVues,
   consulterJournal,
@@ -379,13 +380,24 @@ async function TableauFiscal({
   profil: string;
 }) {
   const t = await getTranslations("tableauDeBord");
-  const indicateurs = await lireIndicateursEncaissements(await optionsApi())
-    .then((r) => r.data)
-    .catch((e: unknown) => {
-      unstable_rethrow(e);
-      console.error("Tableau de bord fiscal : données indisponibles", e);
-      return null;
-    });
+  const options = await optionsApi();
+  const [indicateurs, virements] = await Promise.all([
+    lireIndicateursEncaissements(options)
+      .then((r) => r.data)
+      .catch((e: unknown) => {
+        unstable_rethrow(e);
+        console.error("Tableau de bord fiscal : données indisponibles", e);
+        return null;
+      }),
+    // Virements déclarés à rapprocher (US-07.9) : sans eux, la carte est omise, le reste s'affiche.
+    lireVirementsARapprocher(options)
+      .then((r) => r.data)
+      .catch((e: unknown) => {
+        unstable_rethrow(e);
+        console.error("Tableau de bord fiscal : virements à rapprocher indisponibles", e);
+        return null;
+      }),
+  ]);
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage
@@ -393,7 +405,7 @@ async function TableauFiscal({
         description={t("profil", { libelle: profil })}
       />
       {indicateurs ? (
-        <VueFiscal indicateurs={indicateurs} />
+        <VueFiscal indicateurs={indicateurs} virements={virements} />
       ) : (
         <EtatErreur titre={t("indisponible.titre")} description={t("fiscal.indisponible")} />
       )}

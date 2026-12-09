@@ -61,6 +61,24 @@ class EcartController {
         service.virementsAttendus());
   }
 
+  @GetMapping("/virements-a-rapprocher")
+  @Operation(
+      operationId = "lireVirementsARapprocher",
+      summary =
+          "Virements déclarés par les demandeurs qui attendent un relevé bancaire : nombre et"
+              + " déclaration du plus ancien (tableau de bord du Responsable fiscal, US-07.9)")
+  EncaissementsVirementsARapprocherDto virementsARapprocher() {
+    var v = service.virementsARapprocher();
+    return new EncaissementsVirementsARapprocherDto(v.nombre(), v.plusAncienDeclareLe());
+  }
+
+  /**
+   * @param nombre virements déclarés (paiement par virement « en attente ») qui attendent un relevé
+   * @param plusAncienDeclareLe déclaration du plus ancien, {@code null} s'il n'y en a aucun
+   */
+  record EncaissementsVirementsARapprocherDto(
+      long nombre, @Schema(nullable = true) Instant plusAncienDeclareLe) {}
+
   @GetMapping("/lignes/{id}/paiements-associables")
   @Operation(
       operationId = "listerPaiementsAssociables",

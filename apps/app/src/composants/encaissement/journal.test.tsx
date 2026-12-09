@@ -81,13 +81,20 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
       debutMois: "2026-11-01",
       finMois: "2026-11-30",
     };
-    afficher(<VueFiscal indicateurs={indicateurs} />);
+    afficher(
+      <VueFiscal
+        indicateurs={indicateurs}
+        virements={{ nombre: 3, plusAncienDeclareLe: "2026-11-27T10:00:00Z" }}
+      />,
+    );
     const lien = (nom: RegExp) => screen.getByRole("link", { name: nom });
     expect(lien(/^À vérifier/)).toHaveAttribute("href", "/a-verifier");
     expect(lien(/Remboursements en attente du Directeur/)).toHaveAttribute(
       "href",
       "/remboursements?statut=demande",
     );
+    // US-07.9 : les virements déclarés ouvrent l'import du relevé.
+    expect(lien(/Virements à rapprocher/)).toHaveAttribute("href", "/releves");
     expect(lien(/Ordres à enregistrer/)).toHaveAttribute("href", "/remboursements?statut=valide");
     expect(lien(/Recettes du mois/)).toHaveAttribute(
       "href",
@@ -96,8 +103,59 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
     // « À ce jour » une seule fois pour le groupe (lot 6-bis, R7), lu sur chaque carte.
     const aCeJour = screen.getAllByText("À ce jour");
     expect(aCeJour.filter((e) => !e.classList.contains("sr-only"))).toHaveLength(1);
-    expect(aCeJour.filter((e) => e.classList.contains("sr-only"))).toHaveLength(3);
+    expect(aCeJour.filter((e) => e.classList.contains("sr-only"))).toHaveLength(4);
     expect(screen.getByText("Ce mois-ci (du 01/11/2026 au 30/11/2026)")).toBeVisible();
+  });
+});
+
+describe("carte « Virements à rapprocher » du tableau de bord fiscal (US-07.9)", () => {
+  const indicateurs: IndicateursEncaissementsDto = {
+    aVerifier: 0,
+    remboursementsAValider: 0,
+    ordresAEnregistrer: 0,
+    mois: totaux,
+    debutMois: "2026-12-01",
+    finMois: "2026-12-31",
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("donne le nombre et l'ancienneté du plus ancien depuis sa déclaration", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-10T08:00:00Z") });
+    afficher(
+      <VueFiscal
+        indicateurs={indicateurs}
+        virements={{ nombre: 4, plusAncienDeclareLe: "2026-12-05T10:00:00Z" }}
+      />,
+    );
+    const carte = screen.getByRole("link", { name: /Virements à rapprocher/ });
+    expect(within(carte).getByText("4")).toBeVisible();
+    expect(
+      within(carte).getByText("Le plus ancien attend depuis 5 jours (déclaré le 05/12/2026)"),
+    ).toBeVisible();
+  });
+
+  it("accorde l'ancienneté au singulier et ne dit jamais « aujourd'hui »", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-10T08:00:00Z") });
+    afficher(
+      <VueFiscal
+        indicateurs={indicateurs}
+        virements={{ nombre: 1, plusAncienDeclareLe: "2026-12-09T10:00:00Z" }}
+      />,
+    );
+    expect(screen.getByText(/Le plus ancien attend depuis 1 jour \(déclaré/)).toBeVisible();
+  });
+
+  it("dit qu'aucun virement n'attend, ou omet la carte si la lecture a échoué", () => {
+    const { unmount } = afficher(
+      <VueFiscal indicateurs={indicateurs} virements={{ nombre: 0, plusAncienDeclareLe: null }} />,
+    );
+    expect(screen.getByText("Aucun virement déclaré n’attend de relevé")).toBeVisible();
+    unmount();
+    afficher(<VueFiscal indicateurs={indicateurs} virements={null} />);
+    expect(screen.queryByText("Virements à rapprocher")).toBeNull();
   });
 });
 

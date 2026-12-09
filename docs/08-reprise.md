@@ -6,6 +6,7 @@
 - **À fusionner**, les deux sur `main`, sans dépendance entre elles, dans cet ordre :
   1. **#180** `tech/deps-securite` : alertes Dependabot cross-spawn et minimatch (CI à lire avant de fusionner).
   2. **#179** `tech/cloche-actions` : la cloche ne compte que les actions à faire (V69, V70). **Brouillon** : la CI a échoué sur le téléchargement de l'image MinIO (registre externe), pas sur le code ; ne la fusionner que CI verte.
+- **US-07.9** `us-07.9-alerte-virement-a-rapprocher` (V71) : le Responsable fiscal est prévenu dès qu'un virement est déclaré (notification groupée) et la carte « Virements à rapprocher » est sur son tableau de bord ; à relire et fusionner. Après fusion : migrations **V1 à V71**.
 - **Priorité des sources** (08/12/2026, provisoire) : décret et Code minier, puis cahier des charges (note du 30/11 et maquettes), puis décisions du projet.
 
 ## Sur le poste (après fusion)

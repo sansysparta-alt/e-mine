@@ -20,6 +20,11 @@ describe("écran ouvert par une notification (lot 6-bis, P1.2)", () => {
     // Lot N1 (V67) : récapitulatif d'un relevé (sans dossier) et complément échu, même écran.
     expect(cibleNotification({ modele: "RELEVE_A_DECIDER", demandeId: null })).toBe("/a-verifier");
     expect(cibleNotification({ modele: "COMPLEMENT_ECHU", demandeId: 19 })).toBe("/a-verifier");
+    // US-07.9 (V71) : virements déclarés à rapprocher, l'import du relevé.
+    expect(cibleNotification({ modele: "VIREMENTS_A_RAPPROCHER", demandeId: null })).toBe(
+      "/releves",
+    );
+    expect(cheminAutorise("/releves", fiscal, ECRANS)).toBe(true);
     // Le Ministre, informé d'un dépôt, ouvre le dossier.
     expect(cibleNotification({ modele: "NOUVELLE_DEMANDE", demandeId: 9 })).toBe("/demandes/9");
     const ministre = { interne: true, permissions: ["SIGNER", "VALIDER_CATALOGUE"] };
