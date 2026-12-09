@@ -10,7 +10,7 @@ import {
   formaterDate,
   formaterGnf,
 } from "@emine/ui";
-import { Archive, Ban, CircleCheck, Coins, Link2, Undo2 } from "@emine/ui/icones";
+import { Archive, Ban, CircleCheck, Coins, Link2, Merge, Undo2 } from "@emine/ui/icones";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -24,6 +24,7 @@ const ICONES = {
   REJETER: Ban,
   COMPLETER: Coins,
   ASSOCIER: Link2,
+  RATTACHER: Merge,
   REMBOURSER: Undo2,
   CLASSER: Archive,
 } as const satisfies Record<DecisionEcart, unknown>;
@@ -141,7 +142,9 @@ export function DecisionsEcart({
             key={d}
             type="button"
             variante={
-              d === "VALIDER" || d === "ASSOCIER" || d === "COMPLETER" ? "primaire" : "secondaire"
+              d === "VALIDER" || d === "ASSOCIER" || d === "COMPLETER" || d === "RATTACHER"
+                ? "primaire"
+                : "secondaire"
             }
             taille="ligne"
             onClick={() => ouvrir(d)}
@@ -176,14 +179,18 @@ export function DecisionsEcart({
       >
         {choix ? (
           <div className="flex flex-col gap-4">
-            <p>
-              {t(`${choix}.effet`, {
-                reste: formaterGnf(
-                  Math.max(0, (element.montantAttenduGnf ?? 0) - element.montantGnf),
-                  langue,
-                ),
-              })}
-            </p>
+            {choix === "RATTACHER" ? (
+              <EffetRattachement element={element} />
+            ) : (
+              <p>
+                {t(`${choix}.effet`, {
+                  reste: formaterGnf(
+                    Math.max(0, (element.montantAttenduGnf ?? 0) - element.montantGnf),
+                    langue,
+                  ),
+                })}
+              </p>
+            )}
             {choix === "ASSOCIER" ? (
               <fieldset
                 className="flex flex-col gap-2"
@@ -277,6 +284,43 @@ export function DecisionsEcart({
           </div>
         ) : null}
       </Dialogue>
+    </div>
+  );
+}
+
+/**
+ * Effet d'un rattachement (V68) : le complément probable solde le paiement initial ; l'excédent
+ * éventuel est proposé au remboursement ; la référence ouverte pour le reste est annulée.
+ */
+function EffetRattachement({ element }: { element: ElementAVerifierDto }) {
+  const langue = useLocale();
+  const t = useTranslations("aVerifier.decision.RATTACHER");
+  const reste = element.resteAttenduGnf ?? 0;
+  const excedent = element.montantGnf - reste;
+  return (
+    <div className="flex flex-col gap-2">
+      <p>
+        {t("effet", {
+          montant: formaterGnf(element.montantGnf, langue),
+          reference: element.referencePaiement ?? "",
+          reste: formaterGnf(reste, langue),
+        })}
+      </p>
+      {excedent > 0 ? <p>{t("excedent", { excedent: formaterGnf(excedent, langue) })}</p> : null}
+      {element.complementOuvert ? (
+        <>
+          <p>{t("annulation", { reference: element.complementOuvert })}</p>
+          {element.complementOuvertDeclareLe ? (
+            <Alerte nature="avertissement" titre={t("annulationDeclareeTitre")}>
+              {t("annulationDeclaree", {
+                date: formaterDate(element.complementOuvertDeclareLe, langue),
+                reference: element.complementOuvert,
+              })}
+            </Alerte>
+          ) : null}
+          <p>{t("sansAvis")}</p>
+        </>
+      ) : null}
     </div>
   );
 }

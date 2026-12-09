@@ -72,9 +72,14 @@ public class ServicePaiementEnLigne {
     Map<String, Object> payload = new LinkedHashMap<>();
     payload.put("sessionId", session.sessionId());
     payload.put("expireLe", session.expireLe().toString());
+    // Paiement annulé pendant l'ouverture de la session (V68) : l'usager n'est pas redirigé.
     Paiement enAttente =
-        paiements.enregistrerSession(
-            paiement, json.writeValueAsString(payload), session.expireLe());
+        paiements
+            .enregistrerSession(paiement, json.writeValueAsString(payload), session.expireLe())
+            .orElseThrow(
+                () ->
+                    new ErreurMetier(
+                        CodeErreur.PAY_006, Map.of("reference", paiement.reference())));
     return new Initiation(enAttente, session.urlPaiement());
   }
 }

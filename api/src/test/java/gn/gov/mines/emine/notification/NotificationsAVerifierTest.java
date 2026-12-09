@@ -74,7 +74,8 @@ class NotificationsAVerifierTest extends TestIntegration {
   @Test
   void lesDecisionsAnnonceesPourUneLigneSontCellesDeRegleEcarts() throws Exception {
     for (String nature :
-        List.of("inconnue", "tardif", "doublon", "retour", "superieur", "inferieur")) {
+        List.of(
+            "inconnue", "tardif", "doublon", "retour", "superieur", "inferieur", "complement")) {
       List<String> attendues =
           RegleEcarts.pourLigne(nature, false, false).stream().map(Enum::name).toList();
       assertThat(decisionsEnBase(nature)).as(nature).containsExactlyElementsOf(attendues);
@@ -317,7 +318,69 @@ class NotificationsAVerifierTest extends TestIntegration {
                         not(containsString("rejeter le paiement avec un motif"))))));
   }
 
+  /**
+   * V68 : un virement portant la référence initiale d'un paiement en attente de complément est un
+   * complément probable, jamais « tardif ». Le récapitulatif annonce le rattachement s'il couvre le
+   * reste, sinon seulement le remboursement ou le classement ; aucun « paiement à vérifier » en
+   * plus (le paiement ne change pas de statut).
+   */
+  @Test
+  void unComplementProbableAnnonceLeRattachementSeulementSIlCouvreLeReste() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String ref = complementAttendu(demande);
+    int signales = recues(FISCAL, demande, "PAIEMENT_A_CONTROLER");
+    String banque = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
+    long releve = releve(banque, ligne("VIR RESTE " + ref, 1_000_000L, 'C'));
+    assertThat(natureLigne(releve)).isEqualTo("complement");
+    assertThat(DemandesDeTest.statutPaiement(ref)).isEqualTo("complement_attendu");
+    assertThat(notifierReleve(releve)).isEqualTo(1);
+    assertThat(recapitulatif(banque).path("texte").asString())
+        .startsWith(
+            "À faire\u00a0: rattacher à son paiement le versement qui couvre le reste d’un"
+                + " complément attendu, proposer le remboursement ou classer sans suite avec un"
+                + " motif, selon la ligne.\n\n");
+    assertThat(recues(FISCAL, demande, "PAIEMENT_A_CONTROLER")).isEqualTo(signales);
+
+    // Versement inférieur au reste : aucun rattachement annoncé.
+    long autreDemande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String autre = complementAttendu(autreDemande);
+    String banque2 = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
+    long partiel = releve(banque2, ligne("VIR RESTE " + autre, 400_000L, 'C'));
+    assertThat(natureLigne(partiel)).isEqualTo("complement");
+    assertThat(notifierReleve(partiel)).isEqualTo(1);
+    assertThat(recapitulatif(banque2).path("texte").asString())
+        .startsWith(
+            "À faire\u00a0: proposer le remboursement ou classer sans suite avec un motif.\n\n");
+  }
+
   // --- Outils ---------------------------------------------------------------------------------
+
+  /** Virement de 5 000 000 GNF reçu à 4 000 000 GNF, complément demandé (reste 1 000 000 GNF). */
+  private static String complementAttendu(long demande) throws SQLException {
+    String ref = virement(demande);
+    DemandesDeTest.changerStatutPaiement(ref, "en_attente");
+    executer(
+        "UPDATE paiement SET statut = 'a_verifier', montant_recu_gnf = 4000000 WHERE reference = '"
+            + ref
+            + "'",
+        "UPDATE paiement SET statut = 'complement_attendu', complement_echeance = now()"
+            + " + interval '7 days', motif_complement = 'Montant reçu inférieur.'"
+            + " WHERE reference = '"
+            + ref
+            + "'");
+    return ref;
+  }
+
+  private static String natureLigne(long releve) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement("SELECT nature FROM ligne_releve WHERE releve_id = ?")) {
+      ps.setLong(1, releve);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getString(1);
+    }
+  }
 
   private static final JsonMapper JSON = JsonMapper.builder().build();
 

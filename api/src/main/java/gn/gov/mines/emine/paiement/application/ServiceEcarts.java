@@ -113,8 +113,18 @@ public class ServiceEcarts {
             .verrouillerLigne(id)
             .orElseThrow(() -> new ErreurMetier(CodeErreur.PAY_013, Map.of("ligne", id)));
     boolean paiementAVerifier = "a_verifier".equals(ligne.statutPaiement());
+    // V68 : complément probable. Paiement initial et paiements du reste verrouillés, puis règle.
+    EcartRepository.EtatRattachement etat =
+        "complement".equals(ligne.nature()) && ligne.paiementId() != null
+            ? ecarts.verrouillerPourRattachement(ligne.paiementId()).orElse(null)
+            : null;
+    boolean rattachable =
+        etat != null
+            && RegleEcarts.rattachable(
+                ligne.montantGnf(), etat.statut().getLiteral(), etat.resteGnf(), etat.bloquant());
     if (ligne.decision() != null
-        || !RegleEcarts.pourLigne(ligne.nature(), paiementAVerifier, ligne.complement())
+        || !RegleEcarts.pourLigne(
+                ligne.nature(), paiementAVerifier, ligne.complement(), rattachable)
             .contains(decision)) {
       throw new ErreurMetier(
           CodeErreur.PAY_013, Map.of("ligne", id, "decision", decision.name().toLowerCase()));
@@ -160,9 +170,13 @@ public class ServiceEcarts {
             id,
             doublon
                 ? "Versement en double"
-                : "Versement tardif sur une référence expirée ou annulée"
+                : ("complement".equals(ligne.nature())
+                        ? "Versement sur la référence d'un paiement en attente de complément,"
+                            + " non rattaché"
+                        : "Versement tardif sur une référence expirée ou annulée")
                     + (motifNet == null ? "" : " : " + motifNet));
       }
+      case RATTACHER -> rattacher(id, ligne, etat, motifNet, moi);
       case ASSOCIER -> {
         String ref = reference == null ? "" : reference.strip().toUpperCase();
         if (!ref.matches("^PAY-[0-9]{4}-[0-9]{6}$")) {
@@ -238,13 +252,50 @@ public class ServiceEcarts {
     }
   }
 
+  /**
+   * Rattache un complément probable à son paiement initial (V68, décision du porteur du 09/12/2026)
+   * : les paiements du reste encore ouverts sont annulés (le reste est reçu : un virement qui
+   * porterait encore leur référence arriverait « tardif », remboursable), puis le paiement initial
+   * est soldé comme pour un complément reçu (statut {@code paye}, somme reçue totale, date de
+   * l'opération, reçu et notification « paiement confirmé » par la base). L'excédent éventuel est
+   * proposé au remboursement, comme pour un paiement validé au montant supérieur.
+   */
+  private void rattacher(
+      long id,
+      LigneADecider ligne,
+      EcartRepository.EtatRattachement etat,
+      String motifNet,
+      long moi) {
+    etat.ouverts().forEach(c -> ecarts.annuler(c.id()));
+    long recu = (etat.montantRecuGnf() == null ? 0 : etat.montantRecuGnf()) + ligne.montantGnf();
+    ecarts.confirmer(etat.paiementId(), recu, ligne.dateOperation());
+    ecarts.deciderLigne(id, Decision.RATTACHER.code(), motifNet, moi, null);
+    long excedent = recu - etat.montantGnf();
+    if (excedent > 0) {
+      remboursements.demander(
+          etat.paiementId(),
+          ServiceRemboursements.EXCEDENT,
+          excedent,
+          id,
+          "Excédent reçu avec le complément rattaché");
+    }
+  }
+
   private long montantAttendu(java.util.UUID paiementId) {
     return paiements.lire(paiementId).map(Paiement::montantGnf).orElse(0L);
   }
 
   private static List<Decision> decisions(Element e) {
     return "ligne".equals(e.type())
-        ? RegleEcarts.pourLigne(e.nature(), e.paiementAVerifier(), e.complement())
+        ? RegleEcarts.pourLigne(
+            e.nature(),
+            e.paiementAVerifier(),
+            e.complement(),
+            RegleEcarts.rattachable(
+                e.montantGnf(),
+                e.statutPaiement(),
+                e.resteAttenduGnf(),
+                e.paiementDuResteBloquant()))
         : RegleEcarts.pourPaiement(
             e.montantAttenduGnf() == null ? 0 : e.montantAttenduGnf(),
             e.montantRecuGnf(),

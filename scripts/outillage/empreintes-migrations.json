@@ -65,5 +65,6 @@
   "V64__date_effet_fiches.sql": -1759149206,
   "V65__delais_cibles_pieces.sql": 1023650430,
   "V66__notifications_manquantes.sql": -959191962,
-  "V67__notifications_a_verifier.sql": 1490239291
+  "V67__notifications_a_verifier.sql": 1490239291,
+  "V68__complement_sur_reference_initiale.sql": -1306917321
 }

@@ -873,7 +873,8 @@
       "motif": "Reason: {motif}",
       "echeance": "Preferably pay before {date}.",
       "objet": "Top-up of payment {reference}",
-      "recu": "You will receive a receipt for this top-up."
+      "recu": "You will receive a receipt for this top-up.",
+      "reference": "A new reference is assigned to this remaining amount when you choose your payment method below: quote it in your transfer, not {reference}. If you have already transferred the rest quoting {reference}, do not pay twice: the finance department checks this transfer when the bank statement arrives."
     }
   },
   "statutsPaiement": {
@@ -2844,7 +2845,12 @@
     "voirJustificatif": "View the proof of transfer",
     "virementAEffectuer": {
       "titre": "Transfer to make before {date}",
-      "texte": "Make the transfer from your bank using the details below, quoting the reference {reference} in the payment description. Then attach your proof of transfer."
+      "texte": "Make the transfer from your bank using the details below, quoting the reference {reference} in the payment description. Then attach your proof of transfer.",
+      "texteComplement": "Make the transfer from your bank using the details below, quoting the reference {reference} in the payment description: this is the reference for the remaining amount, not {initiale}. Then attach your proof of transfer."
+    },
+    "complementSansObjet": {
+      "titre": "This transfer is no longer needed",
+      "texte": "The remaining amount was received with the reference {initiale} and attached to your payment, which is settled. Do not make this transfer."
     },
     "virementExpire": {
       "titre": "The reference of this transfer has expired",
@@ -3089,7 +3095,8 @@
         "inconnue": "No transfer matches",
         "doublon": "Already paid: duplicate payment",
         "tardif": "Reference expired or cancelled",
-        "retour": "Debit: return or bank charges"
+        "retour": "Debit: return or bank charges",
+        "complement": "Probable top-up: reference of a payment awaiting a top-up"
       },
       "decisions": {
         "valide": "Payment approved",
@@ -3097,7 +3104,8 @@
         "associe": "Matched to a payment",
         "classe": "Closed with no action",
         "rembourse": "Refund proposed",
-        "complement": "Top-up requested"
+        "complement": "Top-up requested",
+        "rattache": "Attached to the original payment"
       },
       "motif": "Reason: {motif}"
     }
@@ -3111,6 +3119,7 @@
     "paiementEnLigne": "TrésorPay online payment",
     "operationDu": "Transaction of {date}",
     "attendu": "Expected: {montant}",
+    "resteAttendu": "Remaining amount expected: {montant}",
     "aucunPaiement": "No payment recognised",
     "colonnes": {
       "operation": "Transaction",
@@ -3127,7 +3136,8 @@
       "tardif": "Reference expired or cancelled",
       "retour": "Debit: returned transfer or charges",
       "montant_divergent": "Notified amount differs by {ecart}",
-      "complement_echu": "Top-up not matched by the due date"
+      "complement_echu": "Top-up not matched by the due date",
+      "complement": "{signe, select, egal {Probable top-up: covers the remaining amount} plus {Probable top-up: {ecart} more than the remaining amount} other {Probable top-up: {ecart} less than the remaining amount}}"
     },
     "vide": {
       "titre": "Nothing to check",
@@ -3180,6 +3190,17 @@
         "confirmer": "Propose the refund"
       },
       "referenceInvalide": "Choose the transfer to confirm.",
+      "RATTACHER": {
+        "bouton": "Attach to the payment",
+        "titre": "Attach this credit to its payment?",
+        "effet": "The credit of {montant} is attached to payment {reference}, which was still awaiting {reste}: the payment is settled as for a top-up received, the receipt is issued and the applicant is notified.",
+        "excedent": "The excess of {excedent} is proposed for refund, as for a payment approved with a higher amount.",
+        "annulation": "The reference {reference}, opened for the remaining amount, is cancelled: a transfer still quoting it would appear here, to be refunded or closed.",
+        "annulationDeclareeTitre": "Transfer of the remaining amount already declared by the applicant",
+        "annulationDeclaree": "The applicant declared on {date} that this transfer {reference} was made. If it arrives, it will appear here as a late credit, to be refunded.",
+        "sansAvis": "The applicant is not notified that this reference is cancelled: they only receive confirmation that their payment is settled.",
+        "confirmer": "Attach and settle the payment"
+      },
       "chargement": "Looking for pending transfers…",
       "aucunAssociable": {
         "titre": "No pending transfer of this amount",
@@ -3380,7 +3401,8 @@
     "texte": "The finance department received {recu} out of {du}. Your payment is not rejected.",
     "motif": "Reason: {motif}",
     "echeance": "Preferably pay before {date}.",
-    "payer": "Pay the rest"
+    "payer": "Pay the rest",
+    "reference": "For the rest, you are given a new reference when you choose your payment method: quote it in your transfer, not {reference}. If you have already transferred the rest quoting {reference}, do not pay twice: the finance department checks this transfer when the bank statement arrives."
   },
   "proposerRemboursement": {
     "bouton": "Propose a refund",

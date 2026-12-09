@@ -44,6 +44,7 @@ export function ExplicationComplement({
         {p.complementEcheance ? (
           <p>{t("echeance", { date: formaterDate(p.complementEcheance, langue) })}</p>
         ) : null}
+        <p>{t("reference", { reference: p.reference })}</p>
         <div className="mt-1">
           <Bouton asChild>
             <Link href={`/demandes/${demandeId}/paiement`}>

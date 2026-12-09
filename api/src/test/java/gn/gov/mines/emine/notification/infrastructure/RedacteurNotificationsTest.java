@@ -85,6 +85,28 @@ class RedacteurNotificationsTest {
     }
   }
 
+  /**
+   * US-04.12 (décision du porteur du 09/12/2026) : le demandeur sait quelle référence utiliser pour
+   * le reste (la nouvelle, donnée dans son espace), et qu'un virement déjà fait avec la référence
+   * initiale n'est pas à refaire.
+   */
+  @Test
+  void leComplementDitQuelleReferenceUtiliserPourLeReste() {
+    Message fr = redacteur.rediger(notification("PAIEMENT_COMPLEMENT", "fr", CONTENU_MAX));
+    assertThat(fr.texte())
+        .contains("une nouvelle référence de paiement vous est alors donnée")
+        .contains("à la place de PAY-2026-000001")
+        .contains("Si vous avez déjà viré le reste en indiquant PAY-2026-000001")
+        .contains("ne payez pas une seconde fois");
+    assertThat(fr.sms()).contains("nouvelle reference");
+    Message en = redacteur.rediger(notification("PAIEMENT_COMPLEMENT", "en", CONTENU_MAX));
+    assertThat(en.texte())
+        .contains("new payment reference")
+        .contains("instead of PAY-2026-000001")
+        .contains("do not pay twice");
+    assertThat(en.sms()).contains("new reference");
+  }
+
   @Test
   void lesModelesFrancaisEtAnglaisOntExactementLesMemesCles() throws IOException {
     assertThat(cles("messages/notifications_en.properties"))
@@ -213,7 +235,7 @@ class RedacteurNotificationsTest {
     contenu.put("motif", "Copie de l'avis juridique illisible.");
     assertThat(premierParagraphe(redigerApplication("DOSSIER_RENVOYE", "fr", contenu)))
         .isEqualTo(
-            "À faire : reprendre le dossier, puis le présenter de nouveau au parapheur."
+            "À faire\u00a0: reprendre le dossier, puis le présenter de nouveau au parapheur."
                 + " Motif du renvoi : Copie de l'avis juridique illisible.");
     assertThat(premierParagraphe(redigerApplication("DOSSIER_RENVOYE", "en", contenu)))
         .isEqualTo(
@@ -234,7 +256,7 @@ class RedacteurNotificationsTest {
     for (String modele : List.of("DECISION_ATTENDUE", "DOSSIER_TRANSMIS")) {
       assertThat(premierParagraphe(redigerApplication(modele, "fr", contenu)))
           .isEqualTo(
-              "À faire : rendre une décision de rejet motivé. Avis conforme défavorable"
+              "À faire\u00a0: rendre une décision de rejet motivé. Avis conforme défavorable"
                   + " (Comité technique des titres) : seule une décision de rejet motivé est"
                   + " possible.");
       assertThat(premierParagraphe(redigerApplication(modele, "en", contenu)))
@@ -243,7 +265,7 @@ class RedacteurNotificationsTest {
                   + " Committee on Mining Titles): only a reasoned rejection decision is possible.");
       // Sans avis conforme défavorable : les deux décisions sont proposées, sans précision.
       assertThat(premierParagraphe(redigerApplication(modele, "fr", CONTENU_MAX)))
-          .isEqualTo("À faire : rendre votre décision\u00a0: favorable, ou rejet motivé.");
+          .isEqualTo("À faire\u00a0: rendre votre décision\u00a0: favorable, ou rejet motivé.");
     }
   }
 
@@ -254,7 +276,7 @@ class RedacteurNotificationsTest {
     contenu.put("autres", List.of("AVIS_INSTANCES_A_ENREGISTRER"));
     assertThat(premierParagraphe(redigerApplication("AVIS_TECHNIQUE_ATTENDU", "fr", contenu)))
         .isEqualTo(
-            "À faire : rendre l’avis technique motivé de votre service, favorable ou"
+            "À faire\u00a0: rendre l’avis technique motivé de votre service, favorable ou"
                 + " défavorable ; enregistrer l’avis de chaque instance consultée, avec sa"
                 + " date, son motif et sa copie jointe.");
     assertThat(premierParagraphe(redigerApplication("AVIS_TECHNIQUE_ATTENDU", "en", contenu)))
@@ -275,7 +297,7 @@ class RedacteurNotificationsTest {
         .isEqualTo("Document to sign and issue · DEM-2026-000123");
     assertThat(premierParagraphe(redigerApplication("COMPLEMENT_SANS_REPONSE", "fr", CONTENU_MAX)))
         .isEqualTo(
-            "À faire : relancer le demandeur, ou clore le complément avec un motif."
+            "À faire\u00a0: relancer le demandeur, ou clore le complément avec un motif."
                 + " Le clore sans réponse rejette la demande.");
   }
 
@@ -414,9 +436,9 @@ class RedacteurNotificationsTest {
     rejet.put("variante", "rejet");
     assertThat(premierParagraphe(redigerApplication("PAIEMENT_A_CONTROLER", "fr", rejet)))
         .isEqualTo(
-            "À faire : rejeter le paiement avec un motif. Seul le rejet motivé est possible.");
+            "À faire\u00a0: rejeter le paiement avec un motif. Seul le rejet motivé est possible.");
     assertThat(premierParagraphe(redigerApplication("PAIEMENT_A_CONTROLER", "fr", CONTENU_MAX)))
-        .startsWith("À faire : demander le complément ou rejeter le paiement");
+        .startsWith("À faire\u00a0: demander le complément ou rejeter le paiement");
   }
 
   /**
@@ -437,7 +459,8 @@ class RedacteurNotificationsTest {
     assertThat(redacteur.rediger(notification("RELEVE_A_DECIDER", "fr", un)).sms())
         .isEqualTo("e-mine : releve bancaire, 1 ligne a decider.");
 
-    for (String variante : List.of("", "associer", "rembourser", "classer")) {
+    for (String variante :
+        List.of("", "associer", "rembourser", "classer", "rattacher", "rattacherAssocier")) {
       Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
       if (!variante.isEmpty()) {
         contenu.put("variante", variante);
@@ -454,6 +477,14 @@ class RedacteurNotificationsTest {
         .isEqualTo(
             "À faire\u00a0: associer au virement en cours du même montant s’il y en a un, ou classer"
                 + " sans suite avec un motif.");
+    // V68 : un complément probable qui couvre le reste se rattache à son paiement.
+    Map<String, Object> rattacher = new HashMap<>(CONTENU_MAX);
+    rattacher.put("variante", "rattacher");
+    assertThat(premierParagraphe(redigerApplication("RELEVE_A_DECIDER", "fr", rattacher)))
+        .isEqualTo(
+            "À faire\u00a0: rattacher à son paiement le versement qui couvre le reste d’un"
+                + " complément attendu, proposer le remboursement ou classer sans suite avec un"
+                + " motif, selon la ligne.");
     // Mention des montants différents seulement si le contenu la cite (relevé qui en contient).
     assertThat(redigerApplication("RELEVE_A_DECIDER", "fr", associer).texte())
         .doesNotContain("signalés à part");

@@ -34,6 +34,9 @@ function element(partiel: Partial<ElementAVerifierDto>): ElementAVerifierDto {
     demandeId: 42,
     numeroDemande: "DEM-2026-000042",
     signaleLe: "2026-11-26T10:00:00Z",
+    resteAttenduGnf: null,
+    complementOuvert: null,
+    complementOuvertDeclareLe: null,
     decisions: ["REJETER"],
     ...partiel,
   };
@@ -68,6 +71,49 @@ describe("décisions sur un écart (US-04.9)", () => {
       "Montant reçu inférieur au montant dû.",
       "",
     );
+  });
+
+  it("rattache un complément probable à son paiement, avec l'excédent et la référence annulée (V68)", async () => {
+    const decider = vi.fn().mockResolvedValue({ ok: true, valeur: null });
+    afficher(
+      <DecisionsEcart
+        element={element({
+          nature: "complement",
+          montantGnf: 1_500_000,
+          ecartGnf: 500_000,
+          resteAttenduGnf: 1_000_000,
+          complementOuvert: "PAY-2026-000124",
+          complementOuvertDeclareLe: "2026-11-20T10:00:00Z",
+          decisions: ["RATTACHER", "REMBOURSER", "CLASSER"],
+        })}
+        decider={decider}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Rattacher au paiement/ }));
+    const boite = screen.getByRole("dialog", { name: /Rattacher ce versement à son paiement/ });
+    expect(
+      within(boite).getByText(
+        /Le versement de 1.500.000.GNF est rattaché au paiement PAY-2026-000123, qui attendait encore 1.000.000.GNF/,
+      ),
+    ).toBeVisible();
+    expect(
+      within(boite).getByText(/L’excédent de 500.000.GNF est proposé au remboursement/),
+    ).toBeVisible();
+    expect(
+      within(boite).getByText(/La référence PAY-2026-000124, ouverte pour le reste, est annulée/),
+    ).toBeVisible();
+    // Virement du reste déjà déclaré : dit clairement ; le demandeur n'est pas prévenu.
+    expect(
+      within(boite).getByText("Virement du reste déjà déclaré par le demandeur"),
+    ).toBeVisible();
+    expect(
+      within(boite).getByText(/a déclaré le 20\/11\/2026 avoir effectué ce virement/),
+    ).toBeVisible();
+    expect(within(boite).getByText(/n’est pas prévenu de l’annulation/)).toBeVisible();
+    // Motif facultatif : la décision part sans motif.
+    fireEvent.click(within(boite).getByRole("button", { name: "Rattacher et solder le paiement" }));
+    await waitFor(() => expect(decider).toHaveBeenCalledWith({ ligneId: 12 }, "RATTACHER", "", ""));
+    expect(motifObligatoire("RATTACHER")).toBe(false);
   });
 
   it("associe au virement choisi dans la liste des virements du même montant (R4)", async () => {
