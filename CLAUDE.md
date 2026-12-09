@@ -7,7 +7,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 ## État du projet
 
 - **Où on en est** : `docs/08-reprise.md` (PR à fusionner, étapes sur le poste, points ouverts), tenu à jour par la skill `fin-de-sprint`.
-- Dernier sprint : **sprint A à E** (05-06/12/2026 : double authentification US-01.8 #169, charte du catalogue #172, finitions #167 #168 #170 #171) ; aucune migration nouvelle (V1 à V64) ; reste la recette du porteur (lot 7 : A2 #154, A3 #155). Bilan `docs/03` §10 (« Sprint A à E — Bilan »), règles du décret ↔ écran ↔ test `docs/10`. Périmètre V1 : `docs/07` §9 ; décisions V1 du porteur : `docs/01` §3. Pour une story de la V1, sa version allégée dans `docs/07` fait foi.
+- Dernier lot : **N1 — conformité aux documents du 30/11** (08-09/12/2026 : délais cibles et pièces #174, notifications #175 #176 #177, complément #178, cloche #179, dépendances #180) ; migrations V1 à V70 ; reste la recette du porteur (lot 7 : A2 #154, A3 #155 ; lot N1). Bilan `docs/03` §10 (« Lot N1 — Bilan »), règles du décret ↔ écran ↔ test `docs/10`. Périmètre V1 : `docs/07` §9 ; décisions V1 du porteur : `docs/01` §3. Pour une story de la V1, sa version allégée dans `docs/07` fait foi.
 - Dépôt public `https://github.com/sansysparta-alt/e-mine`. Sprint lancé par **`/sprint <id>`** (skill `sprint`). Permissions : `.claude/settings.json` (commit, push de branche et PR autorisés ; fusion et suppressions sur accord ; push sur `main` et réécriture d'historique interdits).
 - Là où `docs/07` (§4, §5) parle de `/clear` par story, de worktrees créés par le porteur ou de fusion en fin de journée, **la méthode de ce fichier prévaut**.
 
@@ -25,6 +25,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 | `docs/08-reprise.md` | État réel : PR à fusionner, étapes sur le poste après fusion, points ouverts |
 | `docs/09-lecons-recette.md` | Familles d'erreurs vues en recette et leur protection (test, lint, relecture) : à compléter à chaque recette |
 | `docs/10-regles-du-decret.md` | Règles du décret D/2014/012 et décisions L7 : écran qui les montre, test qui les protège |
+| `docs/12-ecarts-note-30-11.md` | Écarts avec les documents du 30/11/2026, questions ouvertes, ordre des lots (**local, hors Git**) |
 | `docs/adr/` | Décisions d'architecture (à créer, liste dans `docs/05` §6) |
 | `_client/` | Originaux du Ministère (2 `.pptx`, 2 `.sql`) — **exclus de Git, lecture seule** |
 
@@ -32,6 +33,7 @@ Langue du projet : **français** (documents, interface, commits, échanges). Int
 
 ## Décisions à respecter (demander avant de les remettre en cause)
 
+- **Priorité des sources (08/12/2026, provisoire : réponses non signées)** : **décret et Code minier, puis cahier des charges** (dont la note du 30/11/2026 et les deux maquettes, `_client/v1.0-2026-11-30/`), **puis décisions du projet** ; les décisions du 27/11 ne priment plus. Remplace la formule « la note fait foi partout » donnée plus tôt le même jour. Écarts, questions ouvertes et ordre des lots : `docs/12-ecarts-note-30-11.md` (local, hors Git) ; décisions du porteur : `docs/01` §3. Tant qu'un écart n'est pas livré ou une question tranchée, le code garde la règle en vigueur.
 - **D1** Le schéma fourni est la base du socle et d'E-DEMANDES ; les autres modules ajoutent leurs tables lot par lot.
 - **D2** Les **profils** (16 du cahier, 17 depuis le lot 6-bis : Ministre et Secrétaire général séparés, `docs/02` §6) et les **libellés de documents de l'application** font foi (pas ceux du site).
 - **D3** Numéros `DEM-AAAA-NNNNNN`, `PAY-AAAA-NNNNNN`, `REC-AAAA-NNNNNN`.
