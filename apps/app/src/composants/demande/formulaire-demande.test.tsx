@@ -1,13 +1,18 @@
 import type { DemandeDto, TypeDocumentDto } from "@emine/api-client";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
 import { DELAI_ENREGISTREMENT_MS, FormulaireDemande } from "./formulaire-demande";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const remplacer = vi.fn();
+const routeur = { push: vi.fn(), replace: remplacer };
+vi.mock("next/navigation", () => ({ useRouter: () => routeur }));
 
 // La saisie est gardée dans le sessionStorage : chaque test part d'un onglet vierge.
-beforeEach(() => sessionStorage.clear());
+beforeEach(() => {
+  sessionStorage.clear();
+  remplacer.mockReset();
+});
 import { cleSaisie } from "./sauvegarde-locale";
 import { depuisDemande, etapeDepuisParametre, schemaBrouillon, versBrouillonDto } from "./schema";
 
@@ -173,8 +178,11 @@ describe("formulaire guidé", () => {
         superficieHa: "125,5",
       }),
     );
-    expect(await screen.findByRole("heading", { level: 2, name: "Pièces" })).toBeInTheDocument();
-    expect(screen.getByText(/Brouillon enregistré à/)).toBeInTheDocument();
+    // Première sauvegarde : la page du brouillon s'ouvre (navigation) directement sur les pièces.
+    await waitFor(() =>
+      expect(remplacer).toHaveBeenCalledWith("/demandes/41/modifier?etape=pieces"),
+    );
+    expect(await screen.findByText(/Brouillon enregistré à/)).toBeInTheDocument();
   });
 
   it("enregistre un brouillon modifié et passe à l'étape suivante en un seul clic", async () => {
@@ -190,23 +198,30 @@ describe("formulaire guidé", () => {
     expect(enregistrer).toHaveBeenCalledWith(41, expect.objectContaining({ superficieHa: "12,5" }));
   });
 
-  it("garde l'étape dans l'adresse : un remontage rouvre sur les pièces, pas sur le document", async () => {
+  it("première sauvegarde : navigation voulue vers le brouillon avec l'étape cible, jamais un retour à « Document »", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response("[]", { status: 200 })),
     );
-    window.history.replaceState(null, "", "/demandes/41/modifier");
-    const premier = afficher({ demande: demande() });
+    afficher();
+    fireEvent.change(await screen.findByLabelText("Document demandé"), {
+      target: { value: "PEX" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer et continuer" }));
-    expect(await screen.findByRole("heading", { level: 2, name: "Pièces" })).toBeInTheDocument();
-    expect(window.location.search).toBe("?etape=pieces");
-    expect(premier.enregistrer).toBeDefined();
-    cleanup();
+    await waitFor(() =>
+      expect(remplacer).toHaveBeenCalledWith("/demandes/41/modifier?etape=pieces"),
+    );
+    // L'étape s'ouvre après le remontage voulu (page serveur), pas avant : sinon la saisie des
+    // pièces serait perdue au remontage (parcours E2E).
+    expect(screen.queryByRole("heading", { level: 2, name: "Pièces" })).toBeNull();
+    expect(remplacer).toHaveBeenCalledTimes(1);
+  });
+
+  it("rouvre sur l'étape de l'adresse après le remontage", () => {
     afficher({ demande: demande(), etapeInitiale: etapeDepuisParametre("pieces") });
     expect(screen.getByRole("heading", { level: 2, name: "Pièces" })).toBeInTheDocument();
     expect(etapeDepuisParametre("n'importe quoi")).toBeUndefined();
     expect(etapeDepuisParametre("document")).toBeUndefined();
-    window.history.replaceState(null, "", "/");
   });
 
   it("affiche l'erreur de l'API sans changer de section", async () => {
