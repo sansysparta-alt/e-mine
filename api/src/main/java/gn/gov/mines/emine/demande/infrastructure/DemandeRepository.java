@@ -49,6 +49,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -587,6 +588,15 @@ public class DemandeRepository {
               .fetchOne(0, Long.class));
     }
     return nombres;
+  }
+
+  /** Identifiants des demandes visibles (RLS) d'un groupe « à traiter » du demandeur. */
+  public Set<Long> idsATraiter(GroupeATraiter groupe) {
+    return dsl.select(DEMANDE.ID)
+        .from(DEMANDE)
+        .where(DEMANDE.DELETED_AT.isNull())
+        .and(condition(groupe, null))
+        .fetchSet(DEMANDE.ID);
   }
 
   /** Nombre de demandes visibles (RLS) par statut. */

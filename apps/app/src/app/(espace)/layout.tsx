@@ -1,4 +1,4 @@
-import { compterNotificationsNonLues, ErreurApi } from "@emine/api-client";
+import { compterNotifications, ErreurApi } from "@emine/api-client";
 import { Alerte } from "@emine/ui";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -38,10 +38,10 @@ export default async function DispositionEspace({ children }: { children: ReactN
   }
   // Pastille de la cloche au premier affichage ; sans réponse de l'API, la cloche reste sans pastille.
   // Tous les profils ont la cloche (US-07.2, lot 6-bis R2).
-  const [nonLues, compteurs] = await Promise.all([
-    compterNotificationsNonLues(await optionsApi())
-      .then((r) => r.data.nombre)
-      .catch(() => 0),
+  const [notifications, compteurs] = await Promise.all([
+    compterNotifications(await optionsApi())
+      .then((r) => r.data)
+      .catch(() => undefined),
     compteursNavigation(moi).catch(() => ({})),
   ]);
   // Traductions du gabarit (menu, recherche, cloche, session) et de la page d'erreur ; chaque page
@@ -52,7 +52,7 @@ export default async function DispositionEspace({ children }: { children: ReactN
     >
       <NavigationApplication
         compte={moi.id}
-        nonLues={nonLues}
+        notifications={notifications}
         compteurs={compteurs}
         piedDePage={<PiedDePage />}
         utilisateur={{ nomComplet: `${moi.prenom} ${moi.nom}`, profil: await profilAffiche(moi) }}

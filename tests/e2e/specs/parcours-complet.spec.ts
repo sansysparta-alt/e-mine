@@ -257,7 +257,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   const secretaire = await connecter(browser, COMPTES.secretaireGeneral);
   // US-07.8 : le dossier est entré dans sa file ; la cloche le prévient, le clic ouvre le dossier.
   await expect(
-    secretaire.getByRole("button", { name: /^Notifications, \d+ non lues?$/ }),
+    secretaire.getByRole("button", { name: /^Notifications, \d+ actions? à faire/ }),
   ).toBeVisible();
   await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
   // Il renvoie d'abord le dossier au service instructeur, avec un motif (US-02.13).
@@ -295,9 +295,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
 
   // La première présentation est « Traitée » ; la nouvelle porte l'action.
   await allerA(secretaire, "/notifications");
-  await expect(
-    secretaire.getByText(/^Traité\s: cette action n’est plus attendue/).first(),
-  ).toBeVisible();
+  await expect(secretaire.getByText(/^Traité/).first()).toBeVisible();
   await capturer(secretaire, "sg-notifications-traitee-et-nouvelle");
   await ouvrirNotification(secretaire, `Dossier au parapheur · ${numero}`, id);
   await allerA(secretaire, `/demandes/${id}?file=au-parapheur`);

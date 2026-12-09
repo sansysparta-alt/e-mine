@@ -138,6 +138,28 @@ for (const { profil, email } of PROFILS) {
           caret: "initial",
         });
       }
+      // Panneau de la cloche ouvert à 375 et 320 px : il doit rester dans l'écran.
+      if (CAPTURES && chemin === "/notifications") {
+        for (const largeur of [375, 320]) {
+          await page.setViewportSize({ width: largeur, height: MOBILE.height });
+          await page.goto(chemin);
+          await stabiliser(page);
+          await page.getByRole("button", { name: /^Notifications/ }).click();
+          const panneau = page
+            .locator("section[aria-label][class*='fixed'][class*='inset-x-2']")
+            .first();
+          await page.waitForTimeout(400);
+          await page.screenshot({
+            path: `${DOSSIER_CAPTURES}${profil}/cloche-panneau-${largeur}.png`,
+            caret: "initial",
+          });
+          if ((await panneau.count()) > 0) {
+            const boite = await panneau.boundingBox();
+            if (boite && (boite.x < -0.5 || boite.x + boite.width > largeur + 0.5))
+              anomalies.push(`panneau de la cloche hors de l'écran à ${largeur} px`);
+          }
+        }
+      }
       await page.setViewportSize(BUREAU);
     }
 

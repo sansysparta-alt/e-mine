@@ -1854,32 +1854,37 @@
   "notifications": {
     "titre": "Notifications",
     "description": "Les messages envoyés à chaque étape de vos dossiers. Les plus importants vous parviennent aussi par e‑mail ou par SMS.",
-    "descriptionNonLues": "{nombre, plural, =1 {1 notification non lue : c’est le nombre affiché sur la cloche.} other {# notifications non lues : c’est le nombre affiché sur la cloche.}} Ouvrez une notification pour voir le dossier concerné.",
-    "descriptionNonLuesAgent": "{nombre, plural, =1 {1 notification non lue : c’est le nombre affiché sur la cloche.} other {# notifications non lues : c’est le nombre affiché sur la cloche.}} Ouvrez une notification pour voir l’écran concerné.",
-    "toutMarquerLu": "Tout marquer comme lu",
+    "resume": "{aFaire, plural, =0 {Aucune action n’est attendue de vous.} one {# action à faire.} other {# actions à faire.}}",
+    "informationsNonLues": "{nombre, plural, one {# information non lue.} other {# informations non lues.}}",
+    "marquerInformationsLues": "Marquer les informations comme lues",
     "nonLue": "Non lue",
     "element": "notification",
     "elements": "notifications",
     "vide": {
       "titre": "Aucune notification",
       "description": "Chaque étape de vos dossiers vous sera signalée ici ; les plus importantes aussi par e‑mail ou par SMS.",
-      "toutLu": "Vous avez tout lu",
-      "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche.",
-      "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici et sur la cloche.",
+      "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici ; la cloche compte celles où une action est à faire.",
       "actionAgent": "Voir les dossiers à traiter",
-      "descriptionFiscal": "Dès qu’un paiement, une ligne de relevé ou un complément attend votre décision, ou qu’un remboursement vous concerne, une notification apparaît ici et sur la cloche.",
-      "actionFiscal": "Voir les paiements à vérifier"
+      "descriptionFiscal": "Dès qu’un paiement, une ligne de relevé ou un complément attend votre décision, ou qu’un remboursement vous concerne, une notification apparaît ici ; la cloche compte celles où une action est à faire.",
+      "actionFiscal": "Voir les paiements à vérifier",
+      "rienAFaire": "Rien à faire pour le moment",
+      "rienAFaireDescription": "Aucune action n’est attendue de vous. Les messages reçus restent sous « Traitées et informations ».",
+      "sansInformation": "Aucune notification traitée ni information",
+      "sansInformationDescription": "Toutes vos notifications attendent une action de votre part.",
+      "voirToutes": "Voir toutes les notifications"
     },
     "cloche": {
-      "sansNonLues": "Notifications",
-      "avecNonLues": "Notifications, {nombre, plural, =1 {1 non lue} other {# non lues}}",
+      "aFaire": "{nombre, plural, one {# action à faire} other {# actions à faire}}",
+      "informations": "{nombre, plural, one {# information non lue} other {# informations non lues}}",
+      "voirAFaire": "Voir ce qui est à faire",
       "voirToutes": "Voir toutes les notifications",
       "erreur": "Les notifications n’ont pas pu être chargées. Réessayez dans un instant."
     },
     "filtres": {
       "libelle": "Afficher",
       "toutes": "Toutes",
-      "nonLues": "Non lues"
+      "aFaire": "À faire",
+      "information": "Traitées et informations"
     },
     "jours": {
       "aujourdhui": "Aujourd’hui",
@@ -1887,11 +1892,28 @@
     },
     "montantDroits": "Droits à payer : {montant}",
     "actions": {
+      "payerFrais": "Payer les frais",
       "payerDroits": "Payer les droits",
-      "completer": "Compléter le dossier"
+      "completer": "Compléter le dossier",
+      "corrigerOrganisation": "Corriger mon organisation"
     },
     "descriptionAgent": "Les dossiers qui attendent votre action, et ceux que vous avez déjà traités. Chaque notification ouvre l’écran concerné.",
-    "descriptionFiscal": "Les paiements, relevés et compléments qui attendent votre décision, et les remboursements qui vous concernent. Chaque notification ouvre l’écran concerné."
+    "descriptionFiscal": "Les paiements, relevés et compléments qui attendent votre décision, et les remboursements qui vous concernent. Chaque notification ouvre l’écran concerné.",
+    "etats": {
+      "aFaire": "À faire",
+      "traite": "Traité",
+      "traiteDetail": "cette action n’est plus attendue de vous",
+      "information": "Information"
+    },
+    "sansNotification": {
+      "titre": "{nombre, plural, one {# action à faire n’a pas de notification} other {# actions à faire n’ont pas de notification}}",
+      "aide": "Ces dossiers attendent votre décision ; ils n’ont pas de message ici.",
+      "lienAgent": "Voir mes dossiers à traiter",
+      "lienDemandeur": "Voir mes demandes",
+      "aideDemandeur": "Ces dossiers attendent une action de votre part ; ils n’ont pas de message ici."
+    },
+    "sansTitre": "Notification · {numero}",
+    "sansTitreSeul": "Notification"
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",
@@ -2546,7 +2568,7 @@
       },
       "suivre": {
         "question": "Comment savoir où en est ma demande ?",
-        "reponse": "La fiche de la demande montre chaque étape franchie et ce qui est attendu de vous. Vous êtes prévenu par notification à chaque étape ; les plus importantes vous parviennent aussi par e‑mail ou par SMS. La cloche en haut de l’écran affiche les dernières notifications."
+        "reponse": "La fiche de la demande montre chaque étape franchie et ce qui est attendu de vous. Vous êtes prévenu par notification à chaque étape ; les plus importantes vous parviennent aussi par e‑mail ou par SMS. La cloche en haut de l’écran compte les actions que vous avez à faire et affiche les dernières notifications."
       },
       "document": {
         "question": "Où trouver mon document signé ?",

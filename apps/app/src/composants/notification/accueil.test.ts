@@ -14,7 +14,7 @@ describe("centre de notifications selon le profil (lot N1)", () => {
     expect(fr.notifications.descriptionFiscal).toContain("l’écran concerné");
     expect(fr.notifications.descriptionFiscal).not.toContain("dossier");
     expect(fr.notifications.vide.descriptionFiscal).toContain("paiement");
-    expect(fr.notifications.descriptionNonLuesAgent).toContain("l’écran concerné");
+    expect(fr.notifications.resume).toContain("à faire");
     expect(en.notifications.vide.actionFiscal).toBe("View the payments to check");
   });
 

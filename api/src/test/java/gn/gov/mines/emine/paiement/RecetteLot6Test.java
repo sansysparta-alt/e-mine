@@ -184,9 +184,36 @@ class RecetteLot6Test extends TestIntegration {
                 .with(jeton(DIRECTEUR, "DIRECTEUR")))
         .andExpect(status().isNoContent());
     assertThat(notificationsFiscal(demande, "REMBOURSEMENT_VALIDE")).isPositive();
+
+    // US-07.8 (V69) : l'ordre du Trésor reste à faire, donc compté, jusqu'à son enregistrement.
+    String ligne =
+        "$.elements[?(@.modele == 'REMBOURSEMENT_VALIDE' && @.demandeId == " + demande + ")]";
+    mvc.perform(get("/api/v1/notifications").param("vue", "a-faire").with(fiscal()))
+        .andExpect(jsonPath(ligne + ".etatAction").value(org.hamcrest.Matchers.hasItem("a-faire")));
+    long aFaire = compteurAFaire();
+    mvc.perform(
+            post("/api/v1/remboursements/" + id + "/execution")
+                .with(fiscal())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"referenceOrdre\":\"OT-FICTIF-0001\"}"))
+        .andExpect(status().isNoContent());
+    assertThat(compteurAFaire()).isEqualTo(aFaire - 1);
+    mvc.perform(get("/api/v1/notifications").param("vue", "information").with(fiscal()))
+        .andExpect(jsonPath(ligne + ".etatAction").value(org.hamcrest.Matchers.hasItem("traite")));
   }
 
   // --- Outils -----------------------------------------------------------------------------
+
+  private long compteurAFaire() throws Exception {
+    return JSON.readTree(
+            mvc.perform(get("/api/v1/notifications/compteurs").with(fiscal()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString())
+        .path("aFaire")
+        .asLong();
+  }
 
   private JsonNode aVerifier() throws Exception {
     return JSON.readTree(

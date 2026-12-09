@@ -2,10 +2,12 @@ package gn.gov.mines.emine.notification.api;
 
 import gn.gov.mines.emine.notification.application.ServiceNotificationsInternes;
 import gn.gov.mines.emine.notification.application.ServiceNotificationsInternes.NotificationRedigee;
+import gn.gov.mines.emine.notification.domaine.CompteursNotifications;
 import gn.gov.mines.emine.shared.erreur.FabriqueProblemes;
 import gn.gov.mines.emine.shared.pagination.PageResultat;
 import gn.gov.mines.emine.shared.pagination.Pagination;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,32 +42,43 @@ class NotificationController {
   @Operation(
       operationId = "listerNotifications",
       summary =
-          "Mes notifications, des plus récentes aux plus anciennes, paginées ; seulement les non"
-              + " lues si demandé")
+          "Mes notifications, des plus récentes aux plus anciennes, paginées : toutes, « à faire »"
+              + " ou « pour information »")
   PageNotificationsDto lister(
       @RequestParam(required = false) Integer page,
       @RequestParam(required = false) Integer taille,
-      @RequestParam(defaultValue = "false") boolean nonLues,
+      @Parameter(
+              description = "Vue ; absente : toutes",
+              schema = @Schema(allowableValues = {"a-faire", "information"}))
+          @RequestParam(required = false)
+          String vue,
       HttpServletRequest requete) {
     String langue = FabriqueProblemes.langue(requete) == Locale.ENGLISH ? "en" : "fr";
-    PageResultat<NotificationDto> resultat =
-        service.lister(Pagination.de(page, taille), nonLues, langue).map(NotificationDto::depuis);
+    var lecture = service.lister(Pagination.de(page, taille), vue, langue);
+    PageResultat<NotificationDto> resultat = lecture.page().map(NotificationDto::depuis);
+    CompteursNotifications c = lecture.compteurs();
     return new PageNotificationsDto(
         resultat.elements(),
         resultat.page(),
         resultat.taille(),
         resultat.total(),
         resultat.totalPages(),
-        service.nonLues(),
-        service.toutes());
+        c.toutes(),
+        c.aFaire(),
+        c.informations(),
+        Math.max(0, c.aFaire() - c.lignesAFaire()),
+        c.nonLues(),
+        c.informationsNonLues());
   }
 
-  @GetMapping("/non-lues")
+  @GetMapping("/compteurs")
   @Operation(
-      operationId = "compterNotificationsNonLues",
-      summary = "Nombre de notifications non lues")
-  NonLuesDto nonLues() {
-    return new NonLuesDto(service.nonLues());
+      operationId = "compterNotifications",
+      summary = "Compteurs : actions à faire (cloche), non lues et informations non lues")
+  CompteursNotificationsDto compteurs() {
+    CompteursNotifications c = service.compteurs();
+    return new CompteursNotificationsDto(
+        c.toutes(), c.aFaire(), c.nonLues(), c.informationsNonLues());
   }
 
   @PostMapping("/{id}/lue")
@@ -78,7 +91,8 @@ class NotificationController {
   @PostMapping("/lues")
   @Operation(
       operationId = "marquerNotificationsLues",
-      summary = "Marquer toutes mes notifications comme lues")
+      summary =
+          "Marquer comme lues mes notifications qui n'attendent plus rien de moi (les actions à faire restent mises en avant)")
   NonLuesDto marquerToutesLues() {
     service.marquerToutesLues();
     return new NonLuesDto(service.nonLues());
@@ -95,8 +109,9 @@ class NotificationController {
    * @param creeLe date de l'événement
    * @param lue la notification a été lue
    * @param montantGnf montant à payer annoncé par le message (droits…), en GNF entiers
-   * @param action action encore attendue de l'usager sur ce dossier ({@code payer-droits}, {@code
-   *     completer}) ; absente une fois faite
+   * @param action action encore attendue de l'usager ({@code payer-frais}, {@code payer-droits},
+   *     {@code completer}, {@code corriger-organisation}), sur la notification la plus récente qui
+   *     la demande ; absente une fois faite
    */
   record NotificationDto(
       long id,
@@ -110,7 +125,12 @@ class NotificationController {
       @Schema(nullable = true) Long montantGnf,
       @Schema(
               nullable = true,
-              allowableValues = {"payer-droits", "completer"})
+              allowableValues = {
+                "payer-frais",
+                "payer-droits",
+                "completer",
+                "corriger-organisation"
+              })
           String action,
       @Schema(
               nullable = true,
@@ -150,8 +170,8 @@ class NotificationController {
   }
 
   /**
-   * Page de notifications, avec le nombre de non lues (celui de la pastille de la cloche) et de
-   * toutes, pour les filtres « Toutes » et « Non lues ».
+   * Page de notifications d'une vue, avec les compteurs : toutes, « à faire » (pastille de la
+   * cloche), « pour information » (le reste), non lues et informations non lues.
    */
   record PageNotificationsDto(
       List<NotificationDto> elements,
@@ -159,8 +179,19 @@ class NotificationController {
       int taille,
       long total,
       int totalPages,
+      long toutes,
+      long aFaire,
+      long informations,
+      @Schema(
+              description =
+                  "Actions à faire comptées par la cloche mais sans notification dans la liste")
+          long sansNotification,
       long nonLues,
-      long toutes) {}
+      long informationsNonLues) {}
+
+  /** Compteurs du centre de notifications. */
+  record CompteursNotificationsDto(
+      long toutes, long aFaire, long nonLues, long informationsNonLues) {}
 
   /** Nombre de notifications non lues. */
   record NonLuesDto(long nombre) {}

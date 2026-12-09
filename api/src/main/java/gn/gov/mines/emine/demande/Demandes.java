@@ -1,11 +1,16 @@
 package gn.gov.mines.emine.demande;
 
+import gn.gov.mines.emine.auth.UtilisateurConnecte;
+import gn.gov.mines.emine.auth.UtilisateurCourant;
+import gn.gov.mines.emine.demande.application.ServiceDemandes;
 import gn.gov.mines.emine.demande.application.ServicePieces;
+import gn.gov.mines.emine.demande.domaine.GroupeATraiter;
 import gn.gov.mines.emine.demande.domaine.Piece;
 import gn.gov.mines.emine.demande.infrastructure.DemandeRepository;
 import gn.gov.mines.emine.demande.infrastructure.PieceRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +25,60 @@ public class Demandes {
   private final PieceRepository pieces;
   private final ServicePieces servicePieces;
 
-  public Demandes(DemandeRepository demandes, PieceRepository pieces, ServicePieces servicePieces) {
+  private final UtilisateurCourant utilisateurCourant;
+  private final ServiceDemandes serviceDemandes;
+
+  public Demandes(
+      DemandeRepository demandes,
+      PieceRepository pieces,
+      ServicePieces servicePieces,
+      UtilisateurCourant utilisateurCourant,
+      ServiceDemandes serviceDemandes) {
     this.demandes = demandes;
     this.pieces = pieces;
     this.servicePieces = servicePieces;
+    this.utilisateurCourant = utilisateurCourant;
+    this.serviceDemandes = serviceDemandes;
+  }
+
+  /**
+   * Ce qu'on attend de l'utilisateur connecté sur les dossiers, selon la règle « À traiter » (une
+   * seule définition, côté API).
+   *
+   * @param fraisAPayer usager : dossiers dont les frais sont à payer
+   * @param droitsAPayer usager : dossiers dont les droits sont à payer
+   * @param aCompleter usager : dossiers à compléter
+   * @param dossiersAgent agent : nombre de dossiers « À traiter » de son profil (somme de ses
+   *     groupes, comme le compteur du menu)
+   */
+  public record ActionsAttendues(
+      Set<Long> fraisAPayer, Set<Long> droitsAPayer, Set<Long> aCompleter, long dossiersAgent) {
+
+    /**
+     * Nombre d'actions sur des dossiers : une par dossier chez l'usager, celles du menu chez
+     * l'agent.
+     */
+    public long dossiers() {
+      return (long) fraisAPayer.size() + droitsAPayer.size() + aCompleter.size() + dossiersAgent;
+    }
+  }
+
+  /**
+   * Actions attendues de l'utilisateur connecté sur ses dossiers visibles (RLS) : les dossiers à
+   * payer ou à compléter pour un usager, le nombre de dossiers « À traiter » pour un agent.
+   */
+  @Transactional(readOnly = true)
+  public ActionsAttendues actionsAttendues() {
+    boolean interne = utilisateurCourant.get().map(UtilisateurConnecte::interne).orElse(true);
+    if (interne) {
+      long dossiers = serviceDemandes.aTraiter().values().stream().mapToLong(Long::longValue).sum();
+      return new ActionsAttendues(Set.of(), Set.of(), Set.of(), dossiers);
+    }
+    return new ActionsAttendues(
+        demandes.idsATraiter(GroupeATraiter.PAYER_FRAIS),
+        demandes.idsATraiter(GroupeATraiter.PAYER_DROITS),
+        demandes.idsATraiter(GroupeATraiter.COMPLETER),
+        0);
   }
 
   /**

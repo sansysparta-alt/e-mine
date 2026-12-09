@@ -8,7 +8,10 @@ import { useTransition } from "react";
 import { marquerToutesLues } from "@/serveur/actions-notification";
 import { actualiser } from "@/composants/actualisation";
 
-/** « Tout marquer comme lu » : action serveur (BFF), puis la liste et la cloche se mettent à jour. */
+/**
+ * « Marquer les informations comme lues » : action serveur (BFF) ; les actions à faire restent mises
+ * en avant. Ensuite la liste et la cloche se mettent à jour.
+ */
 export function ToutMarquerLu() {
   const t = useTranslations("notifications");
   const router = useRouter();
@@ -25,7 +28,7 @@ export function ToutMarquerLu() {
       }
     >
       <CheckCheck aria-hidden="true" className="size-5" />
-      {t("toutMarquerLu")}
+      {t("marquerInformationsLues")}
     </Bouton>
   );
 }

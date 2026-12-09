@@ -212,12 +212,12 @@ class EvenementsNotificationsTest extends TestIntegration {
     long notification = derniere(id);
 
     String non =
-        mvc.perform(get("/api/v1/notifications/non-lues").with(investisseur()))
+        mvc.perform(get("/api/v1/notifications/compteurs").with(investisseur()))
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()
             .getContentAsString();
-    assertThat(non).contains("\"nombre\"");
+    assertThat(non).contains("\"aFaire\"");
 
     mvc.perform(get("/api/v1/notifications").param("taille", "10").with(investisseur()))
         .andExpect(status().isOk())
@@ -254,9 +254,18 @@ class EvenementsNotificationsTest extends TestIntegration {
     mvc.perform(get("/api/v1/notifications").param("taille", "10").with(investisseur()))
         .andExpect(jsonPath("$.elements[0].lue").value(true));
 
+    // Tout marquer comme lu ne marque que les informations : il ne reste de non lu que ce qui est à
+    // faire (le nombre rendu), et la cloche n'annonce plus aucune information non lue.
+    long nonLuesAFaire = 0;
+    for (var ligne : lire("/api/v1/notifications?vue=a-faire&taille=100").path("elements")) {
+      if (!ligne.path("lue").asBoolean()) {
+        nonLuesAFaire++;
+      }
+    }
     mvc.perform(post("/api/v1/notifications/lues").with(investisseur()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.nombre").value(0));
+        .andExpect(jsonPath("$.nombre").value(nonLuesAFaire));
+    assertThat(compteur("informationsNonLues")).isZero();
   }
 
   @Test
@@ -278,28 +287,222 @@ class EvenementsNotificationsTest extends TestIntegration {
             jsonPath(droits + ".action").value(org.hamcrest.Matchers.contains((Object) null)));
   }
 
+  /**
+   * US-07.8 : la cloche ne compte que les actions à faire ; « À faire » et « Pour information » se
+   * partagent toutes les notifications ; lire ne fait pas disparaître une action.
+   */
   @Test
-  void leFiltreNonLuesNeMontreQueLesNonLuesEtLesDeuxCompteursSontDonnes() throws Exception {
+  void laClocheNeCompteQueLesActionsAFaireEtAucuneNotificationNEstPerdue() throws Exception {
+    long avant = compteur("aFaire");
     long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
     DemandesDeTest.changerStatut(id, "deposee");
-    long notification = derniere(id);
-    mvc.perform(post("/api/v1/notifications/" + notification + "/lue").with(investisseur()))
-        .andExpect(status().isNoContent());
-    String page =
-        mvc.perform(
-                get("/api/v1/notifications")
-                    .param("nonLues", "true")
-                    .param("taille", "100")
-                    .with(investisseur()))
+    long depot = derniere(id);
+    // Les frais sont à payer : une action, portée par le message du dépôt.
+    assertThat(compteur("aFaire")).isEqualTo(avant + 1);
+    verifierVue("a-faire", depot, "payer-frais");
+
+    // Tout marquer comme lu ne retire rien de ce qui reste à faire, ni ne le marque lu.
+    mvc.perform(post("/api/v1/notifications/lues").with(investisseur())).andExpect(status().isOk());
+    assertThat(compteur("aFaire")).isEqualTo(avant + 1);
+    assertThat(compteur("informationsNonLues")).isZero();
+    mvc.perform(get("/api/v1/notifications").param("taille", "100").with(investisseur()))
+        .andExpect(
+            jsonPath("$.elements[?(@.id == " + depot + ")].lue")
+                .value(org.hamcrest.Matchers.contains(false)));
+
+    // Frais payés : plus rien à faire ; le dépôt (jamais lu) et le reçu sont « pour information »,
+    // non lus, sans pastille.
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    assertThat(compteur("aFaire")).isEqualTo(avant);
+    assertThat(compteur("informationsNonLues")).isEqualTo(2);
+    verifierVue("information", depot, null);
+
+    // Complément demandé, puis rappel : une seule action, sur le message le plus récent.
+    complement(id, "COMPLEMENT_DEMANDE");
+    complement(id, "COMPLEMENT_RELANCE");
+    DemandesDeTest.changerStatut(id, "complement_requis");
+    assertThat(compteur("aFaire")).isEqualTo(avant + 1);
+    verifierVue("a-faire", derniere(id), "completer");
+
+    // « À faire » + « Pour information » = toutes, en nombre comme en liste.
+    long aFaire = total("a-faire");
+    // La pastille compte les dossiers (« À traiter »), la liste les notifications qui les portent.
+    assertThat(compteur("aFaire")).isEqualTo(aTraiter()).isGreaterThanOrEqualTo(aFaire);
+    assertThat(aFaire + total("information")).isEqualTo(compteur("toutes"));
+    mvc.perform(get("/api/v1/notifications").param("vue", "autre").with(investisseur()))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VAL-001"));
+  }
+
+  /**
+   * La pastille de l'usager ne dépend pas d'une notification : sans notification (reprise de
+   * données), elle compte les mêmes dossiers que « À traiter » (une action par dossier).
+   */
+  @Test
+  void laPastilleDeLUsagerSuitLaRegleATraiterMemeSansNotificationInterne() throws Exception {
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(id, "deposee");
+    executer("DELETE FROM notification WHERE canal = 'interne' AND demande_id = " + id);
+    assertThat(derniereOuZero(id)).isZero();
+    assertThat(compteur("aFaire")).isEqualTo(aTraiter());
+    long avant = compteur("aFaire");
+    // Frais payés : le dossier sort de « À traiter » et de la pastille, sans notification non plus.
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    executer("DELETE FROM notification WHERE canal = 'interne' AND demande_id = " + id);
+    assertThat(compteur("aFaire")).isEqualTo(aTraiter()).isEqualTo(avant - 1);
+  }
+
+  /**
+   * Chez l'agent aussi, la pastille compte les dossiers « À traiter », avec ou sans notification
+   * (arrivée par reprise de données, agent arrivé après le dossier) : « l'usager voit toujours ce
+   * qu'il doit faire ».
+   */
+  @Test
+  void laPastilleDUnAgentCompteLesDossiersATraiterMemeSansNotification() throws Exception {
+    var guichet = jeton(Personas.GUICHET, "GUICHET");
+    long avant = compteurDe(guichet, "aFaire");
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(id, "deposee");
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    // Frais payés : le dossier est à examiner, le guichet en est prévenu.
+    assertThat(compteurDe(guichet, "aFaire")).isEqualTo(avant + 1);
+    executer(
+        "DELETE FROM notification WHERE canal = 'interne' AND demande_id = "
+            + id
+            + " AND destinataire_id <> (SELECT demandeur_id FROM demande WHERE id = "
+            + id
+            + ")");
+    // Sans aucune notification, la pastille le compte toujours, comme « À traiter ».
+    assertThat(compteurDe(guichet, "aFaire")).isEqualTo(avant + 1);
+    assertThat(lire(guichet, "/api/v1/demandes/a-traiter").path("total").asLong())
+        .isGreaterThanOrEqualTo(1);
+  }
+
+  /** Sur la vue « Toutes », les actions à faire passent avant l'historique, même plus anciennes. */
+  @Test
+  void surLaVueToutesLesActionsAFaireViennentAvantLHistorique() throws Exception {
+    long ancien = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(ancien, "deposee");
+    long depot = derniere(ancien);
+    // Un dossier plus récent, payé : ses messages sont « pour information », plus récents.
+    long recent = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(recent, "deposee");
+    payer(recent, "FRAIS_DOSSIER", 5_000_000);
+    var elements = lire("/api/v1/notifications?taille=100").path("elements");
+    assertThat(elements.get(0).path("action").isNull()).isFalse();
+    assertThat(elements.get(0).path("id").asLong()).isEqualTo(depot);
+    // Après les actions à faire, le reste suit sans en mêler une autre.
+    boolean fini = false;
+    for (var e : elements) {
+      boolean aFaire = !e.path("action").isNull();
+      assertThat(fini && aFaire).as("une action à faire après l'historique").isFalse();
+      fini |= !aFaire;
+    }
+  }
+
+  /**
+   * Cloche et « À traiter » disent la même chose pour chaque agent : la pastille compte au moins
+   * tous les dossiers de « À traiter » (plus les actions hors dossier : paiement à vérifier,
+   * relevé…), jamais moins. La liste « À faire » et l'encadré des actions sans notification rendent
+   * exactement le nombre de la pastille.
+   */
+  @Test
+  void laClocheDesAgentsNeCompteJamaisMoinsQueLeurATraiter() throws Exception {
+    // Des dossiers à traiter pour le guichet, le Ministre, le Secrétaire général…
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(id, "deposee");
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    for (String[] profil :
+        new String[][] {
+          {Personas.GUICHET, "GUICHET"},
+          {Personas.DNM, "DNM"},
+          {Personas.DIRECTEUR, "DIRECTEUR"},
+          {Personas.MINISTRE, "MINISTRE"},
+          {Personas.SECRETAIRE_GENERAL, "SECRETAIRE_GENERAL"},
+          {Personas.FISCAL, "FISCAL"}
+        }) {
+      String persona = profil[1];
+      var qui = jeton(profil[0], persona);
+      long cloche = compteurDe(qui, "aFaire");
+      var reponse =
+          mvc.perform(get("/api/v1/demandes/a-traiter").with(qui)).andReturn().getResponse();
+      long aTraiter =
+          reponse.getStatus() == 200
+              ? tools.jackson.databind.json.JsonMapper.builder()
+                  .build()
+                  .readTree(reponse.getContentAsString())
+                  .path("total")
+                  .asLong()
+              : 0;
+      // Pas de Math.max : un agent dont la cloche compte moins que « À traiter » masque du travail.
+      assertThat(cloche).as("cloche de %s", persona).isGreaterThanOrEqualTo(aTraiter);
+      var page = lire(qui, "/api/v1/notifications?vue=a-faire&taille=100");
+      assertThat(page.path("aFaire").asLong()).as("en-tête de %s", persona).isEqualTo(cloche);
+      assertThat(page.path("total").asLong() + page.path("sansNotification").asLong())
+          .as("lignes + encadré de %s", persona)
+          .isEqualTo(cloche);
+    }
+  }
+
+  private long compteurDe(
+      org.springframework.test.web.servlet.request.RequestPostProcessor qui, String champ)
+      throws Exception {
+    return lire(qui, "/api/v1/notifications/compteurs").path(champ).asLong();
+  }
+
+  private long aTraiter() throws Exception {
+    return lire("/api/v1/demandes/a-traiter").path("total").asLong();
+  }
+
+  private static long derniereOuZero(long demande) throws SQLException {
+    return valeur(
+        "SELECT coalesce(max(id), 0) FROM notification WHERE canal = 'interne' AND demande_id = "
+            + demande);
+  }
+
+  /** La notification figure dans la vue, avec l'action attendue (ou aucune). */
+  private void verifierVue(String vue, long notification, String action) throws Exception {
+    String ligne = "$.elements[?(@.id == " + notification + ")]";
+    mvc.perform(
+            get("/api/v1/notifications")
+                .param("vue", vue)
+                .param("taille", "100")
+                .with(investisseur()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath(ligne + ".action").value(org.hamcrest.Matchers.contains(action)));
+  }
+
+  private long compteur(String champ) throws Exception {
+    return lire("/api/v1/notifications/compteurs").path(champ).asLong();
+  }
+
+  private long total(String vue) throws Exception {
+    return lire("/api/v1/notifications?vue=" + vue).path("total").asLong();
+  }
+
+  private tools.jackson.databind.JsonNode lire(String adresse) throws Exception {
+    return lire(investisseur(), adresse);
+  }
+
+  private tools.jackson.databind.JsonNode lire(
+      org.springframework.test.web.servlet.request.RequestPostProcessor qui, String adresse)
+      throws Exception {
+    String corps =
+        mvc.perform(get(adresse).with(qui))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.elements[?(@.id == " + notification + ")]").isEmpty())
-            .andExpect(jsonPath("$.elements[?(@.lue == true)]").isEmpty())
             .andReturn()
             .getResponse()
             .getContentAsString();
-    var json = tools.jackson.databind.json.JsonMapper.builder().build().readTree(page);
-    assertThat(json.path("total").asLong()).isEqualTo(json.path("nonLues").asLong());
-    assertThat(json.path("toutes").asLong()).isGreaterThan(json.path("nonLues").asLong());
+    return tools.jackson.databind.json.JsonMapper.builder().build().readTree(corps);
+  }
+
+  private static void complement(long demande, String modele) throws SQLException {
+    executer(
+        "SELECT fn_notifier(demandeur_id, '"
+            + modele
+            + "', id, NULL, fn_contenu_demande(id) || jsonb_build_object('pieces', 'Statuts',"
+            + " 'dateLimite', '2027-01-31')) FROM demande WHERE id = "
+            + demande);
   }
 
   // --- Outils ---------------------------------------------------------------------------------
