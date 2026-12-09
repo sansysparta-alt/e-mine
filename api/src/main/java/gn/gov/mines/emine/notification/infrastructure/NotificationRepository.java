@@ -181,6 +181,14 @@ public class NotificationRepository {
     return dsl.resultQuery("SELECT fn_alerter_references_expirantes()").fetchOne(0, Integer.class);
   }
 
+  /**
+   * Compléments de paiement non reçus à l'échéance (V67), une notification par échéance aux agents
+   * qui encaissent ; renvoie le nombre de compléments signalés.
+   */
+  public int alerterComplementsEchus() {
+    return dsl.resultQuery("SELECT fn_alerter_complements_echus()").fetchOne(0, Integer.class);
+  }
+
   private static NotificationAEnvoyer versNotification(Record r) {
     return new NotificationAEnvoyer(
         r.get("id", Long.class),

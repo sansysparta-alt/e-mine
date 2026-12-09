@@ -222,8 +222,18 @@ public class RedacteurNotifications {
         && modeles.containsKey(cle + "." + variante)) {
       return modeles.getString(cle + "." + variante);
     }
+    // Accord au singulier (T2) : un seul élément compté ({@code nombre} = 1, récapitulatif d'un
+    // relevé, V67) quand le modèle a une version {@code .un}.
+    if (n.contenu().get("nombre") instanceof Number nombre
+        && nombre.longValue() == 1
+        && modeles.containsKey(cle + "." + VARIANTE_UN)) {
+      return modeles.getString(cle + "." + VARIANTE_UN);
+    }
     return texte(modeles, cle);
   }
+
+  /** Version au singulier d'un objet, d'un texte ou d'un SMS qui compte des éléments. */
+  static final String VARIANTE_UN = "un";
 
   /** Variante des textes d'un titre attribué par décret présidentiel. */
   static final String VARIANTE_DECRET = "decret";

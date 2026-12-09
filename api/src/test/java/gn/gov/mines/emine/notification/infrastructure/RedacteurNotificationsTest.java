@@ -53,6 +53,9 @@ class RedacteurNotificationsTest {
           Map.entry("autorite_en", "National Director"),
           Map.entry("objet", "FRAIS_DOSSIER"),
           Map.entry("sigle", "AECPS-PERM"),
+          Map.entry("nombre", 999),
+          Map.entry("banque", "Banque fictive de Guinée pour les virements du Ministère"),
+          Map.entry("dateReleve", "2026-11-28"),
           Map.entry(
               "raison_sociale",
               "Société minière fictive de la Haute-Guinée et des régions voisines SARL"));
@@ -414,6 +417,62 @@ class RedacteurNotificationsTest {
             "À faire : rejeter le paiement avec un motif. Seul le rejet motivé est possible.");
     assertThat(premierParagraphe(redigerApplication("PAIEMENT_A_CONTROLER", "fr", CONTENU_MAX)))
         .startsWith("À faire : demander le complément ou rejeter le paiement");
+  }
+
+  /**
+   * Lot N1 (V67) : le récapitulatif d'un relevé s'accorde au singulier et n'annonce que les
+   * décisions possibles (variante) ; son premier paragraphe ne répète pas le titre.
+   */
+  @Test
+  void leRecapitulatifDUnReleveSAccordeEtNAnnonceQueLesDecisionsPossibles() {
+    Map<String, Object> un = new HashMap<>(CONTENU_MAX);
+    un.put("nombre", 1);
+    un.put("variante", "classer");
+    Message fr = redigerApplication("RELEVE_A_DECIDER", "fr", un);
+    assertThat(fr.sujet()).isEqualTo("Relevé bancaire\u00a0: 1 ligne à décider");
+    assertThat(premierParagraphe(fr)).isEqualTo("À faire\u00a0: classer sans suite avec un motif.");
+    assertThat(fr.texte()).contains("contient 1 ligne que").contains("du 28/11/2026");
+    Message en = redigerApplication("RELEVE_A_DECIDER", "en", un);
+    assertThat(en.sujet()).isEqualTo("Bank statement: 1 line to decide");
+    assertThat(redacteur.rediger(notification("RELEVE_A_DECIDER", "fr", un)).sms())
+        .isEqualTo("e-mine : releve bancaire, 1 ligne a decider.");
+
+    for (String variante : List.of("", "associer", "rembourser", "classer")) {
+      Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+      if (!variante.isEmpty()) {
+        contenu.put("variante", variante);
+      }
+      for (String langue : List.of("fr", "en")) {
+        Message m = redigerApplication("RELEVE_A_DECIDER", langue, contenu);
+        assertThat(m.sujet()).as(variante + " " + langue).contains("999");
+        assertThat(premierParagraphe(m)).doesNotContain(m.sujet()).doesNotContain("{");
+      }
+    }
+    Map<String, Object> associer = new HashMap<>(CONTENU_MAX);
+    associer.put("variante", "associer");
+    assertThat(premierParagraphe(redigerApplication("RELEVE_A_DECIDER", "fr", associer)))
+        .isEqualTo(
+            "À faire\u00a0: associer à un virement en cours ou classer sans suite avec un motif.");
+    // Le courriel ouvre « À vérifier » ; sans dossier ni chemin, aucun lien inventé.
+    Map<String, Object> sansDossier = new HashMap<>(CONTENU_MAX);
+    sansDossier.put("chemin", "/a-verifier");
+    assertThat(redacteur.rediger(notification("RELEVE_A_DECIDER", "fr", sansDossier)).lienSuivi())
+        .isEqualTo("http://localhost:3001/a-verifier");
+  }
+
+  /**
+   * Lot N1 (V67) : complément non reçu à l'échéance, rejet motivé ou attente, rien d'automatique.
+   */
+  @Test
+  void leComplementEchuAnnonceLeRejetOuLAttente() {
+    Message m = redigerApplication("COMPLEMENT_ECHU", "fr", CONTENU_MAX);
+    assertThat(premierParagraphe(m))
+        .isEqualTo(
+            "À faire\u00a0: rejeter le paiement avec un motif, ou attendre le reste. La plateforme ne"
+                + " rejette rien d’elle-même.");
+    assertThat(m.texte()).contains("n’a pas été reçu à l’échéance du 12/12/2026");
+    assertThat(premierParagraphe(redigerApplication("COMPLEMENT_ECHU", "en", CONTENU_MAX)))
+        .startsWith("To do: reject the payment with a reason, or wait for the remaining amount.");
   }
 
   private String lienOrganisation(String chemin) {

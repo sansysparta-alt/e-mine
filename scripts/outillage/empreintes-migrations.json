@@ -64,5 +64,6 @@
   "V63__actes_publies.sql": -220113815,
   "V64__date_effet_fiches.sql": -1759149206,
   "V65__delais_cibles_pieces.sql": 1023650430,
-  "V66__notifications_manquantes.sql": -959191962
+  "V66__notifications_manquantes.sql": -959191962,
+  "V67__notifications_a_verifier.sql": 1396589675
 }

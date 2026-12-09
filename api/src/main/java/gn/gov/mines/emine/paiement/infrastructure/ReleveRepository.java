@@ -126,6 +126,16 @@ public class ReleveRepository {
     Routines.fnRapprocherReleve(dsl.configuration(), releveId);
   }
 
+  /**
+   * Récapitulatif du relevé aux agents qui encaissent (V67) : nombre de lignes à décider qui ne
+   * font passer aucun paiement « à vérifier » (référence inconnue, doublon, tardif, retour), un
+   * seul par relevé, jamais à l'auteur de l'import ; renvoie le nombre d'agents prévenus.
+   */
+  public int notifierLignesADecider(long releveId) {
+    return dsl.resultQuery("SELECT fn_notifier_releve_a_decider({0})", DSL.val(releveId))
+        .fetchOne(0, Integer.class);
+  }
+
   public PageResultat<Releve> lister(Pagination pagination) {
     long total = dsl.fetchCount(RELEVE_BANCAIRE);
     List<Releve> elements =

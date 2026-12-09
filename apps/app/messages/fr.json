@@ -1866,7 +1866,7 @@
       "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche.",
       "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici et sur la cloche.",
       "actionAgent": "Voir les dossiers à traiter",
-      "descriptionFiscal": "Dès qu’un paiement attend votre décision ou qu’un remboursement vous concerne, une notification apparaît ici et sur la cloche.",
+      "descriptionFiscal": "Dès qu’un paiement, une ligne de relevé ou un complément attend votre décision, ou qu’un remboursement vous concerne, une notification apparaît ici et sur la cloche.",
       "actionFiscal": "Voir les paiements à vérifier"
     },
     "cloche": {
@@ -1890,7 +1890,7 @@
       "completer": "Compléter le dossier"
     },
     "descriptionAgent": "Les dossiers qui attendent votre action, et ceux que vous avez déjà traités. Chaque notification ouvre l’écran concerné.",
-    "descriptionFiscal": "Les paiements qui attendent votre décision et les remboursements qui vous concernent. Chaque notification ouvre l’écran concerné."
+    "descriptionFiscal": "Les paiements, relevés et compléments qui attendent votre décision, et les remboursements qui vous concernent. Chaque notification ouvre l’écran concerné."
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",
@@ -2410,7 +2410,7 @@
         },
         "agent": {
           "titre": "Agents",
-          "description": "Un dossier qui entre dans leur file « À traiter » ou une décision qui les concerne ; chaque paiement à vérifier pour le Responsable fiscal ; pour information, chaque nouvelle demande pour le Ministre.",
+          "description": "Un dossier qui entre dans leur file « À traiter » ou une décision qui les concerne ; pour le Responsable fiscal, chaque paiement à vérifier, le récapitulatif de chaque relevé importé et chaque complément non reçu à l’échéance ; pour information, chaque nouvelle demande pour le Ministre.",
           "legende": "Canaux de chaque notification aux agents du Ministère"
         }
       }
