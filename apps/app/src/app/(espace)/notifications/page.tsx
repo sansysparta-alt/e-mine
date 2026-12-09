@@ -1,14 +1,14 @@
 import { listerNotifications } from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
 import { Bouton, EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
-import { BellOff, CheckCheck, Inbox } from "@emine/ui/icones";
+import { BellOff, CheckCheck, Inbox, SearchCheck } from "@emine/ui/icones";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
+import { accueilNotifications } from "@/composants/notification/accueil";
 import { ListeNotifications } from "@/composants/notification/liste-notifications";
 import { ToutMarquerLu } from "@/composants/notification/tout-marquer-lu";
-import { cheminAutorise } from "@/navigation/acces";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,11 +36,11 @@ export default async function Notifications(props: Props) {
 async function ContenuNotifications({ searchParams }: Props) {
   const p = await searchParams;
   const t = await getTranslations("notifications");
-  // Un agent ne reçoit pas les étapes « de ses dossiers » : textes propres à son profil.
+  // Un agent ne reçoit pas les étapes « de ses dossiers » : textes propres à son profil (le
+  // Responsable fiscal est prévenu de paiements) ; S2 : l'état vide conduit à sa file.
   const moi = await chargerMoi();
-  const agent = moi.interne;
-  // S2 : un agent qui a une file « À traiter » y est conduit depuis l'état vide.
-  const aUneFile = agent && cheminAutorise("/a-traiter", moi);
+  const accueil = accueilNotifications(moi);
+  const suffixe = { demandeur: "", agent: "Agent", fiscal: "Fiscal" }[accueil.textes];
   const page = Math.max(1, Number.parseInt(p.page ?? "1", 10) || 1);
   const taille = tailleAutorisee(Number.parseInt(p.taille ?? "", 10));
   const nonLues = p.filtre === "non-lues";
@@ -56,8 +56,10 @@ async function ContenuNotifications({ searchParams }: Props) {
         titre={t("titre")}
         description={
           resultat.nonLues > 0
-            ? t("descriptionNonLues", { nombre: resultat.nonLues })
-            : t(agent ? "descriptionAgent" : "description")
+            ? t(moi.interne ? "descriptionNonLuesAgent" : "descriptionNonLues", {
+                nombre: resultat.nonLues,
+              })
+            : t(`description${suffixe}`)
         }
         actions={resultat.nonLues > 0 ? <ToutMarquerLu /> : null}
       />
@@ -65,13 +67,17 @@ async function ContenuNotifications({ searchParams }: Props) {
         <EtatVide
           icone={BellOff}
           titre={t("vide.titre")}
-          description={t(agent ? "vide.descriptionAgent" : "vide.description")}
+          description={t(`vide.description${suffixe}`)}
           action={
-            aUneFile ? (
+            accueil.action ? (
               <Bouton asChild>
-                <Link href="/a-traiter">
-                  <Inbox aria-hidden="true" className="size-4" />
-                  {t("vide.actionAgent")}
+                <Link href={accueil.action.href}>
+                  {accueil.action.href === "/a-verifier" ? (
+                    <SearchCheck aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Inbox aria-hidden="true" className="size-4" />
+                  )}
+                  {t(`vide.${accueil.action.cle}`)}
                 </Link>
               </Bouton>
             ) : undefined

@@ -1854,6 +1854,7 @@
     "titre": "Notifications",
     "description": "The messages sent at each step of your files. The most important ones also reach you by email or text message.",
     "descriptionNonLues": "{nombre, plural, =1 {1 unread notification: this is the number shown on the bell.} other {# unread notifications: this is the number shown on the bell.}} Open a notification to see the file concerned.",
+    "descriptionNonLuesAgent": "{nombre, plural, =1 {1 unread notification: this is the number shown on the bell.} other {# unread notifications: this is the number shown on the bell.}} Open a notification to see the relevant screen.",
     "toutMarquerLu": "Mark all as read",
     "nonLue": "Unread",
     "element": "notification",
@@ -1864,7 +1865,9 @@
       "toutLu": "You are all caught up",
       "toutLuDescription": "No unread notification. New ones will appear here and on the bell.",
       "descriptionAgent": "When a file awaits your action or a decision concerns you, a notification appears here and on the bell.",
-      "actionAgent": "View the files to process"
+      "actionAgent": "View the files to process",
+      "descriptionFiscal": "When a payment awaits your decision or a refund concerns you, a notification appears here and on the bell.",
+      "actionFiscal": "View the payments to check"
     },
     "cloche": {
       "sansNonLues": "Notifications",
@@ -1886,7 +1889,8 @@
       "payerDroits": "Pay the duties",
       "completer": "Complete the file"
     },
-    "descriptionAgent": "Files awaiting your action, and those you have already handled. Each notification opens the relevant screen."
+    "descriptionAgent": "Files awaiting your action, and those you have already handled. Each notification opens the relevant screen.",
+    "descriptionFiscal": "Payments awaiting your decision and refunds that concern you. Each notification opens the relevant screen."
   },
   "catalogue": {
     "titre": "Catalogue and fees",
@@ -2406,7 +2410,7 @@
         },
         "agent": {
           "titre": "Staff",
-          "description": "A file entering their “To do” queue, a payment to check, a decision that concerns them or, for information, a new request.",
+          "description": "A file entering their “To do” queue or a decision that concerns them; each payment to check for the Tax officer; for information, each new request for the Minister.",
           "legende": "Channels for each notification to Ministry staff"
         }
       }
