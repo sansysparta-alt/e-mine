@@ -11,7 +11,9 @@ import static gn.gov.mines.emine.support.Personas.SECRETAIRE_GENERAL;
 import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
@@ -622,8 +624,10 @@ class NotificationsAgentsTest extends TestIntegration {
       throws Exception {
     long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virement(id);
-    // Chemin sans auteur (relevé, réponse de TrésorPay) : prévenu une fois.
-    DemandesDeTest.changerStatutPaiement(ref, "en_attente", "a_verifier");
+    // Chemin sans auteur (relevé : montant inférieur) : prévenu une fois, avec le montant reçu et
+    // les seules décisions possibles (complément ou rejet, RegleEcarts).
+    DemandesDeTest.changerStatutPaiement(ref, "en_attente");
+    sansAuteur(aVerifier(ref, 4_000_000L));
     assertThat(recues(FISCAL, id, "PAIEMENT_A_CONTROLER")).isEqualTo(1);
     assertThat(canauxEcrits(FISCAL, id, "PAIEMENT_A_CONTROLER"))
         .containsExactlyInAnyOrder("email", "interne");
@@ -641,7 +645,14 @@ class NotificationsAgentsTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 textes("PAIEMENT_A_CONTROLER", id),
-                hasItem(startsWith("À faire : valider le paiement"))));
+                hasItem(
+                    allOf(
+                        startsWith(
+                            "À faire : demander le complément ou rejeter le paiement avec"
+                                + " un motif."),
+                        containsString(
+                            "montant reçu 4 000 000 GNF pour un montant attendu de 5 000 000"
+                                + " GNF")))));
 
     // Décision prise (complément demandé) : plus rien n'est attendu de lui.
     enTantQue(
@@ -663,6 +674,66 @@ class NotificationsAgentsTest extends TestIntegration {
         "UPDATE paiement SET statut = 'en_attente' WHERE reference = '" + ref2 + "'",
         "UPDATE paiement SET statut = 'a_verifier' WHERE reference = '" + ref2 + "'");
     assertThat(recues(FISCAL, autre, "PAIEMENT_A_CONTROLER")).isZero();
+  }
+
+  /**
+   * Lot N1 (V66) : la notification du Responsable fiscal n'annonce que les décisions possibles
+   * (RegleEcarts) : montant supérieur = valider ou rejeter ; aucun montant reçu confirmé (TrésorPay
+   * sans réponse) = rejet seul ; complément lui-même insuffisant = rejet seul.
+   */
+  @Test
+  void laNotificationFiscaleNAnnonceQueLesDecisionsPossibles() throws Exception {
+    long superieur = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String refSuperieur = virement(superieur);
+    DemandesDeTest.changerStatutPaiement(refSuperieur, "en_attente");
+    sansAuteur(aVerifier(refSuperieur, 6_000_000L));
+
+    long sansMontant = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String refSansMontant = virement(sansMontant);
+    DemandesDeTest.changerStatutPaiement(refSansMontant, "en_attente", "a_verifier");
+
+    long complete = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = virement(complete);
+    // Paiement initial reçu en partie, complément demandé (reste 1 000 000 GNF, US-04.12).
+    DemandesDeTest.changerStatutPaiement(initial, "en_attente");
+    sansAuteur(
+        aVerifier(initial, 4_000_000L),
+        "UPDATE paiement SET statut = 'complement_attendu', complement_echeance = now()"
+            + " + interval '7 days', motif_complement = 'Montant reçu inférieur.'"
+            + " WHERE reference = '"
+            + initial
+            + "'");
+    String complement = complementDe(complete, initial);
+    DemandesDeTest.changerStatutPaiement(complement, "en_attente");
+    sansAuteur(aVerifier(complement, 500_000L));
+
+    mvc.perform(get("/api/v1/notifications").param("taille", "50").with(jeton(FISCAL, "FISCAL")))
+        .andExpect(
+            jsonPath(
+                textes("PAIEMENT_A_CONTROLER", superieur),
+                hasItem(
+                    allOf(
+                        startsWith(
+                            "À faire : valider le paiement ou le rejeter avec un motif."
+                                + " L’excédent pourra être remboursé."),
+                        containsString("montant reçu 6 000 000 GNF")))))
+        .andExpect(
+            jsonPath(
+                textes("PAIEMENT_A_CONTROLER", sansMontant),
+                hasItem(
+                    allOf(
+                        startsWith(
+                            "À faire : rejeter le paiement avec un motif. Seul le rejet"
+                                + " motivé est possible."),
+                        containsString("aucun montant reçu n’est confirmé"),
+                        not(containsString("montant reçu 0"))))))
+        .andExpect(
+            jsonPath(
+                textes("PAIEMENT_A_CONTROLER", complete),
+                hasItem(
+                    startsWith(
+                        "À faire : rejeter le paiement avec un motif. Ce paiement est déjà"
+                            + " un complément"))));
   }
 
   /**
@@ -706,6 +777,41 @@ class NotificationsAgentsTest extends TestIntegration {
                     + " RETURNING reference")) {
       ps.setLong(1, demande);
       ps.setLong(2, demande);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getString(1);
+    }
+  }
+
+  /** Passage à « à vérifier » avec le montant reçu, en une instruction (comme le relevé, V30). */
+  private static String aVerifier(String reference, long recu) {
+    return "UPDATE paiement SET statut = 'a_verifier', montant_recu_gnf = "
+        + recu
+        + " WHERE reference = '"
+        + reference
+        + "'";
+  }
+
+  /** Instructions sans auteur (relevé importé par la tâche, réponse de TrésorPay). */
+  private static void sansAuteur(String... instructions) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement()) {
+      for (String sql : instructions) {
+        st.execute(sql);
+      }
+    }
+  }
+
+  /** Complément de 1 000 000 GNF d'un paiement (US-04.12), référence valable 7 jours. */
+  private static String complementDe(long demande, String reference) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "INSERT INTO paiement (demande_id, objet, moyen, montant_gnf, payeur_id,"
+                    + " date_expiration, complement_de) SELECT p.demande_id, p.objet, 'VIREMENT',"
+                    + " 1000000, p.payeur_id, now() + interval '7 days', p.id FROM paiement p"
+                    + " WHERE p.reference = ? RETURNING reference")) {
+      ps.setString(1, reference);
       ResultSet rs = ps.executeQuery();
       rs.next();
       return rs.getString(1);

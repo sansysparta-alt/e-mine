@@ -32,7 +32,7 @@ ALTER TABLE notification_evenement ENABLE TRIGGER USER;
 
 INSERT INTO notification_evenement (modele, libelle_fr, libelle_en, sms, email, interne,
                                     destinataire, ordre)
-SELECT 'NOUVELLE_DEMANDE', 'Nouvelle demande déposée', 'New application submitted',
+SELECT 'NOUVELLE_DEMANDE', 'Nouvelle demande déposée', 'New request submitted',
        false, false, true, 'agent', 1001
 UNION ALL
 SELECT 'PAIEMENT_A_CONTROLER', 'Paiement à vérifier : décision attendue',
@@ -101,21 +101,35 @@ END $$;
 REVOKE ALL ON FUNCTION fn_notifier_abonnes(text, bigint, uuid, jsonb) FROM PUBLIC;
 
 -- 3. Paiement à vérifier : chaque passage au statut, par tout chemin (insertion comprise) ---------
--- Contenu : document et sigle du dossier s'il y en a un, référence, montant attendu, et l'écran
--- que la notification ouvre (`chemin`) : « À vérifier », où la décision se prend.
+-- Contenu : document et sigle du dossier s'il y en a un, référence, montant attendu, montant reçu
+-- s'il est connu, et l'écran que la notification ouvre (`chemin`) : « À vérifier », où la décision
+-- se prend. `variante` annonce les seules décisions possibles, comme RegleEcarts.pourPaiement et
+-- pourLigne : reçu au moins égal à l'attendu = valider ou rejeter (`superieur`) ; reçu partiel =
+-- demander le complément ou rejeter (sans variante) ; reçu partiel d'un paiement qui est déjà un
+-- complément = rejet seul (`rejetComplement`) ; aucun montant reçu confirmé (TrésorPay sans
+-- réponse) = rejet seul (`rejet`).
 CREATE FUNCTION fn_paiement_a_verifier_agents() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = emine, pg_temp AS
 $$
+DECLARE
+  v_variante text;
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.statut IS NOT DISTINCT FROM NEW.statut THEN
     RETURN NULL;
   END IF;
+  v_variante := CASE WHEN COALESCE(NEW.montant_recu_gnf, 0) <= 0 THEN 'rejet'
+                     WHEN NEW.montant_recu_gnf >= NEW.montant_gnf THEN 'superieur'
+                     WHEN NEW.complement_de IS NOT NULL THEN 'rejetComplement'
+                END;
   PERFORM fn_notifier_abonnes(
             'PAIEMENT_A_CONTROLER', NEW.demande_id, NEW.id,
             COALESCE(fn_contenu_agent(NEW.demande_id), '{}')
-              || jsonb_build_object('reference', NEW.reference,
-                                    'montant_gnf', NEW.montant_gnf,
-                                    'chemin', '/a-verifier'));
+              || jsonb_strip_nulls(jsonb_build_object(
+                   'reference', NEW.reference,
+                   'montant_gnf', NEW.montant_gnf,
+                   'montant_recu_gnf', NULLIF(NEW.montant_recu_gnf, 0),
+                   'variante', v_variante,
+                   'chemin', '/a-verifier')));
   RETURN NULL;
 END $$;
 REVOKE ALL ON FUNCTION fn_paiement_a_verifier_agents() FROM PUBLIC;

@@ -208,12 +208,19 @@ public class RedacteurNotifications {
    * Objet, texte ou SMS d'un modèle : la version « décret » ({@code .texte.decret}) pour un titre
    * attribué par décret présidentiel (contenu {@code titre_decret}, V56) quand le modèle en a une :
    * aucun vocabulaire de signature, le décret fait la décision et la notice est scellée (US-02.12).
+   * Sinon, la version de la variante du contenu ({@code variante}) si le modèle en a une.
    */
   static String presentation(ResourceBundle modeles, NotificationAEnvoyer n, String partie) {
     String cle = n.modele() + partie;
     if (Boolean.TRUE.equals(n.contenu().get("titre_decret"))
         && modeles.containsKey(cle + "." + VARIANTE_DECRET)) {
       return modeles.getString(cle + "." + VARIANTE_DECRET);
+    }
+    // Variante du contenu (ex. paiement à vérifier sans montant reçu, V66) quand le modèle en a
+    // une.
+    if (n.contenu().get("variante") instanceof String variante
+        && modeles.containsKey(cle + "." + variante)) {
+      return modeles.getString(cle + "." + variante);
     }
     return texte(modeles, cle);
   }
