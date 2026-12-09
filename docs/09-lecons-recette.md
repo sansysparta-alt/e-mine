@@ -58,6 +58,7 @@ Une protection de niveau 3 ou 4 est une dette : on cherche à la faire monter.
 | L-43 | **Test dépendant de la taille de page ou de l'ordre** : `OrganisationTest` ne lisait que la première page. Protection : l'assistant de test lit toutes les pages. |
 | L-44 | **PR marquée prête sans lire les contrôles** (chaînage `gh pr checks ; gh pr ready`). Protection : lire chaque résultat avant `gh pr ready` ; un échec d'infrastructure (image externe) se relance, ne se contourne pas. |
 | L-45 | **Question métier posée sans lire les trois documents du 30/11** (PRE : 45 j). Protection : mémoire « lire les trois documents » ; lire leur texte avant toute question. |
+| L-46 | **Emoji dans les documents** (statuts, jalons, titres), jugés non professionnels pour un projet de l'État (09/12/2026). Protection : `scripts/outillage/sans-emoji.test.mjs` (`pnpm test:outillage`) ; statuts écrits en mots (Oui, Non, Partiel, Fait). |
 
 ## Comment s'en servir
 

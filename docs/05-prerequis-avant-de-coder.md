@@ -7,9 +7,9 @@
 
 | # | Tâche | Qui | Bloque |
 |---|---|---|---|
-| 1 | ✅ Git initialisé et relié à `https://github.com/sansysparta-alt/e-mine`. Reste : vérifier les réglages du §2 (secret scanning, push protection, ruleset sur `main`) | Porteur | S1 |
-| 2 | ✅ Originaux du Ministère rangés dans `_client/` (fait le 20/11/2026, §3) | — | — |
-| 3 | ✅ `.gitignore` créé à la racine (20/11/2026). Reste : `.gitattributes`, `.env.example`, `README.md` **avant** le premier commit (§4) | Porteur, ou Claude sur demande | 1er commit |
+| 1 | Fait : Git initialisé et relié à `https://github.com/sansysparta-alt/e-mine`. Reste : vérifier les réglages du §2 (secret scanning, push protection, ruleset sur `main`) | Porteur | S1 |
+| 2 | Fait : Originaux du Ministère rangés dans `_client/` (fait le 20/11/2026, §3) | — | — |
+| 3 | Fait : `.gitignore` créé à la racine (20/11/2026). Reste : `.gitattributes`, `.env.example`, `README.md` **avant** le premier commit (§4) | Porteur, ou Claude sur demande | 1er commit |
 | 3b | Copier `_client/e-mine_schema.sql` en `api/src/main/resources/db/migration/V1__schema_initial.sql` (copie, l'original reste intact) | Porteur, ou Claude sur demande | US-00.2 |
 | 4 | Préparer le poste de travail (§5) | Porteur | S1 |
 | 5 | Créer le tableau GitHub Projects, les milestones S01–S23, les labels (voir plan des sprints §2) | Porteur | S1 |
@@ -67,7 +67,7 @@ D:\DEV\projet-mine\
 
 ## 4. Fichiers à créer avant le premier commit
 
-### `.gitignore` (✅ créé à la racine ; contenu de référence)
+### `.gitignore` (créé à la racine ; contenu de référence)
 
 ```gitignore
 # Secrets et configuration locale
