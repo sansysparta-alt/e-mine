@@ -2,7 +2,6 @@ package gn.gov.mines.emine.notification.infrastructure;
 
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.NOTIFICATION;
-import static gn.gov.mines.emine.shared.jooq.Tables.NOTIFICATION_EVENEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.ORGANISATION;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 
@@ -81,19 +80,13 @@ public class NotificationRepository {
 
   /**
    * Notification d'agent dont une action est encore attendue, d'après l'état réel déjà calculé par
-   * la base ({@code fn_actions_restantes}, L-25) ; seuls les événements adressés aux agents sont
-   * examinés.
+   * la base (L-25) : {@code fn_notifications_a_faire()} écarte d'abord ce qui ne peut plus l'être,
+   * puis s'en remet à {@code fn_actions_restantes}.
    */
   private static final Condition A_FAIRE_AGENT =
-      NOTIFICATION
-          .MODELE
-          .in(
-              DSL.select(NOTIFICATION_EVENEMENT.MODELE)
-                  .from(NOTIFICATION_EVENEMENT)
-                  .where(NOTIFICATION_EVENEMENT.DESTINATAIRE.eq("agent")))
-          .and(
-              DSL.condition(
-                  "coalesce(cardinality(fn_actions_restantes({0})), 0) > 0", NOTIFICATION.ID));
+      NOTIFICATION.ID.in(
+          DSL.select(DSL.field(DSL.name("fn_notifications_a_faire"), Long.class))
+              .from(DSL.table("fn_notifications_a_faire()")));
 
   /** Messages qui demandent de payer les frais, puis les droits, puis de compléter. */
   private static final List<String> MODELES_FRAIS =
@@ -125,7 +118,7 @@ public class NotificationRepository {
             .from(n)
             .where(n.CANAL.eq(CanalNotification.interne))
             .and(n.MODELE.in(modeles))
-            .and(n.DEMANDE_ID.in(demandes))
+            .and(n.DEMANDE_ID.eq(DSL.any(demandes.toArray(Long[]::new))))
             .groupBy(n.DEMANDE_ID));
   }
 
@@ -170,14 +163,24 @@ public class NotificationRepository {
    * plus récentes aux plus anciennes, dans la vue demandée.
    */
   public PageResultat<NotificationInterne> lister(
-      Pagination pagination, VueNotifications vue, Demandes.ActionsDemandeur actions) {
+      Pagination pagination,
+      VueNotifications vue,
+      Demandes.ActionsDemandeur actions,
+      CompteursNotifications compteurs) {
     Condition condition =
         switch (vue) {
           case TOUTES -> INTERNE;
           case A_FAIRE -> INTERNE.and(aFaire(actions));
           case INFORMATION -> INTERNE.and(DSL.not(aFaire(actions)));
         };
-    long total = dsl.fetchCount(NOTIFICATION, condition);
+    // Total déjà compté en un seul passage : l'état réel n'est pas recalculé pour tout
+    // l'historique.
+    long total =
+        switch (vue) {
+          case TOUTES -> compteurs.toutes();
+          case A_FAIRE -> compteurs.lignesAFaire();
+          case INFORMATION -> compteurs.informations();
+        };
     Field<String> action = action(actions);
     List<NotificationInterne> elements =
         dsl.select(
@@ -218,14 +221,52 @@ public class NotificationRepository {
     return new PageResultat<>(elements, pagination.page(), pagination.taille(), total);
   }
 
-  /** Compteurs du destinataire connecté (cloche, en-tête et filtres du centre de notifications). */
+  /**
+   * Compteurs du destinataire connecté, en un seul passage sur ses notifications. La pastille de la
+   * cloche compte une action par dossier chez l'usager (dossiers de {@code actions}, d'où qu'ils
+   * viennent : aucune notification n'est nécessaire) et une par notification chez l'agent ; la
+   * notification ne sert qu'à porter le bouton et à classer la liste.
+   */
   public CompteursNotifications compteurs(Demandes.ActionsDemandeur actions) {
-    Condition nonLue = INTERNE.and(NOTIFICATION.LUE_LE.isNull());
+    var t =
+        dsl.select(
+                DSL.field(NOTIFICATION.LUE_LE.isNull()).as("nl"),
+                DSL.field(DSL.coalesce(DSL.field(A_FAIRE_AGENT), false)).as("ag"),
+                DSL.field(DSL.coalesce(DSL.field(organisationACorriger()), false)).as("og"),
+                DSL.field(
+                        DSL.coalesce(
+                            DSL.field(
+                                DSL.or(
+                                    derniere(actions.fraisAPayer(), MODELES_FRAIS),
+                                    derniere(actions.droitsAPayer(), MODELES_DROITS),
+                                    derniere(actions.aCompleter(), MODELES_COMPLEMENT))),
+                            false))
+                    .as("dm"))
+            .from(NOTIFICATION)
+            .where(INTERNE)
+            .asTable("t");
+    Condition nl = DSL.condition(t.field("nl", Boolean.class));
+    Condition ag = DSL.condition(t.field("ag", Boolean.class));
+    Condition og = DSL.condition(t.field("og", Boolean.class));
+    Condition dm = DSL.condition(t.field("dm", Boolean.class));
+    Condition ligneAFaire = ag.or(og).or(dm);
+    var r =
+        dsl.select(
+                DSL.count(),
+                DSL.count().filterWhere(nl),
+                DSL.count().filterWhere(ag.or(og)),
+                DSL.count().filterWhere(ligneAFaire),
+                DSL.count().filterWhere(nl.and(DSL.not(ligneAFaire))))
+            .from(t)
+            .fetchOne();
+    long dossiers =
+        (long) actions.fraisAPayer().size()
+            + actions.droitsAPayer().size()
+            + actions.aCompleter().size();
+    long toutes = r.value1();
+    long lignesAFaire = r.value4();
     return new CompteursNotifications(
-        dsl.fetchCount(NOTIFICATION, INTERNE),
-        dsl.fetchCount(NOTIFICATION, INTERNE.and(aFaire(actions))),
-        dsl.fetchCount(NOTIFICATION, nonLue),
-        dsl.fetchCount(NOTIFICATION, nonLue.and(DSL.not(aFaire(actions)))));
+        toutes, r.value3() + dossiers, r.value2(), r.value5(), lignesAFaire, toutes - lignesAFaire);
   }
 
   /** Nombre de notifications non lues du destinataire connecté. */

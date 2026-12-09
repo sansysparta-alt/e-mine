@@ -6,6 +6,15 @@
 -- du Trésor, mais la fonction la rangeait « pour information » (NULL). Elle est « À faire » tant que
 -- le remboursement est « valide », puis « Traité » une fois exécuté. Le reste de la fonction est
 -- repris de V67 sans changement. Aucune donnée modifiée.
+--
+-- Seconde partie : la cloche relit ses compteurs à chaque navigation. fn_notifications_a_faire()
+-- donne en un seul passage les notifications d'agent du destinataire dont une action est encore
+-- attendue, en n'appelant fn_actions_restantes (autorité, plusieurs lectures par notification) que
+-- sur celles dont l'action peut encore l'être : paiement toujours « à vérifier », dossier toujours
+-- présent dans une file (demande_file, que l'application ne lit pas), ou événement rare
+-- (relevé, complément échu, organisation, remboursement). Un historique de milliers de
+-- notifications traitées ne coûte plus un calcul chacune. La fonction reste l'autorité : le
+-- filtre ne fait qu'écarter ce qui ne peut pas être « À faire ».
 
 CREATE OR REPLACE FUNCTION fn_actions_restantes(p_notification bigint) RETURNS text[]
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = emine, pg_temp AS
@@ -103,3 +112,26 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION fn_actions_restantes(bigint) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_actions_restantes(bigint) TO emine_app;
+
+CREATE FUNCTION fn_notifications_a_faire() RETURNS SETOF bigint
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = emine, pg_temp AS
+$$
+  WITH candidates AS MATERIALIZED (
+    SELECT x.id
+      FROM notification x
+     WHERE x.destinataire_id = fn_current_user_id() AND x.canal = 'interne'
+       AND x.modele NOT IN ('NOUVELLE_DEMANDE', 'REMBOURSEMENT_REFUSE')
+       AND x.modele IN (SELECT e.modele FROM notification_evenement e WHERE e.destinataire = 'agent')
+       AND CASE
+             WHEN x.modele = 'PAIEMENT_A_CONTROLER' THEN
+               EXISTS (SELECT 1 FROM paiement p WHERE p.id = x.paiement_id AND p.statut = 'a_verifier')
+             WHEN x.modele IN ('RELEVE_A_DECIDER', 'COMPLEMENT_ECHU', 'ORGANISATION_A_VERIFIER',
+                               'REMBOURSEMENT_VALIDE') THEN true
+             ELSE EXISTS (SELECT 1 FROM demande_file df
+                           WHERE df.demande_id = x.demande_id AND df.sortie_le IS NULL)
+           END
+  )
+  SELECT c.id FROM candidates c WHERE cardinality(fn_actions_restantes(c.id)) > 0
+$$;
+REVOKE ALL ON FUNCTION fn_notifications_a_faire() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_notifications_a_faire() TO emine_app;

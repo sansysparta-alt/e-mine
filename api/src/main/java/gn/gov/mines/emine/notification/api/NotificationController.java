@@ -65,6 +65,7 @@ class NotificationController {
         resultat.totalPages(),
         c.toutes(),
         c.aFaire(),
+        c.informations(),
         c.nonLues(),
         c.informationsNonLues());
   }
@@ -168,7 +169,7 @@ class NotificationController {
 
   /**
    * Page de notifications d'une vue, avec les compteurs : toutes, « à faire » (pastille de la
-   * cloche ; le reste est « pour information »), non lues et informations non lues.
+   * cloche), « pour information » (le reste), non lues et informations non lues.
    */
   record PageNotificationsDto(
       List<NotificationDto> elements,
@@ -178,6 +179,7 @@ class NotificationController {
       int totalPages,
       long toutes,
       long aFaire,
+      long informations,
       long nonLues,
       long informationsNonLues) {}
 

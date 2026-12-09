@@ -62,9 +62,10 @@ public class ServiceNotificationsInternes {
         VueNotifications.depuis(vue)
             .orElseThrow(() -> new ErreurMetier(CodeErreur.VAL_001, Map.of("champ", "vue")));
     Demandes.ActionsDemandeur actions = demandes.actionsDuDemandeur();
+    CompteursNotifications compteurs = notifications.compteurs(actions);
     return new PageNotifications(
-        notifications.lister(pagination, v, actions).map(n -> rediger(n, langue)),
-        notifications.compteurs(actions));
+        notifications.lister(pagination, v, actions, compteurs).map(n -> rediger(n, langue)),
+        compteurs);
   }
 
   @Transactional(readOnly = true)

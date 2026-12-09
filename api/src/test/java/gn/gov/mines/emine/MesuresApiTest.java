@@ -119,6 +119,34 @@ class MesuresApiTest extends TestIntegration {
           SET session_replication_role = DEFAULT;
           """
               .formatted(COPIES));
+      // Historique de notifications d'un agent chargé (US-07.8) : 20 000 messages par agent, dont
+      // l'état réel est recalculé à chaque lecture de la cloche.
+      st.execute(
+          """
+          SET search_path = emine, public;
+          SET session_replication_role = replica;
+          INSERT INTO notification (destinataire_id, canal, modele, demande_id, contenu, statut,
+                                    envoyee_le)
+          SELECT u.id, 'interne', 'DOSSIER_A_EXAMINER', d.id,
+                 '{"sigle": "PR"}'::jsonb, 'envoyee', now()
+            FROM utilisateur u, LATERAL (SELECT id FROM demande ORDER BY id LIMIT 20000) d
+           WHERE u.keycloak_id = '%s'::uuid;
+          INSERT INTO notification (destinataire_id, canal, modele, demande_id, paiement_id,
+                                    contenu, statut, envoyee_le)
+          SELECT u.id, 'interne', 'PAIEMENT_A_CONTROLER', p.demande_id, p.id, '{}'::jsonb,
+                 'envoyee', now()
+            FROM utilisateur u, LATERAL (SELECT id, demande_id FROM paiement ORDER BY id LIMIT 20000) p
+           WHERE u.keycloak_id = '%s'::uuid;
+          -- Un agent chargé : 500 de ses dossiers sont encore dans sa file (« À faire »), les autres
+          -- sont traités.
+          INSERT INTO demande_file (demande_id, groupe, profil_id, entree_le)
+          SELECT n.demande_id, 'a-examiner', u.profil_id, n.created_at - interval '1 minute'
+            FROM notification n JOIN utilisateur u ON u.id = n.destinataire_id
+           WHERE u.keycloak_id = '%s'::uuid AND n.modele = 'DOSSIER_A_EXAMINER'
+           ORDER BY n.id LIMIT 500;
+          SET session_replication_role = DEFAULT;
+          """
+              .formatted(GUICHET, FISCAL, GUICHET));
       // Statistiques et carte de visibilité à jour avant de mesurer : sinon l'autovacuum passe sur
       // les lignes chargées pendant les mesures et fausse les maxima. Hors transaction.
       st.execute("VACUUM ANALYZE");
@@ -187,6 +215,22 @@ class MesuresApiTest extends TestIntegration {
             new Appel(
                 "Mes demandes, investisseur (≈ 48 000 dossiers)",
                 get("/api/v1/demandes").param("taille", "20"),
+                investisseur),
+            new Appel(
+                "Compteurs de la cloche, agent (20 000 notifications, 500 à faire)",
+                get("/api/v1/notifications/compteurs"),
+                guichet),
+            new Appel(
+                "Compteurs de la cloche, fiscal (20 000 notifications)",
+                get("/api/v1/notifications/compteurs"),
+                fiscal),
+            new Appel(
+                "Notifications « à faire », agent (20 par page)",
+                get("/api/v1/notifications").param("vue", "a-faire").param("taille", "20"),
+                guichet),
+            new Appel(
+                "Compteurs de la cloche, investisseur (≈ 48 000 dossiers)",
+                get("/api/v1/notifications/compteurs"),
                 investisseur),
             new Appel(
                 "Journal des encaissements",

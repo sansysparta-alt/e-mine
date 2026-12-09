@@ -314,11 +314,40 @@ class EvenementsNotificationsTest extends TestIntegration {
 
     // « À faire » + « Pour information » = toutes, en nombre comme en liste.
     long aFaire = total("a-faire");
-    assertThat(aFaire).isEqualTo(compteur("aFaire"));
+    // La pastille compte les dossiers (« À traiter »), la liste les notifications qui les portent.
+    assertThat(compteur("aFaire")).isEqualTo(aTraiter()).isGreaterThanOrEqualTo(aFaire);
     assertThat(aFaire + total("information")).isEqualTo(compteur("toutes"));
     mvc.perform(get("/api/v1/notifications").param("vue", "autre").with(investisseur()))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VAL-001"));
+  }
+
+  /**
+   * La pastille de l'usager ne dépend pas d'une notification : sans notification (reprise de
+   * données), elle compte les mêmes dossiers que « À traiter » (une action par dossier).
+   */
+  @Test
+  void laPastilleDeLUsagerSuitLaRegleATraiterMemeSansNotificationInterne() throws Exception {
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(id, "deposee");
+    executer("DELETE FROM notification WHERE canal = 'interne' AND demande_id = " + id);
+    assertThat(derniereOuZero(id)).isZero();
+    assertThat(compteur("aFaire")).isEqualTo(aTraiter());
+    long avant = compteur("aFaire");
+    // Frais payés : le dossier sort de « À traiter » et de la pastille, sans notification non plus.
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    executer("DELETE FROM notification WHERE canal = 'interne' AND demande_id = " + id);
+    assertThat(compteur("aFaire")).isEqualTo(aTraiter()).isEqualTo(avant - 1);
+  }
+
+  private long aTraiter() throws Exception {
+    return lire("/api/v1/demandes/a-traiter").path("total").asLong();
+  }
+
+  private static long derniereOuZero(long demande) throws SQLException {
+    return valeur(
+        "SELECT coalesce(max(id), 0) FROM notification WHERE canal = 'interne' AND demande_id = "
+            + demande);
   }
 
   /** La notification figure dans la vue, avec l'action attendue (ou aucune). */

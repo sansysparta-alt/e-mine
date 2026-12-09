@@ -205,6 +205,28 @@ class RedacteurNotificationsTest {
         .contains("Suivre ma demande : http://localhost:3001/demandes/42");
   }
 
+  /**
+   * US-07.8 (V69) : l'ordre du Trésor à enregistrer est une consigne « À faire », e-mail compris.
+   */
+  @Test
+  void leRemboursementValideDitCeQueLeResponsableFiscalDoitFaire() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    Message fr = redacteur.rediger(notification("REMBOURSEMENT_VALIDE", "fr", contenu));
+    assertThat(fr.texte())
+        .contains("À faire : demander l’ordre au Trésor, puis enregistrer sa référence dans");
+    assertThat(premierParagraphe(redigerApplication("REMBOURSEMENT_VALIDE", "fr", contenu)))
+        .startsWith("À faire : demander l’ordre au Trésor");
+    Message en = redacteur.rediger(notification("REMBOURSEMENT_VALIDE", "en", contenu));
+    assertThat(en.texte())
+        .contains("To do: request the order from the Treasury, then record its reference in");
+    // Remboursement exécuté : « Traité », sans consigne.
+    Message traite =
+        redacteur.redigerPourApplication(
+            notification("REMBOURSEMENT_VALIDE", "fr", contenu), List.of());
+    assertThat(premierParagraphe(traite)).startsWith("Traité");
+    assertThat(traite.texte()).doesNotContain("À faire");
+  }
+
   @Test
   void uneNotificationDAgentDonneLeSigleLAttenduEtOuvreLeDossier() {
     Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);

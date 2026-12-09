@@ -7979,6 +7979,10 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "informations" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "nonLues" : {
             "type" : "integer",
             "format" : "int64"
@@ -7988,7 +7992,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "aFaire", "elements", "informationsNonLues", "nonLues", "page", "taille", "total", "totalPages", "toutes" ]
+        "required" : [ "aFaire", "elements", "informations", "informationsNonLues", "nonLues", "page", "taille", "total", "totalPages", "toutes" ]
       },
       "CompteursNotificationsDto" : {
         "type" : "object",

@@ -61,7 +61,7 @@ async function ContenuNotifications({ searchParams }: Props) {
   const filtres = [
     { valeur: "", cle: "toutes", nombre: resultat.toutes },
     { valeur: "a-faire", cle: "aFaire", nombre: resultat.aFaire },
-    { valeur: "information", cle: "information", nombre: resultat.toutes - resultat.aFaire },
+    { valeur: "information", cle: "information", nombre: resultat.informations },
   ] as const;
 
   return (
