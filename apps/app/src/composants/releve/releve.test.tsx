@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import fr from "../../../messages/fr.json";
 import { controlerReleve, ImportReleve } from "./import-releve";
-import { TableauLignesReleve, tonLigneReleve } from "./tableaux-releve";
+import { TableauLignesReleve, TableauReleves, tonLigneReleve } from "./tableaux-releve";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
@@ -134,5 +134,46 @@ describe("lignes d'un relevé (US-04.8)", () => {
     expect(tonLigneReleve("rapprochee")).toBe("succes");
     expect(tonLigneReleve("ecart")).toBe("avertissement");
     expect(tonLigneReleve("inconnue")).toBe("avertissement");
+  });
+});
+
+describe("compteurs et libellés après rattachement (recette N1)", () => {
+  it("une ligne rattachée n'est plus « Complément probable » : un seul libellé par étape", () => {
+    afficher(
+      <TableauLignesReleve
+        lignes={[
+          ligne({ id: 5, statut: "inconnue", nature: "complement", decision: "rattache" }),
+          ligne({ id: 6, statut: "ecart", nature: "complement" }),
+        ]}
+      />,
+    );
+    const rangees = screen.getAllByRole("row").slice(1);
+    expect(within(rangees[0]!).getByText("Rattachée au paiement initial")).toBeVisible();
+    expect(within(rangees[0]!).queryByText(/Complément probable/)).toBeNull();
+    expect(within(rangees[1]!).getByText(/Complément probable/)).toBeVisible();
+  });
+
+  it("la liste des relevés additionne : lignes = rapprochées + à vérifier + traitées", () => {
+    afficher(
+      <TableauReleves
+        releves={[
+          {
+            id: 1,
+            banque: "Banque Fictive",
+            dateReleve: "2026-12-09",
+            nomFichier: "r.csv",
+            importeLe: "2026-12-09T10:00:00Z",
+            importePar: "Mariama Diallo",
+            lignes: 1,
+            rapprochees: 0,
+            ecarts: 0,
+            inconnues: 0,
+            traitees: 1,
+            totalCreditsGnf: 500_000,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("columnheader", { name: "Traitées" })).toBeVisible();
   });
 });

@@ -153,5 +153,19 @@ describe("reste rattaché au paiement initial (recette N1)", () => {
     expect(rattacheAuPaiementInitial(reste, [reste, initial])).toBe("PAY-2026-000010");
     expect(resteRattache(initial, [reste, initial])).toBe(true);
     expect(resteRattache(initial, [initial])).toBe(false);
+    // Initial soldé par un complément payé (lignes « Montant reçu » et « Soldé par ») : jamais les deux.
+    const solde = { ...initial, solde: { complementReference: "PAY-2026-000012" } };
+    expect(resteRattache(solde, [reste, solde])).toBe(false);
+  });
+});
+
+describe("mise en page de l'historique (recette N1)", () => {
+  it("la date avec son heure et le bouton du reçu ne passent pas à la ligne", () => {
+    afficher(<TableauPaiements paiements={[paye]} demande={() => null} />);
+    const ligne = screen.getAllByRole("row")[1]!;
+    expect(within(ligne).getByText(/21\/11\/2026/).className).toContain("whitespace-nowrap");
+    expect(within(ligne).getByRole("link", { name: /Télécharger le reçu/ }).className).toContain(
+      "whitespace-nowrap",
+    );
   });
 });

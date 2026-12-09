@@ -36,7 +36,7 @@ export function lienDetailPaiement(p: Pick<PaiementDto, "reference">): string {
 }
 
 const classesAction =
-  "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-royal hover:bg-ice";
+  "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-royal hover:bg-ice";
 
 /**
  * Historique des paiements (US-04.4) : référence, objet, montant, statut au code couleur commun et
@@ -163,8 +163,12 @@ export function TableauPaiements({
         {
           cle: "date",
           entete: t("colonnes.date"),
-          rendu: (p) =>
-            p.datePaiement ? formaterDatePaiement(p) : formaterDateHeure(p.creeLe, langue),
+          // Une date et son heure ne se coupent jamais en deux lignes (« 09/12/2026 à / 15:20 »).
+          rendu: (p) => (
+            <span className="whitespace-nowrap">
+              {p.datePaiement ? formaterDatePaiement(p) : formaterDateHeure(p.creeLe, langue)}
+            </span>
+          ),
         },
         historique
           ? {

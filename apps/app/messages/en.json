@@ -3042,7 +3042,7 @@
   },
   "releves": {
     "titre": "Bank statements",
-    "description": "Import the statement of the transfer account: each transfer is recognised by its reference and amount. Anything that does not match exactly is submitted to you. A top-up transferred with the original payment reference appears as “Probable top-up”: you attach it from “To check”.",
+    "description": "Import the statement of the transfer account: each transfer is recognised by its reference and amount. Anything that does not match exactly is submitted to you. A top-up transferred with the original payment reference appears as “Probable top-up” until it is attached: you attach it from “To check”, then the line becomes “Attached”.",
     "element": "statement",
     "elements": "statements",
     "import": {
@@ -3069,6 +3069,7 @@
       "lignes": "Lines",
       "rapprochees": "Reconciled",
       "aVerifier": "To check",
+      "traitees": "Processed",
       "importe": "Imported"
     },
     "importePar": "on {date} by {nom}",
@@ -3090,6 +3091,7 @@
       "rapprocheesPrecision": "Exact reference and amount",
       "aVerifier": "To check",
       "aVerifierPrecision": "Differences and unknown references",
+      "traiteesPrecision": "Decided by the fiscal manager",
       "filtres": "Result",
       "toutes": "All",
       "filtreRapprochees": "Reconciled",
@@ -3148,10 +3150,10 @@
     "attendu": "Expected: {montant}",
     "resteAttendu": "Remaining amount expected: {montant}",
     "aucunPaiement": "No payment recognised",
-    "aucunPaiementRetour": "Bank return: no payment to validate",
+    "aucunPaiementRetour": "Bank return: no payment to validate. Dismiss this line if the return is justified.",
     "colonnes": {
       "operation": "Transaction",
-      "montant": "Received",
+      "montant": "Amount",
       "situation": "Situation",
       "demande": "Payment and request",
       "actions": "Decision"

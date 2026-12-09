@@ -114,6 +114,13 @@ class PaiementEnLigneTest extends TestIntegration {
                 .param("recherche", reference.toLowerCase())
                 .with(investisseur()))
         .andExpect(jsonPath("$.elements.length()").value(1));
+    // RLS : un autre usager qui cherche cette référence exacte n'obtient rien.
+    mvc.perform(
+            get("/api/v1/paiements")
+                .param("recherche", reference)
+                .with(jeton(gn.gov.mines.emine.support.Personas.INVESTISSEUR_2, "INVESTISSEUR")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.elements.length()").value(0));
     mvc.perform(get("/api/v1/paiements").param("recherche", "PAY-2026").with(investisseur()))
         .andExpect(jsonPath("$.elements[?(@.paiement.statut == 'annule')]").isEmpty());
   }

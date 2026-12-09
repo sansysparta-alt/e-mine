@@ -11,7 +11,7 @@ import {
   GrilleChiffres,
   tailleAutorisee,
 } from "@emine/ui";
-import { CircleAlert, CircleCheck, ListChecks } from "@emine/ui/icones";
+import { CircleAlert, CircleCheck, ClipboardCheck, ListChecks } from "@emine/ui/icones";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
@@ -88,7 +88,7 @@ async function ContenuDetailReleve({ params, searchParams }: Props) {
           {t("importeTexte")}
         </Alerte>
       ) : null}
-      <GrilleChiffres colonnes={3} periode={t("periode")}>
+      <GrilleChiffres colonnes={4} periode={t("periode")}>
         <CarteChiffre
           libelle={t("lignes")}
           periode={t("periode")}
@@ -112,6 +112,14 @@ async function ContenuDetailReleve({ params, searchParams }: Props) {
           precision={t("aVerifierPrecision")}
           icone={CircleAlert}
           href={adresse("a-verifier")}
+        />
+        <CarteChiffre
+          libelle={t("traitees")}
+          periode={t("periode")}
+          valeur={releve.traitees}
+          precision={t("traiteesPrecision")}
+          icone={ClipboardCheck}
+          href={adresse("traitees")}
         />
       </GrilleChiffres>
       <FiltresPastilles

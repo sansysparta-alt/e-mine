@@ -3042,7 +3042,7 @@
   },
   "releves": {
     "titre": "Relevés bancaires",
-    "description": "Importez le relevé du compte des virements : chaque virement est reconnu par sa référence et son montant. Ce qui ne correspond pas exactement vous est soumis. Un complément viré avec la référence du paiement initial apparaît comme « Complément probable » : vous le rattachez depuis « À vérifier ».",
+    "description": "Importez le relevé du compte des virements : chaque virement est reconnu par sa référence et son montant. Ce qui ne correspond pas exactement vous est soumis. Un complément viré avec la référence du paiement initial apparaît comme « Complément probable » tant qu’il n’est pas rattaché : vous le rattachez depuis « À vérifier », puis la ligne devient « Rattachée ».",
     "element": "relevé",
     "elements": "relevés",
     "import": {
@@ -3069,6 +3069,7 @@
       "lignes": "Lignes",
       "rapprochees": "Rapprochées",
       "aVerifier": "À vérifier",
+      "traitees": "Traitées",
       "importe": "Importé"
     },
     "importePar": "le {date} par {nom}",
@@ -3090,6 +3091,7 @@
       "rapprocheesPrecision": "Référence et montant exacts",
       "aVerifier": "À vérifier",
       "aVerifierPrecision": "Écarts et références inconnues",
+      "traiteesPrecision": "Décidées par le Responsable fiscal",
       "filtres": "Résultat",
       "toutes": "Toutes",
       "filtreRapprochees": "Rapprochées",
@@ -3148,10 +3150,10 @@
     "attendu": "Attendu : {montant}",
     "resteAttendu": "Reste attendu : {montant}",
     "aucunPaiement": "Aucun paiement reconnu",
-    "aucunPaiementRetour": "Retour bancaire : aucun paiement à valider",
+    "aucunPaiementRetour": "Retour bancaire : aucun paiement à valider. Classez cette ligne si le retour est justifié.",
     "colonnes": {
       "operation": "Opération",
-      "montant": "Reçu",
+      "montant": "Montant",
       "situation": "Situation",
       "demande": "Paiement et demande",
       "actions": "Décision"

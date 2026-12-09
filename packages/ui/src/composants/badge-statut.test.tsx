@@ -35,4 +35,19 @@ describe("badges de statut (code couleur commun)", () => {
     expect(badge.style.color).toBe("rgb(161, 26, 18)");
     expect(badge.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
+
+  it("un libellé long peut passer à la ligne sans dépasser son conteneur (375 et 320 px)", () => {
+    render(
+      <>
+        <BadgeStatut ton="succes" retourLigne>
+          Rattachée au paiement initial
+        </BadgeStatut>
+        <BadgeStatut ton="succes">Payé</BadgeStatut>
+      </>,
+    );
+    const long = screen.getByText("Rattachée au paiement initial");
+    expect(long.className).toContain("max-w-full");
+    expect(long.className).not.toContain("whitespace-nowrap");
+    expect(screen.getByText("Payé").className).toContain("whitespace-nowrap");
+  });
 });

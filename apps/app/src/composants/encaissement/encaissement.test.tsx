@@ -300,7 +300,11 @@ describe("lignes sans paiement rapproché (recette N1)", () => {
         ]}
       />,
     );
-    expect(screen.getByText("Retour bancaire : aucun paiement à valider")).toBeVisible();
+    expect(screen.getByText(/Retour bancaire : aucun paiement à valider/)).toBeVisible();
+    expect(screen.getByText(/Classez cette ligne si le retour est justifié/)).toBeVisible();
+    // Un débit est un montant, pas une somme « reçue ».
+    expect(screen.getByRole("columnheader", { name: "Montant" })).toBeVisible();
+    expect(screen.queryByRole("columnheader", { name: "Reçu" })).toBeNull();
     expect(screen.getByText("Aucune référence de paiement reconnue")).toBeVisible();
     expect(screen.getAllByText("Aucun paiement reconnu")).toHaveLength(1);
     expect(screen.queryByText("Aucun virement ne correspond")).toBeNull();
