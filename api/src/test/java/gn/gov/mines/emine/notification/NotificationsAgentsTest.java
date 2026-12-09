@@ -11,7 +11,9 @@ import static gn.gov.mines.emine.support.Personas.SECRETAIRE_GENERAL;
 import static gn.gov.mines.emine.support.Personas.jeton;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
@@ -550,7 +552,7 @@ class NotificationsAgentsTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 "$[?(@.modele == 'DECISION_ATTENDUE')].libelleFr", hasItem("Décision à signer")))
-        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(17)))
+        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(19)))
         // Ordre du circuit du Ministère (V54), libellés alignés sur les titres reçus.
         .andExpect(
             jsonPath(
@@ -558,6 +560,8 @@ class NotificationsAgentsTest extends TestIntegration {
                 org.hamcrest.Matchers.contains(
                     // US-01.10 : l'organisation se vérifie avant tout dossier à son nom.
                     "ORGANISATION_A_VERIFIER",
+                    // Lot N1 (V66) : le Ministre est informé de chaque dépôt.
+                    "NOUVELLE_DEMANDE",
                     "DOSSIER_A_EXAMINER",
                     "COMPLEMENT_RECU",
                     "COMPLEMENT_SANS_REPONSE",
@@ -573,6 +577,8 @@ class NotificationsAgentsTest extends TestIntegration {
                     "DELAI_PAIEMENT_DEPASSE",
                     "DOCUMENT_A_SIGNER",
                     "NOTICE_A_DELIVRER",
+                    // Lot N1 (V66) : événements du Responsable fiscal, groupés.
+                    "PAIEMENT_A_CONTROLER",
                     "REMBOURSEMENT_VALIDE",
                     "REMBOURSEMENT_REFUSE")))
         .andExpect(
@@ -583,7 +589,255 @@ class NotificationsAgentsTest extends TestIntegration {
             jsonPath("$[*].libelleFr", not(hasItem(org.hamcrest.Matchers.startsWith("Agents")))));
   }
 
+  /**
+   * Lot N1 (V66) : canaux par défaut. Ministre informé des dépôts dans l'application seulement ;
+   * Responsable fiscal par l'application et l'e-mail ; SMS du demandeur aux étapes clés.
+   */
+  @Test
+  void lesCanauxParDefautDuLotN1() throws Exception {
+    assertThat(canaux("NOUVELLE_DEMANDE")).isEqualTo("interne");
+    assertThat(canaux("PAIEMENT_A_CONTROLER")).isEqualTo("email,interne");
+    for (String modele :
+        List.of(
+            "DEMANDE_DEPOSEE",
+            "PAIEMENT_CONFIRME",
+            "DECISION_FAVORABLE",
+            "DEMANDE_REJETEE",
+            "DECISION_DROITS")) {
+      assertThat(canaux(modele)).as(modele).isEqualTo("sms,email,interne");
+    }
+    for (String modele : List.of("NOUVELLE_DEMANDE", "PAIEMENT_A_CONTROLER")) {
+      for (ResourceBundle b : List.of(bundle(Locale.ROOT), bundle(Locale.ENGLISH))) {
+        assertThat(b.containsKey(modele + ".sujet")).as(modele).isTrue();
+        assertThat(b.containsKey(modele + ".lien")).as(modele).isTrue();
+      }
+    }
+  }
+
+  /**
+   * Lot N1 (V66) : chaque passage d'un paiement à « à vérifier » prévient le Responsable fiscal
+   * (application et e-mail, jamais de SMS), sauf s'il en est l'auteur ; la notification dit quoi
+   * faire tant que le paiement attend sa décision, puis « Traité ». Le payeur garde son message.
+   */
+  @Test
+  void leResponsableFiscalEstPrevenuDeChaquePaiementAVerifierSaufDeSonPropreFait()
+      throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String ref = virement(id);
+    // Chemin sans auteur (relevé : montant inférieur) : prévenu une fois, avec le montant reçu et
+    // les seules décisions possibles (complément ou rejet, RegleEcarts).
+    DemandesDeTest.changerStatutPaiement(ref, "en_attente");
+    sansAuteur(aVerifier(ref, 4_000_000L));
+    assertThat(recues(FISCAL, id, "PAIEMENT_A_CONTROLER")).isEqualTo(1);
+    assertThat(canauxEcrits(FISCAL, id, "PAIEMENT_A_CONTROLER"))
+        .containsExactlyInAnyOrder("email", "interne");
+    assertThat(modelesRecus(INVESTISSEUR, id))
+        .contains("PAIEMENT_A_VERIFIER")
+        .doesNotContain("PAIEMENT_A_CONTROLER");
+    mvc.perform(get("/api/v1/notifications").with(jeton(FISCAL, "FISCAL")))
+        .andExpect(
+            jsonPath(
+                "$.elements[?(@.modele == 'PAIEMENT_A_CONTROLER' && @.demandeId == "
+                    + id
+                    + ")]"
+                    + ".titre",
+                hasItem("Paiement à vérifier · " + ref)))
+        .andExpect(
+            jsonPath(
+                textes("PAIEMENT_A_CONTROLER", id),
+                hasItem(
+                    allOf(
+                        startsWith(
+                            "À faire : demander le complément ou rejeter le paiement avec"
+                                + " un motif."),
+                        containsString(
+                            "montant reçu 4 000 000 GNF pour un montant attendu de 5 000 000"
+                                + " GNF")))));
+
+    // Décision prise (complément demandé) : plus rien n'est attendu de lui.
+    enTantQue(
+        FISCAL,
+        "UPDATE paiement SET statut = 'complement_attendu', montant_recu_gnf = 4000000,"
+            + " complement_echeance = now() + interval '7 days', motif_complement ="
+            + " 'Montant reçu inférieur au montant attendu.' WHERE reference = '"
+            + ref
+            + "'");
+    mvc.perform(get("/api/v1/notifications").with(jeton(FISCAL, "FISCAL")))
+        .andExpect(jsonPath(textes("PAIEMENT_A_CONTROLER", id), everyItem(startsWith(TRAITE))));
+    assertThat(recues(FISCAL, id, "PAIEMENT_A_CONTROLER")).isEqualTo(1);
+
+    // L'auteur du passage n'est jamais prévenu de sa propre action.
+    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String ref2 = virement(autre);
+    enTantQue(
+        FISCAL,
+        "UPDATE paiement SET statut = 'en_attente' WHERE reference = '" + ref2 + "'",
+        "UPDATE paiement SET statut = 'a_verifier' WHERE reference = '" + ref2 + "'");
+    assertThat(recues(FISCAL, autre, "PAIEMENT_A_CONTROLER")).isZero();
+  }
+
+  /**
+   * Lot N1 (V66) : la notification du Responsable fiscal n'annonce que les décisions possibles
+   * (RegleEcarts) : montant supérieur = valider ou rejeter ; aucun montant reçu confirmé (TrésorPay
+   * sans réponse) = rejet seul ; complément lui-même insuffisant = rejet seul.
+   */
+  @Test
+  void laNotificationFiscaleNAnnonceQueLesDecisionsPossibles() throws Exception {
+    long superieur = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String refSuperieur = virement(superieur);
+    DemandesDeTest.changerStatutPaiement(refSuperieur, "en_attente");
+    sansAuteur(aVerifier(refSuperieur, 6_000_000L));
+
+    long sansMontant = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String refSansMontant = virement(sansMontant);
+    DemandesDeTest.changerStatutPaiement(refSansMontant, "en_attente", "a_verifier");
+
+    long complete = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = virement(complete);
+    // Paiement initial reçu en partie, complément demandé (reste 1 000 000 GNF, US-04.12).
+    DemandesDeTest.changerStatutPaiement(initial, "en_attente");
+    sansAuteur(
+        aVerifier(initial, 4_000_000L),
+        "UPDATE paiement SET statut = 'complement_attendu', complement_echeance = now()"
+            + " + interval '7 days', motif_complement = 'Montant reçu inférieur.'"
+            + " WHERE reference = '"
+            + initial
+            + "'");
+    String complement = complementDe(complete, initial);
+    DemandesDeTest.changerStatutPaiement(complement, "en_attente");
+    sansAuteur(aVerifier(complement, 500_000L));
+
+    mvc.perform(get("/api/v1/notifications").param("taille", "50").with(jeton(FISCAL, "FISCAL")))
+        .andExpect(
+            jsonPath(
+                textes("PAIEMENT_A_CONTROLER", superieur),
+                hasItem(
+                    allOf(
+                        startsWith(
+                            "À faire : valider le paiement ou le rejeter avec un motif."
+                                + " L’excédent pourra être remboursé."),
+                        containsString("montant reçu 6 000 000 GNF")))))
+        .andExpect(
+            jsonPath(
+                textes("PAIEMENT_A_CONTROLER", sansMontant),
+                hasItem(
+                    allOf(
+                        startsWith(
+                            "À faire : rejeter le paiement avec un motif. Seul le rejet"
+                                + " motivé est possible."),
+                        containsString("aucun montant reçu n’est confirmé"),
+                        not(containsString("montant reçu 0"))))))
+        .andExpect(
+            jsonPath(
+                textes("PAIEMENT_A_CONTROLER", complete),
+                hasItem(
+                    startsWith(
+                        "À faire : rejeter le paiement avec un motif. Ce paiement est déjà"
+                            + " un complément"))));
+  }
+
+  /**
+   * Lot N1 (V66) : le Ministre est informé de chaque dépôt, dans l'application seulement, pour
+   * information (aucune action) ; ni le Secrétaire général ni le demandeur ne reçoivent ce message.
+   */
+  @Test
+  void leMinistreEstInformeDeChaqueDepotDansLApplicationSeulement() throws Exception {
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(id, "deposee");
+    String numero = numero(id);
+    assertThat(recues(MINISTRE, id, "NOUVELLE_DEMANDE")).isEqualTo(1);
+    assertThat(canauxEcrits(MINISTRE, id, "NOUVELLE_DEMANDE")).containsExactly("interne");
+    assertThat(recues(SECRETAIRE_GENERAL, id, "NOUVELLE_DEMANDE")).isZero();
+    assertThat(modelesRecus(INVESTISSEUR, id)).doesNotContain("NOUVELLE_DEMANDE");
+    mvc.perform(get("/api/v1/notifications").with(ministre()))
+        .andExpect(
+            jsonPath(
+                "$.elements[?(@.modele == 'NOUVELLE_DEMANDE' && @.demandeId == " + id + ")].titre",
+                hasItem("Nouvelle demande déposée · " + numero)))
+        .andExpect(
+            jsonPath(
+                textes("NOUVELLE_DEMANDE", id),
+                hasItem(startsWith("La demande " + numero + " ("))));
+
+    // La suite du circuit ne l'en informe pas de nouveau.
+    DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
+    assertThat(recues(MINISTRE, id, "NOUVELLE_DEMANDE")).isEqualTo(1);
+  }
+
   // --- Outils ---------------------------------------------------------------------------------
+
+  /** Virement des frais du dossier, référence valable 7 jours. */
+  private static String virement(long demande) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "INSERT INTO paiement (demande_id, objet, moyen, montant_gnf, payeur_id,"
+                    + " date_expiration) SELECT ?, 'FRAIS_DOSSIER', 'VIREMENT', 5000000,"
+                    + " demandeur_id, now() + interval '7 days' FROM demande WHERE id = ?"
+                    + " RETURNING reference")) {
+      ps.setLong(1, demande);
+      ps.setLong(2, demande);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getString(1);
+    }
+  }
+
+  /** Passage à « à vérifier » avec le montant reçu, en une instruction (comme le relevé, V30). */
+  private static String aVerifier(String reference, long recu) {
+    return "UPDATE paiement SET statut = 'a_verifier', montant_recu_gnf = "
+        + recu
+        + " WHERE reference = '"
+        + reference
+        + "'";
+  }
+
+  /** Instructions sans auteur (relevé importé par la tâche, réponse de TrésorPay). */
+  private static void sansAuteur(String... instructions) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement()) {
+      for (String sql : instructions) {
+        st.execute(sql);
+      }
+    }
+  }
+
+  /** Complément de 1 000 000 GNF d'un paiement (US-04.12), référence valable 7 jours. */
+  private static String complementDe(long demande, String reference) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "INSERT INTO paiement (demande_id, objet, moyen, montant_gnf, payeur_id,"
+                    + " date_expiration, complement_de) SELECT p.demande_id, p.objet, 'VIREMENT',"
+                    + " 1000000, p.payeur_id, now() + interval '7 days', p.id FROM paiement p"
+                    + " WHERE p.reference = ? RETURNING reference")) {
+      ps.setString(1, reference);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getString(1);
+    }
+  }
+
+  /** Canaux écrits pour la persona, ce dossier et cet événement. */
+  private static List<String> canauxEcrits(String keycloakId, long demande, String modele)
+      throws SQLException {
+    List<String> l = new ArrayList<>();
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT n.canal::text FROM notification n JOIN utilisateur u"
+                    + " ON u.id = n.destinataire_id WHERE u.keycloak_id = ?::uuid"
+                    + " AND n.demande_id = ? AND n.modele = ? ORDER BY n.id")) {
+      ps.setString(1, keycloakId);
+      ps.setLong(2, demande);
+      ps.setString(3, modele);
+      ResultSet rs = ps.executeQuery();
+      while (rs.next()) {
+        l.add(rs.getString(1));
+      }
+    }
+    return l;
+  }
 
   private static final String TRAITE = "Traité\u00a0: cette action n’est plus attendue";
 

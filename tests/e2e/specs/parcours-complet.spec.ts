@@ -361,8 +361,9 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   await expect(visiteur.getByText("Bangoura")).toHaveCount(0);
 
   // 8. L'investisseur a été prévenu à chaque étape par e-mail (envoyés par l'outbox, toutes les
-  //    15 s), par SMS seulement quand il doit agir (droits à payer, document délivré : le SMS a un
-  //    coût), et retrouve ses notifications dans l'application.
+  //    15 s), par SMS aux étapes clés seulement (dépôt, droits à payer, document délivré : le SMS a
+  //    un coût ; lot N1, V66), et retrouve ses notifications dans l'application. Le SMS du paiement
+  //    confirmé cite la référence du paiement, pas le numéro de la demande : il n'est pas compté.
   const sujets = [
     `Demande déposée · ${numero}`,
     `Dossier complet · ${numero}`,
@@ -381,7 +382,7 @@ test("parcours V1 : dépôt, paiements, recevabilité, décision, délivrance, v
   const sms = (await messagesCitant(request, numero ?? "")).filter((m) =>
     m.To.some((d) => d.Address.endsWith("@sms.test")),
   );
-  expect(sms.length).toBe(2);
+  expect(sms.length).toBe(3);
   await allerA(investisseur, "/notifications");
   const notification = investisseur.getByRole("link", {
     name: new RegExp(`Document délivré · ${numero}$`),

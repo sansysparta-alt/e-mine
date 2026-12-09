@@ -66,7 +66,8 @@ class ParametresTest extends TestIntegration {
 
   @AfterAll
   void restaurer() throws Exception {
-    canaux(admin, "DEMANDE_DEPOSEE", false, true, true);
+    // Défaut de V66 : SMS au dépôt.
+    canaux(admin, "DEMANDE_DEPOSEE", true, true, true);
   }
 
   @Test

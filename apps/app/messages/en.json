@@ -2406,7 +2406,7 @@
         },
         "agent": {
           "titre": "Staff",
-          "description": "A file entering their “To do” queue, or a decision that concerns them.",
+          "description": "A file entering their “To do” queue, a payment to check, a decision that concerns them or, for information, a new request.",
           "legende": "Channels for each notification to Ministry staff"
         }
       }

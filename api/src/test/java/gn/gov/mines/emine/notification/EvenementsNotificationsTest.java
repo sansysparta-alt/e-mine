@@ -56,15 +56,18 @@ class EvenementsNotificationsTest extends TestIntegration {
   }
 
   /**
-   * Canaux par défaut rétablis (V24) : les autres tests en dépendent (SMS seulement là où l'usager
-   * doit agir).
+   * Canaux par défaut rétablis (V24, V31, V37, V57, V62, V66) : les autres tests en dépendent (SMS
+   * là où l'usager doit agir et aux étapes clés ; Ministre et CPDM prévenus dans l'application).
    */
   @AfterAll
   void retablirLesCanaux() throws Exception {
     executer(
-        "UPDATE notification_evenement SET email = true, interne = true, sms = modele IN"
-            + " ('COMPLEMENT_DEMANDE', 'COMPLEMENT_RELANCE', 'DECISION_DROITS',"
-            + " 'REFERENCE_EXPIRE_BIENTOT', 'DOCUMENT_DELIVRE')");
+        "UPDATE notification_evenement SET interne = true,"
+            + " email = modele NOT IN ('ORGANISATION_A_VERIFIER', 'NOUVELLE_DEMANDE'),"
+            + " sms = modele IN ('COMPLEMENT_DEMANDE', 'COMPLEMENT_RELANCE', 'DECISION_DROITS',"
+            + " 'REFERENCE_EXPIRE_BIENTOT', 'DOCUMENT_DELIVRE', 'RAPPEL_PAIEMENT_DROITS',"
+            + " 'PAIEMENT_COMPLEMENT', 'PAIEMENT_REJETE', 'DEMANDE_DEPOSEE', 'PAIEMENT_CONFIRME',"
+            + " 'DECISION_FAVORABLE', 'DEMANDE_REJETEE')");
   }
 
   @BeforeEach
@@ -391,9 +394,13 @@ class EvenementsNotificationsTest extends TestIntegration {
             + " AND derniere_erreur IS NOT NULL");
   }
 
+  /** Dernière notification du demandeur (les agents prévenus du même dossier n'en sont pas). */
   private static long derniere(long demande) throws SQLException {
     return valeur(
-        "SELECT max(id) FROM notification WHERE canal = 'interne' AND demande_id = " + demande);
+        "SELECT max(n.id) FROM notification n JOIN demande d ON d.id = n.demande_id"
+            + " AND d.demandeur_id = n.destinataire_id WHERE n.canal = 'interne'"
+            + " AND n.demande_id = "
+            + demande);
   }
 
   private static long valeur(String sql) throws SQLException {

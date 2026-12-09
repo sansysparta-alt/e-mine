@@ -37,6 +37,7 @@ class RedacteurNotificationsTest {
           Map.entry("recu", "REC-2026-000001"),
           Map.entry("montant_gnf", 999_999_999_999L),
           Map.entry("reste_gnf", 999_999_999_999L),
+          Map.entry("montant_recu_gnf", 999_999_999_999L),
           Map.entry("echeance", "12/12/2026"),
           Map.entry("moyen", "TRESORPAY"),
           Map.entry("dateLimite", "2026-11-27T10:00:00.000+00:00"),
@@ -367,6 +368,52 @@ class RedacteurNotificationsTest {
         .isEqualTo("http://localhost:3001/organisations/7");
     assertThat(lienOrganisation("//pirate.test")).isNull();
     assertThat(lienOrganisation("https://pirate.test")).isNull();
+  }
+
+  /**
+   * Lot N1 (V66) : le courriel du Responsable fiscal ouvre « À vérifier », où la décision se prend,
+   * même si le paiement est celui d'un dossier ; sans chemin sûr, le dossier.
+   */
+  @Test
+  void unCheminDuContenuPasseAvantLeDossier() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("chemin", "/a-verifier");
+    assertThat(redacteur.rediger(notification("PAIEMENT_A_CONTROLER", "fr", contenu)).lienSuivi())
+        .isEqualTo("http://localhost:3001/a-verifier");
+    contenu.put("chemin", "/\\pirate.test");
+    assertThat(redacteur.rediger(notification("PAIEMENT_A_CONTROLER", "fr", contenu)).lienSuivi())
+        .isEqualTo("http://localhost:3001/demandes/42");
+  }
+
+  /**
+   * Lot N1 (V66) : chaque cas du paiement à vérifier se rédige en FR et EN, avec ses seules
+   * décisions possibles (RegleEcarts) ; sans montant reçu confirmé, le texte n'en cite aucun.
+   */
+  @Test
+  void chaqueCasDuPaiementAVerifierSeRedige() {
+    for (String variante : List.of("", "superieur", "rejet", "rejetComplement")) {
+      Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+      if (!variante.isEmpty()) {
+        contenu.put("variante", variante);
+      }
+      if ("rejet".equals(variante)) {
+        contenu.remove("montant_recu_gnf");
+      }
+      for (String langue : List.of("fr", "en")) {
+        Message m = redigerApplication("PAIEMENT_A_CONTROLER", langue, contenu);
+        assertThat(m.texte()).as(variante + " " + langue).doesNotContain("{");
+        assertThat(redacteur.rediger(notification("PAIEMENT_A_CONTROLER", langue, contenu)).sms())
+            .hasSizeLessThanOrEqualTo(RegleEssais.LONGUEUR_SMS_MAX);
+      }
+    }
+    Map<String, Object> rejet = new HashMap<>(CONTENU_MAX);
+    rejet.remove("montant_recu_gnf");
+    rejet.put("variante", "rejet");
+    assertThat(premierParagraphe(redigerApplication("PAIEMENT_A_CONTROLER", "fr", rejet)))
+        .isEqualTo(
+            "À faire : rejeter le paiement avec un motif. Seul le rejet motivé est possible.");
+    assertThat(premierParagraphe(redigerApplication("PAIEMENT_A_CONTROLER", "fr", CONTENU_MAX)))
+        .startsWith("À faire : demander le complément ou rejeter le paiement");
   }
 
   private String lienOrganisation(String chemin) {
