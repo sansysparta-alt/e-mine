@@ -19,21 +19,21 @@ Le cœur : **demander en ligne l'un des 15 documents du Ministère, payer (Trés
 
 | # | Module | Rôle | Couvert par le schéma SQL ? |
 |---|---|---|---|
-| 01 | TITRA-LINK | Titres, octroi, registre | ✅ `titre`, `titre_substance` |
-| 02 | GEO-DATA | Couches ArcGIS, échantillons, campagnes | ⚠️ partiel (`controle_spatial`, réf. `arcgis_globalid`) |
-| 03 | FISCA-MINE | Redevances, recouvrement, rapprochement | ⚠️ paiements e-Services oui ; déclarations de volumes / redevances non |
-| 04 | LOGI-TRACK | Production, exportations | ❌ |
-| 05 | INSPECT | Inspections, non-conformités, mode hors ligne | ❌ |
-| 06 | ENVIRO-RSE | Plaintes, FODEL, RSE | ❌ |
-| 07 | IMPACT | Contenu local, PME, appels d'offres | ❌ |
-| 08 | GUICHET UNIQUE | Réception, recevabilité | ✅ via `demande`, `piece_jointe` |
-| 09 | TUTELLE | SOGUIPAMI, ANAIM, BNE | ❌ |
-| 10 | BRIGADE | Signalements, saisies, révocation | ⚠️ révocation seulement (`document_delivre.statut`) |
-| 11 | DECISION | Validation, signature | ✅ `avis_decision`, `document_delivre` |
-| 12 | ADMIN & ACADEMY | Utilisateurs, workflows, catalogue, site public | ⚠️ admin oui ; Academy et CMS non |
-| 13 | **E-DEMANDES** | Demande, paiement, renouvellement, délivrance | ✅ **complet** |
+| 01 | TITRA-LINK | Titres, octroi, registre | Oui : `titre`, `titre_substance` |
+| 02 | GEO-DATA | Couches ArcGIS, échantillons, campagnes | Partiel (`controle_spatial`, réf. `arcgis_globalid`) |
+| 03 | FISCA-MINE | Redevances, recouvrement, rapprochement | Partiel : paiements e-Services oui ; déclarations de volumes / redevances non |
+| 04 | LOGI-TRACK | Production, exportations | Non |
+| 05 | INSPECT | Inspections, non-conformités, mode hors ligne | Non |
+| 06 | ENVIRO-RSE | Plaintes, FODEL, RSE | Non |
+| 07 | IMPACT | Contenu local, PME, appels d'offres | Non |
+| 08 | GUICHET UNIQUE | Réception, recevabilité | Oui : via `demande`, `piece_jointe` |
+| 09 | TUTELLE | SOGUIPAMI, ANAIM, BNE | Non |
+| 10 | BRIGADE | Signalements, saisies, révocation | Partiel : révocation seulement (`document_delivre.statut`) |
+| 11 | DECISION | Validation, signature | Oui : `avis_decision`, `document_delivre` |
+| 12 | ADMIN & ACADEMY | Utilisateurs, workflows, catalogue, site public | Partiel : admin oui ; Academy et CMS non |
+| 13 | **E-DEMANDES** | Demande, paiement, renouvellement, délivrance | Oui, **complet** |
 
-Transverse (✅ dans le schéma) : `profil`/`permission`, `notification`, `message`, `annonce`, `journal_audit` (partitionné, non modifiable), compteurs de numérotation, transitions de statut contrôlées par trigger, RLS sur `demande` et `paiement`.
+Transverse (présent dans le schéma) : `profil`/`permission`, `notification`, `message`, `annonce`, `journal_audit` (partitionné, non modifiable), compteurs de numérotation, transitions de statut contrôlées par trigger, RLS sur `demande` et `paiement`.
 
 **Constat : le schéma fourni couvre très bien E-DEMANDES et le socle transverse, mais ~7 modules sur 13 n'ont aucune table.** Ce n'est pas un défaut : c'est le bon point de départ pour un MVP.
 
@@ -77,7 +77,7 @@ Transverse (✅ dans le schéma) : `profil`/`permission`, `notification`, `messa
 
 Classées par impact sur le développement.
 
-### 🔴 Bloquants pour la modélisation
+### Bloquants pour la modélisation
 
 1. **Les profils ne correspondent pas entre le site et l'application.**
    Site (diapo 38) : 15 profils — Ministre, SG, Dir. Cadastre, Dir. Titres, Instructeur, Agent cadastre, **Comptable, Juriste**, Demandeur, Titulaire, Investisseur, Société civile, Webmaster, Administrateur, **Auditeur**.
@@ -97,7 +97,7 @@ Classées par impact sur le développement.
 
 3. **Format du numéro de demande `DEM-AAAA-NNN` (3 chiffres, « extensible à 4 »)** incompatible avec 500 dépôts/jour (~180 000/an). → Proposer `DEM-AAAA-NNNNNN` comme les paiements.
 
-### 🟠 Règles métier contradictoires
+### Règles métier contradictoires
 
 4. **Signataire Ministre** : le catalogue (diapo 14) fait signer PRC, PRE, PEX, CES par le Ministre ; la diapo 33 dit « seuls PEX et cessions remontent au Ministre ». → **Tranché par le Ministère le 27/11/2026** (V1-8).
 5. **Ordre contrôle / paiement** : le site place « Contrôle de recevabilité » *avant* le paiement des frais ; l'application fait des frais payés la *condition* de recevabilité (et le schéma suit l'application).
@@ -108,14 +108,14 @@ Classées par impact sur le développement.
 10. **2FA** : « double authentification SMS » pour tous (site) vs « des agents » (application). → **Tranché le 27/11/2026** (V1-10) : code par e-mail, profils internes.
 11. **Academy** : réservée aux cadres du Ministère (profil Apprenant) ou ouverte aux titulaires et jeunes talents (site) ?
 
-### 🟡 Mineurs
+### Mineurs
 
 12. Domaine : `mines.gov.gn` (site) vs `mines-guinee360.gov.gn` (application).
 13. Numérotations hétérogènes dans les maquettes : `DOS-2026-001`, `DEM-2026-046`, `VAL-2026-012`.
 14. Taille des pièces : 10 Mo (pièces), 5 Mo (justificatifs et CSV de périmètre) — à garder tel quel mais documenter.
 15. Chiffres affichés (1 245 titres, 450 Mds GNF, 38 500 emplois) : données d'exemple à remplacer par des requêtes.
 
-### ⏱️ Délais de traitement et notifications (choix provisoires, paramétrables, à valider)
+### Délais de traitement et notifications (choix provisoires, paramétrables, à valider)
 
 Le cahier des charges ne fixe que des « délais cibles » de 2 à 60 jours par document et renvoie à des « objectifs de service à confirmer avec le Ministère ». Il ne précise rien d'autre. Choix du porteur du projet du 22/11/2026, **paramétrables** (table `parametre_delai`, V17) :
 
@@ -130,7 +130,7 @@ Le cahier des charges ne fixe que des « délais cibles » de 2 à 60 jours par 
 
 24. **Double authentification par SMS à la connexion.** Le cahier des charges l'affiche sur l'écran de connexion (site, diapo 38 : « Code SMS à 6 chiffres », « Double authentification par SMS ») et la demande pour les agents (diapo « Sécurité »). Elle n'est pas encore en place (SPI Keycloak prévu, D8) : la page de connexion ne l'annonce donc pas (« Connexion sécurisée · Journal des connexions »). → **Tranché le 27/11/2026** (V1-10) : code à 8 chiffres par e-mail pour les profils internes, sans opérateur SMS.
 
-### 🔐 Sécurité du schéma fourni (à remonter au Ministère)
+### Sécurité du schéma fourni (à remonter au Ministère)
 
 16. **Les vues du schéma contournent la RLS.** `v_demande_suivi`, `v_paiement_a_verifier`, `v_encaissement_mensuel` et `v_demande_par_statut` appartiennent à `emine_owner` et sont créées sans `security_invoker` : PostgreSQL y applique donc les droits du propriétaire, pas ceux de l'appelant. Conséquence : le rôle applicatif `emine_app` voit par ces vues **les demandes et paiements de tous les demandeurs**, alors que la RLS les masque sur les tables. Constaté sur `v_demande_suivi` par `RlsTest.lesVuesAppliquentLaRlsDeLAppelant` (sprint J1, US-01.5) ; les trois autres vues ont la même définition de droits. → **Corrigé dans notre copie** par la migration `V4__vues_rls_appelant.sql` (`security_invoker = true`, PostgreSQL 15+). **À signaler au Ministère** : toute autre installation du schéma d'origine (`_client/`) porte la même faille ; toute nouvelle vue sur `demande` ou `paiement` doit être créée en `security_invoker`.
 

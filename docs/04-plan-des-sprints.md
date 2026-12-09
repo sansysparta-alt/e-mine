@@ -59,7 +59,7 @@ Pas de code de production. Objectif : tout ce qui est listé dans [05-prerequis-
 | **S2** | 07/12 → 11/12 | « Les deux fronts tournent avec le design system et la CI protège `main` » | US-00.5, 00.6, 00.7, 00.9 | 21 |
 | **S3** | 14/12 → 18/12 | « On se connecte avec 2FA et la RLS filtre les données » | US-01.1, 01.2, 01.3, 01.5 | 21 |
 
-🏁 **Jalon M1 (fin S3)** : socle complet, connexion des 16 profils de test.
+**Jalon M1 (fin S3)** : socle complet, connexion des 16 profils de test.
 
 ### Lot 1 — E-DEMANDES MVP
 
@@ -76,7 +76,7 @@ Pas de code de production. Objectif : tout ce qui est listé dans [05-prerequis-
 | **S12** | 15/02 → 19/02 | « Document délivré, archivé, vérifiable et révocable » | US-06.3, 06.4, 06.5, 06.6, 06.7 | 21 |
 | **S13** | 22/02 → 26/02 | « Le demandeur est notifié et suit son dossier ; parcours E2E vert » | US-07.1, 07.2, 07.3, 07.4 | 20 |
 
-🏁 **Jalon M2 (fin S13) — release `v0.1.0` MVP E-DEMANDES** : démonstration au Ministère du parcours complet dépôt → paiement → instruction → décision → droits → délivrance → vérification QR. C'est le bon moment pour faire valider les points ouverts 5 à 15 de l'analyse.
+**Jalon M2 (fin S13) — release `v0.1.0` MVP E-DEMANDES** : démonstration au Ministère du parcours complet dépôt → paiement → instruction → décision → droits → délivrance → vérification QR. C'est le bon moment pour faire valider les points ouverts 5 à 15 de l'analyse.
 
 ### Lot 2 — Cadastre, et début du lot 3
 
@@ -86,7 +86,7 @@ Pas de code de production. Objectif : tout ce qui est listé dans [05-prerequis-
 | **S15** | 08/03 → 12/03 | « Le public voit la carte et les fiches de titres » | US-08.3, 08.5, 08.6, 08.8 | 21 |
 | **S16** | 15/03 → 19/03 | « Open data et alertes de renouvellement » | US-08.7, 09.1, 09.2, 09.3, 09.4 | 23 |
 
-🏁 **Jalon M3 (fin S16) — `v0.2.0`** : cadastre public et renouvellement.
+**Jalon M3 (fin S16) — `v0.2.0`** : cadastre public et renouvellement.
 
 ### Lot 3 — Site public
 
@@ -96,7 +96,7 @@ Pas de code de production. Objectif : tout ce qui est listé dans [05-prerequis-
 | **S18** | 29/03 → 02/04 | « Transparence, Investir et CMS Webmaster » | US-10.3, 10.4, 10.7a | 21 |
 | **S19** | 05/04 → 09/04 | « Actualités, Contact, publication validée ; sauvegardes » | US-10.5, 10.6, 10.7b, 12.2 | 20 |
 
-🏁 **Jalon M4 (fin S19) — `v0.3.0`** : les 9 menus du site public (Academy en page vitrine).
+**Jalon M4 (fin S19) — `v0.3.0`** : les 9 menus du site public (Academy en page vitrine).
 
 ### Lot 4 — Espaces métier, puis durcissement
 
@@ -107,7 +107,7 @@ Pas de code de production. Objectif : tout ce qui est listé dans [05-prerequis-
 | **S22** | 26/04 → 30/04 | « Rapports hiérarchiques ; configuration recette » | US-11.3, 11.6, 12.5, 12.6 | 22 |
 | **S23** | 03/05 → 07/05 | « Prêt pour la recette du Ministère » | US-12.3, 12.4 + corrections | 10 + marge |
 
-🏁 **Jalon M5 (fin S23) — `v1.0.0-rc`** : livraison en recette (code, scripts de déploiement, OpenAPI, guide d'exploitation).
+**Jalon M5 (fin S23) — `v1.0.0-rc`** : livraison en recette (code, scripts de déploiement, OpenAPI, guide d'exploitation).
 
 ### Lot 5 — à planifier après M5
 
