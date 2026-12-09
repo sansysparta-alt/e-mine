@@ -62,17 +62,19 @@ public class RedacteurNotifications {
   }
 
   /**
-   * Lien du courriel : le dossier du demandeur ; pour une organisation (US-01.10), l'écran que le
-   * contenu désigne ({@code chemin}), toujours un chemin de l'application.
+   * Lien du courriel : l'écran que le contenu désigne ({@code chemin}, toujours un chemin de
+   * l'application : organisation US-01.10, « À vérifier » du Responsable fiscal V66), sinon le
+   * dossier.
    */
   private String lien(NotificationAEnvoyer n) {
-    if (n.demandeId() != null) {
-      return urlApplication + "/demandes/" + n.demandeId();
-    }
     if (n.contenu().get("chemin") instanceof String chemin
         && chemin.startsWith("/")
-        && !chemin.startsWith("//")) {
+        && !chemin.startsWith("//")
+        && !chemin.contains("\\")) {
       return urlApplication + chemin;
+    }
+    if (n.demandeId() != null) {
+      return urlApplication + "/demandes/" + n.demandeId();
     }
     return null;
   }

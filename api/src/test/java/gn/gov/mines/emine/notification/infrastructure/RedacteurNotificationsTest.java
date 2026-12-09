@@ -369,6 +369,21 @@ class RedacteurNotificationsTest {
     assertThat(lienOrganisation("https://pirate.test")).isNull();
   }
 
+  /**
+   * Lot N1 (V66) : le courriel du Responsable fiscal ouvre « À vérifier », où la décision se prend,
+   * même si le paiement est celui d'un dossier ; sans chemin sûr, le dossier.
+   */
+  @Test
+  void unCheminDuContenuPasseAvantLeDossier() {
+    Map<String, Object> contenu = new HashMap<>(CONTENU_MAX);
+    contenu.put("chemin", "/a-verifier");
+    assertThat(redacteur.rediger(notification("PAIEMENT_A_CONTROLER", "fr", contenu)).lienSuivi())
+        .isEqualTo("http://localhost:3001/a-verifier");
+    contenu.put("chemin", "/\\pirate.test");
+    assertThat(redacteur.rediger(notification("PAIEMENT_A_CONTROLER", "fr", contenu)).lienSuivi())
+        .isEqualTo("http://localhost:3001/demandes/42");
+  }
+
   private String lienOrganisation(String chemin) {
     Map<String, Object> contenu = new HashMap<>();
     contenu.put("raison_sociale", "Horizon Invest SARL");

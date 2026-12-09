@@ -2406,7 +2406,7 @@
         },
         "agent": {
           "titre": "Agents",
-          "description": "Un dossier qui entre dans leur file « À traiter », ou une décision qui les concerne.",
+          "description": "Un dossier qui entre dans leur file « À traiter », un paiement à vérifier, une décision qui les concerne ou, pour information, une nouvelle demande.",
           "legende": "Canaux de chaque notification aux agents du Ministère"
         }
       }

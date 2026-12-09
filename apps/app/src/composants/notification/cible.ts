@@ -3,7 +3,8 @@ import type { NotificationDto } from "@emine/api-client";
 /**
  * Écran qu'ouvre une notification (lot 6-bis, P1.2), selon l'événement : chaque destinataire
  * arrive là où il a quelque chose à voir ou à faire. Le Responsable fiscal ouvre les remboursements
- * du statut annoncé (ordre du Trésor à enregistrer, ou refus) ; un événement de l'organisation
+ * du statut annoncé (ordre du Trésor à enregistrer, ou refus) et « À vérifier » pour un paiement
+ * qui attend sa décision (lot N1, V66) ; un événement de l'organisation
  * ouvre « Mon organisation » (investisseur) ou la fiche à vérifier (CPDM, US-01.10) ; un événement
  * d'un dossier ouvre la demande ; sinon, le centre de notifications. L'accès à l'écran reste contrôlé à l'ouverture.
  */
@@ -21,6 +22,8 @@ export function cibleNotification(
       return "/remboursements?statut=valide";
     case "REMBOURSEMENT_REFUSE":
       return "/remboursements?statut=refuse";
+    case "PAIEMENT_A_CONTROLER":
+      return "/a-verifier";
     default:
       return n.demandeId == null ? "/notifications" : `/demandes/${n.demandeId}`;
   }

@@ -12,6 +12,15 @@ describe("écran ouvert par une notification (lot 6-bis, P1.2)", () => {
       "/remboursements?statut=refuse",
     );
     expect(cheminAutorise("/remboursements", fiscal, ECRANS)).toBe(true);
+    // Lot N1 (V66) : un paiement passé « à vérifier » ouvre l'écran où se prend la décision.
+    expect(cibleNotification({ modele: "PAIEMENT_A_CONTROLER", demandeId: 19 })).toBe(
+      "/a-verifier",
+    );
+    expect(cheminAutorise("/a-verifier", fiscal, ECRANS)).toBe(true);
+    // Le Ministre, informé d'un dépôt, ouvre le dossier.
+    expect(cibleNotification({ modele: "NOUVELLE_DEMANDE", demandeId: 9 })).toBe("/demandes/9");
+    const ministre = { interne: true, permissions: ["SIGNER", "VALIDER_CATALOGUE"] };
+    expect(cheminAutorise("/demandes/9", ministre, ECRANS)).toBe(true);
     // Le centre de notifications et l'ouverture sont ouverts aux agents (cause de la recette).
     expect(cheminAutorise("/notifications/104/ouvrir", fiscal, ECRANS)).toBe(true);
   });

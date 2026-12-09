@@ -63,5 +63,6 @@
   "V62__notifications_organisation.sql": 640255030,
   "V63__actes_publies.sql": -220113815,
   "V64__date_effet_fiches.sql": -1759149206,
-  "V65__delais_cibles_pieces.sql": 1023650430
+  "V65__delais_cibles_pieces.sql": 1023650430,
+  "V66__notifications_manquantes.sql": -68336569
 }
