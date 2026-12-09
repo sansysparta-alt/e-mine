@@ -109,6 +109,20 @@ public class ServiceDemandes {
         .orElseThrow(() -> new ErreurMetier(CodeErreur.DEM_002, Map.of("id", id)));
   }
 
+  /**
+   * La fiche qui s'applique à une demande visible (US-02.2) : celle de son dépôt (pièces, délai,
+   * signataire, avis), même si le catalogue a changé depuis ; la fiche en vigueur pour un
+   * brouillon.
+   */
+  @Transactional(readOnly = true)
+  public TypeDocument fiche(long id) {
+    DemandeDetail d = lire(id);
+    return catalogue
+        .pourDemande(d.typeDocumentCode(), demandes.versionDocument(id).orElse(null))
+        .orElseThrow(
+            () -> new ErreurMetier(CodeErreur.DEM_005, Map.of("code", d.typeDocumentCode())));
+  }
+
   @Transactional(readOnly = true)
   public DemandeDetail lire(long id) {
     DemandeDetail d = avecAvancement(lireVisible(id), new java.util.HashMap<>());

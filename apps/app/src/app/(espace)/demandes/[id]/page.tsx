@@ -3,6 +3,7 @@ import {
   examinerRecevabilite,
   lireDecision,
   lireDemande,
+  lireFicheDemande,
   lireDocumentDelivre,
   lireSignalementsDocument,
   lireAvis,
@@ -108,7 +109,7 @@ import {
   paiementRejeteAExpliquer,
 } from "@/composants/paiement/paiement-rejete";
 import { complementAPayer, ExplicationComplement } from "@/composants/paiement/complement";
-import { appelPage, chargerMoi, chargerReferentiels, optionsApi } from "@/serveur/donnees";
+import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
 
 /** Statuts d'une demande en cours : le temps d'attente à l'étape s'affiche. */
 const STATUTS_EN_COURS = new Set([
@@ -189,9 +190,10 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   const t = await getTranslations("detail");
   const langue = await getLocale();
   const tReferentiels = await getTranslations("referentiels");
-  const [moi, { documents }, pieces, paiements, suivi] = await Promise.all([
+  const [moi, { data: document }, pieces, paiements, suivi] = await Promise.all([
     chargerMoi(),
-    chargerReferentiels(),
+    // La fiche du dépôt (pièces, délai, signataire, avis), jamais celle du catalogue du jour.
+    appelPage(chemin, async () => lireFicheDemande(Number(id), await optionsApi())),
     appelPage(chemin, async () => listerPieces(Number(id), await optionsApi())),
     appelPage(chemin, async () => listerPaiementsDemande(Number(id), await optionsApi())),
     // US-07.3 : frise de suivi calculée par l'API (une seule définition des étapes).
@@ -201,12 +203,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   const passages = moi.interne
     ? (await appelPage(chemin, async () => listerPassages(Number(id), await optionsApi()))).data
     : null;
-  const document = documents.find((d) => d.code === demande.typeDocumentCode);
-  // Fiche retirée du catalogue : le libellé gardé par la demande, jamais le seul sigle.
-  const libelleDuDocument = libelleDocument(
-    document ?? { libelleFr: demande.libelleDocument, libelleEn: demande.libelleDocumentEn },
-    langue,
-  );
+  const libelleDuDocument = libelleDocument(document, langue);
   // US-05.2 : compléments demandés (en cours et traités), lus par qui voit la demande.
   const etatComplements = (
     await appelPage(chemin, async () => lireComplements(Number(id), await optionsApi()))
@@ -223,9 +220,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     (demande.statut === "complement_requis" &&
       complementOuvert?.statutOrigine === "en_instruction");
   const etatAvis =
-    moi.interne &&
-    (document?.avisRequis.length ?? 0) > 0 &&
-    !STATUTS_AVANT_INSTRUCTION.has(demande.statut)
+    moi.interne && document.avisRequis.length > 0 && !STATUTS_AVANT_INSTRUCTION.has(demande.statut)
       ? (await appelPage(chemin, async () => lireAvis(Number(id), await optionsApi()))).data
       : null;
   const avisAffiches =
@@ -290,7 +285,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           )
         ).data
       : null;
-  const aPayer = document?.tarifs.aPayerAuDepotGnf;
+  const aPayer = document.tarifs.aPayerAuDepotGnf;
   const etapeCalculee = prochaineEtape(
     demande.statut,
     { interne: moi.interne, permissions: moi.permissions },
@@ -476,7 +471,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             </dd>
           </>
         ) : null}
-        {document && moi.interne && STATUTS_EN_COURS.has(demande.statut) ? (
+        {moi.interne && STATUTS_EN_COURS.has(demande.statut) ? (
           <>
             <dt className="font-semibold">{t("delai")}</dt>
             <dd>
@@ -589,8 +584,8 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
   const tTitre = await getTranslations("instruction.titre");
   // Titre attribué par décret : le dossier va au Président de la République par le Conseil des
   // ministres (le Secrétaire général le transmet au guichet unique qui en enregistre les actes).
-  // Signataire du catalogue (D4) ; repli pour un titre par décret si la fiche n'est pas lue.
-  const signataireCatalogue = etatDecision?.signataire ?? (parDecret ? null : document?.signataire);
+  // Signataire de la fiche du dépôt (D4) ; sans décision lue, un titre par décret prend le repli.
+  const signataireCatalogue = etatDecision?.signataire ?? (parDecret ? null : document.signataire);
   const signataire = signataireCatalogue
     ? libelleSignataire(signataireCatalogue, tReferentiels)
     : parDecret
@@ -610,7 +605,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
     // Nombre seulement : la liste des instances est dans le bloc des avis (frise lisible).
     const attendues = circuit
       ? circuit.instances.filter((l) => !l.enregistre).length
-      : (document?.avisInstances.length ?? 0);
+      : document.avisInstances.length;
     precisions["avis-instances"] = tSuivi("precisions.avisInstances", { nombre: attendues });
   } else if (demande.etapeCircuit === "visa") {
     precisions.visa = parDecret
@@ -632,7 +627,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         interne={moi.interne}
         precisions={precisions}
         paiementUnique={
-          document?.tarifs.fraisDossierGnf == null && document?.tarifs.attestationGnf != null
+          document.tarifs.fraisDossierGnf == null && document.tarifs.attestationGnf != null
         }
       />
     </Carte>
@@ -790,10 +785,10 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         />
       </Carte>
     ) : null;
-  // Délai prévu, dit à l'usager dans « Prochaine étape » (retours ergonomie) : durée du catalogue
+  // Délai prévu, dit à l'usager dans « Prochaine étape » (retours ergonomie) : durée de la fiche du dépôt
   // et date de réponse attendue, ou pourquoi elle n'est pas encore connue (frais, pause).
   const delaiPrevu =
-    etape?.pour === "demandeur" && document && STATUTS_EN_COURS.has(demande.statut)
+    etape?.pour === "demandeur" && STATUTS_EN_COURS.has(demande.statut)
       ? demande.enRetard && demande.joursRestants !== null
         ? t("etape.delai.depasse", {
             delai: document.delaiJours,
@@ -827,7 +822,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
         {t(`etape.${etape.cle}`, {
           montant: aPayer != null ? formaterGnf(aPayer, langue) : "—",
           droits:
-            document?.tarifs.droitsGnf != null
+            document.tarifs.droitsGnf != null
               ? formaterGnf(document.tarifs.droitsGnf, langue)
               : "—",
           signataire: signataire || "—",
@@ -854,7 +849,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
           <DemandeComplement
             demandeId={demande.id}
             numero={numero}
-            piecesProposees={document?.piecesRequises ?? []}
+            piecesProposees={document.piecesRequises}
             demander={demanderUnComplement}
             groupe="avis-a-rendre"
             serie={serie}
@@ -949,7 +944,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
             demandeId={demande.id}
             numero={numero}
             examen={examen}
-            piecesRequises={document?.piecesRequises ?? []}
+            piecesRequises={document.piecesRequises}
             declarer={declarer}
             demanderComplement={demanderUnComplement}
             serie={serie}
@@ -1021,9 +1016,7 @@ async function ContenuDetailDemande({ params, searchParams }: Props) {
       ) : null}
       <EnTetePage
         titre={t("titre", { numero })}
-        description={
-          document ? `${libelleDocument(document, langue)} (${demande.sigle})` : undefined
-        }
+        description={`${libelleDuDocument} (${demande.sigle})`}
         retour={<FilArianeApp rubrique={rubrique} courante={numero} />}
       />
       <MemoriserDossier
