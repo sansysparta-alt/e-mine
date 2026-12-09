@@ -60,6 +60,7 @@ public class EcartRepository {
       boolean complement,
       Long resteAttenduGnf,
       String complementOuvert,
+      Instant complementOuvertDeclareLe,
       boolean paiementDuResteBloquant) {
 
     public boolean paiementAVerifier() {
@@ -149,7 +150,9 @@ public class EcartRepository {
 
   /**
    * Paiement « à vérifier » qu'aucune ligne non traitée ne porte (paiement en ligne), ou complément
-   * attendu dont l'échéance est dépassée.
+   * attendu dont l'échéance est dépassée sans ligne de relevé non décidée sur lui ou sur l'un de
+   * ses paiements du reste (V68 : cette ligne, peut-être le reste versé, se décide d'abord ; le
+   * rejet seul n'est pas proposé avant).
    */
   static final Condition PAIEMENT_SEUL_A_VERIFIER =
       PAIEMENT
@@ -160,7 +163,21 @@ public class EcartRepository {
                   .from(LIGNE_RELEVE)
                   .where(LIGNE_RELEVE.PAIEMENT_ID.eq(PAIEMENT.ID))
                   .and(LIGNE_A_VERIFIER))
-          .or(COMPLEMENT_ECHU);
+          .or(
+              COMPLEMENT_ECHU.andNotExists(
+                  DSL.selectOne()
+                      .from(LIGNE_RELEVE)
+                      .where(LIGNE_A_VERIFIER)
+                      .and(LIGNE_RELEVE.SENS.eq("C"))
+                      .and(
+                          LIGNE_RELEVE
+                              .PAIEMENT_ID
+                              .eq(PAIEMENT.ID)
+                              .or(
+                                  LIGNE_RELEVE.PAIEMENT_ID.in(
+                                      DSL.select(CPL.ID)
+                                          .from(CPL)
+                                          .where(CPL.COMPLEMENT_DE.eq(PAIEMENT.ID)))))));
 
   /**
    * Le paiement se décide seul : en ligne « à vérifier » sans ligne de relevé, ou complément
@@ -233,6 +250,14 @@ public class EcartRepository {
                             .limit(1))
                     .as("complement_ouvert"),
                 DSL.field(
+                        DSL.select(CPL.VIREMENT_DECLARE_LE)
+                            .from(CPL)
+                            .where(CPL.COMPLEMENT_DE.eq(PAIEMENT.ID))
+                            .and(CPL.STATUT.in(StatutPaiement.initie, StatutPaiement.en_attente))
+                            .orderBy(CPL.CREATED_AT.desc())
+                            .limit(1))
+                    .as("complement_ouvert_declare_le"),
+                DSL.field(
                         DSL.exists(
                             DSL.selectOne()
                                 .from(CPL)
@@ -274,6 +299,8 @@ public class EcartRepository {
                 DSL.field(PAIEMENT.COMPLEMENT_DE.isNotNull()).as("complement"),
                 DSL.castNull(SQLDataType.BIGINT).as("reste_attendu"),
                 DSL.castNull(SQLDataType.VARCHAR).as("complement_ouvert"),
+                DSL.castNull(PAIEMENT.VIREMENT_DECLARE_LE.getDataType())
+                    .as("complement_ouvert_declare_le"),
                 DSL.inline(false).as("reste_bloquant"))
             .from(PAIEMENT)
             .join(DEMANDE)
@@ -304,6 +331,7 @@ public class EcartRepository {
         Boolean.TRUE.equals(r.get("complement", Boolean.class)),
         r.get("reste_attendu", Long.class),
         r.get("complement_ouvert", String.class),
+        r.get("complement_ouvert_declare_le", Instant.class),
         Boolean.TRUE.equals(r.get("reste_bloquant", Boolean.class)));
   }
 

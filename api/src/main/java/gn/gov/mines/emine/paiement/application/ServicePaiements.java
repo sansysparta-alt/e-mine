@@ -31,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ServicePaiements {
 
+  private static final org.slf4j.Logger LOG =
+      org.slf4j.LoggerFactory.getLogger(ServicePaiements.class);
+
   private final PaiementRepository paiements;
   private final Demandes demandes;
   private final Catalogue catalogue;
@@ -157,6 +160,9 @@ public class ServicePaiements {
     }
     DemandeResume demande = demande(demandeId);
     ObjetAPayer objet = objetAttendu(demande);
+    // V68 : un rattachement ou un rejet en cours sur un paiement de cet objet est attendu, puis
+    // l'état validé est relu (jamais un paiement du montant total ou du reste créé à côté).
+    paiements.verrouillerObjet(demandeId, objet.objet());
     if (paiements.estPaye(demandeId, objet.objet())) {
       throw new ErreurMetier(CodeErreur.PAY_001, Map.of("objet", objet.objet().getLiteral()));
     }
@@ -172,6 +178,8 @@ public class ServicePaiements {
       throw new ErreurMetier(CodeErreur.PAY_010, Map.of("objet", objet.objet().getLiteral()));
     }
     paiements.annulerOuverts(demandeId, objet.objet());
+    // V68 : le paiement initial est relu sous verrou (verrouillerObjet ci-dessus) ; le trigger
+    // fn_paiement_complement le revérifie FOR UPDATE.
     // US-04.12 : un complément attendu se règle par un paiement lié, au montant du reste.
     Optional<Paiement> complement = paiements.complementAttendu(demandeId, objet.objet());
     if (complement.isPresent()) {
@@ -184,12 +192,21 @@ public class ServicePaiements {
 
   /**
    * Session ouverte chez la passerelle (US-04.3) : le paiement passe à {@code en_attente} jusqu'à
-   * la notification signée, seule preuve du paiement.
+   * la notification signée, seule preuve du paiement. Vide si le paiement a été annulé pendant
+   * l'ouverture de la session (changement de moyen, reste rattaché par le Responsable fiscal, V68)
+   * : la session orpheline est journalisée (événement non traité) et signalée, jamais suivie.
    */
   @Transactional
-  public Paiement enregistrerSession(Paiement paiement, String payloadJson, Instant expireLe) {
-    paiements.passerEnAttente(paiement.id(), paiement.reference(), payloadJson, expireLe);
-    return paiements.lire(paiement.id()).orElseThrow();
+  public Optional<Paiement> enregistrerSession(
+      Paiement paiement, String payloadJson, Instant expireLe) {
+    if (!paiements.passerEnAttente(paiement.id(), paiement.reference(), payloadJson, expireLe)) {
+      LOG.warn(
+          "Paiement {} annulé pendant l'ouverture de la session TrésorPay : session orpheline,"
+              + " usager non redirigé",
+          paiement.reference());
+      return Optional.empty();
+    }
+    return paiements.lire(paiement.id());
   }
 
   /** Annule un paiement dont la session n'a pas pu être ouverte (passerelle indisponible). */

@@ -46,6 +46,45 @@ class PaiementEnLigneTest extends TestIntegration {
   @AfterEach
   void retablir() {
     passerelle.definirIndisponible(false);
+    passerelle.pendantOuverture(null);
+  }
+
+  /**
+   * V68 : un paiement annulé pendant l'ouverture de sa session (reste rattaché par le Responsable
+   * fiscal, changement de moyen) ne repasse jamais « en attente » : l'usager n'est pas redirigé
+   * (PAY-006) et la session orpheline reste visible au journal (événement non traité).
+   */
+  @Test
+  void unPaiementAnnulePendantLOuvertureDeSaSessionNeRepassePasEnAttente() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    passerelle.pendantOuverture(
+        d -> {
+          try {
+            DemandesDeTest.changerStatutPaiement(d.reference(), "annule");
+          } catch (Exception e) {
+            throw new IllegalStateException(e);
+          }
+        });
+    String reponse =
+        payer(id)
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("PAY-006"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    assertThat(reponse).doesNotContain("tresorpay.test");
+    String reference = passerelle.recues().get(passerelle.recues().size() - 1).reference();
+    assertThat(DemandesDeTest.statutPaiement(reference)).isEqualTo("annule");
+    try (var c = gn.gov.mines.emine.support.BaseDeDonneesDeTest.connexionOwner();
+        var ps =
+            c.prepareStatement(
+                "SELECT e.traite FROM paiement_evenement e JOIN paiement p ON p.id = e.paiement_id"
+                    + " WHERE p.reference = ? AND e.type_evenement = 'INITIATION'")) {
+      ps.setString(1, reference);
+      var rs = ps.executeQuery();
+      assertThat(rs.next()).isTrue();
+      assertThat(rs.getBoolean(1)).isFalse();
+    }
   }
 
   @Test

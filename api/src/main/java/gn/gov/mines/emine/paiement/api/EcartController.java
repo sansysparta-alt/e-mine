@@ -155,6 +155,8 @@ class EcartController {
    * @param resteAttenduGnf reste attendu du paiement en attente de complément, sinon {@code null}
    * @param complementOuvert référence du paiement du reste encore ouvert, annulée si la ligne est
    *     rattachée au paiement initial, sinon {@code null}
+   * @param complementOuvertDeclareLe date à laquelle le demandeur a déclaré avoir effectué le
+   *     virement du reste ({@code complementOuvert}), {@code null} s'il ne l'a pas déclaré
    * @param decisions décisions possibles, dans l'ordre d'affichage
    */
   record ElementAVerifierDto(
@@ -175,6 +177,7 @@ class EcartController {
       Instant signaleLe,
       @Schema(nullable = true) Long resteAttenduGnf,
       @Schema(nullable = true) String complementOuvert,
+      @Schema(nullable = true) Instant complementOuvertDeclareLe,
       List<String> decisions) {
 
     static ElementAVerifierDto depuis(ServiceEcarts.ElementAVerifier a) {
@@ -197,6 +200,7 @@ class EcartController {
           e.signaleLe(),
           e.resteAttenduGnf(),
           e.complementOuvert(),
+          e.complementOuvertDeclareLe(),
           a.decisions().stream().map(Decision::name).toList());
     }
   }

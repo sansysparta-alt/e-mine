@@ -73,6 +73,26 @@ public class PaiementRepository {
   }
 
   /** Paiement de cet objet en attente de complément (US-04.12), s'il y en a un. */
+  /**
+   * Verrouille les paiements de cet objet qui peuvent encore changer sous la main d'un agent
+   * (complément attendu, à vérifier, payé) : un choix de moyen attend la fin d'un rattachement ou
+   * d'un rejet en cours (V68), puis relit l'état validé. Renvoie le nombre de paiements
+   * verrouillés.
+   */
+  public int verrouillerObjet(long demandeId, ObjetPaiement objet) {
+    return dsl.select(PAIEMENT.ID)
+        .from(PAIEMENT)
+        .where(PAIEMENT.DEMANDE_ID.eq(demandeId))
+        .and(PAIEMENT.OBJET.eq(objet))
+        .and(PAIEMENT.COMPLEMENT_DE.isNull())
+        .and(
+            PAIEMENT.STATUT.in(
+                StatutPaiement.complement_attendu, StatutPaiement.a_verifier, StatutPaiement.paye))
+        .forUpdate()
+        .fetch()
+        .size();
+  }
+
   public Optional<Paiement> complementAttendu(long demandeId, ObjetPaiement objet) {
     return dsl.selectFrom(PAIEMENT)
         .where(PAIEMENT.DEMANDE_ID.eq(demandeId))
@@ -250,21 +270,30 @@ public class PaiementRepository {
             .and(PAIEMENT.CREATED_AT.ge(depuis)));
   }
 
-  /** Session ouverte chez la passerelle : {@code initie → en_attente} et événement INITIATION. */
-  public void passerEnAttente(UUID id, String reference, String payloadJson, Instant expireLe) {
-    dsl.update(PAIEMENT)
-        .set(PAIEMENT.STATUT, StatutPaiement.en_attente)
-        .set(PAIEMENT.DATE_EXPIRATION, expireLe)
-        .where(PAIEMENT.ID.eq(id))
-        .execute();
+  /**
+   * Session ouverte chez la passerelle : {@code initie → en_attente} et événement INITIATION.
+   * Renvoie {@code false} si le paiement n'était plus « initié » (annulé entre-temps) : l'événement
+   * est alors journalisé non traité, pour qu'une session orpheline reste visible.
+   */
+  public boolean passerEnAttente(UUID id, String reference, String payloadJson, Instant expireLe) {
+    // Seul un paiement encore « initié » passe en attente : annulé entre-temps (changement de
+    // moyen, rattachement du reste, V68), il le reste et l'appelant le signale.
+    int n =
+        dsl.update(PAIEMENT)
+            .set(PAIEMENT.STATUT, StatutPaiement.en_attente)
+            .set(PAIEMENT.DATE_EXPIRATION, expireLe)
+            .where(PAIEMENT.ID.eq(id))
+            .and(PAIEMENT.STATUT.eq(StatutPaiement.initie))
+            .execute();
     dsl.insertInto(PAIEMENT_EVENEMENT)
         .set(PAIEMENT_EVENEMENT.PAIEMENT_ID, id)
         .set(PAIEMENT_EVENEMENT.REFERENCE_RECUE, reference)
         .set(PAIEMENT_EVENEMENT.TYPE_EVENEMENT, "INITIATION")
         .set(PAIEMENT_EVENEMENT.PAYLOAD, JSONB.valueOf(payloadJson))
         .set(PAIEMENT_EVENEMENT.SIGNATURE_VALIDE, true)
-        .set(PAIEMENT_EVENEMENT.TRAITE, true)
+        .set(PAIEMENT_EVENEMENT.TRAITE, n > 0)
         .execute();
+    return n > 0;
   }
 
   /**

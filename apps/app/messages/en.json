@@ -3196,6 +3196,9 @@
         "effet": "The credit of {montant} is attached to payment {reference}, which was still awaiting {reste}: the payment is settled as for a top-up received, the receipt is issued and the applicant is notified.",
         "excedent": "The excess of {excedent} is proposed for refund, as for a payment approved with a higher amount.",
         "annulation": "The reference {reference}, opened for the remaining amount, is cancelled: a transfer still quoting it would appear here, to be refunded or closed.",
+        "annulationDeclareeTitre": "Transfer of the remaining amount already declared by the applicant",
+        "annulationDeclaree": "The applicant declared on {date} that this transfer {reference} was made. If it arrives, it will appear here as a late credit, to be refunded.",
+        "sansAvis": "The applicant is not notified that this reference is cancelled: they only receive confirmation that their payment is settled.",
         "confirmer": "Attach and settle the payment"
       },
       "chargement": "Looking for pending transfers…",

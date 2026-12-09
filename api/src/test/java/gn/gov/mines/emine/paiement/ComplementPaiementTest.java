@@ -309,7 +309,193 @@ class ComplementPaiementTest extends TestIntegration {
     assertThat(decisions(surInitial)).containsExactly("REMBOURSER", "CLASSER");
   }
 
+  /**
+   * Concurrence (V68) : un paiement du reste inséré pendant qu'une autre transaction solde (ou
+   * rejette) le paiement initial attend la fin de celle-ci, puis est refusé (PAY-019) : la base
+   * relit le paiement initial sous verrou. Deux vraies transactions.
+   */
+  @Test
+  void unPaiementDuResteNePeutPasNaitrePendantUnRattachement() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = complementDemande(demande, 1_000_000);
+    try (Connection rattachement = BaseDeDonneesDeTest.connexionOwner()) {
+      rattachement.setAutoCommit(false);
+      solderSansValider(rattachement, initial);
+      var insertion =
+          java.util.concurrent.CompletableFuture.supplyAsync(
+              () -> {
+                try {
+                  complementDirect(initial, demande, 1_000_000);
+                  return "insere";
+                } catch (SQLException e) {
+                  return e.getMessage();
+                }
+              });
+      attendreUnVerrou();
+      assertThat(insertion).isNotDone();
+      rattachement.commit();
+      assertThat(insertion.get(30, java.util.concurrent.TimeUnit.SECONDS))
+          .contains("Aucun complément");
+    }
+    assertThat(paiementsDuReste(initial)).isZero();
+  }
+
+  /**
+   * Concurrence (V68) : le demandeur qui choisit son moyen pendant que le Responsable fiscal solde
+   * le paiement initial attend la fin de la décision, puis lit l'état validé : « déjà payé »
+   * (PAY-001), jamais un paiement du reste ou du montant total créé à côté.
+   */
+  @Test
+  void leChoixDuMoyenAttendLaDecisionEnCoursPuisLitLEtatValide() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = complementDemande(demande, 1_000_000);
+    try (Connection rattachement = BaseDeDonneesDeTest.connexionOwner()) {
+      rattachement.setAutoCommit(false);
+      solderSansValider(rattachement, initial);
+      var choix =
+          java.util.concurrent.CompletableFuture.supplyAsync(
+              () -> {
+                try {
+                  return mvc.perform(
+                          post("/api/v1/demandes/" + demande + "/paiements")
+                              .with(investisseur())
+                              .contentType(MediaType.APPLICATION_JSON)
+                              .content("{\"moyen\":\"VIREMENT\"}"))
+                      .andReturn()
+                      .getResponse()
+                      .getContentAsString();
+                } catch (Exception e) {
+                  return e.toString();
+                }
+              });
+      attendreUnVerrou();
+      assertThat(choix).isNotDone();
+      rattachement.commit();
+      assertThat(choix.get(30, java.util.concurrent.TimeUnit.SECONDS)).contains("PAY-001");
+    }
+    assertThat(paiementsDuReste(initial)).isZero();
+    assertThat(
+            valeur(
+                "SELECT count(*)::text FROM paiement WHERE demande_id = ? AND statut = 'initie'",
+                demande))
+        .isEqualTo("0");
+  }
+
+  /**
+   * Un complément échu avec une ligne « complément probable » non décidée ne propose pas le rejet
+   * seul : la ligne se décide d'abord (l'API refuse aussi la décision directe).
+   */
+  @Test
+  void unComplementEchuNeSeRejetteQuApresLaDecisionSurSaLigne() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = complementDemande(demande, 1_000_000);
+    long ligne = ligneImportee("21/11/2026;VIR " + initial + ";400000;C");
+    echeancePassee(initial);
+    assertThat(elementPaiement(initial)).isNull();
+    mvc.perform(
+            post("/api/v1/encaissements/paiements/" + initial + "/decision")
+                .with(fiscal())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"decision\":\"REJETER\",\"motif\":\"Complément non versé dans le délai.\"}"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("PAY-013"));
+    assertThat(DemandesDeTest.statutPaiement(initial)).isEqualTo("complement_attendu");
+
+    decider(ligne, "{\"decision\":\"CLASSER\",\"motif\":\"Versement sans rapport avec le reste.\"}")
+        .andExpect(status().isNoContent());
+    assertThat(elementPaiement(initial).path("decisions").get(0).asString()).isEqualTo("REJETER");
+  }
+
+  /**
+   * Demande rejetée avec remboursement des frais prévu : l'excédent déjà proposé au rattachement
+   * est déduit, jamais proposé deux fois (comme une proposition faite à la main, R7).
+   */
+  @Test
+  void auRejetDeLaDemandeLExcedentDejaProposeEstDeduit() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = complementDemande(demande, 1_000_000);
+    long montantDu = montantDu(initial);
+    long ligne = ligneImportee("21/11/2026;VIR " + initial + ";1500000;C");
+    decider(ligne, "{\"decision\":\"RATTACHER\"}").andExpect(status().isNoContent());
+    executer(
+        "INSERT INTO version_regle_remboursement (version, statut, rembourser_si_rejet,"
+            + " date_effet, motif, decidee_le) VALUES ("
+            + (900_000 + UNIQUE.incrementAndGet())
+            + ", 'retiree', true, DATE '2026-01-01', 'Règle de test : frais remboursés sur rejet',"
+            + " now())",
+        // Règle du dépôt figée par trigger : reprise ponctuelle, dans une seule transaction.
+        "BEGIN",
+        "ALTER TABLE demande DISABLE TRIGGER trg_demande_regle_remboursement",
+        "UPDATE demande SET regle_remboursement_version = (SELECT max(version) FROM"
+            + " version_regle_remboursement WHERE statut = 'retiree' AND version >= 900000)"
+            + " WHERE id = "
+            + demande,
+        "ALTER TABLE demande ENABLE TRIGGER trg_demande_regle_remboursement",
+        "COMMIT",
+        "UPDATE demande SET statut = 'rejetee', motif_rejet = 'Dossier non conforme au cahier des"
+            + " charges' WHERE id = "
+            + demande);
+    assertThat(
+            valeur(
+                "SELECT string_agg(r.motif || '=' || r.montant_gnf, ',' ORDER BY r.id)"
+                    + " FROM remboursement r JOIN paiement p ON p.id = r.paiement_id"
+                    + " WHERE p.demande_id = ?",
+                demande))
+        .isEqualTo("excedent=500000,rejet_demande=" + montantDu);
+  }
+
   // --- Outils -----------------------------------------------------------------------------
+
+  /** Solde le paiement initial dans une transaction laissée ouverte (verrou tenu). */
+  private static void solderSansValider(Connection c, String initial) throws SQLException {
+    try (PreparedStatement ps =
+        c.prepareStatement(
+            "UPDATE paiement SET statut = 'paye', montant_recu_gnf = montant_gnf,"
+                + " date_paiement = now() WHERE reference = ?")) {
+      ps.setString(1, initial);
+      assertThat(ps.executeUpdate()).isEqualTo(1);
+    }
+  }
+
+  /** Attend qu'une autre transaction soit bloquée sur un verrou (10 s au plus). */
+  private static void attendreUnVerrou() throws Exception {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner()) {
+      for (int i = 0; i < 200; i++) {
+        try (var st = c.createStatement();
+            ResultSet rs = st.executeQuery("SELECT count(*) FROM pg_locks WHERE NOT granted")) {
+          rs.next();
+          if (rs.getInt(1) > 0) {
+            return;
+          }
+        }
+        Thread.sleep(50);
+      }
+    }
+    throw new AssertionError("Aucune transaction n'attend de verrou");
+  }
+
+  private static long paiementsDuReste(String initial) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT count(*) FROM paiement c JOIN paiement i ON i.id = c.complement_de"
+                    + " WHERE i.reference = ?")) {
+      ps.setString(1, initial);
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getLong(1);
+    }
+  }
+
+  private static void executer(String... instructions) throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        var st = c.createStatement()) {
+      for (String sql : instructions) {
+        st.execute(sql);
+      }
+    }
+  }
 
   /** Virement déclaré reçu avec {@code manque} GNF de moins, complément demandé. */
   private String complementDemande(long demande, long manque) throws Exception {

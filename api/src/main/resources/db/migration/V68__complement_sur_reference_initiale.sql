@@ -16,7 +16,11 @@
 --   3. Le récapitulatif du relevé (V67) annonce le rattachement quand une ligne le permet à
 --      l'import ; aucun nouvel événement, aucune notification par ligne (pas de doublon).
 -- Le complément échu (V67) n'est pas modifié : une ligne `complement` non décidée porte sur le
--- paiement, la variante `ligne` invite déjà à la décider avant tout rejet.
+-- paiement, la variante `ligne` invite déjà à la décider avant tout rejet (l'écran « À vérifier »
+-- ne propose pas le rejet seul tant que cette ligne attend, EcartRepository).
+-- Concurrence : un paiement du reste ne peut plus naître pendant un rattachement ou un rejet du
+-- paiement initial (section 5 : verrou sur le paiement initial). Demande rejetée : la somme déjà
+-- proposée au remboursement (excédent d'un rattachement, par exemple) est déduite (section 6).
 
 -- 1. Nature et décision de ligne -------------------------------------------------------------------
 ALTER TABLE ligne_releve DROP CONSTRAINT ligne_releve_nature_check;
@@ -26,6 +30,12 @@ ALTER TABLE ligne_releve ADD CONSTRAINT ligne_releve_nature_check
 COMMENT ON COLUMN ligne_releve.nature IS
   'Résultat du rapprochement : conforme, inférieur, supérieur, inconnue, doublon, tardif, retour,'
   ' complement (référence initiale d''un paiement en attente de complément, V68)';
+
+COMMENT ON COLUMN ligne_releve.ecart_gnf IS
+  'Écart en GNF. inférieur/supérieur : montant reçu moins montant attendu ; doublon, tardif :'
+  ' montant reçu ; retour : moins le montant débité ; complement (V68) : montant reçu moins reste'
+  ' attendu du paiement initial au rapprochement (0 : couvre exactement le reste ; positif :'
+  ' excédent ; négatif : il manque encore)';
 
 ALTER TABLE ligne_releve DROP CONSTRAINT ligne_releve_decision_check;
 ALTER TABLE ligne_releve ADD CONSTRAINT ligne_releve_decision_check
@@ -198,3 +208,66 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION fn_notifier_releve_a_decider(bigint) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_notifier_releve_a_decider(bigint) TO emine_app;
+
+-- 5. Paiement du reste : cohérence contrôlée SOUS VERROU (reprise de V37) ----------------------------
+-- Le paiement initial est lu FOR UPDATE : un rattachement (V68) ou un rejet en cours sur lui est
+-- attendu, puis son état validé (payé ou rejeté : refus PAY-019). Sans ce verrou, un paiement du
+-- reste créé pendant le rattachement échappait à son annulation (double encaissement possible).
+CREATE OR REPLACE FUNCTION fn_paiement_complement() RETURNS trigger LANGUAGE plpgsql AS
+$$
+DECLARE
+  initial paiement%ROWTYPE;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.complement_de IS DISTINCT FROM OLD.complement_de THEN
+      RAISE EXCEPTION 'Le lien d''un complément est figé' USING ERRCODE = 'P0001', HINT = 'PAY-019';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.complement_de IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO initial FROM paiement WHERE id = NEW.complement_de FOR UPDATE;
+  IF initial.id IS NULL OR initial.complement_de IS NOT NULL
+     OR initial.statut <> 'complement_attendu'
+     OR NEW.demande_id <> initial.demande_id OR NEW.objet <> initial.objet
+     OR NEW.montant_gnf <> initial.montant_gnf - initial.montant_recu_gnf THEN
+    RAISE EXCEPTION 'Aucun complément de ce montant n''est attendu pour ce paiement'
+      USING ERRCODE = 'P0001', HINT = 'PAY-019';
+  END IF;
+  RETURN NEW;
+END $$;
+
+-- 6. Demande rejetée : remboursement des frais proposé (reprise de V32) ------------------------------
+-- La somme déjà proposée, validée ou rendue sur le paiement (hors remboursement refusé) est déduite,
+-- comme pour une proposition faite à la main (R7, ServiceRemboursements.proposer) : un excédent
+-- déjà proposé (rattachement d'un complément, validation au montant supérieur) ne l'est jamais deux
+-- fois. Rien n'est proposé s'il ne reste rien.
+CREATE OR REPLACE FUNCTION fn_demande_rejetee_remboursement() RETURNS trigger LANGUAGE plpgsql AS
+$$
+DECLARE
+  p        paiement%ROWTYPE;
+  v_engage bigint;
+  v_reste  bigint;
+BEGIN
+  IF NOT COALESCE((SELECT r.rembourser_si_rejet FROM version_regle_remboursement r
+                    WHERE r.version = NEW.regle_remboursement_version), false) THEN
+    RETURN NULL;
+  END IF;
+  FOR p IN SELECT * FROM paiement
+            WHERE demande_id = NEW.id AND statut = 'paye'
+              AND objet IN ('FRAIS_DOSSIER', 'ATTESTATION')
+            FOR UPDATE
+  LOOP
+    SELECT COALESCE(sum(r.montant_gnf), 0) INTO v_engage
+      FROM remboursement r WHERE r.paiement_id = p.id AND r.statut <> 'refuse';
+    v_reste := COALESCE(p.montant_recu_gnf, p.montant_gnf) - v_engage;
+    CONTINUE WHEN v_reste <= 0;
+    INSERT INTO remboursement (paiement_id, motif, montant_gnf, demande_par, explication)
+    VALUES (p.id, 'rejet_demande', v_reste,
+            COALESCE(fn_current_user_id(), p.payeur_id, NEW.demandeur_id),
+            'Demande rejetée : remboursement des frais prévu par la règle de son dépôt');
+    UPDATE paiement SET statut = 'remboursement_demande' WHERE id = p.id;
+  END LOOP;
+  RETURN NULL;
+END $$;

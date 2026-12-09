@@ -3196,6 +3196,9 @@
         "effet": "Le versement de {montant} est rattaché au paiement {reference}, qui attendait encore {reste} : le paiement est soldé comme pour un complément reçu, le reçu est émis et le demandeur est prévenu.",
         "excedent": "L’excédent de {excedent} est proposé au remboursement, comme pour un paiement validé au montant supérieur.",
         "annulation": "La référence {reference}, ouverte pour le reste, est annulée : un virement qui la porterait encore apparaîtrait ici, à rembourser ou à classer.",
+        "annulationDeclareeTitre": "Virement du reste déjà déclaré par le demandeur",
+        "annulationDeclaree": "Le demandeur a déclaré le {date} avoir effectué ce virement {reference}. S’il arrive, il apparaîtra ici comme versement tardif, à rembourser.",
+        "sansAvis": "Le demandeur n’est pas prévenu de l’annulation de cette référence : il reçoit seulement la confirmation que son paiement est soldé.",
         "confirmer": "Rattacher et solder le paiement"
       },
       "chargement": "Recherche des virements en cours…",

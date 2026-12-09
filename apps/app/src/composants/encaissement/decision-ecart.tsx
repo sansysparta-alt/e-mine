@@ -308,7 +308,18 @@ function EffetRattachement({ element }: { element: ElementAVerifierDto }) {
       </p>
       {excedent > 0 ? <p>{t("excedent", { excedent: formaterGnf(excedent, langue) })}</p> : null}
       {element.complementOuvert ? (
-        <p>{t("annulation", { reference: element.complementOuvert })}</p>
+        <>
+          <p>{t("annulation", { reference: element.complementOuvert })}</p>
+          {element.complementOuvertDeclareLe ? (
+            <Alerte nature="avertissement" titre={t("annulationDeclareeTitre")}>
+              {t("annulationDeclaree", {
+                date: formaterDate(element.complementOuvertDeclareLe, langue),
+                reference: element.complementOuvert,
+              })}
+            </Alerte>
+          ) : null}
+          <p>{t("sansAvis")}</p>
+        </>
       ) : null}
     </div>
   );

@@ -17,6 +17,7 @@ public class PasserelleDeTest implements PaiementGateway {
 
   private final List<DemandeSession> recues = new CopyOnWriteArrayList<>();
   private final AtomicBoolean indisponible = new AtomicBoolean(false);
+  private volatile java.util.function.Consumer<DemandeSession> pendantOuverture = d -> {};
 
   @Override
   public SessionOuverte ouvrirSession(DemandeSession demande) {
@@ -24,6 +25,7 @@ public class PasserelleDeTest implements PaiementGateway {
       throw new PasserelleIndisponible("indisponible (test)", null);
     }
     recues.add(demande);
+    pendantOuverture.accept(demande);
     String id = "session-" + demande.reference();
     return new SessionOuverte(
         id, "http://tresorpay.test/payer/" + id, Instant.now().plusSeconds(15 * 60));
@@ -56,6 +58,11 @@ public class PasserelleDeTest implements PaiementGateway {
 
   public void definirIndisponible(boolean valeur) {
     indisponible.set(valeur);
+  }
+
+  /** Action jouée pendant l'ouverture de la session (concurrence simulée) ; vide par défaut. */
+  public void pendantOuverture(java.util.function.Consumer<DemandeSession> action) {
+    pendantOuverture = action == null ? d -> {} : action;
   }
 
   /** Déclare la passerelle de test comme passerelle principale du contexte. */

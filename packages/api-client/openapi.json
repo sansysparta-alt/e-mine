@@ -8693,6 +8693,10 @@
           "complementOuvert" : {
             "type" : [ "string", "null" ]
           },
+          "complementOuvertDeclareLe" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
           "decisions" : {
             "type" : "array",
             "items" : {
@@ -8700,7 +8704,7 @@
             }
           }
         },
-        "required" : [ "complementOuvert", "dateOperation", "decisions", "demandeId", "ecartGnf", "libelle", "ligneId", "montantAttenduGnf", "montantGnf", "moyen", "nature", "numeroDemande", "referencePaiement", "releveId", "resteAttenduGnf", "sens", "signaleLe", "type" ]
+        "required" : [ "complementOuvert", "complementOuvertDeclareLe", "dateOperation", "decisions", "demandeId", "ecartGnf", "libelle", "ligneId", "montantAttenduGnf", "montantGnf", "moyen", "nature", "numeroDemande", "referencePaiement", "releveId", "resteAttenduGnf", "sens", "signaleLe", "type" ]
       },
       "PageAVerifierDto" : {
         "type" : "object",

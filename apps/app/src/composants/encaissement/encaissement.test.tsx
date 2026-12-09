@@ -36,6 +36,7 @@ function element(partiel: Partial<ElementAVerifierDto>): ElementAVerifierDto {
     signaleLe: "2026-11-26T10:00:00Z",
     resteAttenduGnf: null,
     complementOuvert: null,
+    complementOuvertDeclareLe: null,
     decisions: ["REJETER"],
     ...partiel,
   };
@@ -82,6 +83,7 @@ describe("décisions sur un écart (US-04.9)", () => {
           ecartGnf: 500_000,
           resteAttenduGnf: 1_000_000,
           complementOuvert: "PAY-2026-000124",
+          complementOuvertDeclareLe: "2026-11-20T10:00:00Z",
           decisions: ["RATTACHER", "REMBOURSER", "CLASSER"],
         })}
         decider={decider}
@@ -100,6 +102,14 @@ describe("décisions sur un écart (US-04.9)", () => {
     expect(
       within(boite).getByText(/La référence PAY-2026-000124, ouverte pour le reste, est annulée/),
     ).toBeVisible();
+    // Virement du reste déjà déclaré : dit clairement ; le demandeur n'est pas prévenu.
+    expect(
+      within(boite).getByText("Virement du reste déjà déclaré par le demandeur"),
+    ).toBeVisible();
+    expect(
+      within(boite).getByText(/a déclaré le 20\/11\/2026 avoir effectué ce virement/),
+    ).toBeVisible();
+    expect(within(boite).getByText(/n’est pas prévenu de l’annulation/)).toBeVisible();
     // Motif facultatif : la décision part sans motif.
     fireEvent.click(within(boite).getByRole("button", { name: "Rattacher et solder le paiement" }));
     await waitFor(() => expect(decider).toHaveBeenCalledWith({ ligneId: 12 }, "RATTACHER", "", ""));
