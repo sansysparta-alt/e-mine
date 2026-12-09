@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -45,8 +46,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Lot N1 (V67) : le Responsable fiscal est prévenu de ce que « À vérifier » attend sans qu'un
  * paiement passe « à vérifier » (V66 couvre ce cas) : un récapitulatif par relevé importé, avec le
  * nombre de lignes à décider (référence inconnue, double virement ou second écart, virement tardif,
- * retour bancaire), et chaque complément de paiement non reçu à l'échéance, une fois. Application
- * et e-mail, jamais l'auteur de l'action, « À faire » puis « Traité » selon l'état réel.
+ * retour bancaire), et chaque complément de paiement non rapproché à l'échéance, une fois.
+ * Application et e-mail, jamais l'auteur de l'action, « À faire » puis « Traité » selon l'état
+ * réel.
  */
 @AutoConfigureMockMvc
 @Import(StockageEnMemoire.Config.class)
@@ -94,7 +96,8 @@ class NotificationsAVerifierTest extends TestIntegration {
             banque,
             ligne("VIR " + ref, 4_000_000L, 'C'), // inférieur : V66, paiement à vérifier
             ligne("VIR " + ref, 5_000_000L, 'C'), // second écart, paiement déjà à vérifier
-            ligne("VIR SANS REFERENCE " + banque, 250_000L, 'C'), // référence inconnue
+            // Référence inconnue, sans virement en cours de ce montant : rien à associer.
+            ligne("VIR SANS REFERENCE " + banque, 250_013L, 'C'),
             ligne("RETOUR VIR " + banque, 1_000L, 'D')); // retour bancaire
     assertThat(notifierReleve(releve)).isEqualTo(1);
     // Une seconde demande de récapitulatif (import rejoué) n'écrit rien.
@@ -111,8 +114,7 @@ class NotificationsAVerifierTest extends TestIntegration {
     assertThat(recap.path("texte").asString())
         // Premier paragraphe (celui de la liste) : les seules décisions possibles.
         .startsWith(
-            "À faire\u00a0: associer à un virement en cours, proposer le remboursement ou classer sans"
-                + " suite avec un motif, selon la ligne.\n\n")
+            "À faire\u00a0: proposer le remboursement ou classer sans suite avec un motif.\n\n")
         .contains("Le relevé " + banque + " du 28/11/2026 contient 3 lignes")
         .contains("signalés à part, un par un");
 
@@ -135,7 +137,9 @@ class NotificationsAVerifierTest extends TestIntegration {
         .isEqualTo("Relevé bancaire\u00a0: 1 ligne à décider");
     assertThat(recap.path("texte").asString())
         .startsWith("À faire\u00a0: classer sans suite avec un motif.\n\n")
-        .contains("contient 1 ligne que");
+        .contains("contient 1 ligne que")
+        // Aucun montant différent dans ce relevé : la phrase qui en parle n'apparaît pas.
+        .doesNotContain("signalés à part");
 
     long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
     String ref = virement(demande);
@@ -144,6 +148,32 @@ class NotificationsAVerifierTest extends TestIntegration {
     assertThat(notifierReleve(superieur)).isZero();
     assertThat(recapitulatifs(FISCAL, superieur, "interne")).isZero();
     assertThat(recues(FISCAL, demande, "PAIEMENT_A_CONTROLER")).isEqualTo(1);
+  }
+
+  /**
+   * « Associer » n'est annoncé que si un virement en cours du même montant existe, et sans le
+   * promettre ; sans montant différent dans le relevé, rien n'en est dit.
+   */
+  @Test
+  void associerNEstAnnonceQueSiUnVirementEnCoursDuMemeMontantExiste() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    virement(demande, 7_770_013L);
+    String banque = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
+    long releve = releve(banque, ligne("VIR SANS REFERENCE " + banque, 7_770_013L, 'C'));
+    assertThat(notifierReleve(releve)).isEqualTo(1);
+    assertThat(recapitulatif(banque).path("texte").asString())
+        .startsWith(
+            "À faire\u00a0: associer au virement en cours du même montant s’il y en a un, ou classer"
+                + " sans suite avec un motif.\n\n")
+        .doesNotContain("signalés à part");
+
+    // Même ligne, aucun virement en cours de ce montant : seul le classement est annoncé.
+    String autre = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
+    long sansVirement = releve(autre, ligne("VIR SANS REFERENCE " + autre, 7_770_029L, 'C'));
+    assertThat(notifierReleve(sansVirement)).isEqualTo(1);
+    assertThat(recapitulatif(autre).path("texte").asString())
+        .startsWith("À faire\u00a0: classer sans suite avec un motif.\n\n")
+        .doesNotContain("associer");
   }
 
   /**
@@ -188,8 +218,8 @@ class NotificationsAVerifierTest extends TestIntegration {
   }
 
   /**
-   * Complément non reçu à l'échéance : signalé une seule fois par la tâche horaire, avec la seule
-   * décision possible (rejet motivé) ou l'attente ; « Traité » une fois le paiement rejeté.
+   * Complément non rapproché à l'échéance : signalé une seule fois par la tâche horaire, avec la
+   * seule décision possible (rejet motivé) ou l'attente ; « Traité » une fois le paiement rejeté.
    */
   @Test
   void leComplementNonRecuALEcheanceEstSignaleUneSeuleFois() throws Exception {
@@ -220,25 +250,71 @@ class NotificationsAVerifierTest extends TestIntegration {
 
     String textes = "$.elements[?(@.modele == '" + ECHU + "' && @.demandeId == " + demande + ")]";
     mvc.perform(get("/api/v1/notifications").param("taille", "50").with(fiscal()))
-        .andExpect(jsonPath(textes + ".titre", hasItem("Complément non reçu · " + ref)))
+        .andExpect(jsonPath(textes + ".titre", hasItem("Complément non rapproché · " + ref)))
+        .andExpect(
+            jsonPath(
+                textes + ".texte",
+                hasItem(
+                    allOf(
+                        // Prudent : non rapproché ne veut pas dire non versé.
+                        startsWith(
+                            "À faire\u00a0: vérifier les lignes de relevé, puis rejeter le paiement"
+                                + " avec un motif ou attendre le reste. La plateforme ne rejette rien"
+                                + " d’elle-même.\n\n"),
+                        containsString("Aucun complément n’est rapproché à ce jour"),
+                        containsString("reste attendu 1 000 000 GNF"),
+                        containsString("montant reçu 4 000 000 GNF"),
+                        containsString("Vérifiez les lignes de relevé avant de rejeter.")))));
+
+    executer(
+        "UPDATE paiement SET statut = 'rejete', motif_rejet = 'Complément non versé dans le délai.'"
+            + " WHERE reference = '"
+            + ref
+            + "'");
+    mvc.perform(get("/api/v1/notifications").param("taille", "50").with(fiscal()))
+        .andExpect(jsonPath(textes + ".texte", everyItem(startsWith(TRAITE))));
+  }
+
+  /**
+   * Le reste figure peut-être sur un relevé, en ligne non décidée (V30 : versement « tardif » sur
+   * la référence initiale) : la notification invite à décider d'abord cette ligne et ne propose pas
+   * le rejet du paiement.
+   */
+  @Test
+  void uneLigneDeReleveNonDecideeSurLePaiementPasseAvantToutRejet() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String ref = virement(demande);
+    DemandesDeTest.changerStatutPaiement(ref, "en_attente");
+    executer(
+        "UPDATE paiement SET statut = 'a_verifier', montant_recu_gnf = 4000000 WHERE reference = '"
+            + ref
+            + "'",
+        "UPDATE paiement SET statut = 'complement_attendu', complement_echeance = now()"
+            + " - interval '1 day', motif_complement = 'Montant reçu inférieur.'"
+            + " WHERE reference = '"
+            + ref
+            + "'");
+    String banque = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
+    releve(banque, ligne("VIR RESTE " + ref, 1_000_000L, 'C'));
+
+    envoi.alerterComplementsEchus();
+    assertThat(recues(FISCAL, demande, ECHU)).isEqualTo(1);
+    String textes = "$.elements[?(@.modele == '" + ECHU + "' && @.demandeId == " + demande + ")]";
+    mvc.perform(get("/api/v1/notifications").param("taille", "50").with(fiscal()))
+        .andExpect(
+            jsonPath(
+                textes + ".titre", hasItem("Complément\u00a0: ligne de relevé à décider · " + ref)))
         .andExpect(
             jsonPath(
                 textes + ".texte",
                 hasItem(
                     allOf(
                         startsWith(
-                            "À faire\u00a0: rejeter le paiement avec un motif, ou attendre le reste."
-                                + " La plateforme ne rejette rien d’elle-même.\n\n"),
-                        containsString("Le complément de 1 000 000 GNF attendu pour le paiement"),
-                        containsString("montant reçu 4 000 000 GNF")))));
-
-    executer(
-        "UPDATE paiement SET statut = 'rejete', motif_rejet = 'Complément non reçu à l''échéance.'"
-            + " WHERE reference = '"
-            + ref
-            + "'");
-    mvc.perform(get("/api/v1/notifications").param("taille", "50").with(fiscal()))
-        .andExpect(jsonPath(textes + ".texte", everyItem(startsWith(TRAITE))));
+                            "À faire\u00a0: décider d’abord la ligne de relevé qui porte sur ce"
+                                + " paiement ou son complément. Elle peut correspondre au reste"
+                                + " attendu\u00a0: ne rejetez le paiement qu’après cette décision.\n\n"),
+                        containsString("a peut-être été versé"),
+                        not(containsString("rejeter le paiement avec un motif"))))));
   }
 
   // --- Outils ---------------------------------------------------------------------------------
@@ -393,15 +469,21 @@ class NotificationsAVerifierTest extends TestIntegration {
 
   /** Virement des frais du dossier, référence valable 7 jours. */
   private static String virement(long demande) throws SQLException {
+    return virement(demande, 5_000_000L);
+  }
+
+  /** Virement en cours (initié) de ce montant, référence valable 7 jours. */
+  private static String virement(long demande, long montant) throws SQLException {
     try (Connection c = BaseDeDonneesDeTest.connexionOwner();
         PreparedStatement ps =
             c.prepareStatement(
                 "INSERT INTO paiement (demande_id, objet, moyen, montant_gnf, payeur_id,"
-                    + " date_expiration) SELECT ?, 'FRAIS_DOSSIER', 'VIREMENT', 5000000,"
+                    + " date_expiration) SELECT ?, 'FRAIS_DOSSIER', 'VIREMENT', ?,"
                     + " demandeur_id, now() + interval '7 days' FROM demande WHERE id = ?"
                     + " RETURNING reference")) {
       ps.setLong(1, demande);
-      ps.setLong(2, demande);
+      ps.setLong(2, montant);
+      ps.setLong(3, demande);
       ResultSet rs = ps.executeQuery();
       rs.next();
       return rs.getString(1);

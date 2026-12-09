@@ -176,7 +176,7 @@ public class RedacteurNotifications {
       NotificationAEnvoyer n,
       Map<String, String> valeurs,
       List<String> restantes) {
-    String contexte = remplir(presentation(modeles, n, ".texte"), valeurs);
+    String contexte = remplir(presentation(modeles, n, ".texte"), valeurs) + mentions(modeles, n);
     if (!modeles.containsKey(n.modele() + ".action")) {
       return contexte;
     }
@@ -230,6 +230,22 @@ public class RedacteurNotifications {
       return modeles.getString(cle + "." + VARIANTE_UN);
     }
     return texte(modeles, cle);
+  }
+
+  /**
+   * Phrases facultatives du contexte, ajoutées seulement quand le contenu les cite ({@code
+   * mentions}, ex. {@code montantsDifferents} d'un relevé qui en contient, V67) : un texte ne parle
+   * jamais de ce qui n'existe pas. Une mention inconnue du modèle est une erreur.
+   */
+  private static String mentions(ResourceBundle modeles, NotificationAEnvoyer n) {
+    if (!(n.contenu().get("mentions") instanceof Collection<?> mentions)) {
+      return "";
+    }
+    StringBuilder t = new StringBuilder();
+    for (Object m : mentions) {
+      t.append(' ').append(texte(modeles, n.modele() + ".mention." + m));
+    }
+    return t.toString();
   }
 
   /** Version au singulier d'un objet, d'un texte ou d'un SMS qui compte des éléments. */

@@ -87,8 +87,8 @@ public class ServiceEnvoiNotifications {
   }
 
   /**
-   * Compléments de paiement non reçus à l'échéance (lot N1, V67) : les agents qui encaissent sont
-   * prévenus une fois par échéance ; renvoie le nombre de compléments signalés.
+   * Compléments de paiement non rapprochés à l'échéance (lot N1, V67) : les agents qui encaissent
+   * sont prévenus une fois par échéance ; renvoie le nombre de compléments signalés.
    */
   public int alerterComplementsEchus() {
     Integer n = transaction.execute(s -> notifications.alerterComplementsEchus());

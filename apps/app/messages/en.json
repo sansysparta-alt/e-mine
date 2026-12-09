@@ -2410,7 +2410,7 @@
         },
         "agent": {
           "titre": "Staff",
-          "description": "A file entering their “To do” queue or a decision that concerns them; for the Tax officer, each payment to check, the summary of each imported statement and each top-up not received by the due date; for information, each new request for the Minister.",
+          "description": "A file entering their “To do” queue or a decision that concerns them; for the Tax officer, each payment to check, the summary of each imported statement and each top-up not matched by the due date; for information, each new request for the Minister.",
           "legende": "Channels for each notification to Ministry staff"
         }
       }

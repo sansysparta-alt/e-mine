@@ -12,7 +12,7 @@
 --      dans le même rapprochement (V30) : V66 les signale déjà, une par paiement ; elles sont
 --      exclues ici (aucun doublon). UN récapitulatif par relevé importé, avec le nombre de lignes,
 --      jamais une notification par ligne.
---   2. Complément de paiement non reçu à l'échéance (US-04.12) : une notification par échéance,
+--   2. Complément de paiement non rapproché à l'échéance (US-04.12) : une notification par échéance,
 --      écrite par la tâche horaire existante (alerte des références, TacheEnvoiNotifications).
 -- Même mécanique que V66 : destinataires par `notification_abonne` (droit ENCAISSER), agents
 -- internes actifs, jamais l'auteur de l'action, application et e-mail sans SMS (réglables sur
@@ -33,8 +33,8 @@ SELECT 'RELEVE_A_DECIDER', 'Relevé importé : lignes à décider',
        'Bank statement imported: lines to decide', false, true, true, 'agent', e.ordre + 1
   FROM notification_evenement e WHERE e.modele = 'PAIEMENT_A_CONTROLER'
 UNION ALL
-SELECT 'COMPLEMENT_ECHU', 'Complément de paiement non reçu à l''échéance',
-       'Payment top-up not received by the due date', false, true, true, 'agent', e.ordre + 2
+SELECT 'COMPLEMENT_ECHU', 'Complément de paiement non rapproché à l''échéance',
+       'Payment top-up not matched by the due date', false, true, true, 'agent', e.ordre + 2
   FROM notification_evenement e WHERE e.modele = 'PAIEMENT_A_CONTROLER';
 
 -- Mêmes destinataires que le paiement à vérifier : ceux qui encaissent et rapprochent.
@@ -79,6 +79,11 @@ $$;
 -- déjà son récapitulatif. Contenu : nombre de lignes, banque et date du relevé, et la variante qui
 -- n'annonce que les décisions possibles (réunion de celles des lignes) : associer et rembourser
 -- tous deux possibles = texte par défaut ; sinon `associer`, `rembourser` ou `classer` seul.
+-- « Associer » n'est annoncé que si un virement en cours du même montant existe à l'import pour
+-- l'une des lignes (même condition que EcartRepository.associables) ; le texte ne le promet pas
+-- pour autant (« s'il y en a un »), ce virement pouvant aboutir ou expirer entre-temps. La mention
+-- des paiements au montant différent signalés à part (V66) n'est ajoutée (`mentions`) que si le
+-- relevé en contient.
 CREATE FUNCTION fn_notifier_releve_a_decider(p_releve bigint) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = emine, pg_temp AS
 $$
@@ -87,6 +92,7 @@ DECLARE
   v_nombre    integer;
   v_decisions text[];
   v_variante  text;
+  v_mentions  jsonb;
 BEGIN
   SELECT * INTO r FROM releve_bancaire WHERE id = p_releve;
   IF NOT FOUND OR EXISTS (SELECT 1 FROM notification x
@@ -102,6 +108,20 @@ BEGIN
   SELECT COALESCE(array_agg(DISTINCT d), '{}') INTO v_decisions
     FROM ligne_releve l, unnest(fn_decisions_ligne_releve(l.nature)) AS d
    WHERE l.releve_id = p_releve AND fn_ligne_releve_recapitulee(l.statut, l.decision, l.nature);
+  IF NOT EXISTS (
+       SELECT 1 FROM ligne_releve l
+        WHERE l.releve_id = p_releve
+          AND fn_ligne_releve_recapitulee(l.statut, l.decision, l.nature)
+          AND 'ASSOCIER' = ANY (fn_decisions_ligne_releve(l.nature))
+          AND EXISTS (SELECT 1 FROM paiement v
+                       WHERE v.moyen = 'VIREMENT' AND v.statut IN ('initie', 'en_attente')
+                         AND v.montant_gnf = l.montant_gnf)) THEN
+    v_decisions := array_remove(v_decisions, 'ASSOCIER');
+  END IF;
+  IF EXISTS (SELECT 1 FROM ligne_releve l
+              WHERE l.releve_id = p_releve AND l.nature IN ('inferieur', 'superieur')) THEN
+    v_mentions := jsonb_build_array('montantsDifferents');
+  END IF;
   v_variante := CASE
                   WHEN 'ASSOCIER' = ANY (v_decisions) AND 'REMBOURSER' = ANY (v_decisions) THEN NULL
                   WHEN 'ASSOCIER' = ANY (v_decisions) THEN 'associer'
@@ -116,16 +136,23 @@ BEGIN
              'banque', r.banque,
              'dateReleve', r.date_releve,
              'variante', v_variante,
+             'mentions', v_mentions,
              'chemin', '/a-verifier')));
 END $$;
 REVOKE ALL ON FUNCTION fn_notifier_releve_a_decider(bigint) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_notifier_releve_a_decider(bigint) TO emine_app;
 
--- 4. Complément non reçu à l'échéance -----------------------------------------------------------------
+-- 4. Complément non rapproché à l'échéance -------------------------------------------------------------
 -- Même condition que EcartRepository.COMPLEMENT_ECHU : complément attendu, échéance dépassée, aucun
 -- paiement complémentaire en cours. Une seule notification par échéance (quel que soit le nombre de
--- passages de la tâche). Seule décision possible : le rejet motivé (RegleEcarts.pourPaiement), ou
--- attendre le reste, l'échéance étant indicative.
+-- passages de la tâche). Seule décision sur le paiement : le rejet motivé (RegleEcarts.pourPaiement),
+-- ou attendre le reste, l'échéance étant indicative. « Non rapproché » ne veut pas dire « non
+-- versé » : le reste peut figurer sur un relevé, en ligne non décidée (V30 : « tardif » sur la
+-- référence initiale, ou sur une référence de complément expirée). Si une ligne de crédit non
+-- décidée porte sur ce paiement ou l'un de ses compléments, la variante `ligne` invite à décider
+-- d'abord cette ligne et ne propose pas le rejet ; sinon le texte reste prudent (vérifier les lignes
+-- de relevé avant de rejeter). Le rapprochement de V30 n'est pas modifié (décision du porteur
+-- attendue).
 CREATE FUNCTION fn_complement_echu(p_paiement uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = emine, pg_temp AS
 $$
@@ -168,7 +195,16 @@ BEGIN
                      'echeance', to_char(p.complement_echeance AT TIME ZONE 'Africa/Conakry',
                                          'DD/MM/YYYY'),
                      'echeance_le', p.complement_echeance,
-                     'chemin', '/a-verifier'));
+                     'chemin', '/a-verifier')
+                || CASE WHEN EXISTS (
+                          SELECT 1 FROM ligne_releve l
+                           WHERE l.sens = 'C' AND l.decision IS NULL
+                             AND l.statut IN ('ecart', 'inconnue')
+                             AND (l.paiement_id = p.id
+                                  OR l.paiement_id IN (SELECT c.id FROM paiement c
+                                                        WHERE c.complement_de = p.id)))
+                        THEN jsonb_build_object('variante', 'ligne')
+                        ELSE '{}'::jsonb END);
     n := n + 1;
   END LOOP;
   RETURN n;

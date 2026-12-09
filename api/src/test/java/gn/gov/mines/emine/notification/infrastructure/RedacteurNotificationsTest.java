@@ -452,7 +452,20 @@ class RedacteurNotificationsTest {
     associer.put("variante", "associer");
     assertThat(premierParagraphe(redigerApplication("RELEVE_A_DECIDER", "fr", associer)))
         .isEqualTo(
-            "À faire\u00a0: associer à un virement en cours ou classer sans suite avec un motif.");
+            "À faire\u00a0: associer au virement en cours du même montant s’il y en a un, ou classer"
+                + " sans suite avec un motif.");
+    // Mention des montants différents seulement si le contenu la cite (relevé qui en contient).
+    assertThat(redigerApplication("RELEVE_A_DECIDER", "fr", associer).texte())
+        .doesNotContain("signalés à part");
+    associer.put("mentions", List.of("montantsDifferents"));
+    for (String langue : List.of("fr", "en")) {
+      assertThat(redigerApplication("RELEVE_A_DECIDER", langue, associer).texte())
+          .contains(
+              "fr".equals(langue) ? "signalés à part, un par un" : "reported to you separately");
+      assertThat(redacteur.rediger(notification("RELEVE_A_DECIDER", langue, associer)).texte())
+          .contains(
+              "fr".equals(langue) ? "signalés à part, un par un" : "reported to you separately");
+    }
     // Le courriel ouvre « À vérifier » ; sans dossier ni chemin, aucun lien inventé.
     Map<String, Object> sansDossier = new HashMap<>(CONTENU_MAX);
     sansDossier.put("chemin", "/a-verifier");
@@ -461,18 +474,41 @@ class RedacteurNotificationsTest {
   }
 
   /**
-   * Lot N1 (V67) : complément non reçu à l'échéance, rejet motivé ou attente, rien d'automatique.
+   * Lot N1 (V67) : complément non rapproché à l'échéance, rejet motivé ou attente, rien
+   * d'automatique.
    */
   @Test
-  void leComplementEchuAnnonceLeRejetOuLAttente() {
+  void leComplementEchuRestePrudentEtFaitDeciderDAbordUneLigneDeReleve() {
+    // Sans ligne de relevé connue : prudent, « non rapproché » n'affirme pas « non versé ».
     Message m = redigerApplication("COMPLEMENT_ECHU", "fr", CONTENU_MAX);
     assertThat(premierParagraphe(m))
         .isEqualTo(
-            "À faire\u00a0: rejeter le paiement avec un motif, ou attendre le reste. La plateforme ne"
-                + " rejette rien d’elle-même.");
-    assertThat(m.texte()).contains("n’a pas été reçu à l’échéance du 12/12/2026");
+            "À faire\u00a0: vérifier les lignes de relevé, puis rejeter le paiement avec un motif ou"
+                + " attendre le reste. La plateforme ne rejette rien d’elle-même.");
+    assertThat(m.texte())
+        .contains("Aucun complément n’est rapproché à ce jour")
+        .contains("échéance du 12/12/2026 dépassée")
+        .doesNotContain("n’a pas été reçu");
     assertThat(premierParagraphe(redigerApplication("COMPLEMENT_ECHU", "en", CONTENU_MAX)))
-        .startsWith("To do: reject the payment with a reason, or wait for the remaining amount.");
+        .startsWith("To do: check the statement lines, then reject the payment");
+
+    // Une ligne de relevé non décidée porte sur le paiement : la décider d'abord, pas de rejet.
+    Map<String, Object> ligne = new HashMap<>(CONTENU_MAX);
+    ligne.put("variante", "ligne");
+    for (String langue : List.of("fr", "en")) {
+      Message l = redigerApplication("COMPLEMENT_ECHU", langue, ligne);
+      assertThat(premierParagraphe(l))
+          .as(langue)
+          .startsWith(
+              "fr".equals(langue) ? "À faire\u00a0: décider d’abord" : "To do: first decide")
+          .doesNotContain(
+              "fr".equals(langue)
+                  ? "rejeter le paiement avec un motif"
+                  : "reject the payment with a reason");
+      assertThat(l.sujet()).contains("fr".equals(langue) ? "ligne de relevé" : "statement line");
+      assertThat(redacteur.rediger(notification("COMPLEMENT_ECHU", langue, ligne)).sms())
+          .hasSizeLessThanOrEqualTo(RegleEssais.LONGUEUR_SMS_MAX);
+    }
   }
 
   private String lienOrganisation(String chemin) {

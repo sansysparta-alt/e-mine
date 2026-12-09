@@ -579,7 +579,7 @@ class NotificationsAgentsTest extends TestIntegration {
                     "NOTICE_A_DELIVRER",
                     // Lot N1 (V66) : événements du Responsable fiscal, groupés.
                     "PAIEMENT_A_CONTROLER",
-                    // Lot N1 (V67) : relevé importé, complément non reçu à l'échéance.
+                    // Lot N1 (V67) : relevé importé, complément non rapproché à l'échéance.
                     "RELEVE_A_DECIDER",
                     "COMPLEMENT_ECHU",
                     "REMBOURSEMENT_VALIDE",

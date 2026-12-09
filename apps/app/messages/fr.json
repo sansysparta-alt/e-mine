@@ -2410,7 +2410,7 @@
         },
         "agent": {
           "titre": "Agents",
-          "description": "Un dossier qui entre dans leur file « À traiter » ou une décision qui les concerne ; pour le Responsable fiscal, chaque paiement à vérifier, le récapitulatif de chaque relevé importé et chaque complément non reçu à l’échéance ; pour information, chaque nouvelle demande pour le Ministre.",
+          "description": "Un dossier qui entre dans leur file « À traiter » ou une décision qui les concerne ; pour le Responsable fiscal, chaque paiement à vérifier, le récapitulatif de chaque relevé importé et chaque complément non rapproché à l’échéance ; pour information, chaque nouvelle demande pour le Ministre.",
           "legende": "Canaux de chaque notification aux agents du Ministère"
         }
       }
