@@ -100,7 +100,7 @@ class NotificationsAVerifierTest extends TestIntegration {
             // Référence inconnue, sans virement en cours de ce montant : rien à associer.
             ligne("VIR SANS REFERENCE " + banque, 250_013L, 'C'),
             ligne("RETOUR VIR " + banque, 1_000L, 'D')); // retour bancaire
-    assertThat(notifierReleve(releve)).isEqualTo(1);
+    assertThat(notifierReleve(releve)).isEqualTo(agentsQuiEncaissent());
     // Une seconde demande de récapitulatif (import rejoué) n'écrit rien.
     assertThat(notifierReleve(releve)).isZero();
 
@@ -132,7 +132,7 @@ class NotificationsAVerifierTest extends TestIntegration {
   void leRecapitulatifSAccordeEtNAnnonceQueLesDecisionsPossibles() throws Exception {
     String banque = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
     long retour = releve(banque, ligne("RETOUR VIR " + banque, 2_000L, 'D'));
-    assertThat(notifierReleve(retour)).isEqualTo(1);
+    assertThat(notifierReleve(retour)).isEqualTo(agentsQuiEncaissent());
     JsonNode recap = recapitulatif(banque);
     assertThat(recap.path("titre").asString())
         .isEqualTo("Relevé bancaire\u00a0: 1 ligne à décider");
@@ -161,7 +161,7 @@ class NotificationsAVerifierTest extends TestIntegration {
     virement(demande, 7_770_013L);
     String banque = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
     long releve = releve(banque, ligne("VIR SANS REFERENCE " + banque, 7_770_013L, 'C'));
-    assertThat(notifierReleve(releve)).isEqualTo(1);
+    assertThat(notifierReleve(releve)).isEqualTo(agentsQuiEncaissent());
     assertThat(recapitulatif(banque).path("texte").asString())
         .startsWith(
             "À faire\u00a0: associer au virement en cours du même montant s’il y en a un, ou classer"
@@ -171,7 +171,7 @@ class NotificationsAVerifierTest extends TestIntegration {
     // Même ligne, aucun virement en cours de ce montant : seul le classement est annoncé.
     String autre = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
     long sansVirement = releve(autre, ligne("VIR SANS REFERENCE " + autre, 7_770_029L, 'C'));
-    assertThat(notifierReleve(sansVirement)).isEqualTo(1);
+    assertThat(notifierReleve(sansVirement)).isEqualTo(agentsQuiEncaissent());
     assertThat(recapitulatif(autre).path("texte").asString())
         .startsWith("À faire\u00a0: classer sans suite avec un motif.\n\n")
         .doesNotContain("associer");
@@ -333,7 +333,7 @@ class NotificationsAVerifierTest extends TestIntegration {
     long releve = releve(banque, ligne("VIR RESTE " + ref, 1_000_000L, 'C'));
     assertThat(natureLigne(releve)).isEqualTo("complement");
     assertThat(DemandesDeTest.statutPaiement(ref)).isEqualTo("complement_attendu");
-    assertThat(notifierReleve(releve)).isEqualTo(1);
+    assertThat(notifierReleve(releve)).isEqualTo(agentsQuiEncaissent());
     assertThat(recapitulatif(banque).path("texte").asString())
         .startsWith(
             "À faire\u00a0: rattacher à son paiement le versement qui couvre le reste d’un"
@@ -347,7 +347,7 @@ class NotificationsAVerifierTest extends TestIntegration {
     String banque2 = "Banque fictive " + UUID.randomUUID().toString().substring(0, 8);
     long partiel = releve(banque2, ligne("VIR RESTE " + autre, 400_000L, 'C'));
     assertThat(natureLigne(partiel)).isEqualTo("complement");
-    assertThat(notifierReleve(partiel)).isEqualTo(1);
+    assertThat(notifierReleve(partiel)).isEqualTo(agentsQuiEncaissent());
     assertThat(recapitulatif(banque2).path("texte").asString())
         .startsWith(
             "À faire\u00a0: proposer le remboursement ou classer sans suite avec un motif.\n\n");
@@ -443,6 +443,24 @@ class NotificationsAVerifierTest extends TestIntegration {
         ps.executeQuery();
       }
       return id;
+    }
+  }
+
+  /**
+   * Nombre de destinataires d'un récapitulatif : les agents actifs qui encaissent. D'autres tests
+   * peuvent en laisser en base (DroitsTest crée un compte par profil) : le résultat ne dépend pas
+   * de leur ordre.
+   */
+  private static int agentsQuiEncaissent() throws SQLException {
+    try (Connection c = BaseDeDonneesDeTest.connexionOwner();
+        PreparedStatement ps =
+            c.prepareStatement(
+                "SELECT count(*) FROM utilisateur u JOIN profil p ON p.id = u.profil_id"
+                    + " WHERE p.est_interne AND u.statut = 'actif' AND u.deleted_at IS NULL"
+                    + " AND fn_profil_a_permission(p.id, 'ENCAISSER')")) {
+      ResultSet rs = ps.executeQuery();
+      rs.next();
+      return rs.getInt(1);
     }
   }
 
