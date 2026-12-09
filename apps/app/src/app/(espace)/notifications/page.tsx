@@ -86,17 +86,19 @@ async function ContenuNotifications({ searchParams }: Props) {
         </Bouton>
       </Alerte>
     ) : null;
+  // Rien reçu du tout : l'état vide parle seul (jamais « Aucune action… » puis « Aucune notification »).
+  const toutVide = resultat.toutes === 0 && resultat.sansNotification === 0;
   const encadreEnTete = affichage !== "encadre-a-la-place-du-vide";
 
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage
         titre={t("titre")}
-        description={resume}
+        description={toutVide ? undefined : resume}
         actions={resultat.informationsNonLues > 0 ? <ToutMarquerLu /> : null}
       />
       {encadreEnTete ? encadre : null}
-      {resultat.toutes === 0 && resultat.sansNotification === 0 ? (
+      {toutVide ? (
         <EtatVide
           icone={BellOff}
           titre={t("vide.titre")}

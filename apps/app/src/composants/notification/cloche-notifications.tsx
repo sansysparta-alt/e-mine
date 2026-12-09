@@ -169,7 +169,9 @@ export function ClocheNotifications({
         >
           <div className="border-b border-bordure px-4 py-3">
             <h2 className="font-semibold text-navy">{t("titre")}</h2>
-            <p className="text-sm text-texte-doux">{resumePanneau}</p>
+            {panneau.etat === "pret" && panneau.elements.length === 0 && aFaire === 0 ? null : (
+              <p className="text-sm text-texte-doux">{resumePanneau}</p>
+            )}
             {aFaire > 0 ? (
               <Link
                 href="/notifications?filtre=a-faire"

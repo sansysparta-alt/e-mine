@@ -212,7 +212,6 @@
       "recettesMois": "Revenue this month",
       "ceMois": "This month ({du} to {au})",
       "recettesMoisPrecision": "{nombre, plural, one {# operation} other {# operations}}, refunded fees deducted",
-      "importer": "Import a bank statement",
       "indisponible": "Collection figures cannot be read at the moment. Try again in a few moments."
     },
     "remboursementsAValider": {
@@ -1870,7 +1869,7 @@
       "description": "Each step of your files will be shown here; the most important ones also by email or text message.",
       "descriptionAgent": "As soon as a file awaits your action or a decision concerns you, a notification appears here; the bell counts those with an action to take.",
       "actionAgent": "View the files to process",
-      "descriptionFiscal": "When a payment, a statement line or a top-up awaits your decision, or a refund concerns you, a notification appears here; the bell counts those with an action to take.",
+      "descriptionFiscal": "A payment to check, a declared transfer to match, a statement line or a refund will be reported here.",
       "actionFiscal": "View the payments to check",
       "rienAFaire": "Nothing to do for now",
       "rienAFaireDescription": "No action is expected from you. The messages you received stay under “Handled and information”.",

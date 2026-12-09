@@ -87,6 +87,9 @@ describe("journal des encaissements et tableau de bord fiscal (US-04.11)", () =>
         virements={{ nombre: 3, plusAncienDeclareLe: "2026-11-27T10:00:00Z" }}
       />,
     );
+    // La carte des virements ouvre la liste en premier ; aucun bouton d'import isolé (un seul accès).
+    expect(screen.getAllByRole("link")[0]).toHaveAccessibleName(/Virements à rapprocher/);
+    expect(screen.queryByRole("link", { name: "Importer un relevé bancaire" })).toBeNull();
     const lien = (nom: RegExp) => screen.getByRole("link", { name: nom });
     expect(lien(/^À vérifier/)).toHaveAttribute("href", "/a-verifier");
     expect(lien(/Remboursements en attente du Directeur/)).toHaveAttribute(

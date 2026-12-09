@@ -212,7 +212,6 @@
       "recettesMois": "Recettes du mois",
       "ceMois": "Ce mois-ci (du {du} au {au})",
       "recettesMoisPrecision": "{nombre, plural, one {# opération} other {# opérations}}, frais remboursés déduits",
-      "importer": "Importer un relevé bancaire",
       "indisponible": "Les chiffres des encaissements ne peuvent pas être lus pour le moment. Réessayez dans quelques instants."
     },
     "remboursementsAValider": {
@@ -1870,7 +1869,7 @@
       "description": "Chaque étape de vos dossiers vous sera signalée ici ; les plus importantes aussi par e‑mail ou par SMS.",
       "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici ; la cloche compte celles où une action est à faire.",
       "actionAgent": "Voir les dossiers à traiter",
-      "descriptionFiscal": "Dès qu’un paiement, une ligne de relevé ou un complément attend votre décision, ou qu’un remboursement vous concerne, une notification apparaît ici ; la cloche compte celles où une action est à faire.",
+      "descriptionFiscal": "Un paiement à vérifier, un virement déclaré à rapprocher, une ligne de relevé ou un remboursement vous sera signalé ici.",
       "actionFiscal": "Voir les paiements à vérifier",
       "rienAFaire": "Rien à faire pour le moment",
       "rienAFaireDescription": "Aucune action n’est attendue de vous. Les messages reçus restent sous « Traitées et informations ».",

@@ -3,22 +3,13 @@ import type {
   IndicateursEncaissementsDto,
 } from "@emine/api-client";
 import {
-  Bouton,
   CarteChiffre,
   formaterDate,
   formaterGnf,
   GrilleChiffres,
   joursCalendairesDepuis,
 } from "@emine/ui";
-import {
-  Banknote,
-  FileSpreadsheet,
-  Hourglass,
-  ReceiptText,
-  SearchCheck,
-  Undo2,
-} from "@emine/ui/icones";
-import Link from "next/link";
+import { Banknote, Hourglass, ReceiptText, SearchCheck, Undo2 } from "@emine/ui/icones";
 import { useTranslations, useLocale } from "next-intl";
 
 /**
@@ -47,14 +38,6 @@ export function VueFiscal({
           {t("aFaire")}
         </h2>
         <GrilleChiffres colonnes={4} periode={aCeJour}>
-          <CarteChiffre
-            libelle={t("aVerifier")}
-            periode={aCeJour}
-            valeur={i.aVerifier}
-            precision={t("aVerifierPrecision")}
-            icone={SearchCheck}
-            href="/a-verifier"
-          />
           {virements ? (
             <CarteChiffre
               libelle={t("virementsARapprocher")}
@@ -72,6 +55,14 @@ export function VueFiscal({
               href="/releves"
             />
           ) : null}
+          <CarteChiffre
+            libelle={t("aVerifier")}
+            periode={aCeJour}
+            valeur={i.aVerifier}
+            precision={t("aVerifierPrecision")}
+            icone={SearchCheck}
+            href="/a-verifier"
+          />
           <CarteChiffre
             libelle={t("remboursementsAValider")}
             periode={aCeJour}
@@ -94,7 +85,7 @@ export function VueFiscal({
         <h2 id="fiscal-recettes" className="text-xl font-semibold">
           {t("recettes")}
         </h2>
-        <GrilleChiffres colonnes={4}>
+        <div className="grid grid-cols-1">
           <CarteChiffre
             libelle={t("recettesMois")}
             periode={t("ceMois", {
@@ -106,16 +97,8 @@ export function VueFiscal({
             icone={Banknote}
             href={`/journal-encaissements?du=${i.debutMois}&au=${i.finMois}`}
           />
-        </GrilleChiffres>
+        </div>
       </section>
-      <div className="flex flex-wrap gap-3">
-        <Bouton asChild variante="secondaire">
-          <Link href="/releves">
-            <FileSpreadsheet aria-hidden="true" className="size-5" />
-            {t("importer")}
-          </Link>
-        </Bouton>
-      </div>
     </div>
   );
 }
