@@ -621,3 +621,19 @@ Le lot 7 (catalogue réel du Ministère, décret D/2014/012) est **codé de bout
 - **Recette du lot 6, restes (porteur, 27/11/2026)** — couverts par US-04.13, US-04.15, US-04.16, US-04.17, US-07.7 et US-01.8 ci-dessus : copier le montant, « sera validé », mise à jour automatique de « Confirmation en attente », nom du fichier du relevé une seule fois, relevé d'exemple avec un montant inférieur, « Bénéficiaire » accentué ; notifications avec un résumé ; remboursements hors recettes dans le journal, CSV en clair avec la période dans le nom, carte « Recettes du mois » hors des tâches ; colonne « Destinataire » ; SMS pour « Document révoqué » ; double authentification des profils internes (code de 8 chiffres par e-mail, 5 minutes, 3 essais).
 
 **Questions réglées le 27/11/2026** (V1-9 à V1-14) : profils qui enregistrent les étapes des acteurs sans compte, nouveaux codes, durée de validité du document délivré, profils de la double authentification, document présidentiel. **Restent à obtenir du Ministère** : critère semi-industriel / industriel, pièces, délais, frais et gabarits des nouveaux actes (valeurs provisoires d'ici là).
+
+
+### Lot N1 — Bilan (08-09/12/2026)
+
+Conformité aux documents du 30/11/2026 : délais cibles, pièces à joindre, notifications.
+
+| PR | Contenu | Migration | État |
+|---|---|---|---|
+| #174 | US-02.11 : délais cibles (PRE 45 j, ACT 30 j, EXD 20 j, EXB 10 j) et pièces de 11 fiches ; fiche du dépôt lue par la demande | V65 | fusionnée |
+| #175, #176 | US-07.8 : paiement à vérifier, nouvelle demande au Ministre, SMS au demandeur ; écrans | V66 | fusionnées |
+| #177 | US-07.8 : relevé à décider et complément échu signalés au Responsable fiscal | V67 | fusionnée |
+| #178 | US-04.12 : complément viré avec la référence initiale rattaché par le Responsable fiscal ; verrous, remboursement sans doublon | V68 | fusionnée |
+| #179 | US-07.8 : la cloche ne compte que les actions à faire ; filtres Toutes / À faire / Traitées | V69, V70 | brouillon, CI bloquée par le registre d'images |
+| #180 | Dépendances : alertes cross-spawn et minimatch | — | à fusionner |
+
+Non fait et questions : `docs/08`. Choix pris seul : règle « jamais notifier l'auteur » maintenue ; SMS du demandeur activé sans écraser les réglages de l'administrateur.

@@ -6,6 +6,7 @@ Un seul parcours, une dizaine d'étapes, du dépôt d'une demande au document v�
 
 - Services démarrés : `pnpm infra:up`, puis `pnpm dev` (API 8080, site 3000, application 3001, simulateur TrésorPay 8090). Mailpit (`http://localhost:8025`) montre les e-mails et SMS simulés.
 - Personas : `pnpm db:seed` (puis `pnpm db:demo` pour l'activité de démonstration). Tous les comptes ont le **mot de passe commun lu dans la variable `DEMO_PASSWORD` du fichier `.env`** (non versionné) ; l'identifiant est l'e-mail.
+- **Code de connexion** (US-01.8) : le Guichet (Camara), le Directeur national, le Ministre (Soumah) et le Secrétaire général (Touré) saisissent, après leur mot de passe, un code à 8 chiffres reçu par e-mail et lu dans Mailpit (valable 5 minutes, 3 essais). Pour une démonstration sans code : `DOUBLE_AUTH_ACTIVE=false` dans `.env`, puis `pnpm infra:keycloak:reset`.
 - Signature : `pnpm signature:certificat` une fois (certificat de démonstration, exclu de Git) ; `SIGNATURE_MODE=pkcs12`.
 - **Relevé d'exemple** : `RELEVE_EXEMPLE_ACTIF=false` par défaut (`.env.example`, `application.yaml`), donc en recette et en production. Ne le mettre à `true` dans `.env` (puis redémarrer l'API) que pour l'étape 4 bis ; **le remettre à `false` juste après**.
 - Pour repartir d'un état propre : voir « Remise à l'état de départ » en fin de document.
