@@ -1866,7 +1866,7 @@
       "toutLuDescription": "No unread notification. New ones will appear here and on the bell.",
       "descriptionAgent": "When a file awaits your action or a decision concerns you, a notification appears here and on the bell.",
       "actionAgent": "View the files to process",
-      "descriptionFiscal": "When a payment awaits your decision or a refund concerns you, a notification appears here and on the bell.",
+      "descriptionFiscal": "When a payment, a statement line or a top-up awaits your decision, or a refund concerns you, a notification appears here and on the bell.",
       "actionFiscal": "View the payments to check"
     },
     "cloche": {
@@ -1890,7 +1890,7 @@
       "completer": "Complete the file"
     },
     "descriptionAgent": "Files awaiting your action, and those you have already handled. Each notification opens the relevant screen.",
-    "descriptionFiscal": "Payments awaiting your decision and refunds that concern you. Each notification opens the relevant screen."
+    "descriptionFiscal": "Payments, statements and top-ups awaiting your decision, and refunds that concern you. Each notification opens the relevant screen."
   },
   "catalogue": {
     "titre": "Catalogue and fees",
@@ -2410,7 +2410,7 @@
         },
         "agent": {
           "titre": "Staff",
-          "description": "A file entering their “To do” queue or a decision that concerns them; each payment to check for the Tax officer; for information, each new request for the Minister.",
+          "description": "A file entering their “To do” queue or a decision that concerns them; for the Tax officer, each payment to check, the summary of each imported statement and each top-up not matched by the due date; for information, each new request for the Minister.",
           "legende": "Channels for each notification to Ministry staff"
         }
       }
@@ -3127,7 +3127,7 @@
       "tardif": "Reference expired or cancelled",
       "retour": "Debit: returned transfer or charges",
       "montant_divergent": "Notified amount differs by {ecart}",
-      "complement_echu": "Top-up not received by the due date"
+      "complement_echu": "Top-up not matched by the due date"
     },
     "vide": {
       "titre": "Nothing to check",

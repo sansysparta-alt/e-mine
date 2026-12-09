@@ -552,7 +552,7 @@ class NotificationsAgentsTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 "$[?(@.modele == 'DECISION_ATTENDUE')].libelleFr", hasItem("Décision à signer")))
-        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(19)))
+        .andExpect(jsonPath("$[?(@.destinataire == 'agent')].libelleFr", hasSize(21)))
         // Ordre du circuit du Ministère (V54), libellés alignés sur les titres reçus.
         .andExpect(
             jsonPath(
@@ -579,6 +579,9 @@ class NotificationsAgentsTest extends TestIntegration {
                     "NOTICE_A_DELIVRER",
                     // Lot N1 (V66) : événements du Responsable fiscal, groupés.
                     "PAIEMENT_A_CONTROLER",
+                    // Lot N1 (V67) : relevé importé, complément non rapproché à l'échéance.
+                    "RELEVE_A_DECIDER",
+                    "COMPLEMENT_ECHU",
                     "REMBOURSEMENT_VALIDE",
                     "REMBOURSEMENT_REFUSE")))
         .andExpect(
@@ -597,6 +600,9 @@ class NotificationsAgentsTest extends TestIntegration {
   void lesCanauxParDefautDuLotN1() throws Exception {
     assertThat(canaux("NOUVELLE_DEMANDE")).isEqualTo("interne");
     assertThat(canaux("PAIEMENT_A_CONTROLER")).isEqualTo("email,interne");
+    // V67 : mêmes canaux pour le récapitulatif d'un relevé et le complément échu.
+    assertThat(canaux("RELEVE_A_DECIDER")).isEqualTo("email,interne");
+    assertThat(canaux("COMPLEMENT_ECHU")).isEqualTo("email,interne");
     for (String modele :
         List.of(
             "DEMANDE_DEPOSEE",
@@ -606,7 +612,9 @@ class NotificationsAgentsTest extends TestIntegration {
             "DECISION_DROITS")) {
       assertThat(canaux(modele)).as(modele).isEqualTo("sms,email,interne");
     }
-    for (String modele : List.of("NOUVELLE_DEMANDE", "PAIEMENT_A_CONTROLER")) {
+    for (String modele :
+        List.of(
+            "NOUVELLE_DEMANDE", "PAIEMENT_A_CONTROLER", "RELEVE_A_DECIDER", "COMPLEMENT_ECHU")) {
       for (ResourceBundle b : List.of(bundle(Locale.ROOT), bundle(Locale.ENGLISH))) {
         assertThat(b.containsKey(modele + ".sujet")).as(modele).isTrue();
         assertThat(b.containsKey(modele + ".lien")).as(modele).isTrue();

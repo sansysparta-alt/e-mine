@@ -105,6 +105,9 @@ public class ServiceReleves {
             moi,
             lu.lignes());
     releves.rapprocher(id);
+    // Lot N1 (V67) : les autres agents qui encaissent reçoivent un récapitulatif des lignes à
+    // décider ; les paiements passés « à vérifier » sont signalés un par un (V66).
+    releves.notifierLignesADecider(id);
     return releves.lire(id).orElseThrow();
   }
 
