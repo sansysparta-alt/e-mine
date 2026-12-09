@@ -2,6 +2,7 @@ package gn.gov.mines.emine.notification.infrastructure;
 
 import static gn.gov.mines.emine.shared.jooq.Tables.DEMANDE;
 import static gn.gov.mines.emine.shared.jooq.Tables.NOTIFICATION;
+import static gn.gov.mines.emine.shared.jooq.Tables.NOTIFICATION_EVENEMENT;
 import static gn.gov.mines.emine.shared.jooq.Tables.ORGANISATION;
 import static gn.gov.mines.emine.shared.jooq.Tables.UTILISATEUR;
 
@@ -88,6 +89,30 @@ public class NotificationRepository {
           DSL.select(DSL.field(DSL.name("fn_notifications_a_faire"), Long.class))
               .from(DSL.table("fn_notifications_a_faire()")));
 
+  /**
+   * Hors dossier seulement (paiement à vérifier, relevé, complément échu, organisation à vérifier,
+   * remboursement validé) : les dossiers à traiter d'un agent se comptent par la règle « À traiter
+   * » (V70), pas par leurs notifications.
+   */
+  private static final Condition A_FAIRE_HORS_DOSSIER =
+      NOTIFICATION.ID.in(
+          DSL.select(DSL.field(DSL.name("fn_notifications_a_faire_hors_dossier"), Long.class))
+              .from(DSL.table("fn_notifications_a_faire_hors_dossier()")));
+
+  /**
+   * Notification d'agent qui porte une action (tous les événements des agents sauf les messages
+   * d'information) : si elle n'est plus « À faire », elle est « Traité » et n'est plus une
+   * information à lire.
+   */
+  private static final Condition MODELE_D_ACTION_AGENT =
+      NOTIFICATION
+          .MODELE
+          .in(
+              DSL.select(NOTIFICATION_EVENEMENT.MODELE)
+                  .from(NOTIFICATION_EVENEMENT)
+                  .where(NOTIFICATION_EVENEMENT.DESTINATAIRE.eq("agent")))
+          .and(NOTIFICATION.MODELE.notIn("NOUVELLE_DEMANDE", "REMBOURSEMENT_REFUSE"));
+
   /** Messages qui demandent de payer les frais, puis les droits, puis de compléter. */
   private static final List<String> MODELES_FRAIS =
       List.of(
@@ -140,7 +165,7 @@ public class NotificationRepository {
   }
 
   /** Action attendue de l'usager ({@code payer-frais}…), ou {@code null}. */
-  private static Field<String> action(Demandes.ActionsDemandeur a) {
+  private static Field<String> action(Demandes.ActionsAttendues a) {
     return DSL.when(derniere(a.fraisAPayer(), MODELES_FRAIS), DSL.inline("payer-frais"))
         .when(derniere(a.droitsAPayer(), MODELES_DROITS), DSL.inline("payer-droits"))
         .when(derniere(a.aCompleter(), MODELES_COMPLEMENT), DSL.inline("completer"))
@@ -149,7 +174,7 @@ public class NotificationRepository {
   }
 
   /** La notification attend encore une action de son destinataire (agent ou usager). */
-  private static Condition aFaire(Demandes.ActionsDemandeur a) {
+  private static Condition aFaire(Demandes.ActionsAttendues a) {
     return DSL.or(
         A_FAIRE_AGENT,
         derniere(a.fraisAPayer(), MODELES_FRAIS),
@@ -165,7 +190,7 @@ public class NotificationRepository {
   public PageResultat<NotificationInterne> lister(
       Pagination pagination,
       VueNotifications vue,
-      Demandes.ActionsDemandeur actions,
+      Demandes.ActionsAttendues actions,
       CompteursNotifications compteurs) {
     Condition condition =
         switch (vue) {
@@ -221,32 +246,39 @@ public class NotificationRepository {
     return new PageResultat<>(elements, pagination.page(), pagination.taille(), total);
   }
 
+  private static Field<Boolean> sansNull(Condition c) {
+    return DSL.field(DSL.coalesce(DSL.field(c), false));
+  }
+
   /**
    * Compteurs du destinataire connecté, en un seul passage sur ses notifications. La pastille de la
-   * cloche compte une action par dossier chez l'usager (dossiers de {@code actions}, d'où qu'ils
-   * viennent : aucune notification n'est nécessaire) et une par notification chez l'agent ; la
-   * notification ne sert qu'à porter le bouton et à classer la liste.
+   * cloche compte une action par dossier chez l'usager (règle « À traiter », sans notification) et
+   * le nombre de dossiers « À traiter » chez l'agent, plus ses actions hors dossier, lues dans ses
+   * notifications (paiement à vérifier…) ; la notification ne sert qu'à porter le bouton et à
+   * classer la liste. {@code complet} calcule aussi les nombres de la liste (« À faire », « Pour
+   * information »), plus coûteux : inutile pour la seule cloche.
    */
-  public CompteursNotifications compteurs(Demandes.ActionsDemandeur actions) {
+  public CompteursNotifications compteurs(Demandes.ActionsAttendues actions, boolean complet) {
     var t =
         dsl.select(
                 DSL.field(NOTIFICATION.LUE_LE.isNull()).as("nl"),
-                DSL.field(DSL.coalesce(DSL.field(A_FAIRE_AGENT), false)).as("ag"),
-                DSL.field(DSL.coalesce(DSL.field(organisationACorriger()), false)).as("og"),
-                DSL.field(
-                        DSL.coalesce(
-                            DSL.field(
-                                DSL.or(
-                                    derniere(actions.fraisAPayer(), MODELES_FRAIS),
-                                    derniere(actions.droitsAPayer(), MODELES_DROITS),
-                                    derniere(actions.aCompleter(), MODELES_COMPLEMENT))),
-                            false))
+                sansNull(complet ? A_FAIRE_AGENT : DSL.falseCondition()).as("ag"),
+                sansNull(A_FAIRE_HORS_DOSSIER).as("ah"),
+                sansNull(MODELE_D_ACTION_AGENT).as("am"),
+                sansNull(organisationACorriger()).as("og"),
+                sansNull(
+                        DSL.or(
+                            derniere(actions.fraisAPayer(), MODELES_FRAIS),
+                            derniere(actions.droitsAPayer(), MODELES_DROITS),
+                            derniere(actions.aCompleter(), MODELES_COMPLEMENT)))
                     .as("dm"))
             .from(NOTIFICATION)
             .where(INTERNE)
             .asTable("t");
     Condition nl = DSL.condition(t.field("nl", Boolean.class));
     Condition ag = DSL.condition(t.field("ag", Boolean.class));
+    Condition ah = DSL.condition(t.field("ah", Boolean.class));
+    Condition am = DSL.condition(t.field("am", Boolean.class));
     Condition og = DSL.condition(t.field("og", Boolean.class));
     Condition dm = DSL.condition(t.field("dm", Boolean.class));
     Condition ligneAFaire = ag.or(og).or(dm);
@@ -254,19 +286,20 @@ public class NotificationRepository {
         dsl.select(
                 DSL.count(),
                 DSL.count().filterWhere(nl),
-                DSL.count().filterWhere(ag.or(og)),
+                DSL.count().filterWhere(ah.or(og)),
                 DSL.count().filterWhere(ligneAFaire),
-                DSL.count().filterWhere(nl.and(DSL.not(ligneAFaire))))
+                DSL.count().filterWhere(nl.and(DSL.not(am.or(og).or(dm)))))
             .from(t)
             .fetchOne();
-    long dossiers =
-        (long) actions.fraisAPayer().size()
-            + actions.droitsAPayer().size()
-            + actions.aCompleter().size();
     long toutes = r.value1();
-    long lignesAFaire = r.value4();
+    long lignesAFaire = complet ? r.value4() : 0;
     return new CompteursNotifications(
-        toutes, r.value3() + dossiers, r.value2(), r.value5(), lignesAFaire, toutes - lignesAFaire);
+        toutes,
+        r.value3() + actions.dossiers(),
+        r.value2(),
+        r.value5(),
+        lignesAFaire,
+        complet ? toutes - lignesAFaire : 0);
   }
 
   /** Nombre de notifications non lues du destinataire connecté. */
@@ -286,11 +319,15 @@ public class NotificationRepository {
     return lignes == 1;
   }
 
-  /** Marque comme lues toutes les notifications du destinataire connecté ; renvoie leur nombre. */
-  public int marquerToutesLues(Instant maintenant) {
+  /**
+   * Marque comme lues les notifications du destinataire connecté qui n'attendent plus rien de lui :
+   * ce qui est « À faire » reste à faire, donc mis en avant ; renvoie leur nombre.
+   */
+  public int marquerInformationsLues(Instant maintenant, Demandes.ActionsAttendues actions) {
     return dsl.update(NOTIFICATION)
         .set(NOTIFICATION.LUE_LE, maintenant)
-        .where(NOTIFICATION.CANAL.eq(CanalNotification.interne).and(NOTIFICATION.LUE_LE.isNull()))
+        .where(INTERNE.and(NOTIFICATION.LUE_LE.isNull()))
+        .and(DSL.not(aFaire(actions)))
         .execute();
   }
 

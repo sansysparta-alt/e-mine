@@ -1,6 +1,7 @@
 import type { NotificationDto } from "@emine/api-client";
 import {
   avecReferences,
+  BadgeStatut,
   classesAuDessusDuLien,
   classesLienEtire,
   classesLigneCliquable,
@@ -31,6 +32,31 @@ export function estAFaire(n: Pick<NotificationDto, "action" | "etatAction">): bo
   return n.action != null || n.etatAction === "a-faire";
 }
 
+/** État d'une ligne : action à faire, action traitée (agent), ou simple information. */
+export type EtatLigne = "a-faire" | "traite" | null;
+
+export function etatLigne(n: Pick<NotificationDto, "action" | "etatAction">): EtatLigne {
+  if (estAFaire(n)) return "a-faire";
+  return n.etatAction === "traite" ? "traite" : null;
+}
+
+/** Une ligne se lit comme non lue si elle l'est et qu'elle n'est pas traitée (rien à lire). */
+export function nonLueALire(n: Pick<NotificationDto, "lue" | "action" | "etatAction">): boolean {
+  return !n.lue && etatLigne(n) !== "traite";
+}
+
+/**
+ * Texte de la ligne : l'action attendue sans son « À faire : » (le badge le dit), ou, pour une
+ * action traitée, le contexte du dossier (la phrase « Traité : … » est lue avec le badge).
+ */
+export function texteLigne(n: Pick<NotificationDto, "texte" | "action" | "etatAction">): string {
+  const paragraphes = n.texte.split(/\n\s*\n/).map((p) => p.trim());
+  if (etatLigne(n) === "traite") return paragraphes.slice(1).join(" ");
+  const premier = paragraphes[0] ?? "";
+  const sans = premier.replace(/^(À faire|To do)\s*:\s*/u, "");
+  return sans === premier ? premier : sans.charAt(0).toUpperCase() + sans.slice(1);
+}
+
 /** Bouton de chaque action de l'usager : libellé, écran ouvert et icône. */
 const ACTIONS = {
   "payer-frais": { cle: "payerFrais", icone: CreditCard, ecran: "paiement" },
@@ -46,6 +72,22 @@ const ACTIONS = {
 function adresseAction(n: NotificationDto, ecran: "paiement" | "demande" | "organisation") {
   if (ecran === "organisation") return "/organisation";
   return ecran === "paiement" ? `/demandes/${n.demandeId}/paiement` : `/demandes/${n.demandeId}`;
+}
+
+/**
+ * Badge « À faire » (orange : action attendue de vous) ou « Traité » (gris : rien à faire) ; le mot
+ * dit l'état, jamais la couleur seule. Aucun badge pour une simple information.
+ */
+export function BadgeEtat({ n }: { n: Pick<NotificationDto, "action" | "etatAction"> }) {
+  const t = useTranslations("notifications");
+  const etat = etatLigne(n);
+  if (!etat) return null;
+  return (
+    <BadgeStatut ton={etat === "a-faire" ? "avertissement" : "neutre"}>
+      {etat === "a-faire" ? t("etats.aFaire") : t("etats.traite")}
+      {etat === "traite" ? <span className="sr-only"> : {t("etats.traiteDetail")}</span> : null}
+    </BadgeStatut>
+  );
 }
 
 function ActionNotification({ n }: { n: NotificationDto }) {
@@ -154,36 +196,42 @@ export function ListeNotifications({
                   aria-hidden="true"
                   className={cn(
                     "mt-2 size-2.5 shrink-0 rounded-full",
-                    n.lue ? "bg-transparent" : "bg-royal",
+                    nonLueALire(n) ? "bg-royal" : "bg-transparent",
                   )}
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-6">
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <div>
-                      <Link
-                        href={adresseOuverture(n)}
-                        aria-label={n.lue ? undefined : `${t("nonLue")} : ${n.titre}`}
-                        className={cn(
-                          classesLienEtire,
-                          "text-navy",
-                          n.lue ? "font-normal" : "font-semibold",
-                        )}
-                      >
-                        {avecReferences(titreInsecable(n.titre))}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Link
+                          href={adresseOuverture(n)}
+                          aria-label={nonLueALire(n) ? `${t("nonLue")} : ${n.titre}` : undefined}
+                          className={cn(
+                            classesLienEtire,
+                            "text-navy",
+                            nonLueALire(n) ? "font-semibold" : "font-normal",
+                          )}
+                        >
+                          {avecReferences(titreInsecable(n.titre))}
+                        </Link>
+                        <BadgeEtat n={n} />
+                      </div>
                       {/* US-07.8 : le dossier qui arrive (sigle, document, demandeur). */}
                       {n.dossier ? (
                         <p className="mt-1 text-sm font-semibold text-navy">{n.dossier}</p>
                       ) : null}
-                      {/* US-07.8 : « À faire » ressort (marine, demi-gras) ; « Traité » s'efface. */}
-                      <p
-                        className={cn(
-                          "mt-1 line-clamp-3 text-sm",
-                          n.etatAction === "a-faire" ? "font-medium text-navy" : "text-texte-doux",
-                        )}
-                      >
-                        {avecReferences(resume(n.texte))}
-                      </p>
+                      {texteLigne(n) ? (
+                        <p
+                          className={cn(
+                            "mt-1 text-sm",
+                            etatLigne(n) === "a-faire"
+                              ? "font-medium text-navy"
+                              : "text-texte-doux",
+                          )}
+                        >
+                          {avecReferences(texteLigne(n))}
+                        </p>
+                      ) : null}
                     </div>
                     <ActionNotification n={n} />
                   </div>

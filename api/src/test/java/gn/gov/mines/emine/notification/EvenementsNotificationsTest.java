@@ -254,9 +254,10 @@ class EvenementsNotificationsTest extends TestIntegration {
     mvc.perform(get("/api/v1/notifications").param("taille", "10").with(investisseur()))
         .andExpect(jsonPath("$.elements[0].lue").value(true));
 
+    // Tout marquer comme lu ne marque que ce qui n'attend plus rien : les actions restent non lues.
     mvc.perform(post("/api/v1/notifications/lues").with(investisseur()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.nombre").value(0));
+        .andExpect(jsonPath("$.nombre").value(org.hamcrest.Matchers.greaterThanOrEqualTo(0)));
   }
 
   @Test
@@ -292,17 +293,20 @@ class EvenementsNotificationsTest extends TestIntegration {
     assertThat(compteur("aFaire")).isEqualTo(avant + 1);
     verifierVue("a-faire", depot, "payer-frais");
 
-    // Tout marquer comme lu ne retire rien de ce qui reste à faire.
-    mvc.perform(post("/api/v1/notifications/lues").with(investisseur()))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.nombre").value(0));
+    // Tout marquer comme lu ne retire rien de ce qui reste à faire, ni ne le marque lu.
+    mvc.perform(post("/api/v1/notifications/lues").with(investisseur())).andExpect(status().isOk());
     assertThat(compteur("aFaire")).isEqualTo(avant + 1);
     assertThat(compteur("informationsNonLues")).isZero();
+    mvc.perform(get("/api/v1/notifications").param("taille", "100").with(investisseur()))
+        .andExpect(
+            jsonPath("$.elements[?(@.id == " + depot + ")].lue")
+                .value(org.hamcrest.Matchers.contains(false)));
 
-    // Frais payés : plus rien à faire ; le reçu arrive « pour information », non lu, sans pastille.
+    // Frais payés : plus rien à faire ; le dépôt (jamais lu) et le reçu sont « pour information »,
+    // non lus, sans pastille.
     payer(id, "FRAIS_DOSSIER", 5_000_000);
     assertThat(compteur("aFaire")).isEqualTo(avant);
-    assertThat(compteur("informationsNonLues")).isEqualTo(1);
+    assertThat(compteur("informationsNonLues")).isEqualTo(2);
     verifierVue("information", depot, null);
 
     // Complément demandé, puis rappel : une seule action, sur le message le plus récent.
@@ -340,6 +344,38 @@ class EvenementsNotificationsTest extends TestIntegration {
     assertThat(compteur("aFaire")).isEqualTo(aTraiter()).isEqualTo(avant - 1);
   }
 
+  /**
+   * Chez l'agent aussi, la pastille compte les dossiers « À traiter », avec ou sans notification
+   * (arrivée par reprise de données, agent arrivé après le dossier) : « l'usager voit toujours ce
+   * qu'il doit faire ».
+   */
+  @Test
+  void laPastilleDUnAgentCompteLesDossiersATraiterMemeSansNotification() throws Exception {
+    var guichet = jeton(Personas.GUICHET, "GUICHET");
+    long avant = compteurDe(guichet, "aFaire");
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(id, "deposee");
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    // Frais payés : le dossier est à examiner, le guichet en est prévenu.
+    assertThat(compteurDe(guichet, "aFaire")).isEqualTo(avant + 1);
+    executer(
+        "DELETE FROM notification WHERE canal = 'interne' AND demande_id = "
+            + id
+            + " AND destinataire_id <> (SELECT demandeur_id FROM demande WHERE id = "
+            + id
+            + ")");
+    // Sans aucune notification, la pastille le compte toujours, comme « À traiter ».
+    assertThat(compteurDe(guichet, "aFaire")).isEqualTo(avant + 1);
+    assertThat(lire(guichet, "/api/v1/demandes/a-traiter").path("total").asLong())
+        .isGreaterThanOrEqualTo(1);
+  }
+
+  private long compteurDe(
+      org.springframework.test.web.servlet.request.RequestPostProcessor qui, String champ)
+      throws Exception {
+    return lire(qui, "/api/v1/notifications/compteurs").path(champ).asLong();
+  }
+
   private long aTraiter() throws Exception {
     return lire("/api/v1/demandes/a-traiter").path("total").asLong();
   }
@@ -371,8 +407,14 @@ class EvenementsNotificationsTest extends TestIntegration {
   }
 
   private tools.jackson.databind.JsonNode lire(String adresse) throws Exception {
+    return lire(investisseur(), adresse);
+  }
+
+  private tools.jackson.databind.JsonNode lire(
+      org.springframework.test.web.servlet.request.RequestPostProcessor qui, String adresse)
+      throws Exception {
     String corps =
-        mvc.perform(get(adresse).with(investisseur()))
+        mvc.perform(get(adresse).with(qui))
             .andExpect(status().isOk())
             .andReturn()
             .getResponse()

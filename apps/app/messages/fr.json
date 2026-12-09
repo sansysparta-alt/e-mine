@@ -1854,9 +1854,9 @@
   "notifications": {
     "titre": "Notifications",
     "description": "Les messages envoyés à chaque étape de vos dossiers. Les plus importants vous parviennent aussi par e‑mail ou par SMS.",
-    "resume": "{aFaire, plural, =0 {Aucune action n’est attendue de vous.} one {# action à faire : c’est le nombre affiché sur la cloche.} other {# actions à faire : c’est le nombre affiché sur la cloche.}}",
+    "resume": "{aFaire, plural, =0 {Aucune action n’est attendue de vous.} one {# action à faire.} other {# actions à faire.}}",
     "informationsNonLues": "{nombre, plural, one {# information non lue.} other {# informations non lues.}}",
-    "toutMarquerLu": "Tout marquer comme lu",
+    "marquerInformationsLues": "Marquer les informations comme lues",
     "nonLue": "Non lue",
     "element": "notification",
     "elements": "notifications",
@@ -1898,7 +1898,18 @@
       "corrigerOrganisation": "Corriger mon organisation"
     },
     "descriptionAgent": "Les dossiers qui attendent votre action, et ceux que vous avez déjà traités. Chaque notification ouvre l’écran concerné.",
-    "descriptionFiscal": "Les paiements, relevés et compléments qui attendent votre décision, et les remboursements qui vous concernent. Chaque notification ouvre l’écran concerné."
+    "descriptionFiscal": "Les paiements, relevés et compléments qui attendent votre décision, et les remboursements qui vous concernent. Chaque notification ouvre l’écran concerné.",
+    "etats": {
+      "aFaire": "À faire",
+      "traite": "Traité",
+      "traiteDetail": "cette action n’est plus attendue de vous"
+    },
+    "sansNotification": {
+      "titre": "{nombre, plural, one {# action à faire n’a pas de notification} other {# actions à faire n’ont pas de notification}}",
+      "aide": "La cloche les compte, mais aucun message ne les annonce dans cette liste.",
+      "lienAgent": "Voir mes dossiers à traiter",
+      "lienDemandeur": "Voir mes demandes"
+    }
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",

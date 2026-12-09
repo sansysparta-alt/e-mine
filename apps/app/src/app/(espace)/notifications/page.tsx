@@ -1,6 +1,6 @@
 import { listerNotifications } from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
-import { Bouton, EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
+import { Alerte, Bouton, EnTetePage, EtatVide, FiltresPastilles, tailleAutorisee } from "@emine/ui";
 import { BellOff, CheckCheck, Inbox, SearchCheck } from "@emine/ui/icones";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -68,14 +68,25 @@ async function ContenuNotifications({ searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <EnTetePage
         titre={t("titre")}
-        description={
-          resultat.aFaire > 0 || resultat.informationsNonLues > 0
-            ? resume
-            : t(`description${suffixe}`)
-        }
-        actions={resultat.nonLues > 0 ? <ToutMarquerLu /> : null}
+        description={resume}
+        actions={resultat.informationsNonLues > 0 ? <ToutMarquerLu /> : null}
       />
-      {resultat.toutes === 0 ? (
+      {/* Actions comptées par la cloche mais sans notification (reprise de données, agent arrivé
+          après le dossier) : on les montre, avec l'écran où les faire. */}
+      {resultat.sansNotification > 0 ? (
+        <Alerte
+          nature="info"
+          titre={t("sansNotification.titre", { nombre: resultat.sansNotification })}
+        >
+          <p>{t("sansNotification.aide")}</p>
+          <Bouton asChild variante="secondaire" className="mt-3">
+            <Link href={moi.interne ? (accueil.action?.href ?? "/a-traiter") : "/demandes"}>
+              {t(moi.interne ? "sansNotification.lienAgent" : "sansNotification.lienDemandeur")}
+            </Link>
+          </Bouton>
+        </Alerte>
+      ) : null}
+      {resultat.toutes === 0 && resultat.sansNotification === 0 ? (
         <EtatVide
           icone={BellOff}
           titre={t("vide.titre")}

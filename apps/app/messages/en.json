@@ -1854,9 +1854,9 @@
   "notifications": {
     "titre": "Notifications",
     "description": "The messages sent at each step of your files. The most important ones also reach you by email or text message.",
-    "resume": "{aFaire, plural, =0 {No action is expected from you.} one {# action to take: this is the number shown on the bell.} other {# actions to take: this is the number shown on the bell.}}",
+    "resume": "{aFaire, plural, =0 {No action is expected from you.} one {# action to take.} other {# actions to take.}}",
     "informationsNonLues": "{nombre, plural, one {# unread update.} other {# unread updates.}}",
-    "toutMarquerLu": "Mark all as read",
+    "marquerInformationsLues": "Mark information as read",
     "nonLue": "Unread",
     "element": "notification",
     "elements": "notifications",
@@ -1898,7 +1898,18 @@
       "corrigerOrganisation": "Correct my organisation"
     },
     "descriptionAgent": "Files awaiting your action, and those you have already handled. Each notification opens the relevant screen.",
-    "descriptionFiscal": "Payments, statements and top-ups awaiting your decision, and refunds that concern you. Each notification opens the relevant screen."
+    "descriptionFiscal": "Payments, statements and top-ups awaiting your decision, and refunds that concern you. Each notification opens the relevant screen.",
+    "etats": {
+      "aFaire": "To do",
+      "traite": "Done",
+      "traiteDetail": "this action is no longer expected from you"
+    },
+    "sansNotification": {
+      "titre": "{nombre, plural, one {# action to take has no notification} other {# actions to take have no notification}}",
+      "aide": "The bell counts them, but no message announces them in this list.",
+      "lienAgent": "View my files to process",
+      "lienDemandeur": "View my requests"
+    }
   },
   "catalogue": {
     "titre": "Catalogue and fees",

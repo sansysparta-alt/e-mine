@@ -66,6 +66,7 @@ class NotificationController {
         c.toutes(),
         c.aFaire(),
         c.informations(),
+        Math.max(0, c.aFaire() - c.lignesAFaire()),
         c.nonLues(),
         c.informationsNonLues());
   }
@@ -90,7 +91,8 @@ class NotificationController {
   @PostMapping("/lues")
   @Operation(
       operationId = "marquerNotificationsLues",
-      summary = "Marquer toutes mes notifications comme lues")
+      summary =
+          "Marquer comme lues mes notifications qui n'attendent plus rien de moi (les actions à faire restent mises en avant)")
   NonLuesDto marquerToutesLues() {
     service.marquerToutesLues();
     return new NonLuesDto(service.nonLues());
@@ -180,6 +182,10 @@ class NotificationController {
       long toutes,
       long aFaire,
       long informations,
+      @Schema(
+              description =
+                  "Actions à faire comptées par la cloche mais sans notification dans la liste")
+          long sansNotification,
       long nonLues,
       long informationsNonLues) {}
 

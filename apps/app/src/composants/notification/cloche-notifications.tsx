@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import { adresseOuverture, estAFaire } from "./liste-notifications";
+import { adresseOuverture, etatLigne, nonLueALire } from "./liste-notifications";
 import { useActualisation } from "../actualisation";
 
 /** Nombre de notifications du panneau. */
@@ -121,7 +121,7 @@ export function ClocheNotifications({
   ];
 
   return (
-    <div ref={conteneur} className="relative">
+    <div ref={conteneur} className="sm:relative">
       <button
         ref={bouton}
         type="button"
@@ -153,7 +153,7 @@ export function ClocheNotifications({
         <section
           id={idPanneau}
           aria-label={t("titre")}
-          className="absolute right-0 z-40 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-carte border border-bordure bg-white shadow-lg"
+          className="fixed inset-x-2 top-[4.25rem] z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-carte border border-bordure bg-white shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:max-h-none sm:w-96 sm:overflow-hidden"
         >
           <div className="border-b border-bordure px-4 py-3">
             <h2 className="font-semibold text-navy">{t("titre")}</h2>
@@ -190,7 +190,7 @@ export function ClocheNotifications({
                   <li key={n.id}>
                     <Link
                       href={adresseOuverture(n)}
-                      aria-label={n.lue ? undefined : `${t("nonLue")} : ${n.titre}`}
+                      aria-label={nonLueALire(n) ? `${t("nonLue")} : ${n.titre}` : undefined}
                       onClick={() => setOuvert(false)}
                       className="flex min-h-11 gap-3 px-4 py-3 hover:bg-fond focus-visible:bg-fond"
                     >
@@ -198,17 +198,28 @@ export function ClocheNotifications({
                         aria-hidden="true"
                         className={cn(
                           "mt-1.5 size-2.5 shrink-0 rounded-full",
-                          n.lue ? "bg-transparent" : "bg-royal",
+                          nonLueALire(n) ? "bg-royal" : "bg-transparent",
                         )}
                       />
                       <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className={cn("text-navy", n.lue ? "font-normal" : "font-semibold")}>
+                        <span
+                          className={cn(
+                            "text-navy",
+                            nonLueALire(n) ? "font-semibold" : "font-normal",
+                          )}
+                        >
                           {avecReferences(n.titre)}
                         </span>
                         <span className="text-sm text-texte-doux">
-                          {estAFaire(n) ? (
-                            <span className="font-semibold text-navy">
-                              {t("filtres.aFaire")} ·{" "}
+                          {etatLigne(n) ? (
+                            <span
+                              className={cn(
+                                "font-semibold",
+                                etatLigne(n) === "a-faire" ? "text-navy" : "text-texte-doux",
+                              )}
+                            >
+                              {t(etatLigne(n) === "a-faire" ? "etats.aFaire" : "etats.traite")}{" "}
+                              ·{" "}
                             </span>
                           ) : null}
                           {formaterDateHeure(n.creeLe, langue)}

@@ -7,8 +7,10 @@ import fr from "../../../messages/fr.json";
 import { ClocheNotifications, pastille } from "./cloche-notifications";
 import {
   adresseOuverture,
+  etatLigne,
   ListeNotifications,
   resume,
+  texteLigne,
   titreInsecable,
 } from "./liste-notifications";
 
@@ -111,10 +113,24 @@ describe("centre de notifications (US-07.2)", () => {
     );
     expect(screen.getByText("PR · Permis de recherche · Aïssatou Diallo")).toBeVisible();
     expect(screen.getAllByText(/PR · Permis de recherche/)).toHaveLength(1);
-    // « À faire » ressort face à « Traité », qui s'efface.
-    expect(screen.getByText(/^Traité/)).toHaveClass("text-texte-doux");
-    expect(screen.getByText(/^Traité/)).not.toHaveClass("text-navy");
-    expect(screen.getByText(/^À faire/)).toHaveClass("font-medium", "text-navy");
+    // Un seul badge par ligne : « À faire » (orange) ou « Traité » (gris), en toutes lettres ; la
+    // phrase complète « Traité : … » est lue avec le badge, pas répétée à l'écran.
+    const traite = screen.getByText("Traité");
+    expect(traite.closest("[data-ton]")).toHaveAttribute("data-ton", "neutre");
+    expect(screen.getByText(/cette action n’est plus attendue de vous/)).toHaveClass("sr-only");
+    expect(screen.getAllByText("À faire")).toHaveLength(1);
+    expect(screen.getByText("À faire").closest("[data-ton]")).toHaveAttribute(
+      "data-ton",
+      "avertissement",
+    );
+    // L'action attendue se lit sans « À faire : » (le badge le dit) ; le contexte suit pour le traité.
+    expect(screen.getByText("Signer le titre.")).toHaveClass("font-medium", "text-navy");
+    expect(screen.getByText("Contexte.", { selector: "p.text-texte-doux" })).toBeVisible();
+    // Traitée, une ligne n'est ni en gras ni « non lue » (rien à lire) ; à faire et non lue, si.
+    expect(screen.getByRole("link", { name: /Avis technique attendu/ })).toHaveClass("font-normal");
+    expect(screen.getByRole("link", { name: /Dossier au parapheur/ })).toHaveAccessibleName(
+      "Non lue : Dossier au parapheur · DEM-2026-000124",
+    );
     expect(titreInsecable("Avis technique attendu · DEM-2026-000123")).toBe(
       "Avis technique attendu\u00a0·\u00a0DEM-2026-000123",
     );
@@ -168,6 +184,14 @@ describe("centre de notifications (US-07.2)", () => {
     );
   });
 
+  it("le texte d'une ligne : l'action sans « À faire : », le contexte pour un traité", () => {
+    const texte = "À faire : signer le titre.\n\nContexte du dossier.";
+    expect(texteLigne({ texte, action: null, etatAction: "a-faire" })).toBe("Signer le titre.");
+    expect(texteLigne({ texte, action: null, etatAction: "traite" })).toBe("Contexte du dossier.");
+    expect(texteLigne({ texte: "Reçu.", action: null, etatAction: null })).toBe("Reçu.");
+    expect(etatLigne({ action: "payer-frais", etatAction: null })).toBe("a-faire");
+  });
+
   it("résume un message à son premier paragraphe", () => {
     expect(resume("Premier.\n\nSecond.")).toBe("Premier.");
     // US-07.8 : pour un agent, le premier paragraphe est l'action attendue et le motif du renvoi.
@@ -216,6 +240,16 @@ describe("centre de notifications (US-07.2)", () => {
     expect(screen.queryByText(/^\d+\+?$/)).toBeNull();
   });
 
+  it("la pastille affiche les seules actions, jamais les informations en plus", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ aFaire: 2, informationsNonLues: 4 })),
+    );
+    enFrancais(<ClocheNotifications />);
+    await waitFor(() => expect(screen.getByText("2")).toBeInTheDocument());
+    expect(screen.queryByText("6")).toBeNull();
+  });
+
   it("sans réseau, la cloche reste utilisable sans pastille", async () => {
     const appel = vi.fn(async () => {
       throw new Error("hors ligne");
@@ -262,6 +296,8 @@ describe("centre de notifications (US-07.2)", () => {
     expect(panneau).toContainElement(
       screen.getByRole("link", { name: "Voir toutes les notifications" }),
     );
+    // Mobile : le panneau se cale sur la barre du haut (jamais coupé à gauche), puis sous le bouton.
+    expect(panneau).toHaveClass("fixed", "inset-x-2", "sm:absolute", "sm:right-0");
     // Accès direct à ce qui est à faire ; la ligne concernée le dit.
     expect(screen.getByRole("link", { name: "Voir ce qui est à faire" })).toHaveAttribute(
       "href",

@@ -61,8 +61,8 @@ public class ServiceNotificationsInternes {
     VueNotifications v =
         VueNotifications.depuis(vue)
             .orElseThrow(() -> new ErreurMetier(CodeErreur.VAL_001, Map.of("champ", "vue")));
-    Demandes.ActionsDemandeur actions = demandes.actionsDuDemandeur();
-    CompteursNotifications compteurs = notifications.compteurs(actions);
+    Demandes.ActionsAttendues actions = demandes.actionsAttendues();
+    CompteursNotifications compteurs = notifications.compteurs(actions, true);
     return new PageNotifications(
         notifications.lister(pagination, v, actions, compteurs).map(n -> rediger(n, langue)),
         compteurs);
@@ -70,7 +70,7 @@ public class ServiceNotificationsInternes {
 
   @Transactional(readOnly = true)
   public CompteursNotifications compteurs() {
-    return notifications.compteurs(demandes.actionsDuDemandeur());
+    return notifications.compteurs(demandes.actionsAttendues(), false);
   }
 
   @Transactional(readOnly = true)
@@ -87,7 +87,7 @@ public class ServiceNotificationsInternes {
 
   @Transactional
   public int marquerToutesLues() {
-    return notifications.marquerToutesLues(Instant.now(horloge));
+    return notifications.marquerInformationsLues(Instant.now(horloge), demandes.actionsAttendues());
   }
 
   private NotificationRedigee rediger(NotificationInterne n, String langue) {

@@ -1097,7 +1097,7 @@
     "/api/v1/notifications/lues" : {
       "post" : {
         "tags" : [ "Notifications" ],
-        "summary" : "Marquer toutes mes notifications comme lues",
+        "summary" : "Marquer comme lues mes notifications qui n'attendent plus rien de moi (les actions à faire restent mises en avant)",
         "operationId" : "marquerNotificationsLues",
         "responses" : {
           "200" : {
@@ -7983,6 +7983,11 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "sansNotification" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Actions à faire comptées par la cloche mais sans notification dans la liste"
+          },
           "nonLues" : {
             "type" : "integer",
             "format" : "int64"
@@ -7992,7 +7997,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "aFaire", "elements", "informations", "informationsNonLues", "nonLues", "page", "taille", "total", "totalPages", "toutes" ]
+        "required" : [ "aFaire", "elements", "informations", "informationsNonLues", "nonLues", "page", "sansNotification", "taille", "total", "totalPages", "toutes" ]
       },
       "CompteursNotificationsDto" : {
         "type" : "object",
