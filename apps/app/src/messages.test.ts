@@ -72,4 +72,34 @@ describe("traductions de l'application", () => {
   it("chaque terme métier a une seule traduction anglaise (lexique, L-02)", () => {
     expect(ecartsLexique(fr, en)).toEqual([]);
   });
+
+  it("recette N1 : « délai cible » partout, jamais « délai du catalogue » (documents du 30/11)", () => {
+    const textes = (o: object): string[] =>
+      Object.values(o).flatMap((v) => (typeof v === "object" && v ? textes(v) : [String(v)]));
+    expect(
+      textes(fr).filter((t) => /délai (du|fixé au) catalogue|au catalogue\./i.test(t)),
+    ).toEqual([]);
+    expect(textes(en).filter((t) => /catalogue time limit/i.test(t))).toEqual([]);
+  });
+
+  it("recette N1 : l'aide des relevés reprend le libellé exact du badge « rattachée », sur 2 lignes au plus", () => {
+    expect(fr.releves.description).toContain(fr.releves.ligne.decisions.rattache);
+    expect(en.releves.description).toContain(en.releves.ligne.decisions.rattache);
+    expect(fr.releves.description.length).toBeLessThanOrEqual(200);
+    expect(en.releves.description.length).toBeLessThanOrEqual(200);
+  });
+
+  it("recette N1 : un seul libellé pour les lignes rapprochées (carte, filtre, colonne)", () => {
+    for (const m of [fr, en]) {
+      const r = m.releves;
+      expect(
+        new Set([r.detail.rapprochees, r.detail.filtreRapprochees, r.colonnes.rapprochees]).size,
+      ).toBe(1);
+    }
+  });
+
+  it("recette N1 : une seule formulation pour une référence inconnue", () => {
+    expect(fr.releves.ligne.natures.inconnue).toBe(fr.aVerifier.natures.inconnue);
+    expect(en.releves.ligne.natures.inconnue).toBe(en.aVerifier.natures.inconnue);
+  });
 });

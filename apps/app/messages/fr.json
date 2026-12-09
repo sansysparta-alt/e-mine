@@ -113,19 +113,19 @@
       "traites": "Traités aujourd’hui",
       "traitesPrecision": "Dossiers dont vous avez changé le statut",
       "retard": "En retard",
-      "retardPrecision": "Délai du catalogue dépassé, pauses déduites",
+      "retardPrecision": "Délai cible dépassé, pauses déduites",
       "aExaminer": "À examiner",
       "aExaminerPrecision": "Frais payés, recevabilité à prononcer",
       "proches": "Proches du dépassement",
-      "prochesPrecision": "{pourcent} % du délai du catalogue ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})",
-      "retardPrecisionService": "Dossiers de votre service, délai du catalogue dépassé",
+      "prochesPrecision": "{pourcent} % du délai cible ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})",
+      "retardPrecisionService": "Dossiers de votre service, délai cible dépassé",
       "prochesPrecisionService": "Dossiers de votre service, {pourcent} % du délai ou moins restant ({min, plural, one {# jour au moins} other {# jours au moins}})"
     },
     "pilotage": {
       "titre": "Pilotage",
       "retard": {
         "titre": "{nombre, plural, one {# dossier en retard} other {# dossiers en retard}}",
-        "texte": "Dossiers en cours dont le délai du catalogue est dépassé, pauses déduites.",
+        "texte": "Dossiers en cours dont le délai cible est dépassé, pauses déduites.",
         "lien": "Voir les dossiers en retard",
         "aucun": "Aucun dossier en retard à ce jour",
         "aucunTexte": "Tous les dossiers en cours respectent les délais du catalogue."
@@ -146,7 +146,7 @@
       },
       "proches": {
         "titre": "{nombre, plural, one {# dossier proche du dépassement de son délai} other {# dossiers proches du dépassement de leur délai}}",
-        "texte": "Il leur reste {pourcent} % du délai du catalogue ou moins : à traiter en priorité.",
+        "texte": "Il leur reste {pourcent} % du délai cible ou moins : à traiter en priorité.",
         "lien": "Voir les dossiers proches du dépassement"
       },
       "dansLeDelai": "Délivrés dans le délai",
@@ -175,7 +175,7 @@
       "sansDelai": "—",
       "vide": "Aucune activité sur la période",
       "videAide": "Choisissez une période plus longue pour voir la répartition.",
-      "delaiCatalogue": "Délai : {jours} j",
+      "delaiCatalogue": "Délai cible : {jours} j",
       "tauxDetail": "{taux} % ({dans} sur {total})"
     },
     "indisponible": {
@@ -234,12 +234,12 @@
     },
     "delais": {
       "titre": "Délai moyen par document",
-      "aide": "Documents délivrés sur la période choisie : délai moyen de traitement, à côté du délai fixé au catalogue.",
+      "aide": "Documents délivrés sur la période choisie : délai moyen de traitement, à côté du délai cible.",
       "moyen": "Délai moyen constaté",
-      "catalogue": "Délai du catalogue",
+      "catalogue": "Délai cible",
       "jours": "{jours} j",
       "vide": "Aucun document délivré sur la période : choisissez une période plus longue.",
-      "lecture": "{document} : {moyen} jours en moyenne, pour un délai de {catalogue} jours au catalogue."
+      "lecture": "{document} : {moyen} jours en moyenne, pour un délai cible de {catalogue} jours."
     },
     "export": {
       "titre": "Rapport de pilotage — {periode}",
@@ -247,7 +247,7 @@
       "indicateur": "Indicateur",
       "portee": "Portée",
       "valeur": "Valeur",
-      "delaiCatalogue": "Délai du catalogue",
+      "delaiCatalogue": "Délai cible",
       "fichier": "tableau de bord"
     },
     "premiersPas": {
@@ -502,6 +502,7 @@
         "actions": "Actions"
       },
       "recuMontant": "{montant} reçus",
+      "annuleRattache": "Annulé : le reste a été rattaché à {reference}",
       "soldePar": "soldé par {reference}"
     },
     "motifRejet": "Motif",
@@ -509,7 +510,7 @@
     "panneauAction": "Action à mener",
     "documentDelivre": "Document délivré",
     "retourTravail": "Retour à « À traiter »",
-    "delai": "Délai du catalogue",
+    "delai": "Délai cible",
     "delaiValeur": "{jours, plural, one {# jour} other {# jours}}",
     "delaiDepasse": "dépassé",
     "delaiReste": "{jours, plural, =0 {dernier jour} one {il reste # jour} other {il reste # jours}}",
@@ -1799,7 +1800,7 @@
     "creeeLe": "Créée le {date}",
     "attente": "{jours, plural, =0 {En attente depuis moins d’un jour} one {En attente depuis # jour} other {En attente depuis # jours}}",
     "etapeDepuis": "À cette étape depuis",
-    "horsDelai": "Délai du catalogue dépassé",
+    "horsDelai": "Délai cible dépassé",
     "echeance": "{jours, plural, =0 {Échéance aujourd’hui} one {Échéance dans # jour} other {Échéance dans # jours}}",
     "delaiSuspendu": "Délai en pause (complément)",
     "delaiSuspenduDroits": "Délai en pause (droits attendus)",
@@ -2540,7 +2541,7 @@
     "voirTous": "{nombre, plural, one {Voir le dossier trouvé} other {Voir les # dossiers trouvés}}",
     "aucun": {
       "titre": "Aucun résultat pour « {texte} »",
-      "conseil": "Vérifiez l’orthographe, ou saisissez une partie du numéro (par exemple 000009) ou le nom du document."
+      "conseil": "Vérifiez l’orthographe, ou saisissez une partie du numéro (par exemple 000009) ou le nom du document. Cette recherche couvre les dossiers et les pages ; les paiements se trouvent dans « Paiements & reçus »."
     },
     "aideClavier": "↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer",
     "ouverts": "Derniers dossiers ouverts",
@@ -2771,7 +2772,7 @@
     "totalDetail": "{nombre, plural, =0 {aucun paiement confirmé} one {# paiement confirmé} other {# paiements confirmés}} pour les critères choisis",
     "aucunResultat": {
       "titre": "Aucun paiement ne correspond à ces critères",
-      "conseil": "Modifiez la recherche, l’objet ou la période, ou affichez tous vos paiements.",
+      "conseil": "Modifiez la recherche, l’objet ou la période, ou affichez tous vos paiements. Pour retrouver un dossier, utilisez la recherche globale : elle couvre les dossiers et les pages.",
       "effacer": "Voir tous les paiements"
     },
     "actions": {
@@ -2923,6 +2924,10 @@
     "montantRecu": "Montant reçu",
     "soldePar": "Soldé par",
     "soldeParDetail": "(complément de {montant} par {moyen})",
+    "resteRattache": {
+      "libelle": "Complément rattaché",
+      "texte": "Un versement reçu avec cette référence a été rattaché à ce paiement le {date} ; total reçu : {montant}."
+    },
     "montantDu": "Montant dû"
   },
   "periode": {
@@ -3037,7 +3042,7 @@
   },
   "releves": {
     "titre": "Relevés bancaires",
-    "description": "Importez le relevé du compte des virements : chaque virement est reconnu par sa référence et son montant. Ce qui ne correspond pas exactement vous est soumis.",
+    "description": "Chaque virement est reconnu par sa référence et son montant ; le reste est soumis dans « À vérifier ». Un complément rattaché devient « Rattachée au paiement initial ».",
     "element": "relevé",
     "elements": "relevés",
     "import": {
@@ -3064,6 +3069,7 @@
       "lignes": "Lignes",
       "rapprochees": "Rapprochées",
       "aVerifier": "À vérifier",
+      "traitees": "Traitées",
       "importe": "Importé"
     },
     "importePar": "le {date} par {nom}",
@@ -3081,10 +3087,11 @@
       "periode": "Ce relevé",
       "lignes": "Lignes",
       "credits": "Crédits {montant}",
-      "rapprochees": "Virements confirmés",
+      "rapprochees": "Rapprochées",
       "rapprocheesPrecision": "Référence et montant exacts",
       "aVerifier": "À vérifier",
       "aVerifierPrecision": "Écarts et références inconnues",
+      "traiteesPrecision": "Décidées par le Responsable fiscal",
       "filtres": "Résultat",
       "toutes": "Toutes",
       "filtreRapprochees": "Rapprochées",
@@ -3114,7 +3121,7 @@
         "conforme": "Virement confirmé",
         "inferieur": "Montant inférieur de {ecart}",
         "superieur": "Montant supérieur de {ecart}",
-        "inconnue": "Aucun virement ne correspond",
+        "inconnue": "Aucune référence de paiement reconnue",
         "doublon": "Déjà payé : versement en double",
         "tardif": "Référence expirée ou annulée",
         "retour": "Débit : retour ou frais bancaires",
@@ -3143,9 +3150,10 @@
     "attendu": "Attendu : {montant}",
     "resteAttendu": "Reste attendu : {montant}",
     "aucunPaiement": "Aucun paiement reconnu",
+    "aucunPaiementRetour": "Retour bancaire : aucun paiement à valider. Classez cette ligne si le retour est justifié.",
     "colonnes": {
       "operation": "Opération",
-      "montant": "Reçu",
+      "montant": "Montant",
       "situation": "Situation",
       "demande": "Paiement et demande",
       "actions": "Décision"

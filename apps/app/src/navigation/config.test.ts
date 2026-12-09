@@ -146,6 +146,9 @@ describe("configuration unique de la navigation", () => {
     expect(entreeActive("/demandes/nouvelle", tout)?.cle).toBe("mesDemandes");
     expect(entreeActive("/tableau-de-bord", tout)?.cle).toBe("tableauDeBord");
     expect(entreeActive("/demandesxyz", tout)).toBeUndefined();
+    // Recette N1 : sur « À vérifier », seule cette rubrique est active (jamais « Demandes »).
+    const fiscal = navigationPour({ permissions: ["ENCAISSER"], interne: true });
+    expect(entreeActive("/a-verifier", fiscal)?.cle).toBe("aVerifier");
   });
 
   it("réserve la vérification des organisations au guichet unique (CPDM), US-01.9", () => {

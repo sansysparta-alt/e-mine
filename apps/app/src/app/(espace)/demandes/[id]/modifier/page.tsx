@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FilArianeApp } from "@/composants/fil-ariane-app";
 import { FormulaireDemande } from "@/composants/demande/formulaire-demande";
+import { etapeDepuisParametre } from "@/composants/demande/schema";
 import { deposer, enregistrerBrouillon } from "@/serveur/actions-demande";
 import { lireManquesOrganisation } from "@/serveur/actions-organisation";
 import { appelPage, chargerReferentiels, optionsApi } from "@/serveur/donnees";
@@ -15,7 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("titreBrouillon") };
 }
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ etape?: string | string[] }>;
+};
 
 /** Reprise d'un brouillon (US-03.1). Une demande déjà déposée n'est plus modifiable. */
 export default async function ModifierDemande(props: Props) {
@@ -26,8 +30,9 @@ export default async function ModifierDemande(props: Props) {
   );
 }
 
-async function ContenuModifierDemande({ params }: Props) {
+async function ContenuModifierDemande({ params, searchParams }: Props) {
   const { id } = await params;
+  const { etape } = await searchParams;
   if (!/^\d{1,18}$/.test(id)) notFound();
   const t = await getTranslations("demande");
   const chemin = `/demandes/${id}/modifier`;
@@ -59,6 +64,7 @@ async function ContenuModifierDemande({ params }: Props) {
         deposer={deposer}
         lireManquesOrganisation={lireManquesOrganisation}
         piecesInitiales={pieces.data}
+        etapeInitiale={etapeDepuisParametre(etape)}
       />
     </div>
   );

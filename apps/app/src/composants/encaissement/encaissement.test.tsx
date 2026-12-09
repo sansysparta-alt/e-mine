@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import fr from "../../../messages/fr.json";
 import { DecisionsEcart, motifObligatoire } from "./decision-ecart";
-import { lienElement } from "./tableau-a-verifier";
+import { lienElement, TableauAVerifier } from "./tableau-a-verifier";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }) }));
@@ -287,5 +287,26 @@ describe("complément d'un paiement insuffisant (US-04.12)", () => {
       />,
     );
     expect(screen.getByRole("button", { name: /Proposer le remboursement/ })).toBeVisible();
+  });
+});
+
+describe("lignes sans paiement rapproché (recette N1)", () => {
+  it("dit exactement ce qu'est un retour bancaire, et utilise une seule formulation pour l'inconnue", () => {
+    afficher(
+      <TableauAVerifier
+        elements={[
+          element({ nature: "retour", referencePaiement: null, demandeId: null, sens: "D" }),
+          element({ ligneId: 13, nature: "inconnue", referencePaiement: null, demandeId: null }),
+        ]}
+      />,
+    );
+    expect(screen.getByText(/Retour bancaire : aucun paiement à valider/)).toBeVisible();
+    expect(screen.getByText(/Classez cette ligne si le retour est justifié/)).toBeVisible();
+    // Un débit est un montant, pas une somme « reçue ».
+    expect(screen.getByRole("columnheader", { name: "Montant" })).toBeVisible();
+    expect(screen.queryByRole("columnheader", { name: "Reçu" })).toBeNull();
+    expect(screen.getByText("Aucune référence de paiement reconnue")).toBeVisible();
+    expect(screen.getAllByText("Aucun paiement reconnu")).toHaveLength(1);
+    expect(screen.queryByText("Aucun virement ne correspond")).toBeNull();
   });
 });

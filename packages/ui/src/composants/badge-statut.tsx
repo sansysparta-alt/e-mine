@@ -29,13 +29,26 @@ export const TONS_STATUT = {
 export type TonBadge = keyof typeof TONS_STATUT;
 
 /** Badge de statut : icône du ton et libellé, couleurs du code commun. */
-export function BadgeStatut({ ton = "neutre", children }: { ton?: TonBadge; children: ReactNode }) {
+export function BadgeStatut({
+  ton = "neutre",
+  retourLigne = false,
+  children,
+}: {
+  ton?: TonBadge;
+  /** Libellé long : le badge ne dépasse jamais son conteneur et passe à la ligne (375 et 320 px). */
+  retourLigne?: boolean;
+  children: ReactNode;
+}) {
   const { texte, fond, bordure, icone: Icone } = TONS_STATUT[ton];
   return (
     <span
       data-ton={ton}
       style={{ color: texte, backgroundColor: fond, borderColor: bordure }}
-      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap"
+      className={
+        retourLigne
+          ? "inline-flex max-w-full items-center gap-1.5 rounded-2xl border px-2.5 py-0.5 text-sm font-semibold"
+          : "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap"
+      }
     >
       <Icone aria-hidden="true" className="size-3.5 shrink-0" />
       {children}

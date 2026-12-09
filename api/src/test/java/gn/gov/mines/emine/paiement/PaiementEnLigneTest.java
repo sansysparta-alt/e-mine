@@ -87,6 +87,44 @@ class PaiementEnLigneTest extends TestIntegration {
     }
   }
 
+  /**
+   * Recette N1 : la liste « Paiements & reçus » masque les paiements annulés, sauf si la recherche
+   * est leur référence exacte (un usager qui colle un PAY-… voit son paiement « Annulé »).
+   */
+  @Test
+  void laRechercheParReferenceExacteRetrouveUnPaiementAnnule() throws Exception {
+    long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    passerelle.definirIndisponible(true);
+    payer(id).andExpect(status().isServiceUnavailable());
+    String reference =
+        JSON.readTree(
+                mvc.perform(get("/api/v1/demandes/" + id + "/paiements").with(investisseur()))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString())
+            .path(0)
+            .path("reference")
+            .asString();
+    mvc.perform(get("/api/v1/paiements").param("recherche", reference).with(investisseur()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.elements.length()").value(1))
+        .andExpect(jsonPath("$.elements[0].paiement.statut").value("annule"));
+    mvc.perform(
+            get("/api/v1/paiements")
+                .param("recherche", reference.toLowerCase())
+                .with(investisseur()))
+        .andExpect(jsonPath("$.elements.length()").value(1));
+    // RLS : un autre usager qui cherche cette référence exacte n'obtient rien.
+    mvc.perform(
+            get("/api/v1/paiements")
+                .param("recherche", reference)
+                .with(jeton(gn.gov.mines.emine.support.Personas.INVESTISSEUR_2, "INVESTISSEUR")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.elements.length()").value(0));
+    mvc.perform(get("/api/v1/paiements").param("recherche", "PAY-2026").with(investisseur()))
+        .andExpect(jsonPath("$.elements[?(@.paiement.statut == 'annule')]").isEmpty());
+  }
+
   @Test
   void laSessionEstOuverteAvecLeMontantDuBaremeEtLAdresseDeRetourDEmine() throws Exception {
     long id = DemandesDeTest.deposee(INVESTISSEUR, "PEI");

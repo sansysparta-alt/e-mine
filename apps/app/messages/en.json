@@ -113,22 +113,22 @@
       "traites": "Processed today",
       "traitesPrecision": "Files whose status you changed",
       "retard": "Overdue",
-      "retardPrecision": "Catalogue time limit exceeded, pauses deducted",
+      "retardPrecision": "Target time exceeded, pauses deducted",
       "aExaminer": "To examine",
       "aExaminerPrecision": "Fee paid, admissibility to decide",
       "proches": "Close to the deadline",
-      "prochesPrecision": "{pourcent}% of the catalogue time limit or less remaining ({min, plural, one {at least # day} other {at least # days}})",
-      "retardPrecisionService": "Files of your department past the catalogue time limit",
+      "prochesPrecision": "{pourcent}% of the target time or less remaining ({min, plural, one {at least # day} other {at least # days}})",
+      "retardPrecisionService": "Files of your department past the target time",
       "prochesPrecisionService": "Files of your department, {pourcent}% of the time limit or less remaining ({min, plural, one {at least # day} other {at least # days}})"
     },
     "pilotage": {
       "titre": "Steering",
       "retard": {
         "titre": "{nombre, plural, one {# file overdue} other {# files overdue}}",
-        "texte": "Files in progress past the catalogue time limit, pauses deducted.",
+        "texte": "Files in progress past the target time, pauses deducted.",
         "lien": "View overdue files",
         "aucun": "No overdue file as of today",
-        "aucunTexte": "All files in progress are within the catalogue time limits."
+        "aucunTexte": "All files in progress are within the target times."
       },
       "aTraiter": "To sign",
       "aTraiterPrecision": "Documents you sign",
@@ -146,7 +146,7 @@
       },
       "proches": {
         "titre": "{nombre, plural, one {# file close to its deadline} other {# files close to their deadline}}",
-        "texte": "{pourcent}% of the catalogue time limit or less remains: handle them first.",
+        "texte": "{pourcent}% of the target time or less remains: handle them first.",
         "lien": "View files close to the deadline"
       },
       "dansLeDelai": "Issued on time",
@@ -175,7 +175,7 @@
       "sansDelai": "—",
       "vide": "No activity over the period",
       "videAide": "Choose a longer period to see the breakdown.",
-      "delaiCatalogue": "Time limit: {jours} d",
+      "delaiCatalogue": "Target time: {jours} d",
       "tauxDetail": "{taux}% ({dans} of {total})"
     },
     "indisponible": {
@@ -234,12 +234,12 @@
     },
     "delais": {
       "titre": "Average processing time by document",
-      "aide": "Documents issued in the chosen period: average processing time, next to the time set in the catalogue.",
+      "aide": "Documents issued in the chosen period: average processing time, next to the target time.",
       "moyen": "Average time observed",
-      "catalogue": "Catalogue time limit",
+      "catalogue": "Target time",
       "jours": "{jours} d",
       "vide": "No document issued in the period: choose a longer period.",
-      "lecture": "{document}: {moyen} days on average, for a catalogue time limit of {catalogue} days."
+      "lecture": "{document}: {moyen} days on average, for a target time of {catalogue} days."
     },
     "export": {
       "titre": "Monitoring report — {periode}",
@@ -247,7 +247,7 @@
       "indicateur": "Indicator",
       "portee": "Scope",
       "valeur": "Value",
-      "delaiCatalogue": "Catalogue time limit",
+      "delaiCatalogue": "Target time",
       "fichier": "dashboard"
     },
     "premiersPas": {
@@ -502,6 +502,7 @@
         "actions": "Actions"
       },
       "recuMontant": "{montant} received",
+      "annuleRattache": "Cancelled: the remainder was attached to {reference}",
       "soldePar": "settled by {reference}"
     },
     "motifRejet": "Reason",
@@ -509,7 +510,7 @@
     "panneauAction": "Action to take",
     "documentDelivre": "Document issued",
     "retourTravail": "Back to “To do”",
-    "delai": "Catalogue time limit",
+    "delai": "Target time",
     "delaiValeur": "{jours, plural, one {# day} other {# days}}",
     "delaiDepasse": "exceeded",
     "delaiReste": "{jours, plural, =0 {last day} one {# day left} other {# days left}}",
@@ -1799,7 +1800,7 @@
     "creeeLe": "Created on {date}",
     "attente": "{jours, plural, =0 {Waiting for less than a day} one {Waiting for # day} other {Waiting for # days}}",
     "etapeDepuis": "At this step since",
-    "horsDelai": "Catalogue time limit exceeded",
+    "horsDelai": "Target time exceeded",
     "echeance": "{jours, plural, =0 {Due today} one {Due in # day} other {Due in # days}}",
     "delaiSuspendu": "Deadline suspended (additional information)",
     "delaiSuspenduDroits": "Time limit paused (duties due)",
@@ -2540,7 +2541,7 @@
     "voirTous": "{nombre, plural, one {View the file found} other {View the # files found}}",
     "aucun": {
       "titre": "No results for “{texte}”",
-      "conseil": "Check the spelling, or type part of the number (for example 000009) or the document name."
+      "conseil": "Check the spelling, or type part of the number (for example 000009) or the document name. This search covers requests and pages; payments are in “Payments & receipts”."
     },
     "aideClavier": "↑ ↓ to choose · Enter to open · Esc to close",
     "ouverts": "Recently opened files",
@@ -2771,7 +2772,7 @@
     "totalDetail": "{nombre, plural, =0 {no confirmed payment} one {# confirmed payment} other {# confirmed payments}} for the selected criteria",
     "aucunResultat": {
       "titre": "No payment matches these criteria",
-      "conseil": "Change the search, purpose or period, or show all your payments.",
+      "conseil": "Change the search, purpose or period, or show all your payments. To find a request, use the global search: it covers requests and pages.",
       "effacer": "View all payments"
     },
     "actions": {
@@ -2923,6 +2924,10 @@
     "montantRecu": "Amount received",
     "soldePar": "Settled by",
     "soldeParDetail": "(top-up of {montant} by {moyen})",
+    "resteRattache": {
+      "libelle": "Attached top-up",
+      "texte": "A transfer received with this reference was attached to this payment on {date}; total received: {montant}."
+    },
     "montantDu": "Amount due"
   },
   "periode": {
@@ -3037,7 +3042,7 @@
   },
   "releves": {
     "titre": "Bank statements",
-    "description": "Import the statement of the transfer account: each transfer is recognised by its reference and amount. Anything that does not match exactly is submitted to you.",
+    "description": "Each transfer is recognised by its reference and amount; the rest is submitted in “To check”. An attached top-up becomes “Attached to the original payment”.",
     "element": "statement",
     "elements": "statements",
     "import": {
@@ -3064,6 +3069,7 @@
       "lignes": "Lines",
       "rapprochees": "Reconciled",
       "aVerifier": "To check",
+      "traitees": "Processed",
       "importe": "Imported"
     },
     "importePar": "on {date} by {nom}",
@@ -3081,10 +3087,11 @@
       "periode": "This statement",
       "lignes": "Lines",
       "credits": "Credits {montant}",
-      "rapprochees": "Transfers confirmed",
+      "rapprochees": "Reconciled",
       "rapprocheesPrecision": "Exact reference and amount",
       "aVerifier": "To check",
       "aVerifierPrecision": "Differences and unknown references",
+      "traiteesPrecision": "Decided by the fiscal manager",
       "filtres": "Result",
       "toutes": "All",
       "filtreRapprochees": "Reconciled",
@@ -3114,7 +3121,7 @@
         "conforme": "Transfer confirmed",
         "inferieur": "Amount lower by {ecart}",
         "superieur": "Amount higher by {ecart}",
-        "inconnue": "No transfer matches",
+        "inconnue": "No payment reference recognised",
         "doublon": "Already paid: duplicate payment",
         "tardif": "Reference expired or cancelled",
         "retour": "Debit: return or bank charges",
@@ -3143,9 +3150,10 @@
     "attendu": "Expected: {montant}",
     "resteAttendu": "Remaining amount expected: {montant}",
     "aucunPaiement": "No payment recognised",
+    "aucunPaiementRetour": "Bank return: no payment to validate. Dismiss this line if the return is justified.",
     "colonnes": {
       "operation": "Transaction",
-      "montant": "Received",
+      "montant": "Amount",
       "situation": "Situation",
       "demande": "Payment and request",
       "actions": "Decision"

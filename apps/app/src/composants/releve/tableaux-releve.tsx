@@ -59,7 +59,7 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
         {
           cle: "fichier",
           entete: t("colonnes.fichier"),
-          rendu: (r) => <span className="break-all">{r.nomFichier}</span>,
+          rendu: (r) => <span className="break-words">{r.nomFichier}</span>,
         },
         {
           cle: "lignes",
@@ -76,6 +76,7 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
         {
           cle: "aVerifier",
           entete: t("colonnes.aVerifier"),
+          enteteSurUneLigne: true,
           alignement: "droite",
           rendu: (r) => {
             const n = r.ecarts + r.inconnues;
@@ -85,6 +86,12 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
               <span className="whitespace-nowrap tabular-nums">0</span>
             );
           },
+        },
+        {
+          cle: "traitees",
+          entete: t("colonnes.traitees"),
+          alignement: "droite",
+          rendu: (r) => <span className="whitespace-nowrap tabular-nums">{r.traitees}</span>,
         },
         {
           cle: "importe",
@@ -150,10 +157,10 @@ export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
           entete: t("resultat"),
           rendu: (l) => (
             <span className="flex flex-col items-start gap-1">
-              <BadgeStatut ton={tonLigneReleve(l.statut, l.decision)}>
+              <BadgeStatut ton={tonLigneReleve(l.statut, l.decision)} retourLigne>
                 {l.decision ? t(`decisions.${l.decision}`) : t(`statuts.${l.statut}`)}
               </BadgeStatut>
-              {l.nature ? (
+              {l.nature && !(l.nature === "complement" && l.decision) ? (
                 <span className="text-sm text-texte-doux">
                   {t(`natures.${l.nature}`, {
                     ecart: formaterGnf(Math.abs(l.ecartGnf ?? 0), langue),

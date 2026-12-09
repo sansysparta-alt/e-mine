@@ -17,6 +17,7 @@ import {
   formaterSuperficie,
 } from "@emine/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { libelleDocument, libellesPieces } from "../referentiels";
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from "react";
@@ -54,6 +55,8 @@ export type FormulaireDemandeProps = {
   prefectures: PrefectureDto[];
   substances: SubstanceDto[];
   typeInitial?: string;
+  /** Étape à rouvrir (paramètre `?etape=` de l'adresse) : un remontage ne ramène pas à l'étape 1. */
+  etapeInitiale?: Etape;
   enregistrer: (id: number | null, v: ValeursBrouillon) => Promise<ResultatAction<DemandeDto>>;
   deposer: (id: number, declaration: boolean) => Promise<ResultatAction<DemandeDto>>;
   /** Ce qui manque à l'organisation du demandeur pour ce type de document (US-01.9). */
@@ -76,8 +79,11 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
   const { demandeur, documents, prefectures, substances, enregistrer } = props;
   const langue = useLocale();
   const t = useTranslations("demande");
+  const router = useRouter();
   const [demande, setDemande] = useState<DemandeDto | null>(props.demande);
-  const [etape, setEtape] = useState<Etape>("document");
+  const [etape, setEtape] = useState<Etape>(
+    props.demande ? (props.etapeInitiale ?? "document") : "document",
+  );
   const [etat, setEtat] = useState<Etat>({ nature: "repos" });
   const [pieces, setPieces] = useState<PieceDto[]>(props.piecesInitiales ?? []);
   const [enCours, demarrer] = useTransition();
@@ -119,30 +125,38 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
     return abonnement;
   }, [formulaire, getValues, reset]);
 
-  const sauvegarder = useCallback(async (): Promise<boolean> => {
-    const valeurs = getValues();
-    setEtat({ nature: "enregistrement" });
-    const resultat = await enregistrer(demande?.id ?? null, valeurs);
-    if (!resultat.ok) {
-      for (const c of resultat.erreur.champs) {
-        if (c.champ in valeurs) {
-          setError(c.champ as keyof ValeursBrouillon, { message: c.message });
+  // Première sauvegarde depuis « /demandes/nouvelle » : navigation voulue vers l'adresse du brouillon,
+  // avec l'étape cible (`?etape=`). La page serveur recharge la demande et ses pièces, puis rouvre
+  // cette étape : le remontage est prévu, jamais un retour à l'étape « Document ».
+  const sauvegarder = useCallback(
+    async (cible: Etape = "document"): Promise<boolean> => {
+      const valeurs = getValues();
+      setEtat({ nature: "enregistrement" });
+      const resultat = await enregistrer(demande?.id ?? null, valeurs);
+      if (!resultat.ok) {
+        for (const c of resultat.erreur.champs) {
+          if (c.champ in valeurs) {
+            setError(c.champ as keyof ValeursBrouillon, { message: c.message });
+          }
         }
+        setEtat({ nature: "erreur", code: resultat.erreur.code, message: resultat.erreur.message });
+        return false;
       }
-      setEtat({ nature: "erreur", code: resultat.erreur.code, message: resultat.erreur.message });
-      return false;
-    }
-    setDemande(resultat.valeur);
-    reset(valeurs, { keepValues: true });
-    effacerSaisie(cleCourante.current, cleSaisie(demandeur.email, null));
-    cleCourante.current = cleSaisie(demandeur.email, resultat.valeur.id);
-    setRestauree(false);
-    setEtat({ nature: "enregistre", a: new Date() });
-    if (demande === null) {
-      window.history.replaceState(null, "", `/demandes/${resultat.valeur.id}/modifier`);
-    }
-    return true;
-  }, [demande, demandeur.email, enregistrer, getValues, reset, setError]);
+      setDemande(resultat.valeur);
+      reset(valeurs, { keepValues: true });
+      effacerSaisie(cleCourante.current, cleSaisie(demandeur.email, null));
+      cleCourante.current = cleSaisie(demandeur.email, resultat.valeur.id);
+      setRestauree(false);
+      setEtat({ nature: "enregistre", a: new Date() });
+      if (demande === null) {
+        router.replace(
+          `/demandes/${resultat.valeur.id}/modifier${cible === "document" ? "" : `?etape=${cible}`}`,
+        );
+      }
+      return true;
+    },
+    [demande, demandeur.email, enregistrer, getValues, reset, router, setError],
+  );
 
   // L'état « modifié » est lu pendant le rendu (abonnement de React Hook Form), puis gardé dans une
   // référence pour la minuterie d'enregistrement automatique.
@@ -181,7 +195,11 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
       const avance = ETAPES.indexOf(cible) > ETAPES.indexOf(etape);
       if (etape === "document" && (demande === null ? avance : modifie)) {
         if (!(await trigger(CHAMPS_PAR_ETAPE.document))) return;
-        if (!(await sauvegarder())) return;
+        const premiereSauvegarde = demande === null;
+        if (!(await sauvegarder(cible))) return;
+        // Navigation vers le brouillon en cours : la page rouvre elle-même l'étape cible (`?etape=`) ;
+        // changer d'étape ici ferait afficher les pièces avant le remontage, et la saisie serait perdue.
+        if (premiereSauvegarde) return;
       }
       setEtape(cible);
     });

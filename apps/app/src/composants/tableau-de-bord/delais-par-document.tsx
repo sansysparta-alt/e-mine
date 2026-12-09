@@ -64,7 +64,7 @@ export function DelaisParDocument({ lignes, libelles, periode }: DelaisParDocume
                 </p>
                 {(
                   [
-                    // Délai moyen au dixième de jour ; délai du catalogue en jours entiers.
+                    // Délai moyen au dixième de jour ; délai cible en jours entiers.
                     ["moyen", d.moyen, COULEURS_SERIES[0], 1],
                     ["catalogue", d.catalogue, COULEURS_SERIES[1], 0],
                   ] as const

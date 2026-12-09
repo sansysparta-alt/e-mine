@@ -16,7 +16,7 @@ import { formaterDatePaiement } from "./date-paiement";
 import { LienRecu } from "./lien-recu";
 import { adresseRecu } from "./recu";
 import { BadgeStatutPaiement } from "./badge-statut-paiement";
-import { plafondRemboursement, type ProfilPaiement } from "./statut";
+import { plafondRemboursement, rattacheAuPaiementInitial, type ProfilPaiement } from "./statut";
 import { libelleObjetPaiement } from "./statut";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
@@ -36,7 +36,7 @@ export function lienDetailPaiement(p: Pick<PaiementDto, "reference">): string {
 }
 
 const classesAction =
-  "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-royal hover:bg-ice";
+  "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-royal hover:bg-ice";
 
 /**
  * Historique des paiements (US-04.4) : référence, objet, montant, statut au code couleur commun et
@@ -146,13 +146,29 @@ export function TableauPaiements({
         {
           cle: "statut",
           entete: t("colonnes.statut"),
-          rendu: (p) => <BadgeStatutPaiement paiement={p} profil={profil} />,
+          rendu: (p) => {
+            const initial = rattacheAuPaiementInitial(p, paiements);
+            return (
+              <span className="flex flex-col items-start gap-1">
+                <BadgeStatutPaiement paiement={p} profil={profil} />
+                {initial ? (
+                  <span className="text-sm text-texte-doux">
+                    {t("annuleRattache", { reference: initial })}
+                  </span>
+                ) : null}
+              </span>
+            );
+          },
         },
         {
           cle: "date",
           entete: t("colonnes.date"),
-          rendu: (p) =>
-            p.datePaiement ? formaterDatePaiement(p) : formaterDateHeure(p.creeLe, langue),
+          // Une date et son heure ne se coupent jamais en deux lignes (« 09/12/2026 à / 15:20 »).
+          rendu: (p) => (
+            <span className="whitespace-nowrap">
+              {p.datePaiement ? formaterDatePaiement(p) : formaterDateHeure(p.creeLe, langue)}
+            </span>
+          ),
         },
         historique
           ? {
