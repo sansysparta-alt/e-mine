@@ -182,3 +182,34 @@ export function plafondRemboursement(p: {
     .reduce((somme, r) => somme + r.montantGnf, 0);
   return Math.max(0, recu - deja);
 }
+
+type PaiementLie = {
+  reference: string;
+  statut: string;
+  complementDe?: string | null;
+  solde?: unknown;
+};
+
+/**
+ * Paiement du reste annulé parce que le reste, reçu avec la référence initiale, a été rattaché au
+ * paiement initial (V68) : renvoie la référence de l'initial. Un paiement annulé par un changement
+ * de moyen n'est pas concerné (l'initial n'est pas payé sans complément payé).
+ */
+export function rattacheAuPaiementInitial(
+  p: PaiementLie,
+  tous: readonly PaiementLie[],
+): string | null {
+  if (p.statut !== "annule" || !p.complementDe) return null;
+  const initial = tous.find((x) => x.reference === p.complementDe);
+  return initial?.statut === "paye" && initial.solde == null ? p.complementDe : null;
+}
+
+/** Le reste de ce paiement initial payé a été reçu avec sa référence et rattaché (V68). */
+export function resteRattache(initial: PaiementLie, tous: readonly PaiementLie[]): boolean {
+  return (
+    initial.statut === "paye" &&
+    initial.solde == null &&
+    !initial.complementDe &&
+    tous.some((x) => x.complementDe === initial.reference && x.statut === "annule")
+  );
+}

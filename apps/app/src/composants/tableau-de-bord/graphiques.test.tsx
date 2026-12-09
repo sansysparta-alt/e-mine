@@ -127,7 +127,7 @@ describe("délai moyen par document (lot 6 bis)", () => {
     expect(tries.map((d) => d.code)).toEqual(["AEX", "CAR"]);
   });
 
-  it("annonce chaque délai moyen avec le délai du catalogue, en phrase", () => {
+  it("annonce chaque délai moyen avec le délai cible, en phrase", () => {
     enFrancais(
       <DelaisParDocument
         lignes={[ligne("CAR", 12.5, 30)]}
@@ -137,10 +137,10 @@ describe("délai moyen par document (lot 6 bis)", () => {
     );
     expect(
       screen.getByText(
-        "Autorisation de carrière : 12,5 jours en moyenne, pour un délai de 30 jours au catalogue.",
+        "Autorisation de carrière : 12,5 jours en moyenne, pour un délai cible de 30 jours.",
       ),
     ).toBeInTheDocument();
-    // Barres HTML (lot 6-ter) : délai moyen au dixième, délai du catalogue en jours entiers.
+    // Barres HTML (lot 6-ter) : délai moyen au dixième, délai cible en jours entiers.
     expect(screen.getByText("12,5 j")).toBeInTheDocument();
     expect(screen.getByText("30 j")).toBeInTheDocument();
   });

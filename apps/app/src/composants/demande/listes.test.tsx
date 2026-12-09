@@ -161,12 +161,12 @@ describe("liste des demandes selon le profil (correctifs ergonomie)", () => {
       HTMLElement,
       HTMLElement,
     ];
-    expect(within(ligneRetard).getByText("Délai du catalogue dépassé")).toBeVisible();
-    expect(within(ligneDansLeDelai).queryByText("Délai du catalogue dépassé")).toBeNull();
+    expect(within(ligneRetard).getByText("Délai cible dépassé")).toBeVisible();
+    expect(within(ligneDansLeDelai).queryByText("Délai cible dépassé")).toBeNull();
     unmount();
     // Le demandeur garde une liste sobre : l'information est sur la fiche.
     afficher(<TableauDemandes demandes={[enRetard]} libelles={libelles} legende="Mes demandes" />);
-    expect(screen.queryByText("Délai du catalogue dépassé")).toBeNull();
+    expect(screen.queryByText("Délai cible dépassé")).toBeNull();
   });
 
   it("demande confirmation avant de supprimer un brouillon", async () => {

@@ -15,10 +15,10 @@ export type DateAttenteProps = {
   avecAttente: boolean;
   /** Qui attend (`cleAttente`) : « Au ministère depuis… », « À vous d'agir depuis… »… */
   cleAttente?: "attenteMinistere" | "attenteVous" | "attenteDemandeur" | "attente";
-  /** Délai du catalogue dépassé (calculé par l'API, même règle que l'indicateur « En retard »). */
+  /** Délai cible dépassé (calculé par l'API, même règle que l'indicateur « En retard »). */
   enRetard?: boolean;
   /**
-   * Délai du catalogue (US-05.6, calculé par l'API) : proche du dépassement (jours restants) ou
+   * Délai cible (US-05.6, calculé par l'API) : proche du dépassement (jours restants) ou
    * suspendu pendant un complément. Montré aux agents seulement.
    */
   delai?: {

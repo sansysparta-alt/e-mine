@@ -284,7 +284,7 @@ describe("tableau de bord des décideurs (correctifs ergonomie)", () => {
       "href",
       "/demandes?statut=rejetee&periode=30-jours",
     );
-    expect(screen.getByText("Délai : 60 j")).toBeInTheDocument();
+    expect(screen.getByText("Délai cible : 60 j")).toBeInTheDocument();
     expect(screen.getByText("71 % (5 sur 7)")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Encaissements/ })).toHaveTextContent(
       /45\s000\s000\sGNF/,

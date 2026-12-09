@@ -45,6 +45,14 @@ import { SectionPieces } from "./section-pieces";
 /** Délai de l'enregistrement automatique du brouillon (US-03.1). */
 export const DELAI_ENREGISTREMENT_MS = 30_000;
 
+/** Garde l'étape courante dans l'adresse (sans navigation) : `?etape=pieces|recapitulatif`. */
+function memoriserEtape(etape: Etape) {
+  const adresse = new URL(window.location.href);
+  if (etape === "document") adresse.searchParams.delete("etape");
+  else adresse.searchParams.set("etape", etape);
+  window.history.replaceState(null, "", `${adresse.pathname}${adresse.search}`);
+}
+
 export type Demandeur = { prenom: string; nom: string; email: string; organisation: string | null };
 
 export type FormulaireDemandeProps = {
@@ -54,6 +62,8 @@ export type FormulaireDemandeProps = {
   prefectures: PrefectureDto[];
   substances: SubstanceDto[];
   typeInitial?: string;
+  /** Étape à rouvrir (paramètre `?etape=` de l'adresse) : un remontage ne ramène pas à l'étape 1. */
+  etapeInitiale?: Etape;
   enregistrer: (id: number | null, v: ValeursBrouillon) => Promise<ResultatAction<DemandeDto>>;
   deposer: (id: number, declaration: boolean) => Promise<ResultatAction<DemandeDto>>;
   /** Ce qui manque à l'organisation du demandeur pour ce type de document (US-01.9). */
@@ -77,7 +87,9 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
   const langue = useLocale();
   const t = useTranslations("demande");
   const [demande, setDemande] = useState<DemandeDto | null>(props.demande);
-  const [etape, setEtape] = useState<Etape>("document");
+  const [etape, setEtape] = useState<Etape>(
+    props.demande ? (props.etapeInitiale ?? "document") : "document",
+  );
   const [etat, setEtat] = useState<Etat>({ nature: "repos" });
   const [pieces, setPieces] = useState<PieceDto[]>(props.piecesInitiales ?? []);
   const [enCours, demarrer] = useTransition();
@@ -184,6 +196,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
         if (!(await sauvegarder())) return;
       }
       setEtape(cible);
+      memoriserEtape(cible);
     });
   }
 

@@ -16,7 +16,7 @@ import { formaterDatePaiement } from "./date-paiement";
 import { LienRecu } from "./lien-recu";
 import { adresseRecu } from "./recu";
 import { BadgeStatutPaiement } from "./badge-statut-paiement";
-import { plafondRemboursement, type ProfilPaiement } from "./statut";
+import { plafondRemboursement, rattacheAuPaiementInitial, type ProfilPaiement } from "./statut";
 import { libelleObjetPaiement } from "./statut";
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
@@ -146,7 +146,19 @@ export function TableauPaiements({
         {
           cle: "statut",
           entete: t("colonnes.statut"),
-          rendu: (p) => <BadgeStatutPaiement paiement={p} profil={profil} />,
+          rendu: (p) => {
+            const initial = rattacheAuPaiementInitial(p, paiements);
+            return (
+              <span className="flex flex-col items-start gap-1">
+                <BadgeStatutPaiement paiement={p} profil={profil} />
+                {initial ? (
+                  <span className="text-sm text-texte-doux">
+                    {t("annuleRattache", { reference: initial })}
+                  </span>
+                ) : null}
+              </span>
+            );
+          },
         },
         {
           cle: "date",

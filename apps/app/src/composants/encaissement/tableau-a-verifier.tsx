@@ -131,7 +131,9 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
                 ) : null}
               </span>
             ) : (
-              <span className="text-texte-doux">{t("aucunPaiement")}</span>
+              <span className="text-texte-doux">
+                {t(e.nature === "retour" ? "aucunPaiementRetour" : "aucunPaiement")}
+              </span>
             ),
         },
         {

@@ -1,5 +1,5 @@
 import type { DemandeDto, TypeDocumentDto } from "@emine/api-client";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
 import { DELAI_ENREGISTREMENT_MS, FormulaireDemande } from "./formulaire-demande";
@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 // La saisie est gardée dans le sessionStorage : chaque test part d'un onglet vierge.
 beforeEach(() => sessionStorage.clear());
 import { cleSaisie } from "./sauvegarde-locale";
-import { depuisDemande, schemaBrouillon, versBrouillonDto } from "./schema";
+import { depuisDemande, etapeDepuisParametre, schemaBrouillon, versBrouillonDto } from "./schema";
 
 const pex: TypeDocumentDto = {
   code: "PEX",
@@ -188,6 +188,25 @@ describe("formulaire guidé", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "Pièces" })).toBeInTheDocument();
     expect(enregistrer).toHaveBeenCalledTimes(1);
     expect(enregistrer).toHaveBeenCalledWith(41, expect.objectContaining({ superficieHa: "12,5" }));
+  });
+
+  it("garde l'étape dans l'adresse : un remontage rouvre sur les pièces, pas sur le document", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("[]", { status: 200 })),
+    );
+    window.history.replaceState(null, "", "/demandes/41/modifier");
+    const premier = afficher({ demande: demande() });
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer et continuer" }));
+    expect(await screen.findByRole("heading", { level: 2, name: "Pièces" })).toBeInTheDocument();
+    expect(window.location.search).toBe("?etape=pieces");
+    expect(premier.enregistrer).toBeDefined();
+    cleanup();
+    afficher({ demande: demande(), etapeInitiale: etapeDepuisParametre("pieces") });
+    expect(screen.getByRole("heading", { level: 2, name: "Pièces" })).toBeInTheDocument();
+    expect(etapeDepuisParametre("n'importe quoi")).toBeUndefined();
+    expect(etapeDepuisParametre("document")).toBeUndefined();
+    window.history.replaceState(null, "", "/");
   });
 
   it("affiche l'erreur de l'API sans changer de section", async () => {

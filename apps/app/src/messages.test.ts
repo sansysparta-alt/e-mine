@@ -72,4 +72,24 @@ describe("traductions de l'application", () => {
   it("chaque terme métier a une seule traduction anglaise (lexique, L-02)", () => {
     expect(ecartsLexique(fr, en)).toEqual([]);
   });
+
+  it("recette N1 : « délai cible » partout, jamais « délai du catalogue » (documents du 30/11)", () => {
+    const textes = (o: object): string[] =>
+      Object.values(o).flatMap((v) => (typeof v === "object" && v ? textes(v) : [String(v)]));
+    expect(
+      textes(fr).filter((t) => /délai (du|fixé au) catalogue|au catalogue\./i.test(t)),
+    ).toEqual([]);
+    expect(textes(en).filter((t) => /catalogue time limit/i.test(t))).toEqual([]);
+  });
+
+  it("recette N1 : l'aide des relevés mentionne le complément viré avec la référence initiale", () => {
+    expect(fr.releves.description).toContain("Complément probable");
+    expect(fr.releves.description).toContain("À vérifier");
+    expect(en.releves.description).toContain("Probable top-up");
+  });
+
+  it("recette N1 : une seule formulation pour une référence inconnue", () => {
+    expect(fr.releves.ligne.natures.inconnue).toBe(fr.aVerifier.natures.inconnue);
+    expect(en.releves.ligne.natures.inconnue).toBe(en.aVerifier.natures.inconnue);
+  });
 });

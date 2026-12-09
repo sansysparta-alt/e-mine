@@ -6,6 +6,11 @@ import { z } from "zod";
 export const ETAPES = ["document", "pieces", "recapitulatif"] as const;
 export type Etape = (typeof ETAPES)[number];
 
+/** Lit le paramètre `etape` d'une adresse (valeur inconnue : étape Document). */
+export function etapeDepuisParametre(valeur: string | string[] | undefined): Etape | undefined {
+  return ETAPES.find((e) => e !== "document" && e === valeur);
+}
+
 const SUPERFICIE = /^\d{1,10}([.,]\d{1,2})?$/;
 
 /**

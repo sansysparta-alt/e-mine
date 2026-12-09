@@ -125,7 +125,7 @@ describe("lignes d'un relevé (US-04.8)", () => {
     );
     expect(within(rangees[1]!).getByText("À vérifier")).toBeVisible();
     expect(within(rangees[1]!).getByText(/Montant inférieur de 1\s000\s000\sGNF/)).toBeVisible();
-    expect(within(rangees[2]!).getByText("Aucun virement ne correspond")).toBeVisible();
+    expect(within(rangees[2]!).getByText("Aucune référence de paiement reconnue")).toBeVisible();
   });
 
   it("colore en orange ce qui attend la décision du Responsable fiscal", () => {

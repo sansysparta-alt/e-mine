@@ -421,12 +421,18 @@ public class PaiementRepository {
 
   /**
    * Paiements visibles du profil connecté (RLS de {@code paiement} et {@code demande} : ses propres
-   * paiements pour un usager), du plus récent au plus ancien, hors paiements annulés.
+   * paiements pour un usager), du plus récent au plus ancien, hors paiements annulés, sauf si la
+   * recherche est la référence exacte {@code PAY-AAAA-NNNNNN} d'un paiement annulé visible.
    */
   public PagePaiements listerVisibles(Pagination pagination, Critere critere) {
     var demande = Tables.DEMANDE;
     var type = Tables.TYPE_DOCUMENT;
-    Condition base = PAIEMENT.STATUT.ne(StatutPaiement.annule).and(autres(critere));
+    Condition visibles = PAIEMENT.STATUT.ne(StatutPaiement.annule);
+    String exacte = referenceExacte(critere.recherche());
+    if (exacte != null) {
+      visibles = visibles.or(PAIEMENT.REFERENCE.eq(exacte));
+    }
+    Condition base = visibles.and(autres(critere));
     var c =
         dsl.select(
                 DSL.count(),
@@ -482,6 +488,18 @@ public class PaiementRepository {
                         versDomaine(r.into(PAIEMENT)), r.get(demande.NUMERO), r.get(type.CODE)));
     return new PagePaiements(
         new PageResultat<>(elements, pagination.page(), pagination.taille(), total), compteurs);
+  }
+
+  private static final java.util.regex.Pattern REFERENCE_EXACTE =
+      java.util.regex.Pattern.compile("^PAY-\\d{4}-\\d{6}$");
+
+  /** Référence complète saisie dans la recherche (casse libre), sinon {@code null}. */
+  static String referenceExacte(String recherche) {
+    if (recherche == null) {
+      return null;
+    }
+    String r = recherche.strip().toUpperCase(java.util.Locale.ROOT);
+    return REFERENCE_EXACTE.matcher(r).matches() ? r : null;
   }
 
   private static final ZoneId CONAKRY = ZoneId.of("Africa/Conakry");

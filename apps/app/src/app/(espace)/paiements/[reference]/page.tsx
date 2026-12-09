@@ -1,4 +1,10 @@
-import { ErreurApi, lireDemande, lirePaiement, type PaiementDto } from "@emine/api-client";
+import {
+  ErreurApi,
+  lireDemande,
+  lirePaiement,
+  listerPaiementsDemande,
+  type PaiementDto,
+} from "@emine/api-client";
 import { TraductionsClient } from "@/i18n/traductions-client";
 import {
   Alerte,
@@ -28,6 +34,7 @@ import {
   enAttenteDeConfirmation,
   peutReessayer,
   referenceVirementExpiree,
+  resteRattache,
 } from "@/composants/paiement/statut";
 import { libelleDocument } from "@/composants/referentiels";
 import { appelPage, chargerMoi, chargerReferentiels, optionsApi } from "@/serveur/donnees";
@@ -112,6 +119,16 @@ async function ContenuDetailPaiement({ params }: Props) {
       : null;
   const complementSansObjet =
     initialDuComplement?.statut === "paye" && initialDuComplement.solde == null;
+  // Paiement initial dont le reste a été reçu avec sa référence et rattaché : le détail le dit.
+  const resteRecuRattache =
+    virement && paiement.statut === "paye" && paiement.solde == null && !paiement.complementDe
+      ? resteRattache(
+          paiement,
+          await appelPage(chemin, async () =>
+            listerPaiementsDemande(paiement.demandeId, await optionsApi()),
+          ).then((r) => r.data),
+        )
+      : false;
   // Un nouvel essai n'a de sens que si cette somme est encore attendue pour la demande.
   const rejete = paiement.statut === "rejete";
   const reessai =
@@ -231,6 +248,17 @@ async function ContenuDetailPaiement({ params }: Props) {
                 <dd className="tabular-nums">{formaterGnf(paiement.montantGnf, langue)}</dd>
               </>
             )}
+            {resteRecuRattache ? (
+              <>
+                <dt className="font-semibold">{t("resteRattache.libelle")}</dt>
+                <dd>
+                  {t("resteRattache.texte", {
+                    montant: formaterGnf(paiement.montantRecuGnf ?? paiement.montantGnf, langue),
+                    date: formaterDatePaiement(paiement, langue),
+                  })}
+                </dd>
+              </>
+            ) : null}
             <dt className="font-semibold">{t("moyen")}</dt>
             <dd>{tMoyens(`${paiement.moyen}.titre`)}</dd>
             <dt className="font-semibold">{t("reference")}</dt>
