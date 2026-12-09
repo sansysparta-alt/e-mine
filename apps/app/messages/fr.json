@@ -3042,7 +3042,7 @@
   },
   "releves": {
     "titre": "Relevés bancaires",
-    "description": "Importez le relevé du compte des virements : chaque virement est reconnu par sa référence et son montant. Ce qui ne correspond pas exactement vous est soumis. Un complément viré avec la référence du paiement initial apparaît comme « Complément probable » tant qu’il n’est pas rattaché : vous le rattachez depuis « À vérifier », puis la ligne devient « Rattachée ».",
+    "description": "Chaque virement est reconnu par sa référence et son montant ; le reste est soumis dans « À vérifier ». Un complément rattaché devient « Rattachée au paiement initial ».",
     "element": "relevé",
     "elements": "relevés",
     "import": {
@@ -3087,7 +3087,7 @@
       "periode": "Ce relevé",
       "lignes": "Lignes",
       "credits": "Crédits {montant}",
-      "rapprochees": "Virements confirmés",
+      "rapprochees": "Rapprochées",
       "rapprocheesPrecision": "Référence et montant exacts",
       "aVerifier": "À vérifier",
       "aVerifierPrecision": "Écarts et références inconnues",

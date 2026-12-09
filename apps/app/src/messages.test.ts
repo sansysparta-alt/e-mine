@@ -82,10 +82,20 @@ describe("traductions de l'application", () => {
     expect(textes(en).filter((t) => /catalogue time limit/i.test(t))).toEqual([]);
   });
 
-  it("recette N1 : l'aide des relevés mentionne le complément viré avec la référence initiale", () => {
-    expect(fr.releves.description).toContain("Complément probable");
-    expect(fr.releves.description).toContain("À vérifier");
-    expect(en.releves.description).toContain("Probable top-up");
+  it("recette N1 : l'aide des relevés reprend le libellé exact du badge « rattachée », sur 2 lignes au plus", () => {
+    expect(fr.releves.description).toContain(fr.releves.ligne.decisions.rattache);
+    expect(en.releves.description).toContain(en.releves.ligne.decisions.rattache);
+    expect(fr.releves.description.length).toBeLessThanOrEqual(200);
+    expect(en.releves.description.length).toBeLessThanOrEqual(200);
+  });
+
+  it("recette N1 : un seul libellé pour les lignes rapprochées (carte, filtre, colonne)", () => {
+    for (const m of [fr, en]) {
+      const r = m.releves;
+      expect(
+        new Set([r.detail.rapprochees, r.detail.filtreRapprochees, r.colonnes.rapprochees]).size,
+      ).toBe(1);
+    }
   });
 
   it("recette N1 : une seule formulation pour une référence inconnue", () => {

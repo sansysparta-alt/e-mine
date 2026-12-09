@@ -59,7 +59,7 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
         {
           cle: "fichier",
           entete: t("colonnes.fichier"),
-          rendu: (r) => <span className="break-all">{r.nomFichier}</span>,
+          rendu: (r) => <span className="break-words">{r.nomFichier}</span>,
         },
         {
           cle: "lignes",
@@ -76,6 +76,7 @@ export function TableauReleves({ releves }: { releves: ReleveDto[] }) {
         {
           cle: "aVerifier",
           entete: t("colonnes.aVerifier"),
+          enteteSurUneLigne: true,
           alignement: "droite",
           rendu: (r) => {
             const n = r.ecarts + r.inconnues;

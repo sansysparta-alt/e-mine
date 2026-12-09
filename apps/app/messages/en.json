@@ -3042,7 +3042,7 @@
   },
   "releves": {
     "titre": "Bank statements",
-    "description": "Import the statement of the transfer account: each transfer is recognised by its reference and amount. Anything that does not match exactly is submitted to you. A top-up transferred with the original payment reference appears as “Probable top-up” until it is attached: you attach it from “To check”, then the line becomes “Attached”.",
+    "description": "Each transfer is recognised by its reference and amount; the rest is submitted in “To check”. An attached top-up becomes “Attached to the original payment”.",
     "element": "statement",
     "elements": "statements",
     "import": {
@@ -3087,7 +3087,7 @@
       "periode": "This statement",
       "lignes": "Lines",
       "credits": "Credits {montant}",
-      "rapprochees": "Transfers confirmed",
+      "rapprochees": "Reconciled",
       "rapprocheesPrecision": "Exact reference and amount",
       "aVerifier": "To check",
       "aVerifierPrecision": "Differences and unknown references",
