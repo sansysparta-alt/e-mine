@@ -3127,7 +3127,7 @@
       "tardif": "Référence expirée ou annulée",
       "retour": "Débit : retour de virement ou frais",
       "montant_divergent": "Montant notifié différent de {ecart}",
-      "complement_echu": "Complément non reçu à l’échéance"
+      "complement_echu": "Complément non rapproché à l’échéance"
     },
     "vide": {
       "titre": "Rien à vérifier",

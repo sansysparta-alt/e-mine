@@ -203,7 +203,7 @@ class ComplementPaiementTest extends TestIntegration {
                 .with(fiscal())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
-                    "{\"decision\":\"REJETER\",\"motif\":\"Complément non reçu à l'échéance.\"}"))
+                    "{\"decision\":\"REJETER\",\"motif\":\"Complément non versé dans le délai indiqué.\"}"))
         .andExpect(status().isNoContent());
     assertThat(DemandesDeTest.statutPaiement(initial)).isEqualTo("rejete");
     assertThat(remboursementPropose(initial)).isEqualTo(recu);

@@ -3127,7 +3127,7 @@
       "tardif": "Reference expired or cancelled",
       "retour": "Debit: returned transfer or charges",
       "montant_divergent": "Notified amount differs by {ecart}",
-      "complement_echu": "Top-up not received by the due date"
+      "complement_echu": "Top-up not matched by the due date"
     },
     "vide": {
       "titre": "Nothing to check",
