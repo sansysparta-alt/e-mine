@@ -45,16 +45,35 @@ export function nonLueALire(n: Pick<NotificationDto, "lue" | "action" | "etatAct
   return !n.lue && etatLigne(n) !== "traite";
 }
 
+/** Première phrase d'un message « pour information » : le badge « Information » la dit déjà. */
+const PHRASE_INFORMATION = /^(Pour information|For information)\s*:/u;
+
 /**
- * Texte de la ligne : l'action attendue sans son « À faire : » (le badge le dit), ou, pour une
- * action traitée, le contexte du dossier (la phrase « Traité : … » est lue avec le badge).
+ * Texte de la ligne : l'action attendue sans son « À faire : » (le badge le dit) ; pour une action
+ * traitée, rien (le badge « Traité » suffit : le contexte, écrit au présent d'attente, la
+ * contredirait) ; pour une information, le message sans sa phrase « Pour information : aucune
+ * action n'est attendue de vous » (le badge la dit, l'e-mail la garde).
  */
 export function texteLigne(n: Pick<NotificationDto, "texte" | "action" | "etatAction">): string {
+  const etat = etatLigne(n);
+  if (etat === "traite") return "";
   const paragraphes = n.texte.split(/\n\s*\n/).map((p) => p.trim());
-  if (etatLigne(n) === "traite") return paragraphes.slice(1).join(" ");
+  if (etat === null) return paragraphes.find((p) => !PHRASE_INFORMATION.test(p)) ?? "";
   const premier = paragraphes[0] ?? "";
   const sans = premier.replace(/^(À faire|To do)\s*:\s*/u, "");
   return sans === premier ? premier : sans.charAt(0).toUpperCase() + sans.slice(1);
+}
+
+/**
+ * Titre affiché : celui de l'API ; une notification sans titre (« e-mine · DEM-… » : modèle inconnu)
+ * se lit « Notification · DEM-… ».
+ */
+export function titreAffiche(
+  n: Pick<NotificationDto, "titre">,
+  sansTitre: (numero: string) => string,
+): string {
+  const repli = /^e-mine(?: · (.+))?$/u.exec(n.titre.replace(/\u00a0/g, " "));
+  return repli ? sansTitre(repli[1] ?? "") : n.titre;
 }
 
 /** Bouton de chaque action de l'usager : libellé, écran ouvert et icône. */
@@ -75,13 +94,13 @@ function adresseAction(n: NotificationDto, ecran: "paiement" | "demande" | "orga
 }
 
 /**
- * Badge « À faire » (orange : action attendue de vous) ou « Traité » (gris : rien à faire) ; le mot
- * dit l'état, jamais la couleur seule. Aucun badge pour une simple information.
+ * Badge « À faire » (orange : action attendue de vous), « Traité » ou « Information » (gris : rien à
+ * faire) ; le mot dit l'état, jamais la couleur seule.
  */
 export function BadgeEtat({ n }: { n: Pick<NotificationDto, "action" | "etatAction"> }) {
   const t = useTranslations("notifications");
   const etat = etatLigne(n);
-  if (!etat) return null;
+  if (!etat) return <BadgeStatut ton="neutre">{t("etats.information")}</BadgeStatut>;
   return (
     <BadgeStatut ton={etat === "a-faire" ? "avertissement" : "neutre"}>
       {etat === "a-faire" ? t("etats.aFaire") : t("etats.traite")}
@@ -160,7 +179,8 @@ const classesAction =
  * se repère par un titre en gras, une pastille et le mot « Non lue » lu par les lecteurs d'écran
  * (jamais la couleur seule). Quand une action est encore attendue (payer, compléter, corriger son
  * organisation), la ligne donne le bouton de l'action (et le montant des droits), au-dessus du lien
- * de la ligne.
+ * de la ligne. Les lignes « À faire » viennent en tête, dans un bloc à part (avec leur date), avant
+ * l'historique par jour.
  */
 export function ListeNotifications({
   notifications,
@@ -172,15 +192,31 @@ export function ListeNotifications({
 }) {
   const langue = useLocale();
   const t = useTranslations("notifications");
+  const aFaire = notifications.filter((n) => etatLigne(n) === "a-faire");
+  const reste = notifications.filter((n) => etatLigne(n) !== "a-faire");
+  const separer = aFaire.length > 0 && reste.length > 0;
+  const jours = parJour(separer ? reste : notifications, langue, maintenant);
   return (
     <div className="flex flex-col gap-6">
-      {parJour(notifications, langue, maintenant).map((jour) => (
+      {separer ? (
+        <section aria-labelledby="notifications-a-faire" className="flex flex-col gap-2">
+          <h2 id="notifications-a-faire" className="text-base font-semibold text-texte-doux">
+            {t("etats.aFaire")} · {aFaire.length}
+          </h2>
+          <ul className="divide-y divide-bordure overflow-hidden rounded-carte border border-bordure bg-white">
+            {aFaire.map((n) => (
+              <LigneNotification key={n.id} n={n} avecDate />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {jours.map((jour, index) => (
         <section
-          key={jour.cle}
-          aria-labelledby={`jour-${jour.cle}`}
+          key={`${jour.cle}-${index}`}
+          aria-labelledby={`jour-${index}`}
           className="flex flex-col gap-2"
         >
-          <h2 id={`jour-${jour.cle}`} className="text-base font-semibold text-texte-doux">
+          <h2 id={`jour-${index}`} className="text-base font-semibold text-texte-doux">
             {/* D3 : jamais un « Aujourd'hui » seul, la date suit. */}
             {jour.cle === "aujourdhui" || jour.cle === "hier"
               ? `${jour.cle === "hier" ? t("jours.hier") : t("jours.aujourdhui")} · ${formaterDate(
@@ -191,59 +227,69 @@ export function ListeNotifications({
           </h2>
           <ul className="divide-y divide-bordure overflow-hidden rounded-carte border border-bordure bg-white">
             {jour.notifications.map((n) => (
-              <li key={n.id} className={cn(classesLigneCliquable, "flex gap-3 px-4 py-4 sm:px-5")}>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "mt-2 size-2.5 shrink-0 rounded-full",
-                    nonLueALire(n) ? "bg-royal" : "bg-transparent",
-                  )}
-                />
-                <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-6">
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <Link
-                          href={adresseOuverture(n)}
-                          aria-label={nonLueALire(n) ? `${t("nonLue")} : ${n.titre}` : undefined}
-                          className={cn(
-                            classesLienEtire,
-                            "text-navy",
-                            nonLueALire(n) ? "font-semibold" : "font-normal",
-                          )}
-                        >
-                          {avecReferences(titreInsecable(n.titre))}
-                        </Link>
-                        <BadgeEtat n={n} />
-                      </div>
-                      {/* US-07.8 : le dossier qui arrive (sigle, document, demandeur). */}
-                      {n.dossier ? (
-                        <p className="mt-1 text-sm font-semibold text-navy">{n.dossier}</p>
-                      ) : null}
-                      {texteLigne(n) ? (
-                        <p
-                          className={cn(
-                            "mt-1 text-sm",
-                            etatLigne(n) === "a-faire"
-                              ? "font-medium text-navy"
-                              : "text-texte-doux",
-                          )}
-                        >
-                          {avecReferences(texteLigne(n))}
-                        </p>
-                      ) : null}
-                    </div>
-                    <ActionNotification n={n} />
-                  </div>
-                  <p className="shrink-0 text-sm whitespace-nowrap text-texte-doux">
-                    {formaterHeure(n.creeLe, langue)}
-                  </p>
-                </div>
-              </li>
+              <LigneNotification key={n.id} n={n} />
             ))}
           </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+function LigneNotification({ n, avecDate = false }: { n: NotificationDto; avecDate?: boolean }) {
+  const langue = useLocale();
+  const t = useTranslations("notifications");
+  const titre = titreAffiche(n, (numero) =>
+    numero ? t("sansTitre", { numero }) : t("sansTitreSeul"),
+  );
+  const texte = texteLigne(n);
+  return (
+    <li className={cn(classesLigneCliquable, "flex gap-3 px-4 py-4 sm:px-5")}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-2 size-2.5 shrink-0 rounded-full",
+          nonLueALire(n) ? "bg-royal" : "bg-transparent",
+        )}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Link
+                href={adresseOuverture(n)}
+                aria-label={nonLueALire(n) ? `${t("nonLue")} : ${titre}` : undefined}
+                className={cn(
+                  classesLienEtire,
+                  "text-navy",
+                  nonLueALire(n) ? "font-semibold" : "font-normal",
+                )}
+              >
+                {avecReferences(titreInsecable(titre))}
+              </Link>
+              <BadgeEtat n={n} />
+            </div>
+            {/* US-07.8 : le dossier qui arrive (sigle, document, demandeur). */}
+            {n.dossier ? <p className="mt-1 text-sm font-semibold text-navy">{n.dossier}</p> : null}
+            {texte ? (
+              <p
+                className={cn(
+                  "mt-1 text-sm",
+                  etatLigne(n) === "a-faire" ? "font-medium text-navy" : "text-texte-doux",
+                )}
+              >
+                {avecReferences(texte)}
+              </p>
+            ) : null}
+          </div>
+          <ActionNotification n={n} />
+        </div>
+        <p className="shrink-0 text-sm whitespace-nowrap text-texte-doux">
+          {avecDate
+            ? `${formaterDate(n.creeLe, langue)} · ${formaterHeure(n.creeLe, langue)}`
+            : formaterHeure(n.creeLe, langue)}
+        </p>
+      </div>
+    </li>
   );
 }

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import { adresseOuverture, etatLigne, nonLueALire } from "./liste-notifications";
+import { adresseOuverture, etatLigne, nonLueALire, titreAffiche } from "./liste-notifications";
 import { useActualisation } from "../actualisation";
 
 /** Nombre de notifications du panneau. */
@@ -114,11 +114,23 @@ export function ClocheNotifications({
   }, [ouvert]);
 
   const { aFaire, informationsNonLues } = compteurs;
+  const titrePanneau = (n: NotificationDto) =>
+    titreAffiche(n, (numero) => (numero ? t("sansTitre", { numero }) : t("sansTitreSeul")));
   // « 2 actions à faire », « 1 information non lue » : lus par la cloche, affichés dans le panneau.
-  const mentions = [
+  const mentionsLues = [
     ...(aFaire > 0 ? [t("cloche.aFaire", { nombre: aFaire })] : []),
     ...(informationsNonLues > 0 ? [t("cloche.informations", { nombre: informationsNonLues })] : []),
   ];
+  // Même phrase que l'en-tête de la page quand rien n'est attendu.
+  const resumePanneau =
+    aFaire > 0
+      ? mentionsLues.join(" · ")
+      : [
+          t("resume", { aFaire: 0 }),
+          ...(informationsNonLues > 0
+            ? [t("informationsNonLues", { nombre: informationsNonLues })]
+            : []),
+        ].join(" ");
 
   return (
     <div ref={conteneur} className="sm:relative">
@@ -138,7 +150,7 @@ export function ClocheNotifications({
         )}
       >
         {/* Nom lu dans le texte (et non aria-label) : la pastille « 9+ » reste décorative (axe). */}
-        <span className="sr-only">{[t("titre"), ...mentions].join(", ")}</span>
+        <span className="sr-only">{[t("titre"), ...mentionsLues].join(", ")}</span>
         <Bell aria-hidden="true" className="size-6" />
         {aFaire > 0 ? (
           <span
@@ -157,9 +169,7 @@ export function ClocheNotifications({
         >
           <div className="border-b border-bordure px-4 py-3">
             <h2 className="font-semibold text-navy">{t("titre")}</h2>
-            {mentions.length > 0 ? (
-              <p className="text-sm text-texte-doux">{mentions.join(" · ")}</p>
-            ) : null}
+            <p className="text-sm text-texte-doux">{resumePanneau}</p>
             {aFaire > 0 ? (
               <Link
                 href="/notifications?filtre=a-faire"
@@ -185,50 +195,59 @@ export function ClocheNotifications({
             ) : panneau.elements.length === 0 ? (
               <p className="px-4 py-4 text-sm text-texte-doux">{t("vide.titre")}</p>
             ) : (
-              <ul className="max-h-96 divide-y divide-bordure overflow-y-auto">
-                {panneau.elements.map((n) => (
-                  <li key={n.id}>
-                    <Link
-                      href={adresseOuverture(n)}
-                      aria-label={nonLueALire(n) ? `${t("nonLue")} : ${n.titre}` : undefined}
-                      onClick={() => setOuvert(false)}
-                      className="flex min-h-11 gap-3 px-4 py-3 hover:bg-fond focus-visible:bg-fond"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "mt-1.5 size-2.5 shrink-0 rounded-full",
-                          nonLueALire(n) ? "bg-royal" : "bg-transparent",
-                        )}
-                      />
-                      <span className="flex min-w-0 flex-col gap-0.5">
+              <div className="relative">
+                <ul className="max-h-80 divide-y divide-bordure overflow-y-auto pb-6">
+                  {panneau.elements.map((n) => (
+                    <li key={n.id}>
+                      <Link
+                        href={adresseOuverture(n)}
+                        aria-label={
+                          nonLueALire(n) ? `${t("nonLue")} : ${titrePanneau(n)}` : undefined
+                        }
+                        onClick={() => setOuvert(false)}
+                        className="flex min-h-11 gap-3 px-4 py-3 hover:bg-fond focus-visible:bg-fond"
+                      >
                         <span
+                          aria-hidden="true"
                           className={cn(
-                            "text-navy",
-                            nonLueALire(n) ? "font-semibold" : "font-normal",
+                            "mt-1.5 size-2.5 shrink-0 rounded-full",
+                            nonLueALire(n) ? "bg-royal" : "bg-transparent",
                           )}
-                        >
-                          {avecReferences(n.titre)}
+                        />
+                        <span className="flex min-w-0 flex-col gap-0.5">
+                          <span
+                            className={cn(
+                              "text-navy",
+                              nonLueALire(n) ? "font-semibold" : "font-normal",
+                            )}
+                          >
+                            {avecReferences(titrePanneau(n))}
+                          </span>
+                          <span className="text-sm text-texte-doux">
+                            {etatLigne(n) ? (
+                              <span
+                                className={cn(
+                                  "font-semibold",
+                                  etatLigne(n) === "a-faire" ? "text-navy" : "text-texte-doux",
+                                )}
+                              >
+                                {t(etatLigne(n) === "a-faire" ? "etats.aFaire" : "etats.traite")}{" "}
+                                ·{" "}
+                              </span>
+                            ) : null}
+                            {formaterDateHeure(n.creeLe, langue)}
+                          </span>
                         </span>
-                        <span className="text-sm text-texte-doux">
-                          {etatLigne(n) ? (
-                            <span
-                              className={cn(
-                                "font-semibold",
-                                etatLigne(n) === "a-faire" ? "text-navy" : "text-texte-doux",
-                              )}
-                            >
-                              {t(etatLigne(n) === "a-faire" ? "etats.aFaire" : "etats.traite")}{" "}
-                              ·{" "}
-                            </span>
-                          ) : null}
-                          {formaterDateHeure(n.creeLe, langue)}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {/* Fin de liste : un dégradé annonce qu'on peut faire défiler, la dernière ligne n'est jamais coupée net. */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white to-transparent"
+                />
+              </div>
             )}
           </div>
           <Link

@@ -229,6 +229,10 @@ class MesuresApiTest extends TestIntegration {
                 get("/api/v1/notifications").param("vue", "a-faire").param("taille", "20"),
                 guichet),
             new Appel(
+                "Notifications « toutes » (À faire en tête), agent (20 par page)",
+                get("/api/v1/notifications").param("taille", "20"),
+                guichet),
+            new Appel(
                 "Compteurs de la cloche, investisseur (≈ 48 000 dossiers)",
                 get("/api/v1/notifications/compteurs"),
                 investisseur),

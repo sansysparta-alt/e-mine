@@ -254,10 +254,18 @@ class EvenementsNotificationsTest extends TestIntegration {
     mvc.perform(get("/api/v1/notifications").param("taille", "10").with(investisseur()))
         .andExpect(jsonPath("$.elements[0].lue").value(true));
 
-    // Tout marquer comme lu ne marque que ce qui n'attend plus rien : les actions restent non lues.
+    // Tout marquer comme lu ne marque que les informations : il ne reste de non lu que ce qui est à
+    // faire (le nombre rendu), et la cloche n'annonce plus aucune information non lue.
+    long nonLuesAFaire = 0;
+    for (var ligne : lire("/api/v1/notifications?vue=a-faire&taille=100").path("elements")) {
+      if (!ligne.path("lue").asBoolean()) {
+        nonLuesAFaire++;
+      }
+    }
     mvc.perform(post("/api/v1/notifications/lues").with(investisseur()))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.nombre").value(org.hamcrest.Matchers.greaterThanOrEqualTo(0)));
+        .andExpect(jsonPath("$.nombre").value(nonLuesAFaire));
+    assertThat(compteur("informationsNonLues")).isZero();
   }
 
   @Test
@@ -368,6 +376,72 @@ class EvenementsNotificationsTest extends TestIntegration {
     assertThat(compteurDe(guichet, "aFaire")).isEqualTo(avant + 1);
     assertThat(lire(guichet, "/api/v1/demandes/a-traiter").path("total").asLong())
         .isGreaterThanOrEqualTo(1);
+  }
+
+  /** Sur la vue « Toutes », les actions à faire passent avant l'historique, même plus anciennes. */
+  @Test
+  void surLaVueToutesLesActionsAFaireViennentAvantLHistorique() throws Exception {
+    long ancien = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(ancien, "deposee");
+    long depot = derniere(ancien);
+    // Un dossier plus récent, payé : ses messages sont « pour information », plus récents.
+    long recent = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(recent, "deposee");
+    payer(recent, "FRAIS_DOSSIER", 5_000_000);
+    var elements = lire("/api/v1/notifications?taille=100").path("elements");
+    assertThat(elements.get(0).path("action").isNull()).isFalse();
+    assertThat(elements.get(0).path("id").asLong()).isEqualTo(depot);
+    // Après les actions à faire, le reste suit sans en mêler une autre.
+    boolean fini = false;
+    for (var e : elements) {
+      boolean aFaire = !e.path("action").isNull();
+      assertThat(fini && aFaire).as("une action à faire après l'historique").isFalse();
+      fini |= !aFaire;
+    }
+  }
+
+  /**
+   * Cloche et « À traiter » disent la même chose pour chaque agent : la pastille compte au moins
+   * tous les dossiers de « À traiter » (plus les actions hors dossier : paiement à vérifier,
+   * relevé…), jamais moins. La liste « À faire » et l'encadré des actions sans notification rendent
+   * exactement le nombre de la pastille.
+   */
+  @Test
+  void laClocheDesAgentsNeCompteJamaisMoinsQueLeurATraiter() throws Exception {
+    // Des dossiers à traiter pour le guichet, le Ministre, le Secrétaire général…
+    long id = DemandesDeTest.brouillon(INVESTISSEUR, "PEI");
+    DemandesDeTest.changerStatut(id, "deposee");
+    payer(id, "FRAIS_DOSSIER", 5_000_000);
+    for (String[] profil :
+        new String[][] {
+          {Personas.GUICHET, "GUICHET"},
+          {Personas.DNM, "DNM"},
+          {Personas.DIRECTEUR, "DIRECTEUR"},
+          {Personas.MINISTRE, "MINISTRE"},
+          {Personas.SECRETAIRE_GENERAL, "SECRETAIRE_GENERAL"},
+          {Personas.FISCAL, "FISCAL"}
+        }) {
+      String persona = profil[1];
+      var qui = jeton(profil[0], persona);
+      long cloche = compteurDe(qui, "aFaire");
+      var reponse =
+          mvc.perform(get("/api/v1/demandes/a-traiter").with(qui)).andReturn().getResponse();
+      long aTraiter =
+          reponse.getStatus() == 200
+              ? tools.jackson.databind.json.JsonMapper.builder()
+                  .build()
+                  .readTree(reponse.getContentAsString())
+                  .path("total")
+                  .asLong()
+              : 0;
+      // Pas de Math.max : un agent dont la cloche compte moins que « À traiter » masque du travail.
+      assertThat(cloche).as("cloche de %s", persona).isGreaterThanOrEqualTo(aTraiter);
+      var page = lire(qui, "/api/v1/notifications?vue=a-faire&taille=100");
+      assertThat(page.path("aFaire").asLong()).as("en-tête de %s", persona).isEqualTo(cloche);
+      assertThat(page.path("total").asLong() + page.path("sansNotification").asLong())
+          .as("lignes + encadré de %s", persona)
+          .isEqualTo(cloche);
+    }
   }
 
   private long compteurDe(

@@ -1868,8 +1868,8 @@
       "descriptionFiscal": "Dès qu’un paiement, une ligne de relevé ou un complément attend votre décision, ou qu’un remboursement vous concerne, une notification apparaît ici ; la cloche compte celles où une action est à faire.",
       "actionFiscal": "Voir les paiements à vérifier",
       "rienAFaire": "Rien à faire pour le moment",
-      "rienAFaireDescription": "Aucune action n’est attendue de vous. Les messages reçus restent sous « Pour information ».",
-      "sansInformation": "Aucun message pour information",
+      "rienAFaireDescription": "Aucune action n’est attendue de vous. Les messages reçus restent sous « Traitées et informations ».",
+      "sansInformation": "Aucune notification traitée ni information",
       "sansInformationDescription": "Toutes vos notifications attendent une action de votre part.",
       "voirToutes": "Voir toutes les notifications"
     },
@@ -1884,7 +1884,7 @@
       "libelle": "Afficher",
       "toutes": "Toutes",
       "aFaire": "À faire",
-      "information": "Pour information"
+      "information": "Traitées et informations"
     },
     "jours": {
       "aujourdhui": "Aujourd’hui",
@@ -1902,14 +1902,18 @@
     "etats": {
       "aFaire": "À faire",
       "traite": "Traité",
-      "traiteDetail": "cette action n’est plus attendue de vous"
+      "traiteDetail": "cette action n’est plus attendue de vous",
+      "information": "Information"
     },
     "sansNotification": {
       "titre": "{nombre, plural, one {# action à faire n’a pas de notification} other {# actions à faire n’ont pas de notification}}",
-      "aide": "La cloche les compte, mais aucun message ne les annonce dans cette liste.",
+      "aide": "Ces dossiers attendent votre décision ; ils n’ont pas de message ici.",
       "lienAgent": "Voir mes dossiers à traiter",
-      "lienDemandeur": "Voir mes demandes"
-    }
+      "lienDemandeur": "Voir mes demandes",
+      "aideDemandeur": "Ces dossiers attendent une action de votre part ; ils n’ont pas de message ici."
+    },
+    "sansTitre": "Notification · {numero}",
+    "sansTitreSeul": "Notification"
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",

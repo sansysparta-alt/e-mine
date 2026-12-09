@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
+import { affichageVue } from "./accueil";
 import { ClocheNotifications, pastille } from "./cloche-notifications";
 import {
   adresseOuverture,
@@ -11,6 +12,7 @@ import {
   ListeNotifications,
   resume,
   texteLigne,
+  titreAffiche,
   titreInsecable,
 } from "./liste-notifications";
 
@@ -125,7 +127,8 @@ describe("centre de notifications (US-07.2)", () => {
     );
     // L'action attendue se lit sans « À faire : » (le badge le dit) ; le contexte suit pour le traité.
     expect(screen.getByText("Signer le titre.")).toHaveClass("font-medium", "text-navy");
-    expect(screen.getByText("Contexte.", { selector: "p.text-texte-doux" })).toBeVisible();
+    // Traitée : ni phrase d'attente ni contexte au présent, seulement le titre, le dossier et le badge.
+    expect(screen.queryByText("Contexte.", { selector: "p.text-texte-doux" })).toBeNull();
     // Traitée, une ligne n'est ni en gras ni « non lue » (rien à lire) ; à faire et non lue, si.
     expect(screen.getByRole("link", { name: /Avis technique attendu/ })).toHaveClass("font-normal");
     expect(screen.getByRole("link", { name: /Dossier au parapheur/ })).toHaveAccessibleName(
@@ -184,10 +187,18 @@ describe("centre de notifications (US-07.2)", () => {
     );
   });
 
-  it("le texte d'une ligne : l'action sans « À faire : », le contexte pour un traité", () => {
+  it("le texte d'une ligne : l'action sans « À faire : », rien d'attente pour un traité, information sans sa phrase d'ouverture", () => {
     const texte = "À faire : signer le titre.\n\nContexte du dossier.";
     expect(texteLigne({ texte, action: null, etatAction: "a-faire" })).toBe("Signer le titre.");
-    expect(texteLigne({ texte, action: null, etatAction: "traite" })).toBe("Contexte du dossier.");
+    expect(texteLigne({ texte, action: null, etatAction: "traite" })).toBe("");
+    expect(
+      texteLigne({
+        texte:
+          "Pour information\u00a0: aucune action n’est attendue de vous.\n\nUne demande est déposée.",
+        action: null,
+        etatAction: null,
+      }),
+    ).toBe("Une demande est déposée.");
     expect(texteLigne({ texte: "Reçu.", action: null, etatAction: null })).toBe("Reçu.");
     expect(etatLigne({ action: "payer-frais", etatAction: null })).toBe("a-faire");
   });
@@ -317,5 +328,109 @@ describe("centre de notifications (US-07.2)", () => {
           : [`${prefixe}${k}`],
       );
     expect(cles(en.notifications)).toEqual(cles(fr.notifications));
+  });
+});
+
+describe("liste des notifications : état, ordre et repli (US-07.8)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("une information porte le badge « Information » sans la phrase « Pour information »", () => {
+    enFrancais(
+      <ListeNotifications
+        maintenant={MAINTENANT}
+        notifications={[
+          notification({
+            titre: "Nouvelle demande déposée · DEM-2026-000123",
+            texte:
+              "Pour information : aucune action n’est attendue de vous.\n\nUne nouvelle demande est déposée.",
+          }),
+        ]}
+      />,
+    );
+    const badge = screen.getByText("Information");
+    expect(badge.closest("[data-ton]")).toHaveAttribute("data-ton", "neutre");
+    expect(screen.queryByText(/aucune action n’est attendue/)).toBeNull();
+    expect(screen.getByText("Une nouvelle demande est déposée.")).toBeVisible();
+  });
+
+  it("une ligne traitée n'affiche aucune phrase d'attente au présent", () => {
+    enFrancais(
+      <ListeNotifications
+        maintenant={MAINTENANT}
+        notifications={[
+          notification({
+            titre: "Dossier au parapheur · DEM-2026-000123",
+            texte:
+              "Traité : cette action n’est plus attendue de vous.\n\nIl est à votre parapheur.",
+            etatAction: "traite",
+          }),
+        ]}
+      />,
+    );
+    expect(screen.queryByText(/à votre parapheur/)).toBeNull();
+    expect(screen.queryByText(/Traité : cette action/)).toBeNull();
+    expect(screen.getByText("Traité")).toBeVisible();
+  });
+
+  it("les lignes « À faire » forment un bloc en tête, avec leur date, avant l'historique par jour", () => {
+    enFrancais(
+      <ListeNotifications
+        maintenant={MAINTENANT}
+        notifications={[
+          notification({
+            id: 1,
+            titre: "Ancienne action",
+            etatAction: "a-faire",
+            texte: "À faire : x.",
+          }),
+          notification({ id: 2, titre: "Message récent", creeLe: "2026-11-24T08:00:00Z" }),
+        ]}
+      />,
+    );
+    const titres = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(titres[0]).toBe("À faire · 1");
+    expect(titres[1]).toBe("Aujourd’hui · 24/11/2026");
+    expect(screen.getByText("22/11/2026 · 10:30")).toBeVisible();
+  });
+
+  it("une notification sans titre se lit « Notification · DEM-… »", () => {
+    const sans = (numero: string) => (numero ? `Notification · ${numero}` : "Notification");
+    expect(titreAffiche({ titre: "e-mine · DEM-2026-000006" }, sans)).toBe(
+      "Notification · DEM-2026-000006",
+    );
+    expect(titreAffiche({ titre: "e-mine" }, sans)).toBe("Notification");
+    expect(titreAffiche({ titre: "Document délivré · DEM-2026-000006" }, sans)).toBe(
+      "Document délivré · DEM-2026-000006",
+    );
+  });
+
+  it("le nombre du filtre « À faire » = des lignes, ou l'encadré des actions sans notification", () => {
+    // Des lignes : la liste. Sans ligne mais des actions sans notification : l'encadré, pas « Rien à faire ».
+    expect(affichageVue({ total: 3, sansNotification: 0, vue: "a-faire" })).toBe("liste");
+    expect(affichageVue({ total: 0, sansNotification: 2, vue: "a-faire" })).toBe(
+      "encadre-a-la-place-du-vide",
+    );
+    expect(affichageVue({ total: 0, sansNotification: 0, vue: "a-faire" })).toBe("vide");
+    // Sur les autres vues, l'état vide reste honnête.
+    expect(affichageVue({ total: 0, sansNotification: 2, vue: "information" })).toBe("vide");
+  });
+
+  it("le panneau de la cloche dit « Aucune action n’est attendue de vous. » en tête", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          aFaire: 0,
+          informationsNonLues: 0,
+          elements: [notification({ titre: "e-mine · DEM-2026-000006" })],
+        }),
+      ),
+    );
+    enFrancais(<ClocheNotifications />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(await screen.findByText("Aucune action n’est attendue de vous.")).toBeVisible();
+    expect(
+      await screen.findByRole("link", { name: /Notification.·.DEM-2026-000006/ }),
+    ).toBeVisible();
   });
 });

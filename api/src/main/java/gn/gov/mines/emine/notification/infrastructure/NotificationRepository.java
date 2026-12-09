@@ -15,6 +15,7 @@ import gn.gov.mines.emine.shared.jooq.enums.CanalNotification;
 import gn.gov.mines.emine.shared.pagination.PageResultat;
 import gn.gov.mines.emine.shared.pagination.Pagination;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +25,7 @@ import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.JSONB;
+import org.jooq.OrderField;
 import org.jooq.Record;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
@@ -173,6 +175,11 @@ public class NotificationRepository {
         .as("action");
   }
 
+  /** Contraire de {@link #aFaire} sans jamais valoir « inconnu » (un NULL écarterait la ligne). */
+  private static Condition pasAFaire(Demandes.ActionsAttendues a) {
+    return DSL.not(DSL.condition(sansNull(aFaire(a))));
+  }
+
   /** La notification attend encore une action de son destinataire (agent ou usager). */
   private static Condition aFaire(Demandes.ActionsAttendues a) {
     return DSL.or(
@@ -196,7 +203,7 @@ public class NotificationRepository {
         switch (vue) {
           case TOUTES -> INTERNE;
           case A_FAIRE -> INTERNE.and(aFaire(actions));
-          case INFORMATION -> INTERNE.and(DSL.not(aFaire(actions)));
+          case INFORMATION -> INTERNE.and(pasAFaire(actions));
         };
     // Total déjà compté en un seul passage : l'état réel n'est pas recalculé pour tout
     // l'historique.
@@ -225,7 +232,7 @@ public class NotificationRepository {
             .leftJoin(UTILISATEUR)
             .on(UTILISATEUR.ID.eq(DEMANDE.DEMANDEUR_ID))
             .where(condition)
-            .orderBy(NOTIFICATION.CREATED_AT.desc(), NOTIFICATION.ID.desc())
+            .orderBy(ordre(vue, actions))
             .limit(pagination.taille())
             .offset(pagination.decalage())
             .fetch(
@@ -244,6 +251,21 @@ public class NotificationRepository {
                             : Arrays.asList(r.get(ACTIONS_RESTANTES)),
                         r.get(DEMANDEUR)));
     return new PageResultat<>(elements, pagination.page(), pagination.taille(), total);
+  }
+
+  /**
+   * Ordre de la liste : du plus récent au plus ancien ; sur la vue « Toutes », les actions « À
+   * faire » viennent d'abord (avant l'historique), le même ordre dans chaque groupe.
+   */
+  private static List<OrderField<?>> ordre(
+      VueNotifications vue, Demandes.ActionsAttendues actions) {
+    List<OrderField<?>> ordre = new ArrayList<>();
+    if (vue == VueNotifications.TOUTES) {
+      ordre.add(DSL.when(aFaire(actions), 0).otherwise(1).asc());
+    }
+    ordre.add(NOTIFICATION.CREATED_AT.desc());
+    ordre.add(NOTIFICATION.ID.desc());
+    return ordre;
   }
 
   private static Field<Boolean> sansNull(Condition c) {
@@ -327,7 +349,7 @@ public class NotificationRepository {
     return dsl.update(NOTIFICATION)
         .set(NOTIFICATION.LUE_LE, maintenant)
         .where(INTERNE.and(NOTIFICATION.LUE_LE.isNull()))
-        .and(DSL.not(aFaire(actions)))
+        .and(pasAFaire(actions))
         .execute();
   }
 

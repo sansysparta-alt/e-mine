@@ -25,3 +25,17 @@ export function accueilNotifications(moi: Profil & { interne: boolean }): Accuei
   }
   return { textes: "agent", action: null };
 }
+
+/**
+ * Contenu d'une vue de la liste. Le nombre du filtre « À faire » (celui de la cloche) compte aussi
+ * des actions sans notification : sur cette vue sans ligne, l'encadré qui les montre prend la place
+ * de l'état vide, sinon « Rien à faire » contredirait l'en-tête.
+ */
+export function affichageVue(v: {
+  total: number;
+  sansNotification: number;
+  vue: "a-faire" | "information" | undefined;
+}): "liste" | "vide" | "encadre-a-la-place-du-vide" {
+  if (v.total > 0) return "liste";
+  return v.vue === "a-faire" && v.sansNotification > 0 ? "encadre-a-la-place-du-vide" : "vide";
+}

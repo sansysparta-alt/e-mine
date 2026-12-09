@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PaginationListe } from "@/composants/liste/pagination-liste";
-import { accueilNotifications } from "@/composants/notification/accueil";
+import { accueilNotifications, affichageVue } from "@/composants/notification/accueil";
 import { ListeNotifications } from "@/composants/notification/liste-notifications";
 import { ToutMarquerLu } from "@/composants/notification/tout-marquer-lu";
 import { appelPage, chargerMoi, optionsApi } from "@/serveur/donnees";
@@ -21,7 +21,7 @@ type Props = { searchParams: Promise<{ page?: string; taille?: string; filtre?: 
 /**
  * Centre de notifications (US-07.2) : les messages envoyés à chaque étape de ses dossiers, des plus
  * récents aux plus anciens, **groupés par jour**, paginés ; filtres « Toutes », « À faire » et
- * « Pour information » (US-07.8) : les deux derniers se partagent toutes les notifications, et le
+ * « Traitées et informations » (US-07.8) : les deux derniers se partagent toutes les notifications, et le
  * nombre « À faire » est celui de la pastille de la cloche, redit par l'en-tête ; « Tout marquer
  * comme lu » (lire ne retire rien de ce qui reste à faire). Chaque ligne ouvre le dossier et marque
  * la notification comme lue ; une action encore attendue de l'usager a son bouton.
@@ -64,6 +64,30 @@ async function ContenuNotifications({ searchParams }: Props) {
     { valeur: "information", cle: "information", nombre: resultat.informations },
   ] as const;
 
+  // Actions comptées par la cloche mais sans notification (reprise de données, agent arrivé après
+  // le dossier) : on les montre, avec l'écran où les faire. Sur la vue « À faire » sans ligne,
+  // l'encadré remplace l'état vide « Rien à faire », qui contredirait l'en-tête.
+  const affichage = affichageVue({
+    total: resultat.total,
+    sansNotification: resultat.sansNotification,
+    vue,
+  });
+  const encadre =
+    resultat.sansNotification > 0 ? (
+      <Alerte
+        nature="info"
+        titre={t("sansNotification.titre", { nombre: resultat.sansNotification })}
+      >
+        <p>{t(moi.interne ? "sansNotification.aide" : "sansNotification.aideDemandeur")}</p>
+        <Bouton asChild variante="secondaire" className="mt-3">
+          <Link href={moi.interne ? (accueil.action?.href ?? "/a-traiter") : "/demandes"}>
+            {t(moi.interne ? "sansNotification.lienAgent" : "sansNotification.lienDemandeur")}
+          </Link>
+        </Bouton>
+      </Alerte>
+    ) : null;
+  const encadreEnTete = affichage !== "encadre-a-la-place-du-vide";
+
   return (
     <div className="flex flex-col gap-6">
       <EnTetePage
@@ -71,21 +95,7 @@ async function ContenuNotifications({ searchParams }: Props) {
         description={resume}
         actions={resultat.informationsNonLues > 0 ? <ToutMarquerLu /> : null}
       />
-      {/* Actions comptées par la cloche mais sans notification (reprise de données, agent arrivé
-          après le dossier) : on les montre, avec l'écran où les faire. */}
-      {resultat.sansNotification > 0 ? (
-        <Alerte
-          nature="info"
-          titre={t("sansNotification.titre", { nombre: resultat.sansNotification })}
-        >
-          <p>{t("sansNotification.aide")}</p>
-          <Bouton asChild variante="secondaire" className="mt-3">
-            <Link href={moi.interne ? (accueil.action?.href ?? "/a-traiter") : "/demandes"}>
-              {t(moi.interne ? "sansNotification.lienAgent" : "sansNotification.lienDemandeur")}
-            </Link>
-          </Bouton>
-        </Alerte>
-      ) : null}
+      {encadreEnTete ? encadre : null}
       {resultat.toutes === 0 && resultat.sansNotification === 0 ? (
         <EtatVide
           icone={BellOff}
@@ -118,7 +128,9 @@ async function ContenuNotifications({ searchParams }: Props) {
               nombre: f.nombre,
             }))}
           />
-          {resultat.total === 0 ? (
+          {affichage === "encadre-a-la-place-du-vide" ? (
+            encadre
+          ) : resultat.total === 0 ? (
             <EtatVide
               icone={CheckCheck}
               titre={t(vue === "information" ? "vide.sansInformation" : "vide.rienAFaire")}

@@ -1868,8 +1868,8 @@
       "descriptionFiscal": "When a payment, a statement line or a top-up awaits your decision, or a refund concerns you, a notification appears here; the bell counts those with an action to take.",
       "actionFiscal": "View the payments to check",
       "rienAFaire": "Nothing to do for now",
-      "rienAFaireDescription": "No action is expected from you. The messages you received stay under “For information”.",
-      "sansInformation": "No message for information",
+      "rienAFaireDescription": "No action is expected from you. The messages you received stay under “Handled and information”.",
+      "sansInformation": "No handled notification or information",
       "sansInformationDescription": "All your notifications await an action from you.",
       "voirToutes": "View all notifications"
     },
@@ -1884,7 +1884,7 @@
       "libelle": "Show",
       "toutes": "All",
       "aFaire": "To do",
-      "information": "For information"
+      "information": "Handled and information"
     },
     "jours": {
       "aujourdhui": "Today",
@@ -1902,14 +1902,18 @@
     "etats": {
       "aFaire": "To do",
       "traite": "Done",
-      "traiteDetail": "this action is no longer expected from you"
+      "traiteDetail": "this action is no longer expected from you",
+      "information": "Information"
     },
     "sansNotification": {
       "titre": "{nombre, plural, one {# action to take has no notification} other {# actions to take have no notification}}",
-      "aide": "The bell counts them, but no message announces them in this list.",
+      "aide": "These files await your decision; they have no message here.",
       "lienAgent": "View my files to process",
-      "lienDemandeur": "View my requests"
-    }
+      "lienDemandeur": "View my requests",
+      "aideDemandeur": "These files await an action from you; they have no message here."
+    },
+    "sansTitre": "Notification · {numero}",
+    "sansTitreSeul": "Notification"
   },
   "catalogue": {
     "titre": "Catalogue and fees",
