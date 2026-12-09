@@ -92,8 +92,8 @@ class EcartController {
   @Operation(
       operationId = "deciderLigneReleve",
       summary =
-          "Décision sur une ligne de relevé : valider, rejeter, associer (référence du paiement)"
-              + " ou classer ; motif obligatoire pour rejeter ou classer ; PAY-013 si la décision"
+          "Décision sur une ligne de relevé : valider, rejeter, associer (référence du paiement),"
+              + " rattacher au paiement initial (complément probable), rembourser ou classer ; motif obligatoire pour rejeter ou classer ; PAY-013 si la décision"
               + " n'est pas possible, PAY-014 si le paiement à associer ne convient pas")
   void deciderLigne(@PathVariable long id, @Valid @RequestBody DecisionEcartDto corps) {
     service.deciderLigne(id, decision(corps.decision()), corps.motif(), corps.reference());
@@ -125,14 +125,16 @@ class EcartController {
                                 "champ",
                                 "decision",
                                 "message",
-                                "Valeur attendue : VALIDER, REJETER, COMPLETER, ASSOCIER, REMBOURSER ou CLASSER")))));
+                                "Valeur attendue : VALIDER, REJETER, COMPLETER, ASSOCIER, RATTACHER,"
+                                    + " REMBOURSER ou CLASSER")))));
   }
 
   /**
    * Décision du Responsable fiscal.
    *
    * @param decision {@code VALIDER}, {@code REJETER}, {@code COMPLETER} (US-04.12), {@code
-   *     ASSOCIER}, {@code REMBOURSER} ou {@code CLASSER}
+   *     ASSOCIER}, {@code RATTACHER} (complément probable rattaché au paiement initial, V68),
+   *     {@code REMBOURSER} ou {@code CLASSER}
    * @param motif obligatoire pour rejeter ou demander le complément (communiqué au demandeur), ou
    *     classer
    * @param reference paiement à associer ({@code PAY-AAAA-NNNNNN}), pour {@code ASSOCIER}
@@ -147,8 +149,12 @@ class EcartController {
    *
    * @param type {@code ligne} (ligne de relevé) ou {@code paiement} (paiement en ligne)
    * @param nature {@code inferieur}, {@code superieur}, {@code inconnue}, {@code doublon}, {@code
-   *     tardif}, {@code retour}, {@code montant_divergent} ou {@code complement_echu} (complément
-   *     attendu dont l'échéance est dépassée, US-04.12)
+   *     tardif}, {@code retour}, {@code complement} (complément probable : référence initiale d'un
+   *     paiement en attente de complément, V68), {@code montant_divergent} ou {@code
+   *     complement_echu} (complément attendu dont l'échéance est dépassée, US-04.12)
+   * @param resteAttenduGnf reste attendu du paiement en attente de complément, sinon {@code null}
+   * @param complementOuvert référence du paiement du reste encore ouvert, annulée si la ligne est
+   *     rattachée au paiement initial, sinon {@code null}
    * @param decisions décisions possibles, dans l'ordre d'affichage
    */
   record ElementAVerifierDto(
@@ -167,6 +173,8 @@ class EcartController {
       @Schema(nullable = true) Long demandeId,
       @Schema(nullable = true) String numeroDemande,
       Instant signaleLe,
+      @Schema(nullable = true) Long resteAttenduGnf,
+      @Schema(nullable = true) String complementOuvert,
       List<String> decisions) {
 
     static ElementAVerifierDto depuis(ServiceEcarts.ElementAVerifier a) {
@@ -187,6 +195,8 @@ class EcartController {
           e.demandeId(),
           e.numeroDemande(),
           e.signaleLe(),
+          e.resteAttenduGnf(),
+          e.complementOuvert(),
           a.decisions().stream().map(Decision::name).toList());
     }
   }

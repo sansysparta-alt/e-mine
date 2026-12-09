@@ -1342,7 +1342,7 @@
     "/api/v1/encaissements/lignes/{id}/decision" : {
       "post" : {
         "tags" : [ "Encaissements" ],
-        "summary" : "Décision sur une ligne de relevé : valider, rejeter, associer (référence du paiement) ou classer ; motif obligatoire pour rejeter ou classer ; PAY-013 si la décision n'est pas possible, PAY-014 si le paiement à associer ne convient pas",
+        "summary" : "Décision sur une ligne de relevé : valider, rejeter, associer (référence du paiement), rattacher au paiement initial (complément probable), rembourser ou classer ; motif obligatoire pour rejeter ou classer ; PAY-013 si la décision n'est pas possible, PAY-014 si le paiement à associer ne convient pas",
         "operationId" : "deciderLigneReleve",
         "parameters" : [ {
           "name" : "id",
@@ -8686,6 +8686,13 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "resteAttenduGnf" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "complementOuvert" : {
+            "type" : [ "string", "null" ]
+          },
           "decisions" : {
             "type" : "array",
             "items" : {
@@ -8693,7 +8700,7 @@
             }
           }
         },
-        "required" : [ "dateOperation", "decisions", "demandeId", "ecartGnf", "libelle", "ligneId", "montantAttenduGnf", "montantGnf", "moyen", "nature", "numeroDemande", "referencePaiement", "releveId", "sens", "signaleLe", "type" ]
+        "required" : [ "complementOuvert", "dateOperation", "decisions", "demandeId", "ecartGnf", "libelle", "ligneId", "montantAttenduGnf", "montantGnf", "moyen", "nature", "numeroDemande", "referencePaiement", "releveId", "resteAttenduGnf", "sens", "signaleLe", "type" ]
       },
       "PageAVerifierDto" : {
         "type" : "object",

@@ -209,7 +209,126 @@ class ComplementPaiementTest extends TestIntegration {
     assertThat(remboursementPropose(initial)).isEqualTo(recu);
   }
 
+  /**
+   * Décision du porteur du 09/12/2026 (V68) : le reste viré avec la référence INITIALE n'est plus «
+   * tardif » mais un complément probable. Rien d'automatique : le Responsable fiscal le rattache
+   * lui-même, le paiement est soldé comme pour un complément reçu, et la référence ouverte pour le
+   * reste est annulée (un virement qui la porterait encore arriverait « tardif », remboursable).
+   */
+  @Test
+  void leResteVireAvecLaReferenceInitialeSeRattacheALaMainSansDoubleEncaissement()
+      throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = virementDeclare(demande);
+    long montantDu = montantDu(initial);
+    long premiere =
+        ligneImportee("18/11/2026;VIR " + initial + ";" + (montantDu - 1_000_000) + ";C");
+    decider(premiere, "{\"decision\":\"COMPLETER\",\"motif\":\"" + MOTIF + "\"}")
+        .andExpect(status().isNoContent());
+    // Le demandeur ouvre un virement pour le reste (nouvelle référence)…
+    String reste = virementDeclare(demande);
+    int confirmations = DemandesDeTest.notifications(demande, "PAIEMENT_CONFIRME");
+
+    // … mais vire avec la référence initiale.
+    long ligne = ligneImportee("21/11/2026;VIR RESTE " + initial + ";1000000;C");
+    assertThat(statutLigne(ligne)).isEqualTo("ecart");
+    JsonNode element = elementLigne(ligne);
+    assertThat(element.path("nature").asString()).isEqualTo("complement");
+    assertThat(element.path("ecartGnf").asLong()).isZero();
+    assertThat(element.path("resteAttenduGnf").asLong()).isEqualTo(1_000_000);
+    assertThat(element.path("complementOuvert").asString()).isEqualTo(reste);
+    assertThat(decisions(ligne)).containsExactly("RATTACHER", "REMBOURSER", "CLASSER");
+    // Rien d'automatique : le paiement attend toujours son complément.
+    assertThat(DemandesDeTest.statutPaiement(initial)).isEqualTo("complement_attendu");
+
+    decider(ligne, "{\"decision\":\"RATTACHER\"}").andExpect(status().isNoContent());
+
+    assertThat(DemandesDeTest.statutPaiement(initial)).isEqualTo("paye");
+    assertThat(DemandesDeTest.statutPaiement(reste)).isEqualTo("annule");
+    assertThat(valeur("SELECT decision FROM ligne_releve WHERE id = ?", ligne))
+        .isEqualTo("rattache");
+    assertThat(valeur("SELECT traitee_par::text FROM ligne_releve WHERE id = ?", ligne))
+        .isNotNull();
+    assertThat(DemandesDeTest.notifications(demande, "PAIEMENT_CONFIRME"))
+        .isGreaterThan(confirmations);
+    mvc.perform(get("/api/v1/paiements/" + initial).with(investisseur()))
+        .andExpect(jsonPath("$.montantRecuGnf").value(montantDu))
+        .andExpect(jsonPath("$.recuNumero").isNotEmpty())
+        .andExpect(
+            jsonPath("$.datePaiement").value(org.hamcrest.Matchers.startsWith("2026-11-21")));
+    mvc.perform(get("/api/v1/demandes/" + demande).with(investisseur()))
+        .andExpect(jsonPath("$.fraisPayes").value(true));
+    assertThat(lignesJournal("2026-11-21", initial)).isEqualTo(1);
+    // Déjà décidée : une seconde décision est refusée.
+    decider(ligne, "{\"decision\":\"RATTACHER\"}").andExpect(status().is4xxClientError());
+
+    // Un virement qui porterait encore la référence annulée est « tardif » (remboursable).
+    long tardif = ligneImportee("22/11/2026;VIR " + reste + ";1000000;C");
+    assertThat(elementLigne(tardif).path("nature").asString()).isEqualTo("tardif");
+    assertThat(DemandesDeTest.statutPaiement(initial)).isEqualTo("paye");
+  }
+
+  /**
+   * Montant différent du reste : seules les règles existantes. Inférieur : aucune règle de second
+   * complément partiel, pas de rattachement (rembourser ou classer). Supérieur : rattaché comme un
+   * paiement validé au montant supérieur, l'excédent est proposé au remboursement. Somme déjà reçue
+   * sur la référence du reste : pas de rattachement (double encaissement).
+   */
+  @Test
+  void unMontantDifferentDuResteSuitLesReglesExistantes() throws Exception {
+    long demande = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial = complementDemande(demande, 1_000_000);
+    long inferieure = ligneImportee("21/11/2026;VIR " + initial + ";400000;C");
+    assertThat(elementLigne(inferieure).path("ecartGnf").asLong()).isEqualTo(-600_000);
+    assertThat(decisions(inferieure)).containsExactly("REMBOURSER", "CLASSER");
+    decider(inferieure, "{\"decision\":\"RATTACHER\"}").andExpect(status().is4xxClientError());
+    assertThat(DemandesDeTest.statutPaiement(initial)).isEqualTo("complement_attendu");
+    decider(inferieure, "{\"decision\":\"REMBOURSER\"}").andExpect(status().isNoContent());
+    assertThat(remboursementPropose(initial)).isEqualTo(400_000);
+
+    long autre = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial2 = complementDemande(autre, 1_000_000);
+    long montantDu = montantDu(initial2);
+    long superieure = ligneImportee("21/11/2026;VIR " + initial2 + ";1500000;C");
+    assertThat(decisions(superieure)).containsExactly("RATTACHER", "REMBOURSER", "CLASSER");
+    decider(
+            superieure,
+            "{\"decision\":\"RATTACHER\",\"motif\":\"Reste viré avec l’ancienne référence.\"}")
+        .andExpect(status().isNoContent());
+    assertThat(DemandesDeTest.statutPaiement(initial2)).isEqualTo("paye");
+    mvc.perform(get("/api/v1/paiements/" + initial2).with(investisseur()))
+        .andExpect(jsonPath("$.montantRecuGnf").value(montantDu + 500_000));
+    assertThat(remboursementPropose(initial2)).isEqualTo(500_000);
+
+    long troisieme = DemandesDeTest.deposee(INVESTISSEUR, "PEI");
+    String initial3 = complementDemande(troisieme, 1_000_000);
+    String reste = virementDeclare(troisieme);
+    ligneImportee("21/11/2026;VIR " + reste + ";900000;C"); // reste reçu, montant inférieur
+    assertThat(DemandesDeTest.statutPaiement(reste)).isEqualTo("a_verifier");
+    long surInitial = ligneImportee("22/11/2026;VIR " + initial3 + ";1000000;C");
+    assertThat(decisions(surInitial)).containsExactly("REMBOURSER", "CLASSER");
+  }
+
   // --- Outils -----------------------------------------------------------------------------
+
+  /** Virement déclaré reçu avec {@code manque} GNF de moins, complément demandé. */
+  private String complementDemande(long demande, long manque) throws Exception {
+    String initial = virementDeclare(demande);
+    long montantDu = montantDu(initial);
+    long ligne = ligneImportee("18/11/2026;VIR " + initial + ";" + (montantDu - manque) + ";C");
+    decider(ligne, "{\"decision\":\"COMPLETER\",\"motif\":\"" + MOTIF + "\"}")
+        .andExpect(status().isNoContent());
+    return initial;
+  }
+
+  private JsonNode elementLigne(long ligne) throws Exception {
+    for (JsonNode e : file().path("elements")) {
+      if (e.path("ligneId").asLong() == ligne) {
+        return e;
+      }
+    }
+    throw new AssertionError("Ligne " + ligne + " absente de la file à vérifier");
+  }
 
   private long ligneImportee(String ligneCsv) throws Exception {
     String csv = EN_TETE + ligneCsv + "\n";

@@ -44,6 +44,11 @@ describe("complément attendu, vu par l'usager (US-04.12)", () => {
     expect(screen.getByText(/n’est pas rejeté/)).toBeVisible();
     expect(screen.getByText("Motif : Il manque une partie des frais.")).toBeVisible();
     expect(screen.getByText(/avant le 05\/12\/2026/)).toBeVisible();
+    // Décision du porteur du 09/12/2026 : quelle référence utiliser pour le reste.
+    expect(
+      screen.getByText(/une nouvelle référence vous est donnée.*et non PAY-2026-000010/),
+    ).toBeVisible();
+    expect(screen.getByText(/ne payez pas une seconde fois/)).toBeVisible();
     expect(screen.getByRole("link", { name: /Payer le reste/ })).toHaveAttribute(
       "href",
       "/demandes/7/paiement",

@@ -57,7 +57,10 @@ public class EcartRepository {
       Long demandeId,
       String numeroDemande,
       Instant signaleLe,
-      boolean complement) {
+      boolean complement,
+      Long resteAttenduGnf,
+      String complementOuvert,
+      boolean paiementDuResteBloquant) {
 
     public boolean paiementAVerifier() {
       return "a_verifier".equals(statutPaiement);
@@ -68,6 +71,33 @@ public class EcartRepository {
       return "complement_attendu".equals(statutPaiement);
     }
   }
+
+  /**
+   * Paiement initial en attente de complément, verrouillé pour un rattachement (V68), avec les
+   * paiements du reste encore ouverts.
+   *
+   * @param ouverts paiements du reste initiés ou en attente (annulés au rattachement)
+   * @param bloquant un paiement du reste a déjà reçu une somme ({@code a_verifier}) ou est en cours
+   *     chez TrésorPay : rattacher risquerait un double encaissement
+   */
+  public record EtatRattachement(
+      UUID paiementId,
+      StatutPaiement statut,
+      long montantGnf,
+      Long montantRecuGnf,
+      List<ComplementOuvert> ouverts,
+      boolean bloquant) {
+
+    /** Reste attendu, {@code null} si le paiement n'attend pas de complément. */
+    public Long resteGnf() {
+      return statut == StatutPaiement.complement_attendu && montantRecuGnf != null
+          ? montantGnf - montantRecuGnf
+          : null;
+    }
+  }
+
+  /** Paiement du reste ouvert (initié ou en attente). */
+  public record ComplementOuvert(UUID id, String reference, StatutPaiement statut) {}
 
   /** Ligne de relevé verrouillée pour une décision, avec le paiement rapproché. */
   public record LigneADecider(
@@ -90,6 +120,16 @@ public class EcartRepository {
 
   /** Paiement complémentaire, alias pour les sous-requêtes. */
   private static final gn.gov.mines.emine.shared.jooq.tables.Paiement CPL = PAIEMENT.as("cpl");
+
+  /**
+   * Paiement du reste qui empêche un rattachement (V68) : somme déjà reçue ({@code a_verifier}) ou
+   * paiement en ligne en cours chez TrésorPay.
+   */
+  private static Condition complementBloquant(gn.gov.mines.emine.shared.jooq.tables.Paiement c) {
+    return c.STATUT
+        .eq(StatutPaiement.a_verifier)
+        .or(c.MOYEN.eq(MoyenPaiement.TRESORPAY).and(c.STATUT.eq(StatutPaiement.en_attente)));
+  }
 
   /** Complément attendu, échéance dépassée, sans paiement complémentaire en cours (US-04.12). */
   static final Condition COMPLEMENT_ECHU =
@@ -179,7 +219,26 @@ public class EcartRepository {
                 DEMANDE.NUMERO.as("numero_demande"),
                 LIGNE_RELEVE.CREATED_AT.as("signale_le"),
                 DSL.coalesce(DSL.field(PAIEMENT.COMPLEMENT_DE.isNotNull()), DSL.inline(false))
-                    .as("complement"))
+                    .as("complement"),
+                DSL.when(
+                        PAIEMENT.STATUT.eq(StatutPaiement.complement_attendu),
+                        PAIEMENT.MONTANT_GNF.minus(PAIEMENT.MONTANT_RECU_GNF))
+                    .as("reste_attendu"),
+                DSL.field(
+                        DSL.select(CPL.REFERENCE)
+                            .from(CPL)
+                            .where(CPL.COMPLEMENT_DE.eq(PAIEMENT.ID))
+                            .and(CPL.STATUT.in(StatutPaiement.initie, StatutPaiement.en_attente))
+                            .orderBy(CPL.CREATED_AT.desc())
+                            .limit(1))
+                    .as("complement_ouvert"),
+                DSL.field(
+                        DSL.exists(
+                            DSL.selectOne()
+                                .from(CPL)
+                                .where(CPL.COMPLEMENT_DE.eq(PAIEMENT.ID))
+                                .and(complementBloquant(CPL))))
+                    .as("reste_bloquant"))
             .from(LIGNE_RELEVE)
             .leftJoin(PAIEMENT)
             .on(PAIEMENT.ID.eq(LIGNE_RELEVE.PAIEMENT_ID))
@@ -212,7 +271,10 @@ public class EcartRepository {
                 DEMANDE.ID.as("demande_id"),
                 DEMANDE.NUMERO.as("numero_demande"),
                 PAIEMENT.UPDATED_AT.as("signale_le"),
-                DSL.field(PAIEMENT.COMPLEMENT_DE.isNotNull()).as("complement"))
+                DSL.field(PAIEMENT.COMPLEMENT_DE.isNotNull()).as("complement"),
+                DSL.castNull(SQLDataType.BIGINT).as("reste_attendu"),
+                DSL.castNull(SQLDataType.VARCHAR).as("complement_ouvert"),
+                DSL.inline(false).as("reste_bloquant"))
             .from(PAIEMENT)
             .join(DEMANDE)
             .on(DEMANDE.ID.eq(PAIEMENT.DEMANDE_ID))
@@ -239,7 +301,10 @@ public class EcartRepository {
         r.get("demande_id", Long.class),
         r.get("numero_demande", String.class),
         r.get("signale_le", Instant.class),
-        Boolean.TRUE.equals(r.get("complement", Boolean.class)));
+        Boolean.TRUE.equals(r.get("complement", Boolean.class)),
+        r.get("reste_attendu", Long.class),
+        r.get("complement_ouvert", String.class),
+        Boolean.TRUE.equals(r.get("reste_bloquant", Boolean.class)));
   }
 
   /**
@@ -377,6 +442,59 @@ public class EcartRepository {
               DSL.field("{0}::timestamptz", PAIEMENT.DATE_PAIEMENT.getDataType(), dateOperation));
     }
     maj.where(PAIEMENT.ID.eq(paiementId)).execute();
+  }
+
+  /**
+   * Paiement initial et paiements du reste, verrouillés pour un rattachement (V68) ; vide si le
+   * paiement n'existe pas.
+   */
+  public Optional<EtatRattachement> verrouillerPourRattachement(UUID paiementId) {
+    var initial =
+        dsl.select(PAIEMENT.STATUT, PAIEMENT.MONTANT_GNF, PAIEMENT.MONTANT_RECU_GNF)
+            .from(PAIEMENT)
+            .where(PAIEMENT.ID.eq(paiementId))
+            .forUpdate()
+            .fetchOptional();
+    if (initial.isEmpty()) {
+      return Optional.empty();
+    }
+    var reste =
+        dsl.select(PAIEMENT.ID, PAIEMENT.REFERENCE, PAIEMENT.STATUT, PAIEMENT.MOYEN)
+            .from(PAIEMENT)
+            .where(PAIEMENT.COMPLEMENT_DE.eq(paiementId))
+            .and(
+                PAIEMENT.STATUT.in(
+                    StatutPaiement.initie, StatutPaiement.en_attente, StatutPaiement.a_verifier))
+            .orderBy(PAIEMENT.CREATED_AT)
+            .forUpdate()
+            .fetch();
+    boolean bloquant =
+        reste.stream()
+            .anyMatch(
+                c ->
+                    c.value3() == StatutPaiement.a_verifier
+                        || (c.value4() == MoyenPaiement.TRESORPAY
+                            && c.value3() == StatutPaiement.en_attente));
+    List<ComplementOuvert> ouverts =
+        reste.stream()
+            .filter(c -> c.value3() != StatutPaiement.a_verifier)
+            .map(c -> new ComplementOuvert(c.value1(), c.value2(), c.value3()))
+            .toList();
+    var i = initial.get();
+    return Optional.of(
+        new EtatRattachement(paiementId, i.value1(), i.value2(), i.value3(), ouverts, bloquant));
+  }
+
+  /**
+   * Annule un paiement du reste devenu sans objet (V68 : reste reçu sur la référence initiale) ;
+   * transition contrôlée par la base (initié ou en attente vers annulé).
+   */
+  public int annuler(UUID paiementId) {
+    return dsl.update(PAIEMENT)
+        .set(PAIEMENT.STATUT, StatutPaiement.annule)
+        .where(PAIEMENT.ID.eq(paiementId))
+        .and(PAIEMENT.STATUT.in(StatutPaiement.initie, StatutPaiement.en_attente))
+        .execute();
   }
 
   /**

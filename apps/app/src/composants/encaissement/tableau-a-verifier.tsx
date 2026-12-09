@@ -24,6 +24,12 @@ const LienNext: ComposantLien = ({ href, children, ...props }) => (
   </Link>
 );
 
+/** Sens de l'écart d'un complément probable par rapport au reste attendu (V68). */
+export function signeEcart(ecart: number | null | undefined): "egal" | "plus" | "moins" {
+  if (!ecart) return "egal";
+  return ecart > 0 ? "plus" : "moins";
+}
+
 /** Ce que la ligne ouvre : la ligne dans son relevé, ou la demande d'un paiement en ligne. */
 export function lienElement(e: ElementAVerifierDto): string {
   if (e.type === "ligne" && e.releveId != null) return `/releves/${e.releveId}?resultat=a-verifier`;
@@ -74,7 +80,14 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
               <span className="font-semibold whitespace-nowrap tabular-nums">
                 {formaterGnfSigne(e.montantGnf, e.sens === "D", langue)}
               </span>
-              {e.montantAttenduGnf != null && e.nature !== "doublon" && e.nature !== "tardif" ? (
+              {e.nature === "complement" && e.resteAttenduGnf != null ? (
+                <span className="text-sm text-texte-doux">
+                  {t("resteAttendu", { montant: formaterGnf(e.resteAttenduGnf, langue) })}
+                </span>
+              ) : e.montantAttenduGnf != null &&
+                e.nature !== "doublon" &&
+                e.nature !== "tardif" &&
+                e.nature !== "complement" ? (
                 <span className="text-sm text-texte-doux">
                   {t("attendu", { montant: formaterGnf(e.montantAttenduGnf, langue) })}
                 </span>
@@ -89,7 +102,10 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
             <span className="flex flex-col items-start gap-1">
               <BadgeStatut ton="avertissement">{t("badge")}</BadgeStatut>
               <span className="text-sm text-texte-doux">
-                {tNature(e.nature, { ecart: formaterGnf(Math.abs(e.ecartGnf ?? 0), langue) })}
+                {tNature(e.nature, {
+                  ecart: formaterGnf(Math.abs(e.ecartGnf ?? 0), langue),
+                  signe: signeEcart(e.ecartGnf),
+                })}
               </span>
             </span>
           ),

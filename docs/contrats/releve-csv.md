@@ -35,10 +35,11 @@ La référence est reconnue même écrite en minuscules ou sans tirets (`pay2026
 | **Supérieur** | crédit, virement en attente, montant plus grand | écart | à vérifier |
 | **Référence inconnue** | aucune référence, ou référence d'aucun virement | inconnue | — |
 | **Doublon** | crédit pour un paiement déjà payé (ou déjà à vérifier) | écart | inchangé |
-| **Tardif** | crédit pour une référence expirée ou annulée | écart | inchangé |
+| **Complément probable** (V68) | crédit portant la référence **initiale** d'un paiement en attente de complément (US-04.12) | écart | inchangé : le Responsable fiscal le **rattache** lui-même s'il couvre le reste (paiement soldé, référence du reste annulée), sinon le rembourse ou le classe |
+| **Tardif** | crédit pour une référence expirée, annulée, refusée ou rejetée | écart | inchangé |
 | **Retour bancaire** | débit (`D`) : virement retourné, frais | écart | inchangé |
 
-Chaque cas est couvert par `RapprochementTest`. Les écarts et les lignes inconnues sont traités par le Responsable fiscal (US-04.9) ; un remboursement éventuel suit US-04.10.
+Chaque cas est couvert par `RapprochementTest` (complément probable : `ComplementPaiementTest`). Les écarts et les lignes inconnues sont traités par le Responsable fiscal (US-04.9) ; un remboursement éventuel suit US-04.10.
 
 ## Relevé d'exemple (démonstration)
 

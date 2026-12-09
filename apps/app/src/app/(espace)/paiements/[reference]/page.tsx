@@ -101,6 +101,17 @@ async function ContenuDetailPaiement({ params }: Props) {
   const referenceExpiree = referenceVirementExpiree(paiement);
   const aEffectuer = virement && paiement.statut === "initie" && !referenceExpiree;
   const declare = virement && paiement.statut === "en_attente";
+  // V68 : virement ouvert pour le reste, annulé parce que le reste, reçu avec la référence
+  // initiale, a été rattaché au paiement : l'initial est payé sans complément payé (`solde`). Un
+  // virement annulé par un changement de moyen ne remplit pas cette condition.
+  const initialDuComplement =
+    virement && paiement.statut === "annule" && paiement.complementDe
+      ? await appelPage(chemin, async () =>
+          lirePaiement(paiement.complementDe ?? "", await optionsApi()),
+        ).then((r) => r.data)
+      : null;
+  const complementSansObjet =
+    initialDuComplement?.statut === "paye" && initialDuComplement.solde == null;
   // Un nouvel essai n'a de sens que si cette somme est encore attendue pour la demande.
   const rejete = paiement.statut === "rejete";
   const reessai =
@@ -123,7 +134,12 @@ async function ContenuDetailPaiement({ params }: Props) {
             date: formaterDateHeure(paiement.dateExpiration, langue),
           })}
         >
-          {t("virementAEffectuer.texte", { reference: paiement.reference })}
+          {paiement.complementDe
+            ? t("virementAEffectuer.texteComplement", {
+                reference: paiement.reference,
+                initiale: paiement.complementDe,
+              })
+            : t("virementAEffectuer.texte", { reference: paiement.reference })}
         </Alerte>
       ) : declare ? (
         <Alerte nature="info" titre={t("virementDeclare.titre")}>
@@ -137,6 +153,10 @@ async function ContenuDetailPaiement({ params }: Props) {
         </Alerte>
       ) : paiement.statut === "complement_attendu" && paiement.resteAPayerGnf ? (
         <ExplicationComplement paiement={paiement} demandeId={paiement.demandeId} />
+      ) : complementSansObjet && paiement.complementDe ? (
+        <Alerte nature="info" titre={t("complementSansObjet.titre")}>
+          {t("complementSansObjet.texte", { initiale: paiement.complementDe })}
+        </Alerte>
       ) : paiement.statut === "a_verifier" ? (
         <Alerte nature="info" titre={t("aVerifier.titre")}>
           {t("aVerifier.texte")}

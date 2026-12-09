@@ -144,6 +144,7 @@ async function ContenuPaiementDemande({ params }: Props) {
             {complement.echeance ? (
               <p>{t("complement.echeance", { date: formaterDate(complement.echeance, langue) })}</p>
             ) : null}
+            <p>{t("complement.reference", { reference: complement.reference })}</p>
           </div>
         </Alerte>
       ) : null}
