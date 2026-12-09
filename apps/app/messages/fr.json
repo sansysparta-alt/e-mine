@@ -1854,6 +1854,7 @@
     "titre": "Notifications",
     "description": "Les messages envoyés à chaque étape de vos dossiers. Les plus importants vous parviennent aussi par e‑mail ou par SMS.",
     "descriptionNonLues": "{nombre, plural, =1 {1 notification non lue : c’est le nombre affiché sur la cloche.} other {# notifications non lues : c’est le nombre affiché sur la cloche.}} Ouvrez une notification pour voir le dossier concerné.",
+    "descriptionNonLuesAgent": "{nombre, plural, =1 {1 notification non lue : c’est le nombre affiché sur la cloche.} other {# notifications non lues : c’est le nombre affiché sur la cloche.}} Ouvrez une notification pour voir l’écran concerné.",
     "toutMarquerLu": "Tout marquer comme lu",
     "nonLue": "Non lue",
     "element": "notification",
@@ -1864,7 +1865,9 @@
       "toutLu": "Vous avez tout lu",
       "toutLuDescription": "Aucune notification non lue. Les nouvelles apparaîtront ici et sur la cloche.",
       "descriptionAgent": "Dès qu’un dossier attend votre action ou qu’une décision vous concerne, une notification apparaît ici et sur la cloche.",
-      "actionAgent": "Voir les dossiers à traiter"
+      "actionAgent": "Voir les dossiers à traiter",
+      "descriptionFiscal": "Dès qu’un paiement attend votre décision ou qu’un remboursement vous concerne, une notification apparaît ici et sur la cloche.",
+      "actionFiscal": "Voir les paiements à vérifier"
     },
     "cloche": {
       "sansNonLues": "Notifications",
@@ -1886,7 +1889,8 @@
       "payerDroits": "Payer les droits",
       "completer": "Compléter le dossier"
     },
-    "descriptionAgent": "Les dossiers qui attendent votre action, et ceux que vous avez déjà traités. Chaque notification ouvre l’écran concerné."
+    "descriptionAgent": "Les dossiers qui attendent votre action, et ceux que vous avez déjà traités. Chaque notification ouvre l’écran concerné.",
+    "descriptionFiscal": "Les paiements qui attendent votre décision et les remboursements qui vous concernent. Chaque notification ouvre l’écran concerné."
   },
   "catalogue": {
     "titre": "Catalogue et tarifs",
@@ -2406,7 +2410,7 @@
         },
         "agent": {
           "titre": "Agents",
-          "description": "Un dossier qui entre dans leur file « À traiter », un paiement à vérifier, une décision qui les concerne ou, pour information, une nouvelle demande.",
+          "description": "Un dossier qui entre dans leur file « À traiter » ou une décision qui les concerne ; chaque paiement à vérifier pour le Responsable fiscal ; pour information, chaque nouvelle demande pour le Ministre.",
           "legende": "Canaux de chaque notification aux agents du Ministère"
         }
       }

@@ -757,7 +757,12 @@ class NotificationsAgentsTest extends TestIntegration {
         .andExpect(
             jsonPath(
                 textes("NOUVELLE_DEMANDE", id),
-                hasItem(startsWith("La demande " + numero + " ("))));
+                // Premier paragraphe (celui de la liste) : pour information ; le numéro et le
+                // document sont déjà dans le titre et la ligne du dossier.
+                hasItem(
+                    allOf(
+                        startsWith("Pour information : aucune action n’est attendue de vous.\n\n"),
+                        not(containsString(numero))))));
 
     // La suite du circuit ne l'en informe pas de nouveau.
     DemandesDeTest.payer(id, "FRAIS_DOSSIER", 5_000_000);
