@@ -1,0 +1,27 @@
+# Contexte de build Docker : racine du dépôt. Rien de secret ni de local n'y entre.
+.git
+.github
+.env
+.env.*
+!.env.example
+_client
+_demo
+recette
+node_modules
+**/node_modules
+**/.next
+**/.turbo
+**/target/classes
+**/target/test-classes
+**/target/generated-*
+**/target/site
+**/target/maven-*
+**/target/surefire-reports
+**/*.jar.original
+tests
+docs
+*.p12
+*.pdf
+*.md
+!api/src/main/resources/**/*.md
+infra/signature

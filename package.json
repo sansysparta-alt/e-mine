@@ -21,6 +21,7 @@
     "infra:logs": "docker compose logs -f --tail=100",
     "api:dev": "node scripts/mvnw.mjs -pl api spring-boot:run -Djooq.codegen.skip=true",
     "api:migrations-perimees": "node scripts/outillage/migrations-perimees.mjs",
+    "api:package": "node scripts/mvnw.mjs -B -ntp -pl api package -DskipTests && node scripts/mvnw.mjs -B -ntp -pl simulateurs/tresorpay package -DskipTests",
     "api:verify": "node scripts/mvnw.mjs -B -pl api verify",
     "api:mesures": "node scripts/mvnw.mjs -q -pl api test -Dtest=MesuresApiTest -Dmesures=true -Dsurefire.failIfNoSpecifiedTests=false",
     "api:format": "node scripts/mvnw.mjs -q -pl api spotless:apply",
