@@ -157,7 +157,7 @@
       "rejeteesPrecision": "Refusées sur la période, sans effet sur le taux de délivrance dans le délai",
       "dansLeDelaiAucun": "Aucun document délivré sur la période",
       "enCours": "Demandes en cours",
-      "enCoursPrecision": "Dossiers en traitement au Ministère"
+      "enCoursPrecision": "Sans les dossiers à traiter par vous ni ceux qui attendent le demandeur : la répartition ci-dessous les compte tous"
     },
     "repartition": {
       "titre": "Répartition par document",
@@ -3039,6 +3039,7 @@
     "complementAttendu": "Complément attendu"
   },
   "commun": {
+    "debitRetour": "Débit : retour ou frais bancaires",
     "voirDetail": "Voir le détail",
     "copier": {
       "libelle": "Copier : {quoi}",
@@ -3131,7 +3132,6 @@
         "inconnue": "Aucune référence de paiement reconnue",
         "doublon": "Déjà payé : versement en double",
         "tardif": "Référence expirée ou annulée",
-        "retour": "Débit : retour ou frais bancaires",
         "complement": "Complément probable : référence d’un paiement en attente de complément"
       },
       "decisions": {
@@ -3157,7 +3157,6 @@
     "attendu": "Attendu : {montant}",
     "resteAttendu": "Reste attendu : {montant}",
     "aucunPaiement": "Aucun paiement reconnu",
-    "aucunPaiementRetour": "Aucun paiement à valider : classez cette ligne si ce débit est justifié.",
     "colonnes": {
       "operation": "Opération",
       "montant": "Montant",
@@ -3171,7 +3170,6 @@
       "inconnue": "Aucune référence de paiement reconnue",
       "doublon": "Paiement déjà reçu : versement en double",
       "tardif": "Référence expirée ou annulée",
-      "retour": "Débit : retour de virement ou frais",
       "montant_divergent": "Montant notifié différent de {ecart}",
       "complement_echu": "Complément non rapproché à l’échéance",
       "complement": "{signe, select, egal {Complément probable : couvre le reste attendu} plus {Complément probable : {ecart} de plus que le reste attendu} other {Complément probable : {ecart} de moins que le reste attendu}}"

@@ -128,6 +128,23 @@ describe("lignes d'un relevé (US-04.8)", () => {
     expect(within(rangees[2]!).getByText("Aucune référence de paiement reconnue")).toBeVisible();
   });
 
+  it("un débit se dit comme sur « À vérifier », et la référence du libellé reste insécable", () => {
+    afficher(
+      <TableauLignesReleve
+        lignes={[
+          ligne({
+            sens: "D",
+            nature: "retour",
+            statut: "ecart",
+            libelle: "RETOUR VIR PAY-2026-000015",
+          }),
+        ]}
+      />,
+    );
+    expect(screen.getByText(/Débit\s: retour ou frais bancaires/)).toBeVisible();
+    expect(screen.getByText("PAY-2026-000015")).toHaveClass("whitespace-nowrap");
+  });
+
   it("colore en orange ce qui attend la décision du Responsable fiscal", () => {
     expect(tonLigneReleve("ecart", "valide")).toBe("succes");
     expect(tonLigneReleve("inconnue", "classe")).toBe("neutre");

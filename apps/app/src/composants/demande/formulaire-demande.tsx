@@ -394,10 +394,11 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
           ) : null}
           {demande ? <AbandonnerBrouillon demandeId={demande.id} /> : null}
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
           <Bouton
             type="button"
             variante="discret"
+            className="w-full sm:w-auto"
             disabled={enCours}
             onClick={() =>
               demarrer(async () => {
@@ -408,7 +409,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
             {t("enregistrer")}
           </Bouton>
           {suivante ? (
-            <Bouton type="submit" disabled={enCours}>
+            <Bouton type="submit" className="w-full sm:w-auto" disabled={enCours}>
               {t("continuer")}
             </Bouton>
           ) : null}

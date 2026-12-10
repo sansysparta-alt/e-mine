@@ -58,7 +58,10 @@ export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: 
                 <span className="min-w-0">
                   <span className="block font-semibold">{p.typePiece}</span>
                   <span className="block text-sm break-all text-texte-doux">
-                    {p.nomFichier} · {formaterTaille(p.tailleOctets, langue)}
+                    {p.nomFichier} ·{" "}
+                    <span className="whitespace-nowrap">
+                      {formaterTaille(p.tailleOctets, langue)}
+                    </span>
                     {versions.length > 0
                       ? ` · ${tPieces("nouvelleVersion", { date: formaterDate(p.deposeLe, langue) })}`
                       : ""}
@@ -83,7 +86,10 @@ export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: 
                           })}
                         </span>
                         <span className="block break-all">
-                          {v.nomFichier} · {formaterTaille(v.tailleOctets, langue)}
+                          {v.nomFichier} ·{" "}
+                          <span className="whitespace-nowrap">
+                            {formaterTaille(v.tailleOctets, langue)}
+                          </span>
                         </span>
                       </span>
                       {boutonConsulter(v)}

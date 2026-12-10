@@ -20,15 +20,19 @@ export type BarresVerticalesProps = {
   colonnes: ColonneBarres[];
   /** Graduations de l'axe des valeurs, mises en forme (« 25 M GNF »). */
   formaterAxe: (valeur: number) => string;
+  /** Effectifs (demandes, documents) : graduations entières, jamais « 12,5 ». */
+  entiers?: boolean;
   /** Étiquettes affichées sous l'axe (les autres colonnes restent sans étiquette). */
   etiquettesVisibles?: (index: number, total: number) => boolean;
 };
 
 /** Plus petit maximum « rond » (1, 2, 2,5, 5 × 10ⁿ) qui contient la plus grande valeur. */
-export function maximumRond(valeur: number): number {
-  if (valeur <= 0) return 1;
+export function maximumRond(valeur: number, entiers = false): number {
+  if (valeur <= 0) return entiers ? 2 : 1;
   const puissance = 10 ** Math.floor(Math.log10(valeur));
-  const pas = [1, 2, 2.5, 5, 10].find((p) => p * puissance >= valeur) ?? 10;
+  // Des effectifs : maximum pair (2, 4, 10 × 10ⁿ), pour que la graduation du milieu soit entière.
+  const pas =
+    (entiers ? [2, 4, 10] : [1, 2, 2.5, 5, 10]).find((p) => p * puissance >= valeur) ?? 10;
   return pas * puissance;
 }
 
@@ -50,9 +54,10 @@ export function BarresVerticales({
   series,
   colonnes,
   formaterAxe,
+  entiers = false,
   etiquettesVisibles = () => true,
 }: BarresVerticalesProps) {
-  const maximum = maximumRond(Math.max(0, ...colonnes.flatMap((c) => c.valeurs)));
+  const maximum = maximumRond(Math.max(0, ...colonnes.flatMap((c) => c.valeurs)), entiers);
   const graduations = [maximum, maximum / 2, 0];
   return (
     <div aria-hidden="true" className="flex flex-col gap-3">

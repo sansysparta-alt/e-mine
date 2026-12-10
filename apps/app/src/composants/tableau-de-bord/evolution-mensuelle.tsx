@@ -61,6 +61,7 @@ export function EvolutionMensuelle({ mois }: EvolutionMensuelleProps) {
                 ),
               )}
               formaterAxe={(v) => formaterNombre(v, langue)}
+              entiers
               etiquettesVisibles={unMoisSurTrois}
             />
           </figure>

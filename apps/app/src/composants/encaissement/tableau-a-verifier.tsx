@@ -103,10 +103,12 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
             <span className="flex flex-col items-start gap-1">
               <BadgeStatut ton="avertissement">{t("badge")}</BadgeStatut>
               <span className="text-sm text-texte-doux">
-                {tNature(e.nature, {
-                  ecart: formaterGnf(Math.abs(e.ecartGnf ?? 0), langue),
-                  signe: signeEcart(e.ecartGnf),
-                })}
+                {e.nature === "retour"
+                  ? tCommun("debitRetour")
+                  : tNature(e.nature, {
+                      ecart: formaterGnf(Math.abs(e.ecartGnf ?? 0), langue),
+                      signe: signeEcart(e.ecartGnf),
+                    })}
               </span>
             </span>
           ),
@@ -132,9 +134,7 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
                 ) : null}
               </span>
             ) : (
-              <span className="text-texte-doux">
-                {t(e.nature === "retour" ? "aucunPaiementRetour" : "aucunPaiement")}
-              </span>
+              <span className="text-texte-doux">{t("aucunPaiement")}</span>
             ),
         },
         {
