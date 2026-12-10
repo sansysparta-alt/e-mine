@@ -153,6 +153,6 @@ Avant chaque recette : tableau de relecture règle par règle (skill `ecran`, §
 - Hooks (`docs/05` §9) : corriger les erreurs signalées, ne jamais désactiver un hook.
 
 **Modèle et abonnement**
-- `sonnet` (Sonnet 5.5) avec `/fast` pour le chef d'orchestre ; Opus sur demande du porteur (`/model opus`) pour préparer un gros lot. Sous-agents `codeur` choisis par PR dans le plan : **Haiku** (textes FR/EN, `fix/` de finition, docs), **Sonnet** par défaut, **Opus pour le code difficile** (signature, paiement, RLS, règles spatiales) ; `executant` en Haiku ; relecteurs en Sonnet.
+- `sonnet` (Sonnet 5.5) pour le chef d'orchestre. `/fast` n'existe que sur Opus : il bascule la session sur **Opus 5.5 rapide** (plus cher), à réserver par le porteur aux moments où la vitesse compte (`/fast off` puis `/model sonnet` pour revenir) ; Opus normal (`/model opus`) pour préparer un gros lot. Sous-agents `codeur` choisis par PR dans le plan : **Haiku** (textes FR/EN, `fix/` de finition, docs), **Sonnet** par défaut, **Opus pour le code difficile** (signature, paiement, RLS, règles spatiales) ; `executant` en Haiku ; relecteurs en Sonnet.
 - **Arrêt propre vers 80-85 % de la fenêtre de 5 h** (avertissement de limite, ou environ 4 h de travail) : branche poussée, point d'étape dans `docs/03` et `.passation.md`.
 - Une remarque du porteur qui revient : la classer dans `docs/09-lecons-recette.md` et lui donner une protection (test, lint, skill), plutôt qu'une ligne de plus ici.
