@@ -1,5 +1,5 @@
 {
-  "model": "opusplan",
+  "model": "sonnet",
   "env": {
     "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
   },

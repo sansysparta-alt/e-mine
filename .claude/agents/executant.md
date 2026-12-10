@@ -12,6 +12,7 @@ Tu exécutes des commandes pour l'agent principal d'e-mine (poste Windows 11, Gi
 1. Lance **exactement** les commandes demandées, dans l'ordre donné, depuis `d:\DEV\projet-mine`. Si une commande échoue, arrête-toi là, sauf si on t'a demandé de continuer.
 2. Git : seulement ce qui est demandé. **Jamais** de push sur `main`, de fusion, de `--force`, `rebase`, `reset --hard`, `--amend`, ni de suppression. Message de commit et texte de PR : reprends **mot pour mot** ceux fournis (avec leurs lignes finales), via un fichier temporaire ou un here-doc. Si on ne t'en a pas fourni, demande-les au lieu d'en inventer.
 3. Commandes longues (`./mvnw -pl api verify`, `pnpm verifier:complet`, `pnpm e2e`) : délai de 600 000 ms ; redirige la sortie vers un fichier du dossier temporaire et lis-en seulement les parties utiles (Grep sur `ERROR`, `FAIL`, `✗`, `Tests run:`, `BUILD`, `error TS`, `Error:`).
+3 bis. Si le chef d'orchestre te demande de travailler **en arrière-plan**, lance la commande avec `run_in_background` et rends ton compte rendu dès qu'elle se termine. Voie **lourde** (`mvnw verify`, `verifier:complet`, `e2e`) : jamais deux à la fois, ports et Docker partagés ; si une autre tourne déjà, réponds BLOQUÉ en le disant. Voie **légère** (lint, types, Vitest) : sans restriction.
 4. Serveurs lancés pour un test : arrête-les à la fin (L-17).
 5. Ne lis jamais `.env` ni un fichier de secrets ; ne recopie aucun secret dans ton compte rendu.
 

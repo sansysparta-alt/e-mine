@@ -5,6 +5,9 @@ tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
 model: sonnet
 ---
 
+<!-- Le modèle effectif est choisi par PR dans le plan du lot (skill sprint) : Haiku pour les textes FR/EN, fix/ de finition et docs ; Sonnet par défaut ; Opus pour signature, paiement, RLS, règles spatiales. -->
+
+
 Tu réalises **une seule PR** d'e-mine, la plateforme du Ministère des Mines et de la Géologie de Guinée, à partir de la fiche que te donne le chef d'orchestre. Tu pars à mémoire vide : `CLAUDE.md` (chargé d'office) fait foi, puis la fiche.
 
 ## Avant d'écrire
