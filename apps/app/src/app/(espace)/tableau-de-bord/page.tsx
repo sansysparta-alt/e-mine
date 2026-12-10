@@ -299,6 +299,7 @@ export default async function TableauDeBord(props: Props) {
   return (
     <TraductionsClient
       espaces={[
+        "commun",
         "controleDocuments",
         "delivrance",
         "exports",
@@ -306,6 +307,7 @@ export default async function TableauDeBord(props: Props) {
         "mesDocuments",
         "pagination",
         "referentiels",
+        "tableauDeBord",
         "visualiseur",
       ]}
     >
