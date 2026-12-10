@@ -75,6 +75,12 @@ public class ServiceEcarts {
     return ecarts.virementsAttendus();
   }
 
+  /** Virements déclarés à rapprocher d'un relevé et ancienneté du plus ancien (US-07.9). */
+  @Transactional(readOnly = true)
+  public EcartRepository.VirementsARapprocher virementsARapprocher() {
+    return ecarts.virementsARapprocher();
+  }
+
   /**
    * Virements auxquels une ligne non traitée peut être associée (R4) : en cours, du même montant.
    * PAY-013 si la ligne n'existe pas, est déjà traitée ou ne s'associe pas.

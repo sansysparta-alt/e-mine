@@ -21,6 +21,7 @@ _Tableau établi à la clôture du lot 7 (05/12/2026, C3c). Chaque règle renvoi
 | Copie de l'AR portée au registre de la CPDM | L7-Q3 | `/registres` | `RegistresTest`, `tableau-registre.test.tsx` |
 | Récépissé et registres CPDM et DNM | L7-Q3 | `/registres`, document délivré | `RegistresTest` |
 | Actes signés publiés en notice seulement, jamais d'explosifs ni de substances chimiques, jamais de personne physique | L7-Q9 | `/actes-publies` du site | `ActesPublicsTest` (prouve l'absence de donnée personnelle), `liste-actes.test.tsx`, `vitrine.spec.ts` |
+| Virement déclaré : le Responsable fiscal est prévenu sans attendre, par une seule notification groupée, sans décision automatique ni signal de retard | US-07.9 (porteur, 09/12/2026) | cloche et /notifications, carte « Virements à rapprocher » du tableau de bord fiscal | `VirementsARapprocherTest`, `journal.test.tsx`, `cible.test.ts` |
 | Droit fixe sous 15 jours ouvrables : rappel puis signalement, jamais de décision automatique | L7-Q10 | accueil de l'usager, file du guichet | `DelaisDroitsTest`, `ParcoursDroitsTest`, `rejet-paiement-depasse.test.tsx` |
 | Rejet motivé par la CPDM après le délai | L7-Q10 | fiche de la demande (guichet) | `DelaisDroitsTest`, `rejet-paiement-depasse.test.tsx` |
 | PESI : actionnaires obligatoires, la CPDM confirme le contrôle | L7-Q11 | « Mon organisation », dépôt | `OrganisationTest`, `organisation.test.tsx` |

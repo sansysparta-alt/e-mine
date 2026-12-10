@@ -1,15 +1,32 @@
-import type { IndicateursEncaissementsDto } from "@emine/api-client";
-import { Bouton, CarteChiffre, formaterDate, formaterGnf, GrilleChiffres } from "@emine/ui";
-import { Banknote, FileSpreadsheet, ReceiptText, SearchCheck, Undo2 } from "@emine/ui/icones";
-import Link from "next/link";
+import type {
+  EncaissementsVirementsARapprocherDto,
+  IndicateursEncaissementsDto,
+} from "@emine/api-client";
+import {
+  CarteChiffre,
+  formaterDate,
+  formaterGnf,
+  GrilleChiffres,
+  joursCalendairesDepuis,
+} from "@emine/ui";
+import { Banknote, Hourglass, ReceiptText, SearchCheck, Undo2 } from "@emine/ui/icones";
 import { useTranslations, useLocale } from "next-intl";
 
 /**
  * Tableau de bord du Responsable fiscal (US-04.11) : ce qu'il doit faire à ce jour (à vérifier,
  * remboursements à valider, ordres à enregistrer) et les recettes du mois. Chaque carte ouvre la
- * liste qui donne le même nombre ; chiffres calculés par l'API.
+ * liste qui donne le même nombre ; chiffres calculés par l'API. La carte « Virements à rapprocher »
+ * (US-07.9) dit combien de virements déclarés attendent un relevé et depuis quand le plus ancien
+ * attend ; elle ouvre l'import du relevé.
  */
-export function VueFiscal({ indicateurs: i }: { indicateurs: IndicateursEncaissementsDto }) {
+export function VueFiscal({
+  indicateurs: i,
+  virements,
+}: {
+  indicateurs: IndicateursEncaissementsDto;
+  /** `null` : lecture impossible, la carte est omise. */
+  virements: EncaissementsVirementsARapprocherDto | null;
+}) {
   const langue = useLocale();
   const t = useTranslations("tableauDeBord.fiscal");
   const tPeriodes = useTranslations("tableauDeBord.periodes");
@@ -21,6 +38,23 @@ export function VueFiscal({ indicateurs: i }: { indicateurs: IndicateursEncaisse
           {t("aFaire")}
         </h2>
         <GrilleChiffres colonnes={4} periode={aCeJour}>
+          {virements ? (
+            <CarteChiffre
+              libelle={t("virementsARapprocher")}
+              periode={aCeJour}
+              valeur={virements.nombre}
+              precision={
+                virements.nombre > 0 && virements.plusAncienDeclareLe
+                  ? t("virementsARapprocherAnciennete", {
+                      jours: joursCalendairesDepuis(virements.plusAncienDeclareLe, new Date()),
+                      date: formaterDate(virements.plusAncienDeclareLe, langue),
+                    })
+                  : t("virementsARapprocherAucun")
+              }
+              icone={Hourglass}
+              href="/releves"
+            />
+          ) : null}
           <CarteChiffre
             libelle={t("aVerifier")}
             periode={aCeJour}
@@ -45,6 +79,13 @@ export function VueFiscal({ indicateurs: i }: { indicateurs: IndicateursEncaisse
             icone={ReceiptText}
             href="/remboursements?statut=valide"
           />
+        </GrilleChiffres>
+      </section>
+      <section aria-labelledby="fiscal-recettes" className="flex flex-col gap-4">
+        <h2 id="fiscal-recettes" className="text-xl font-semibold">
+          {t("recettes")}
+        </h2>
+        <div className="grid grid-cols-1">
           <CarteChiffre
             libelle={t("recettesMois")}
             periode={t("ceMois", {
@@ -56,16 +97,8 @@ export function VueFiscal({ indicateurs: i }: { indicateurs: IndicateursEncaisse
             icone={Banknote}
             href={`/journal-encaissements?du=${i.debutMois}&au=${i.finMois}`}
           />
-        </GrilleChiffres>
+        </div>
       </section>
-      <div className="flex flex-wrap gap-3">
-        <Bouton asChild variante="secondaire">
-          <Link href="/releves">
-            <FileSpreadsheet aria-hidden="true" className="size-5" />
-            {t("importer")}
-          </Link>
-        </Bouton>
-      </div>
     </div>
   );
 }

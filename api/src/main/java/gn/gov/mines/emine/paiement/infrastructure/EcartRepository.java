@@ -348,6 +348,28 @@ public class EcartRepository {
             .and(PAIEMENT.STATUT.eq(StatutPaiement.en_attente)));
   }
 
+  /**
+   * Virements déclarés qui attendent un relevé et ancienneté du plus ancien (US-07.9) : même
+   * ensemble que {@link #virementsAttendus()}, la date de déclaration à défaut celle de la dernière
+   * modification du paiement.
+   */
+  public VirementsARapprocher virementsARapprocher() {
+    var plusAncien = DSL.min(DSL.coalesce(PAIEMENT.VIREMENT_DECLARE_LE, PAIEMENT.UPDATED_AT));
+    var r =
+        dsl.select(DSL.count(), plusAncien)
+            .from(PAIEMENT)
+            .where(
+                PAIEMENT
+                    .MOYEN
+                    .eq(MoyenPaiement.VIREMENT)
+                    .and(PAIEMENT.STATUT.eq(StatutPaiement.en_attente)))
+            .fetchOne();
+    return new VirementsARapprocher(r.value1(), r.value2());
+  }
+
+  /** Nombre de virements déclarés qui attendent un relevé et déclaration du plus ancien. */
+  public record VirementsARapprocher(long nombre, Instant plusAncienDeclareLe) {}
+
   /** Virement en cours auquel une ligne peut être associée (R4). */
   public record PaiementAssociable(
       String reference, long montantGnf, String numeroDemande, Instant declareLe) {}

@@ -433,4 +433,15 @@ describe("liste des notifications : état, ordre et repli (US-07.8)", () => {
       await screen.findByRole("link", { name: /Notification.·.DEM-2026-000006/ }),
     ).toBeVisible();
   });
+
+  it("le panneau sans aucune notification ne dit qu'une chose : « Aucune notification »", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ aFaire: 0, informationsNonLues: 0, elements: [] })),
+    );
+    enFrancais(<ClocheNotifications />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(await screen.findByText("Aucune notification")).toBeVisible();
+    expect(screen.queryByText("Aucune action n’est attendue de vous.")).toBeNull();
+  });
 });

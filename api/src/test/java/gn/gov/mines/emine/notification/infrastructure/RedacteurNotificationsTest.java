@@ -56,6 +56,7 @@ class RedacteurNotificationsTest {
           Map.entry("nombre", 999),
           Map.entry("banque", "Banque fictive de Guinée pour les virements du Ministère"),
           Map.entry("dateReleve", "2026-11-28"),
+          Map.entry("dateDepuis", "2026-11-27T10:00:00.000+00:00"),
           Map.entry(
               "raison_sociale",
               "Société minière fictive de la Haute-Guinée et des régions voisines SARL"));
