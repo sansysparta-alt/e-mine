@@ -379,8 +379,8 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
         ) : null}
       </Carte>
 
-      {/* B2 : sur mobile, l'action principale vient d'abord (colonnes inversées sous 640 px). */}
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-between">
+      {/* Ordre du DOM = ordre visuel = ordre de tabulation (WCAG 2.4.3) : aucune inversion CSS. */}
+      <div className="flex flex-wrap justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           {precedente ? (
             <Bouton
@@ -394,7 +394,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
           ) : null}
           {demande ? <AbandonnerBrouillon demandeId={demande.id} /> : null}
         </div>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap">
+        <div className="flex flex-wrap gap-3">
           <Bouton
             type="button"
             variante="discret"

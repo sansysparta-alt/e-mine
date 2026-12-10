@@ -497,7 +497,8 @@ export function VueTableauDeBord({
                   href="/a-traiter"
                 />
               ) : (
-                // Secrétaire général (R10) : il consulte sans signer ; les dossiers en cours.
+                // Secrétaire général (R10, il consulte sans signer) ou Ministre dont « Documents à signer »
+                // est affiché dessous : les dossiers en cours, mêmes nombre et liste que « Demandes ».
                 <CarteChiffre
                   libelle={t("pilotage.enCours")}
                   periode={aCeJour}

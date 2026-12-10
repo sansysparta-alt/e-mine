@@ -153,6 +153,18 @@ describe("formulaire guidé", () => {
     expect(screen.getByText("EIES")).toBeInTheDocument();
   });
 
+  it("garde l'ordre du DOM égal à l'ordre visuel : brouillon puis bouton principal (WCAG 2.4.3)", async () => {
+    afficher();
+    await screen.findByLabelText(/^Document demandé/);
+    const brouillon = screen.getByRole("button", { name: "Enregistrer le brouillon" });
+    const principal = screen.getByRole("button", { name: "Enregistrer et continuer" });
+    expect(brouillon.compareDocumentPosition(principal) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(brouillon.parentElement?.className).not.toMatch(/reverse/);
+    expect(brouillon.parentElement?.parentElement?.className).not.toMatch(/reverse/);
+  });
+
   it("exige un document avant d'enregistrer", async () => {
     const { enregistrer } = afficher();
     await screen.findByLabelText(/^Document demandé/);

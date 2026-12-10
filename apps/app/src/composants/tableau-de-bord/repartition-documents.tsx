@@ -133,21 +133,24 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
       </div>
       {lignes.length > 0 ? (
         <>
-          <TableauDonnees
-            voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
-            legende={t("titre")}
-            lignes={replie ? lignes.slice(0, LIGNES_MOBILE) : lignes}
-            cleLigne={(d) => d.code}
-            Lien={LienNext}
-            lienLigne={(d) => `/demandes?document=${d.code}`}
-            colonnes={colonnes}
-          />
+          <div id="repartition-tableau">
+            <TableauDonnees
+              voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
+              legende={t("titre")}
+              lignes={replie ? lignes.slice(0, LIGNES_MOBILE) : lignes}
+              cleLigne={(d) => d.code}
+              Lien={LienNext}
+              lienLigne={(d) => `/demandes?document=${d.code}`}
+              colonnes={colonnes}
+            />
+          </div>
           {lignes.length > LIGNES_MOBILE && mobile ? (
             <Bouton
               type="button"
               variante="secondaire"
               className="self-start"
               aria-expanded={toutes}
+              aria-controls="repartition-tableau"
               onClick={() => setToutes(!toutes)}
             >
               {toutes ? t("replier") : t("afficherTout", { nombre: lignes.length })}
