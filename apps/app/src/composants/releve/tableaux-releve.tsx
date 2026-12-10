@@ -2,6 +2,7 @@
 
 import type { LigneReleveDto, ReleveDto } from "@emine/api-client";
 import {
+  avecReferences,
   BadgeStatut,
   classesAuDessusDuLien,
   cn,
@@ -138,7 +139,7 @@ export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
         {
           cle: "libelle",
           entete: t("libelle"),
-          rendu: (l) => <span className="break-words">{l.libelle}</span>,
+          rendu: (l) => <span className="break-words">{avecReferences(l.libelle)}</span>,
         },
         {
           cle: "montant",
@@ -162,9 +163,11 @@ export function TableauLignesReleve({ lignes }: { lignes: LigneReleveDto[] }) {
               </BadgeStatut>
               {l.nature && !(l.nature === "complement" && l.decision) ? (
                 <span className="text-sm text-texte-doux">
-                  {t(`natures.${l.nature}`, {
-                    ecart: formaterGnf(Math.abs(l.ecartGnf ?? 0), langue),
-                  })}
+                  {l.nature === "retour"
+                    ? tCommun("debitRetour")
+                    : t(`natures.${l.nature}`, {
+                        ecart: formaterGnf(Math.abs(l.ecartGnf ?? 0), langue),
+                      })}
                 </span>
               ) : null}
               {l.decision && l.motif ? (

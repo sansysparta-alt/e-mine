@@ -79,6 +79,10 @@ describe("barres verticales dessinées sur le serveur (lot 7)", () => {
     expect(maximumRond(18)).toBe(20);
     expect(maximumRond(23)).toBe(25);
     expect(maximumRond(252_000_000)).toBe(500_000_000);
+    // Effectifs : maximum pair, donc graduation du milieu entière (jamais « 12,5 »).
+    expect(maximumRond(23, true)).toBe(40);
+    expect(maximumRond(0, true)).toBe(2);
+    expect(maximumRond(7, true) / 2).toBe(5);
   });
 
   it("garde visible une petite valeur, et rien pour zéro", () => {

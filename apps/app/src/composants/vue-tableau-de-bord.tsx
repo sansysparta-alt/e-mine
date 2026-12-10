@@ -485,7 +485,9 @@ export function VueTableauDeBord({
             {/* Six cartes sur trois colonnes : ce qui attend le décideur, puis le respect des
                 délais du catalogue (US-05.6) et l'activité de la période. */}
             <GrilleChiffres colonnes={3} periode={t(`periodes.${periode}`)}>
-              {signataire ? (
+              {/* Le Ministre a déjà « Documents à signer » juste dessous (même nombre) : D4,
+                  aucune carte ne répète un autre bloc ; il voit alors les dossiers en cours. */}
+              {signataire && travail?.cleLibelle !== "signataire" ? (
                 <CarteChiffre
                   libelle={t("pilotage.aTraiter")}
                   periode={aCeJour}
@@ -495,7 +497,8 @@ export function VueTableauDeBord({
                   href="/a-traiter"
                 />
               ) : (
-                // Secrétaire général (R10) : il consulte sans signer ; les dossiers en cours.
+                // Secrétaire général (R10, il consulte sans signer) ou Ministre dont « Documents à signer »
+                // est affiché dessous : les dossiers en cours, mêmes nombre et liste que « Demandes ».
                 <CarteChiffre
                   libelle={t("pilotage.enCours")}
                   periode={aCeJour}
@@ -509,6 +512,7 @@ export function VueTableauDeBord({
                 libelle={t("pilotage.delivrees")}
                 periode={t(`periodes.${periode}`)}
                 valeur={indicateurs.delivrees}
+                precision={t("pilotage.delivreesPrecision")}
                 icone={CircleCheck}
                 href={liste({ statut: "delivree", periode })}
               />

@@ -133,6 +133,7 @@
       "aTraiter": "À signer",
       "aTraiterPrecision": "Documents dont vous êtes signataire",
       "delivrees": "Documents délivrés",
+      "delivreesPrecision": "Signés et remis aux demandeurs sur la période",
       "delai": "Délai moyen de traitement",
       "delaiValeur": "{jours} j",
       "delaiAucun": "—",
@@ -155,11 +156,13 @@
       "rejetees": "Demandes rejetées",
       "rejeteesPrecision": "Refusées sur la période, sans effet sur le taux de délivrance dans le délai",
       "dansLeDelaiAucun": "Aucun document délivré sur la période",
-      "enCours": "Demandes en cours",
-      "enCoursPrecision": "Dossiers en traitement au Ministère"
+      "enCours": "Autres dossiers en cours",
+      "enCoursPrecision": "Sans les dossiers à traiter par vous ni ceux qui attendent le demandeur : la répartition ci-dessous les compte tous"
     },
     "repartition": {
       "titre": "Répartition par document",
+      "afficherTout": "{nombre, plural, one {Afficher le document} other {Afficher les # documents}}",
+      "replier": "Replier la liste",
       "aide": "En cours et en retard : à ce jour. Délivrés, part dans le délai, rejetées et encaissements : sur la période choisie.",
       "colonnes": {
         "document": "Document",
@@ -312,6 +315,7 @@
     },
     "precedent": "Précédent",
     "continuer": "Enregistrer et continuer",
+    "champObligatoire": "* champ obligatoire",
     "enregistrer": "Enregistrer le brouillon",
     "enregistrement": {
       "enCours": "Enregistrement du brouillon…",
@@ -1810,7 +1814,7 @@
     "attenteMinistere": "{jours, plural, =0 {Au ministère depuis moins d’un jour} one {Au ministère depuis # jour} other {Au ministère depuis # jours}}",
     "attenteVous": "{jours, plural, =0 {À vous d’agir depuis moins d’un jour} one {À vous d’agir depuis # jour} other {À vous d’agir depuis # jours}}",
     "attenteDemandeur": "{jours, plural, =0 {Chez le demandeur depuis moins d’un jour} one {Chez le demandeur depuis # jour} other {Chez le demandeur depuis # jours}}",
-    "depuis": "{jours, plural, =0 {Le {date} à {heure} (moins d’un jour)} one {Le {date} à {heure} (# jour)} other {Le {date} (# jours)}}"
+    "depuis": "{jours, plural, =0 {le {date} à {heure} (moins d’un jour)} one {le {date} à {heure} (# jour)} other {le {date} (# jours)}}"
   },
   "suivi": {
     "titre": "Suivi de la demande",
@@ -3035,6 +3039,7 @@
     "complementAttendu": "Complément attendu"
   },
   "commun": {
+    "debitRetour": "Débit : retour ou frais bancaires",
     "voirDetail": "Voir le détail",
     "copier": {
       "libelle": "Copier : {quoi}",
@@ -3127,7 +3132,6 @@
         "inconnue": "Aucune référence de paiement reconnue",
         "doublon": "Déjà payé : versement en double",
         "tardif": "Référence expirée ou annulée",
-        "retour": "Débit : retour ou frais bancaires",
         "complement": "Complément probable : référence d’un paiement en attente de complément"
       },
       "decisions": {
@@ -3153,7 +3157,6 @@
     "attendu": "Attendu : {montant}",
     "resteAttendu": "Reste attendu : {montant}",
     "aucunPaiement": "Aucun paiement reconnu",
-    "aucunPaiementRetour": "Retour bancaire : aucun paiement à valider. Classez cette ligne si le retour est justifié.",
     "colonnes": {
       "operation": "Opération",
       "montant": "Montant",
@@ -3167,7 +3170,6 @@
       "inconnue": "Aucune référence de paiement reconnue",
       "doublon": "Paiement déjà reçu : versement en double",
       "tardif": "Référence expirée ou annulée",
-      "retour": "Débit : retour de virement ou frais",
       "montant_divergent": "Montant notifié différent de {ecart}",
       "complement_echu": "Complément non rapproché à l’échéance",
       "complement": "{signe, select, egal {Complément probable : couvre le reste attendu} plus {Complément probable : {ecart} de plus que le reste attendu} other {Complément probable : {ecart} de moins que le reste attendu}}"

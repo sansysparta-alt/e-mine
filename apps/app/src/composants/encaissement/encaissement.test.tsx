@@ -300,13 +300,14 @@ describe("lignes sans paiement rapproché (recette N1)", () => {
         ]}
       />,
     );
-    expect(screen.getByText(/Retour bancaire : aucun paiement à valider/)).toBeVisible();
-    expect(screen.getByText(/Classez cette ligne si le retour est justifié/)).toBeVisible();
+    // Une seule explication du débit (libellé commun avec le relevé), sans second texte proche.
+    expect(screen.getAllByText(/Débit\s: retour ou frais bancaires/)).toHaveLength(1);
+    expect(screen.queryByText(/classez cette ligne/)).toBeNull();
     // Un débit est un montant, pas une somme « reçue ».
     expect(screen.getByRole("columnheader", { name: "Montant" })).toBeVisible();
     expect(screen.queryByRole("columnheader", { name: "Reçu" })).toBeNull();
     expect(screen.getByText("Aucune référence de paiement reconnue")).toBeVisible();
-    expect(screen.getAllByText("Aucun paiement reconnu")).toHaveLength(1);
+    expect(screen.getAllByText("Aucun paiement reconnu")).toHaveLength(2);
     expect(screen.queryByText("Aucun virement ne correspond")).toBeNull();
   });
 });

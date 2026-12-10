@@ -133,6 +133,7 @@
       "aTraiter": "To sign",
       "aTraiterPrecision": "Documents you sign",
       "delivrees": "Documents issued",
+      "delivreesPrecision": "Signed and handed over to applicants in the period",
       "delai": "Average processing time",
       "delaiValeur": "{jours} d",
       "delaiAucun": "—",
@@ -155,11 +156,13 @@
       "rejetees": "Rejected requests",
       "rejeteesPrecision": "Rejected in the period, with no effect on the on-time issue rate",
       "dansLeDelaiAucun": "No document issued in the period",
-      "enCours": "Requests in progress",
-      "enCoursPrecision": "Files being processed at the Ministry"
+      "enCours": "Other files in progress",
+      "enCoursPrecision": "Excluding files for you to process and files waiting for the applicant: the breakdown below counts them all"
     },
     "repartition": {
       "titre": "Breakdown by document",
+      "afficherTout": "{nombre, plural, one {Show the document} other {Show all # documents}}",
+      "replier": "Collapse the list",
       "aide": "In progress and overdue: to date. Issued, share on time, rejected and payments received: in the chosen period.",
       "colonnes": {
         "document": "Document",
@@ -312,6 +315,7 @@
     },
     "precedent": "Previous",
     "continuer": "Save and continue",
+    "champObligatoire": "* required field",
     "enregistrer": "Save draft",
     "enregistrement": {
       "enCours": "Saving draft…",
@@ -3035,6 +3039,7 @@
     "complementAttendu": "Top-up expected"
   },
   "commun": {
+    "debitRetour": "Debit: return or bank charges",
     "voirDetail": "View details",
     "copier": {
       "libelle": "Copy: {quoi}",
@@ -3127,7 +3132,6 @@
         "inconnue": "No payment reference recognised",
         "doublon": "Already paid: duplicate payment",
         "tardif": "Reference expired or cancelled",
-        "retour": "Debit: return or bank charges",
         "complement": "Probable top-up: reference of a payment awaiting a top-up"
       },
       "decisions": {
@@ -3153,7 +3157,6 @@
     "attendu": "Expected: {montant}",
     "resteAttendu": "Remaining amount expected: {montant}",
     "aucunPaiement": "No payment recognised",
-    "aucunPaiementRetour": "Bank return: no payment to validate. Dismiss this line if the return is justified.",
     "colonnes": {
       "operation": "Transaction",
       "montant": "Amount",
@@ -3167,7 +3170,6 @@
       "inconnue": "No payment reference recognised",
       "doublon": "Payment already received: duplicate",
       "tardif": "Reference expired or cancelled",
-      "retour": "Debit: returned transfer or charges",
       "montant_divergent": "Notified amount differs by {ecart}",
       "complement_echu": "Top-up not matched by the due date",
       "complement": "{signe, select, egal {Probable top-up: covers the remaining amount} plus {Probable top-up: {ecart} more than the remaining amount} other {Probable top-up: {ecart} less than the remaining amount}}"
