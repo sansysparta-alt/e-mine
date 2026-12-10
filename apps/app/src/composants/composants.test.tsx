@@ -312,6 +312,11 @@ describe("tableau de bord des décideurs (correctifs ergonomie)", () => {
       />,
     );
     expect(screen.queryByRole("link", { name: /^À signer/ })).not.toBeInTheDocument();
+    // La carte compte la vue « en-cours » (hors à signer et en attente du demandeur) : elle le dit,
+    // pour ne pas être lue comme le total de la colonne « En cours » de la répartition.
+    const autres = screen.getByRole("link", { name: /^Autres dossiers en cours/ });
+    expect(autres).toHaveAttribute("href", "/demandes?groupe=en-cours");
+    expect(autres).toHaveTextContent("la répartition ci-dessous les compte tous");
     expect(screen.getByRole("heading", { name: /Documents à signer/ })).toBeVisible();
     expect(screen.getByRole("link", { name: /^Documents délivrés/ })).toHaveTextContent(
       "Signés et remis aux demandeurs",

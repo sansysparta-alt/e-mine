@@ -156,7 +156,7 @@
       "rejetees": "Rejected requests",
       "rejeteesPrecision": "Rejected in the period, with no effect on the on-time issue rate",
       "dansLeDelaiAucun": "No document issued in the period",
-      "enCours": "Requests in progress",
+      "enCours": "Other files in progress",
       "enCoursPrecision": "Excluding files for you to process and files waiting for the applicant: the breakdown below counts them all"
     },
     "repartition": {

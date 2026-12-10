@@ -156,7 +156,7 @@
       "rejetees": "Demandes rejetées",
       "rejeteesPrecision": "Refusées sur la période, sans effet sur le taux de délivrance dans le délai",
       "dansLeDelaiAucun": "Aucun document délivré sur la période",
-      "enCours": "Demandes en cours",
+      "enCours": "Autres dossiers en cours",
       "enCoursPrecision": "Sans les dossiers à traiter par vous ni ceux qui attendent le demandeur : la répartition ci-dessous les compte tous"
     },
     "repartition": {
