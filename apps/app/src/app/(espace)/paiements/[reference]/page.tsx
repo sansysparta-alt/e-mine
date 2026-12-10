@@ -320,8 +320,7 @@ async function ContenuDetailPaiement({ params }: Props) {
             {paiement.recuNumero ? (
               <>
                 <dt className="font-semibold">{t("recu")}</dt>
-                <dd className="flex flex-col items-start gap-2">
-                  <span className="tabular-nums">{paiement.recuNumero}</span>
+                <dd>
                   <LienRecu reference={paiement.reference} numero={paiement.recuNumero} />
                 </dd>
               </>

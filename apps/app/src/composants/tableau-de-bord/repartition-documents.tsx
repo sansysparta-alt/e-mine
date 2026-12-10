@@ -1,5 +1,8 @@
+"use client";
+
 import type { ParDocumentDto } from "@emine/api-client";
 import {
+  Bouton,
   type ColonneTableau,
   type ComposantLien,
   EtatVide,
@@ -9,6 +12,22 @@ import {
 } from "@emine/ui";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
+import { useState, useSyncExternalStore } from "react";
+
+/** Nombre de documents montrés d'abord sur un petit écran (Q2) ; les autres se déplient. */
+export const LIGNES_MOBILE = 5;
+const REQUETE_MOBILE = "(max-width: 639px)";
+
+function abonnerMobile(rappel: () => void) {
+  if (typeof window.matchMedia !== "function") return () => undefined;
+  const m = window.matchMedia(REQUETE_MOBILE);
+  m.addEventListener("change", rappel);
+  return () => m.removeEventListener("change", rappel);
+}
+
+function estMobile() {
+  return typeof window.matchMedia === "function" && window.matchMedia(REQUETE_MOBILE).matches;
+}
 
 const LienNext: ComposantLien = ({ href, children, ...props }) => (
   <Link href={href} {...props}>
@@ -34,6 +53,9 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
   const t = useTranslations("tableauDeBord.repartition");
   const tCommun = useTranslations("commun");
   const nombre = (n: number) => formaterNombre(n, langue);
+  const mobile = useSyncExternalStore(abonnerMobile, estMobile, () => false);
+  const [toutes, setToutes] = useState(false);
+  const replie = mobile && !toutes && lignes.length > LIGNES_MOBILE;
   const colonnes: ColonneTableau<ParDocumentDto>[] = [
     {
       cle: "document",
@@ -110,15 +132,28 @@ export function RepartitionDocuments({ lignes, libelles, periode }: RepartitionD
         <p className="text-sm text-texte-doux">{t("aide", { periode })}</p>
       </div>
       {lignes.length > 0 ? (
-        <TableauDonnees
-          voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
-          legende={t("titre")}
-          lignes={lignes}
-          cleLigne={(d) => d.code}
-          Lien={LienNext}
-          lienLigne={(d) => `/demandes?document=${d.code}`}
-          colonnes={colonnes}
-        />
+        <>
+          <TableauDonnees
+            voirDetail={{ entete: tCommun("actions"), libelle: tCommun("voirDetail") }}
+            legende={t("titre")}
+            lignes={replie ? lignes.slice(0, LIGNES_MOBILE) : lignes}
+            cleLigne={(d) => d.code}
+            Lien={LienNext}
+            lienLigne={(d) => `/demandes?document=${d.code}`}
+            colonnes={colonnes}
+          />
+          {lignes.length > LIGNES_MOBILE && mobile ? (
+            <Bouton
+              type="button"
+              variante="secondaire"
+              className="self-start"
+              aria-expanded={toutes}
+              onClick={() => setToutes(!toutes)}
+            >
+              {toutes ? t("replier") : t("afficherTout", { nombre: lignes.length })}
+            </Bouton>
+          ) : null}
+        </>
       ) : (
         <EtatVide titre={t("vide")} description={t("videAide")} />
       )}

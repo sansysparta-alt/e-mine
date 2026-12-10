@@ -31,11 +31,11 @@ export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: 
         type="button"
         onClick={() => ouvrir(documentDePiece(demandeId, p))}
         className={cn(
-          "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold text-royal",
+          "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-royal hover:bg-ice",
           classesLienEtire,
         )}
       >
-        <Eye aria-hidden="true" className="size-5" />
+        <Eye aria-hidden="true" className="size-4" />
         {t("consulter")}
         <span className="sr-only">{p.nomFichier}</span>
       </button>
@@ -51,7 +51,7 @@ export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: 
             <li key={p.id} className="flex flex-col">
               <div
                 className={cn(
-                  "flex flex-wrap items-center justify-between gap-2 px-2 py-2",
+                  "flex items-center justify-between gap-2 px-2 py-2",
                   classesLigneCliquable,
                 )}
               >
@@ -72,7 +72,7 @@ export function ListePieces({ demandeId, pieces }: { demandeId: number; pieces: 
                     <li
                       key={v.id}
                       className={cn(
-                        "flex flex-wrap items-center justify-between gap-2 border-l-2 border-bordure px-2 py-1",
+                        "flex items-center justify-between gap-2 border-l-2 border-bordure px-2 py-1",
                         classesLigneCliquable,
                       )}
                     >

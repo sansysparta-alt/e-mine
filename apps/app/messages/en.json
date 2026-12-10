@@ -133,6 +133,7 @@
       "aTraiter": "To sign",
       "aTraiterPrecision": "Documents you sign",
       "delivrees": "Documents issued",
+      "delivreesPrecision": "Signed and handed over to applicants in the period",
       "delai": "Average processing time",
       "delaiValeur": "{jours} d",
       "delaiAucun": "—",
@@ -160,6 +161,8 @@
     },
     "repartition": {
       "titre": "Breakdown by document",
+      "afficherTout": "{nombre, plural, one {Show the document} other {Show all # documents}}",
+      "replier": "Collapse the list",
       "aide": "In progress and overdue: to date. Issued, share on time, rejected and payments received: in the chosen period.",
       "colonnes": {
         "document": "Document",
@@ -312,6 +315,7 @@
     },
     "precedent": "Previous",
     "continuer": "Save and continue",
+    "champObligatoire": "* required field",
     "enregistrer": "Save draft",
     "enregistrement": {
       "enCours": "Saving draft…",
@@ -3153,7 +3157,7 @@
     "attendu": "Expected: {montant}",
     "resteAttendu": "Remaining amount expected: {montant}",
     "aucunPaiement": "No payment recognised",
-    "aucunPaiementRetour": "Bank return: no payment to validate. Dismiss this line if the return is justified.",
+    "aucunPaiementRetour": "No payment to validate: dismiss this line if this debit is justified.",
     "colonnes": {
       "operation": "Transaction",
       "montant": "Amount",

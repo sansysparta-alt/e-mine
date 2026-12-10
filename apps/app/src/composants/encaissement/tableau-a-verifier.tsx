@@ -65,7 +65,8 @@ export function TableauAVerifier({ elements }: { elements: ElementAVerifierDto[]
               </span>
               <span className="text-sm text-texte-doux">
                 {t("operationDu", { date: formaterDate(e.dateOperation, langue) })}
-                {" · "}
+              </span>
+              <span className="text-sm text-texte-doux">
                 {tDates("attente", { jours: joursCalendairesDepuis(e.signaleLe) })}
               </span>
             </span>

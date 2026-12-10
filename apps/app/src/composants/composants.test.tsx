@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import fr from "../../messages/fr.json";
@@ -295,6 +295,58 @@ describe("tableau de bord des décideurs (correctifs ergonomie)", () => {
       "href",
       "/demandes?document=PEX",
     );
+  });
+
+  it("ne répète pas « À signer » quand « Documents à signer » est affiché dessous (D4)", () => {
+    enFrancais(
+      <VueTableauDeBord
+        prenom="Ibrahima"
+        nom="Soumah"
+        profilLibelle="Ministre"
+        profil="decideur"
+        aTraiterTotal={4}
+        periode="30-jours"
+        indicateurs={indicateurs}
+        libelles={libelles}
+        travail={{ groupe: "a-signer", cleLibelle: "signataire", dossiers: [], total: 4 }}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: /^À signer/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Documents à signer/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: /^Documents délivrés/ })).toHaveTextContent(
+      "Signés et remis aux demandeurs",
+    );
+  });
+
+  it("sur mobile, la répartition par document montre cinq documents puis se déplie (Q2)", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((requete: string) => ({
+      matches: true,
+      media: requete,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+    try {
+      const modele = indicateurs.parDocument[0]!;
+      const huit = Array.from({ length: 8 }, (_, i) => ({ ...modele, code: `D${i}` }));
+      enFrancais(
+        <VueTableauDeBord
+          prenom="Ibrahima"
+          nom="Soumah"
+          profilLibelle="Ministre"
+          profil="decideur"
+          aTraiterTotal={4}
+          periode="30-jours"
+          indicateurs={{ ...indicateurs, parDocument: huit }}
+          libelles={{}}
+        />,
+      );
+      expect(screen.getAllByRole("link", { name: /^D\d/ })).toHaveLength(5);
+      fireEvent.click(screen.getByRole("button", { name: "Afficher les 8 documents" }));
+      expect(screen.getAllByRole("link", { name: /^D\d/ })).toHaveLength(8);
+    } finally {
+      window.matchMedia = original;
+    }
   });
 
   it("dit clairement qu'aucun dossier n'est en retard", () => {

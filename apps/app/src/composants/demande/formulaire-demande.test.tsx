@@ -145,7 +145,7 @@ describe("formulaire guidé", () => {
     afficher();
     expect(screen.getByRole("heading", { level: 2, name: "Document" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2, name: "Demandeur" })).toBeNull();
-    fireEvent.change(await screen.findByLabelText("Document demandé"), {
+    fireEvent.change(await screen.findByLabelText(/^Document demandé/), {
       target: { value: "PEX" },
     });
     expect(screen.getByText(/Délai de traitement : 60 jours/)).toBeInTheDocument();
@@ -155,7 +155,7 @@ describe("formulaire guidé", () => {
 
   it("exige un document avant d'enregistrer", async () => {
     const { enregistrer } = afficher();
-    await screen.findByLabelText("Document demandé");
+    await screen.findByLabelText(/^Document demandé/);
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer et continuer" }));
     expect(await screen.findByText("Choisissez le document demandé.")).toBeInTheDocument();
     expect(enregistrer).not.toHaveBeenCalled();
@@ -204,7 +204,7 @@ describe("formulaire guidé", () => {
       vi.fn(async () => new Response("[]", { status: 200 })),
     );
     afficher();
-    fireEvent.change(await screen.findByLabelText("Document demandé"), {
+    fireEvent.change(await screen.findByLabelText(/^Document demandé/), {
       target: { value: "PEX" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer et continuer" }));

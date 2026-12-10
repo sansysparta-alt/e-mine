@@ -133,6 +133,7 @@
       "aTraiter": "À signer",
       "aTraiterPrecision": "Documents dont vous êtes signataire",
       "delivrees": "Documents délivrés",
+      "delivreesPrecision": "Signés et remis aux demandeurs sur la période",
       "delai": "Délai moyen de traitement",
       "delaiValeur": "{jours} j",
       "delaiAucun": "—",
@@ -160,6 +161,8 @@
     },
     "repartition": {
       "titre": "Répartition par document",
+      "afficherTout": "{nombre, plural, one {Afficher le document} other {Afficher les # documents}}",
+      "replier": "Replier la liste",
       "aide": "En cours et en retard : à ce jour. Délivrés, part dans le délai, rejetées et encaissements : sur la période choisie.",
       "colonnes": {
         "document": "Document",
@@ -312,6 +315,7 @@
     },
     "precedent": "Précédent",
     "continuer": "Enregistrer et continuer",
+    "champObligatoire": "* champ obligatoire",
     "enregistrer": "Enregistrer le brouillon",
     "enregistrement": {
       "enCours": "Enregistrement du brouillon…",
@@ -1810,7 +1814,7 @@
     "attenteMinistere": "{jours, plural, =0 {Au ministère depuis moins d’un jour} one {Au ministère depuis # jour} other {Au ministère depuis # jours}}",
     "attenteVous": "{jours, plural, =0 {À vous d’agir depuis moins d’un jour} one {À vous d’agir depuis # jour} other {À vous d’agir depuis # jours}}",
     "attenteDemandeur": "{jours, plural, =0 {Chez le demandeur depuis moins d’un jour} one {Chez le demandeur depuis # jour} other {Chez le demandeur depuis # jours}}",
-    "depuis": "{jours, plural, =0 {Le {date} à {heure} (moins d’un jour)} one {Le {date} à {heure} (# jour)} other {Le {date} (# jours)}}"
+    "depuis": "{jours, plural, =0 {le {date} à {heure} (moins d’un jour)} one {le {date} à {heure} (# jour)} other {le {date} (# jours)}}"
   },
   "suivi": {
     "titre": "Suivi de la demande",
@@ -3153,7 +3157,7 @@
     "attendu": "Attendu : {montant}",
     "resteAttendu": "Reste attendu : {montant}",
     "aucunPaiement": "Aucun paiement reconnu",
-    "aucunPaiementRetour": "Retour bancaire : aucun paiement à valider. Classez cette ligne si le retour est justifié.",
+    "aucunPaiementRetour": "Aucun paiement à valider : classez cette ligne si ce débit est justifié.",
     "colonnes": {
       "operation": "Opération",
       "montant": "Montant",

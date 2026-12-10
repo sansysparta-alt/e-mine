@@ -256,15 +256,18 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
 
         {etape === "document" ? (
           <div className="flex flex-col gap-5">
+            <p className="text-sm text-texte-doux">{t("champObligatoire")}</p>
             <Champ
               id="typeDocumentCode"
               libelle={t("document.type")}
+              obligatoire
               erreur={formState.errors.typeDocumentCode?.message}
             >
               <select
                 id="typeDocumentCode"
                 {...register("typeDocumentCode")}
                 className={classesChamp}
+                aria-required="true"
                 aria-invalid={formState.errors.typeDocumentCode ? true : undefined}
                 aria-describedby={
                   formState.errors.typeDocumentCode ? "typeDocumentCode-erreur" : undefined
@@ -376,7 +379,8 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
         ) : null}
       </Carte>
 
-      <div className="flex flex-wrap justify-between gap-3">
+      {/* B2 : sur mobile, l'action principale vient d'abord (colonnes inversées sous 640 px). */}
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           {precedente ? (
             <Bouton
@@ -390,7 +394,7 @@ export function FormulaireDemande(props: FormulaireDemandeProps) {
           ) : null}
           {demande ? <AbandonnerBrouillon demandeId={demande.id} /> : null}
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap">
           <Bouton
             type="button"
             variante="discret"
@@ -442,7 +446,7 @@ function EtatEnregistrement({ etat }: { etat: Etat }) {
     );
   }
   return (
-    <p role="status" className="min-h-6 text-texte-doux">
+    <p role="status" className={etat.nature === "repos" ? "sr-only" : "min-h-6 text-texte-doux"}>
       {etat.nature === "enregistrement" ? t("enregistrement.enCours") : null}
       {etat.nature === "enregistre"
         ? t("enregistrement.fait", {
@@ -457,6 +461,8 @@ function Champ(props: {
   id: string;
   libelle: string;
   facultatif?: string;
+  /** Champ obligatoire : astérisque collé au libellé (F1), expliqué une fois en haut. */
+  obligatoire?: boolean;
   aide?: string;
   erreur?: string;
   children: ReactNode;
@@ -466,6 +472,12 @@ function Champ(props: {
     <div className="flex flex-col gap-1">
       <label htmlFor={props.id} className="font-semibold">
         {props.libelle}
+        {props.obligatoire ? (
+          <>
+            {" "}
+            <span aria-hidden="true">*</span>
+          </>
+        ) : null}
         {props.facultatif ? (
           <span className="font-normal text-texte-doux"> ({props.facultatif})</span>
         ) : null}
