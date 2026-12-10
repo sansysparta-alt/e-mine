@@ -1,0 +1,249 @@
+# e-mine — déploiement de TEST sur un serveur (Docker Compose). Données fictives uniquement (D7).
+# Démarrage : docker compose -f compose.prod.yaml --env-file .env up -d --build --wait
+# Procédure complète : docs/13-deploiement.md. Aucune valeur sensible ici : tout vient du fichier .env
+# du serveur (jamais versionné, modèle : .env.example, section « Déploiement »).
+#
+# Tous les ports sont liés à 127.0.0.1 : seul le reverse proxy (HTTPS, étape suivante) est exposé.
+# Dimensionné pour un VPS de 8 Go de RAM (limites mémoire ≈ 4,7 Go au total).
+
+name: emine-prod
+
+x-redemarrage: &redemarrage
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *redemarrage
+    image: postgres:16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Renseigner .env}
+      POSTGRES_DB: emine
+      EMINE_OWNER_PASSWORD: ${EMINE_OWNER_PASSWORD:?Renseigner .env}
+      EMINE_APP_PASSWORD: ${EMINE_APP_PASSWORD:?Renseigner .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/bootstrap:/docker-entrypoint-initdb.d:ro
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=60"]
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d emine"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Base de Keycloak : séparée de celle de l'application (comptes, sessions).
+  keycloak-db:
+    <<: *redemarrage
+    image: postgres:16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857
+    environment:
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Renseigner .env}
+      POSTGRES_DB: keycloak
+    volumes:
+      - keycloak-db-data:/var/lib/postgresql/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    <<: *redemarrage
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    # Mode production : derrière le reverse proxy (en-têtes X-Forwarded-*), base PostgreSQL dédiée.
+    # Le realm versionné est importé à la création de la base.
+    command: ["start", "--http-port=8080", "--health-enabled=true", "--import-realm"]
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?Renseigner .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Renseigner .env}
+      KC_DB: postgres
+      KC_DB_URL_HOST: keycloak-db
+      KC_DB_URL_PORT: "5432"
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Renseigner .env}
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:?Renseigner .env}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      JAVA_OPTS_KC_HEAP: "-XX:MaxRAMPercentage=65"
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Renseigner .env}
+      OIDC_CLIENT_SECRET_APP: ${OIDC_CLIENT_SECRET_APP:?Renseigner .env}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:?Renseigner .env}
+      DOUBLE_AUTH_ACTIVE: ${DOUBLE_AUTH_ACTIVE:-false}
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+      - ./infra/keycloak/themes/emine:/opt/keycloak/themes/emine:ro
+      - ./infra/keycloak/spi-code-email/target/providers:/opt/keycloak/providers:ro
+    ports:
+      - "127.0.0.1:8081:8080"
+    mem_limit: 1g
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+
+  minio:
+    <<: *redemarrage
+    image: cgr.dev/chainguard/minio@sha256:e9cf6b99c226e9539ed0f14b6f00e37b07da153c7ba1f4f8709c807574b471ec
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Renseigner .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Renseigner .env}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    mem_limit: 256m
+
+  # E-mails et SMS simulés (D5) : interface en 127.0.0.1:8025, à joindre par tunnel SSH.
+  mailpit:
+    <<: *redemarrage
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    ports:
+      - "127.0.0.1:8025:8025"
+    mem_limit: 64m
+
+  tresorpay:
+    <<: *redemarrage
+    build:
+      context: .
+      dockerfile: simulateurs/tresorpay/Dockerfile
+    image: emine/tresorpay:${EMINE_TAG:-local}
+    environment:
+      TRESORPAY_HMAC_SECRET: ${TRESORPAY_HMAC_SECRET:?Renseigner .env}
+      TRESORPAY_MERCHANT_ID: ${TRESORPAY_MERCHANT_ID:-MARCHAND-TEST-0001}
+      TRESORPAY_URL_NOTIFICATION: http://${API_HOTE_INTERNE:-api}:8080/api/v1/paiements/notifications/tresorpay
+      TRESORPAY_URL_RETOUR_AUTORISEE: ${APP_URL:?Renseigner .env}/
+    ports:
+      - "127.0.0.1:8090:8090"
+    mem_limit: 384m
+
+  api:
+    <<: *redemarrage
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: emine/api:${EMINE_TAG:-local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/emine
+      EMINE_OWNER_PASSWORD: ${EMINE_OWNER_PASSWORD:?Renseigner .env}
+      EMINE_APP_PASSWORD: ${EMINE_APP_PASSWORD:?Renseigner .env}
+      OIDC_ISSUER: ${OIDC_ISSUER:?Renseigner .env}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET_PIECES: ${S3_BUCKET_PIECES:-emine-pieces}
+      S3_BUCKET_DOCUMENTS: ${S3_BUCKET_DOCUMENTS:-emine-documents}
+      TRESORPAY_BASE_URL: ${TRESORPAY_PUBLIC_URL:?Renseigner .env}
+      TRESORPAY_HMAC_SECRET: ${TRESORPAY_HMAC_SECRET:?Renseigner .env}
+      TRESORPAY_MERCHANT_ID: ${TRESORPAY_MERCHANT_ID:-MARCHAND-TEST-0001}
+      APP_URL: ${APP_URL:?Renseigner .env}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:?Renseigner .env}
+      VIREMENT_BENEFICIAIRE: ${VIREMENT_BENEFICIAIRE:-Beneficiaire Fictif}
+      VIREMENT_BANQUE: ${VIREMENT_BANQUE:-Banque Fictive}
+      VIREMENT_IBAN: ${VIREMENT_IBAN:-GN00 0000 0000 0000 0000 0000 000}
+      VIREMENT_BIC: ${VIREMENT_BIC:-DEMOGNGNXXX}
+      RELEVE_EXEMPLE_ACTIF: ${RELEVE_EXEMPLE_ACTIF:-false}
+      SIGNATURE_MODE: pkcs12
+      SIGNATURE_PKCS12_PATH: /signature/certificat-test.p12
+      SIGNATURE_PKCS12_PASSWORD: ${SIGNATURE_PKCS12_PASSWORD:?Renseigner .env}
+      SMS_MODE: simulateur
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      NOTIFICATIONS_EXPEDITEUR: ${NOTIFICATIONS_EXPEDITEUR:-ne-pas-repondre@e-mine.test}
+    volumes:
+      # Certificat de démonstration, généré sur le serveur (docs/13-deploiement.md), jamais dans Git.
+      - ${SIGNATURE_DIR:-./infra/signature}:/signature:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    mem_limit: 1280m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q 'UP' <&3",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  web:
+    <<: *redemarrage
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: emine/web:${EMINE_TAG:-local}
+    depends_on:
+      - api
+    environment:
+      API_BASE_URL: http://api:8080
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:?Renseigner .env}
+      APP_URL: ${APP_URL:?Renseigner .env}
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 512m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    <<: *redemarrage
+    build:
+      context: .
+      dockerfile: apps/app/Dockerfile
+    image: emine/app:${EMINE_TAG:-local}
+    depends_on:
+      - api
+    environment:
+      API_BASE_URL: http://api:8080
+      APP_URL: ${APP_URL:?Renseigner .env}
+      OIDC_ISSUER: ${OIDC_ISSUER:?Renseigner .env}
+      OIDC_CLIENT_ID_APP: ${OIDC_CLIENT_ID_APP:-emine-app}
+      OIDC_CLIENT_SECRET_APP: ${OIDC_CLIENT_SECRET_APP:?Renseigner .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Renseigner .env}
+    ports:
+      - "127.0.0.1:3001:3001"
+    mem_limit: 512m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  postgres-data:
+  keycloak-db-data:
+  minio-data:
