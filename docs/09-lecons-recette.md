@@ -59,6 +59,10 @@ Une protection de niveau 3 ou 4 est une dette : on cherche à la faire monter.
 | L-44 | **PR marquée prête sans lire les contrôles** (chaînage `gh pr checks ; gh pr ready`). Protection : lire chaque résultat avant `gh pr ready` ; un échec d'infrastructure (image externe) se relance, ne se contourne pas. |
 | L-45 | **Question métier posée sans lire les trois documents du 30/11** (PRE : 45 j). Protection : mémoire « lire les trois documents » ; lire leur texte avant toute question. |
 | L-46 | **Emoji dans les documents** (statuts, jalons, titres), jugés non professionnels pour un projet de l'État (09/12/2026). Protection : `scripts/outillage/sans-emoji.test.mjs` (`pnpm test:outillage`) ; statuts écrits en mots (Oui, Non, Partiel, Fait). |
+| L-47 | **Composant devenu « client » sans ses traductions** : « Répartition par document » du Ministre a affiché 476 erreurs `MISSING_MESSAGE` (10/12/2026) ; les tests unitaires, qui fournissent leurs propres messages, ne l'ont pas vu. Protection : la spec de fumée échoue sur toute erreur console ; toute capture après passage d'un composant en client regarde la console ; passer les textes en props ou déclarer l'espace dans `TraductionsClient`. |
+| L-48 | **Ordre visuel différent de l'ordre du DOM** (`flex-col-reverse` : tabulation incohérente, WCAG 2.4.3). Protection : test de l'ordre du DOM sur `formulaire-demande` ; pas d'inversion CSS d'actions. |
+| L-49 | **Deux chiffres du même tableau de bord qui divergent** : « en cours » 16 contre 18 (la vue exclut « à traiter » et « attente demandeur »). Protection : relecture croisée des totaux (relecteur d'écrans) ; libellé qui dit ce qui est exclu. |
+| L-50 | **Chemin de capture inventé** (`/releves/1/resultat/a-verifier` au lieu de `/releves/1?resultat=a-verifier`) : échec pris pour un défaut. Protection : lire la route dans `apps/app/src/app` avant de lancer `pnpm recette:captures`. |
 
 ## Comment s'en servir
 
